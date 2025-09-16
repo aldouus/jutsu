@@ -1,0 +1,32 @@
+defmodule Jutsu.Accounts.User do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  schema "users" do
+    field(:username, :string)
+    field(:role, :string)
+    field(:email, :string)
+    field(:hashed_password, :string)
+    field(:password, :string, virtual: true)
+
+    timestamps(type: :utc_datetime)
+  end
+
+  @doc false
+  def changeset(user, attrs) do
+    user
+    |> cast(attrs, [:username, :email, :password, :role])
+    |> validate_required([:username, :email, :password, :role])
+    |> unique_constraint(:email)
+    |> unique_constraint(:username)
+    |> hash_password()
+  end
+
+  defp hash_password(%Ecto.Changeset{valid?: true, changes: %{password: password}} = changeset) do
+    change(changeset, hashed_password: Argon2.hash_pwd_salt(password))
+  end
+
+  defp hash_password(changeset), do: changeset
+end
