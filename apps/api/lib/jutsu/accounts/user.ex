@@ -5,8 +5,9 @@ defmodule Jutsu.Accounts.User do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "users" do
+    field(:first_name, :string)
+    field(:last_name, :string)
     field(:username, :string)
-    field(:role, :string)
     field(:email, :string)
     field(:hashed_password, :string)
     field(:password, :string, virtual: true)
@@ -17,8 +18,8 @@ defmodule Jutsu.Accounts.User do
   @doc false
   def changeset(user, attrs) do
     user
-    |> cast(attrs, [:username, :email, :password, :role])
-    |> validate_required([:username, :email, :password, :role])
+    |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
+    |> validate_required([:first_name, :last_name, :username, :email, :password])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
     |> hash_password()

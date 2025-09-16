@@ -5,10 +5,43 @@ defmodule JutsuWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :api_auth do
+    plug Guardian.Plug.Pipeline,
+      module: JutsuWeb.Auth.Guardian,
+      error_handler: JutsuWeb.AuthErrorHandler
+
+    plug Guardian.Plug.VerifyHeader, scheme: "Bearer"
+    plug Guardian.Plug.EnsureAuthenticated
+    plug Guardian.Plug.LoadResource
+  end
+
   scope "/api", JutsuWeb do
     pipe_through :api
     get "/ping", HealthController, :ping
     get "/health", HealthController, :index
+    post "/auth/login", AuthController, :login
+
+    pipe_through [:api_auth]
+    resources "/users", UserController, except: [:new, :edit]
+    resources "/teams", TeamController, except: [:new, :edit]
+    resources "/team_members", TeamMemberController, except: [:new, :edit]
+    resources "/roles", RoleController, except: [:new, :edit]
+    resources "/permissions", PermissionController, except: [:new, :edit]
+    resources "/role_permissions", RolePermissionController, except: [:new, :edit]
+    resources "/user_roles", UserRoleController, except: [:new, :edit]
+    resources "/repositories", RepositoryController, except: [:new, :edit]
+    resources "/repository_collaborators", RepositoryCollaboratorController, except: [:new, :edit]
+    resources "/branches", BranchController, except: [:new, :edit]
+    resources "/files", FileController, except: [:new, :edit]
+    resources "/blobs", BlobController, except: [:new, :edit]
+    resources "/commits", CommitController, except: [:new, :edit]
+    resources "/commit_parents", CommitParentController, except: [:new, :edit]
+    resources "/commit_files", CommitFileController, except: [:new, :edit]
+    resources "/pull_requests", PullRequestController, except: [:new, :edit]
+    resources "/pull_request_assignees", PullRequestAssigneeController, except: [:new, :edit]
+    resources "/pull_request_reviews", PullRequestReviewController, except: [:new, :edit]
+    resources "/issues", IssueController, except: [:new, :edit]
+    resources "/issue_assignees", IssueAssigneeController, except: [:new, :edit]
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

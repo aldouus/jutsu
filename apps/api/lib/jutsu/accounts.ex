@@ -21,6 +21,43 @@ defmodule Jutsu.Accounts do
     Repo.all(User)
   end
 
+  def list_users_paginated(opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+    base = from(u in User, order_by: [asc: u.inserted_at, asc: u.id], limit: ^(limit + 1))
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from u in base, where: u.inserted_at > ^dt or (u.inserted_at == ^dt and u.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+
+    {page, next_cursor} =
+      case length(entries) > limit do
+        true ->
+          trimmed = Enum.take(entries, limit)
+          last = List.last(trimmed)
+
+          {trimmed,
+           encode_cursor(%{
+             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
+             "id" => last.id
+           })}
+
+        false ->
+          {entries, nil}
+      end
+
+    %{entries: page, next_cursor: next_cursor}
+  end
+
   @doc """
   Gets a single user.
 
@@ -117,5 +154,234 @@ defmodule Jutsu.Accounts do
   """
   def change_user(%User{} = user, attrs \\ %{}) do
     User.changeset(user, attrs)
+  end
+
+  alias Jutsu.Accounts.Team
+
+  @doc """
+  Returns the list of teams.
+
+  ## Examples
+
+      iex> list_teams()
+      [%Team{}, ...]
+
+  """
+  def list_teams do
+    Repo.all(Team)
+  end
+
+  def list_teams_paginated(opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+    base = from(t in Team, order_by: [asc: t.inserted_at, asc: t.id], limit: ^(limit + 1))
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from t in base, where: t.inserted_at > ^dt or (t.inserted_at == ^dt and t.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+
+    {page, next_cursor} =
+      case length(entries) > limit do
+        true ->
+          trimmed = Enum.take(entries, limit)
+          last = List.last(trimmed)
+
+          {trimmed,
+           encode_cursor(%{
+             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
+             "id" => last.id
+           })}
+
+        false ->
+          {entries, nil}
+      end
+
+    %{entries: page, next_cursor: next_cursor}
+  end
+
+  @doc """
+  Gets a single team.
+
+  Raises `Ecto.NoResultsError` if the Team does not exist.
+
+  ## Examples
+
+      iex> get_team!(123)
+      %Team{}
+
+      iex> get_team!(456)
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_team!(id), do: Repo.get!(Team, id)
+
+  @doc """
+  Creates a team.
+
+  ## Examples
+
+      iex> create_team(%{field: value})
+      {:ok, %Team{}}
+
+      iex> create_team(%{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def create_team(attrs \\ %{}) do
+    %Team{}
+    |> Team.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a team.
+
+  ## Examples
+
+      iex> update_team(team, %{field: new_value})
+      {:ok, %Team{}}
+
+      iex> update_team(team, %{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def update_team(%Team{} = team, attrs) do
+    team
+    |> Team.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a team.
+
+  ## Examples
+
+      iex> delete_team(team)
+      {:ok, %Team{}}
+
+      iex> delete_team(team)
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def delete_team(%Team{} = team) do
+    Repo.delete(team)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking team changes.
+
+  ## Examples
+
+      iex> change_team(team)
+      %Ecto.Changeset{data: %Team{}}
+
+  """
+  def change_team(%Team{} = team, attrs \\ %{}) do
+    Team.changeset(team, attrs)
+  end
+
+  alias Jutsu.Accounts.TeamMember
+
+  @doc """
+  Returns the list of team_members.
+
+  ## Examples
+
+      iex> list_team_members()
+      [%TeamMember{}, ...]
+
+  """
+  def list_team_members do
+    Repo.all(TeamMember)
+  end
+
+  @doc """
+  Gets a single team_member.
+
+  Raises `Ecto.NoResultsError` if the Team member does not exist.
+
+  ## Examples
+
+      iex> get_team_member!(123)
+      %TeamMember{}
+
+      iex> get_team_member!(456)
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_team_member!(id), do: Repo.get!(TeamMember, id)
+
+  @doc """
+  Creates a team_member.
+
+  ## Examples
+
+      iex> create_team_member(%{field: value})
+      {:ok, %TeamMember{}}
+
+      iex> create_team_member(%{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def create_team_member(attrs \\ %{}) do
+    %TeamMember{}
+    |> TeamMember.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a team_member.
+
+  ## Examples
+
+      iex> update_team_member(team_member, %{field: new_value})
+      {:ok, %TeamMember{}}
+
+      iex> update_team_member(team_member, %{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def update_team_member(%TeamMember{} = team_member, attrs) do
+    team_member
+    |> TeamMember.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a team_member.
+
+  ## Examples
+
+      iex> delete_team_member(team_member)
+      {:ok, %TeamMember{}}
+
+      iex> delete_team_member(team_member)
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def delete_team_member(%TeamMember{} = team_member) do
+    Repo.delete(team_member)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking team_member changes.
+
+  ## Examples
+
+      iex> change_team_member(team_member)
+      %Ecto.Changeset{data: %TeamMember{}}
+
+  """
+  def change_team_member(%TeamMember{} = team_member, attrs \\ %{}) do
+    TeamMember.changeset(team_member, attrs)
   end
 end

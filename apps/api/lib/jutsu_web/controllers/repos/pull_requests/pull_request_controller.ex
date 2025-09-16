@@ -1,0 +1,53 @@
+defmodule JutsuWeb.PullRequestController do
+  use JutsuWeb, :controller
+
+  alias Jutsu.Repos
+  alias Jutsu.Repos.PullRequest
+
+  action_fallback JutsuWeb.FallbackController
+
+  def index(conn, params) do
+    with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
+      %{entries: pull_requests, next_cursor: next} =
+        Repos.list_pull_requests_by_repository_paginated(repo_id, params)
+
+      render(conn, :index, pull_requests: pull_requests, next_cursor: next)
+    else
+      _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
+    end
+  end
+
+  def create(conn, params) do
+    pull_request_params = Map.get(params, "pull_request", params)
+
+    with {:ok, %PullRequest{} = pull_request} <- Repos.create_pull_request(pull_request_params) do
+      conn
+      |> put_status(:created)
+      |> put_resp_header("location", ~p"/api/pull_requests/#{pull_request}")
+      |> render(:show, pull_request: pull_request)
+    end
+  end
+
+  def show(conn, %{"id" => id}) do
+    pull_request = Repos.get_pull_request!(id)
+    render(conn, :show, pull_request: pull_request)
+  end
+
+  def update(conn, %{"id" => id} = params) do
+    pull_request = Repos.get_pull_request!(id)
+    pull_request_params = params |> Map.get("pull_request", params) |> Map.delete("id")
+
+    with {:ok, %PullRequest{} = pull_request} <-
+           Repos.update_pull_request(pull_request, pull_request_params) do
+      render(conn, :show, pull_request: pull_request)
+    end
+  end
+
+  def delete(conn, %{"id" => id}) do
+    pull_request = Repos.get_pull_request!(id)
+
+    with {:ok, %PullRequest{}} <- Repos.delete_pull_request(pull_request) do
+      send_resp(conn, :no_content, "")
+    end
+  end
+end

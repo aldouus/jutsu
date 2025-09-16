@@ -1,0 +1,24 @@
+defmodule Jutsu.Repos.Commit do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  schema "commits" do
+    field :message, :string
+    field :sha, :string
+    field :committed_at, :utc_datetime_usec
+    field :repository_id, :binary_id
+    field :author_id, :binary_id
+
+    timestamps(type: :utc_datetime)
+  end
+
+  @doc false
+  def changeset(commit, attrs) do
+    commit
+    |> cast(attrs, [:sha, :message, :committed_at])
+    |> validate_required([:sha, :message, :committed_at])
+    |> unique_constraint(:sha)
+  end
+end

@@ -37,8 +37,8 @@ config :logger, :console,
   metadata: [:request_id]
 
 config :jutsu, JutsuWeb.Auth.Guardian,
-  issuer: "jutsu",
-  secret_key: ""
+  issuer: System.get_env("JWT_ISSUER") || "jutsu",
+  secret_key: System.get_env("JWT_SECRET") || "dev_secret_change_me"
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

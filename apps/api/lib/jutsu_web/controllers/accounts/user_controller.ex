@@ -6,12 +6,14 @@ defmodule JutsuWeb.UserController do
 
   action_fallback JutsuWeb.FallbackController
 
-  def index(conn, _params) do
-    users = Accounts.list_users()
-    render(conn, :index, users: users)
+  def index(conn, params) do
+    %{entries: users, next_cursor: next} = Accounts.list_users_paginated(params)
+    render(conn, :index, users: users, next_cursor: next)
   end
 
-  def create(conn, %{"user" => user_params}) do
+  def create(conn, params) do
+    user_params = Map.get(params, "user", params)
+
     with {:ok, %User{} = user} <- Accounts.create_user(user_params) do
       conn
       |> put_status(:created)
@@ -24,8 +26,9 @@ defmodule JutsuWeb.UserController do
     render(conn, :show, user: user)
   end
 
-  def update(conn, %{"id" => id, "user" => user_params}) do
+  def update(conn, %{"id" => id} = params) do
     user = Accounts.get_user!(id)
+    user_params = params |> Map.get("user", params) |> Map.delete("id")
 
     with {:ok, %User{} = user} <- Accounts.update_user(user, user_params) do
       render(conn, :show, user: user)

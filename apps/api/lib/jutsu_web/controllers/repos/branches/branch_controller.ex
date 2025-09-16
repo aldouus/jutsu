@@ -1,0 +1,52 @@
+defmodule JutsuWeb.BranchController do
+  use JutsuWeb, :controller
+
+  alias Jutsu.Repos
+  alias Jutsu.Repos.Branch
+
+  action_fallback JutsuWeb.FallbackController
+
+  def index(conn, params) do
+    with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
+      %{entries: branches, next_cursor: next} =
+        Repos.list_branches_by_repository_paginated(repo_id, params)
+
+      render(conn, :index, branches: branches, next_cursor: next)
+    else
+      _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
+    end
+  end
+
+  def create(conn, params) do
+    branch_params = Map.get(params, "branch", params)
+
+    with {:ok, %Branch{} = branch} <- Repos.create_branch(branch_params) do
+      conn
+      |> put_status(:created)
+      |> put_resp_header("location", ~p"/api/branches/#{branch}")
+      |> render(:show, branch: branch)
+    end
+  end
+
+  def show(conn, %{"id" => id}) do
+    branch = Repos.get_branch!(id)
+    render(conn, :show, branch: branch)
+  end
+
+  def update(conn, %{"id" => id} = params) do
+    branch = Repos.get_branch!(id)
+    branch_params = params |> Map.get("branch", params) |> Map.delete("id")
+
+    with {:ok, %Branch{} = branch} <- Repos.update_branch(branch, branch_params) do
+      render(conn, :show, branch: branch)
+    end
+  end
+
+  def delete(conn, %{"id" => id}) do
+    branch = Repos.get_branch!(id)
+
+    with {:ok, %Branch{}} <- Repos.delete_branch(branch) do
+      send_resp(conn, :no_content, "")
+    end
+  end
+end
