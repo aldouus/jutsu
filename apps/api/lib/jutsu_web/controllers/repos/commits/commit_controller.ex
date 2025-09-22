@@ -1,10 +1,26 @@
 defmodule JutsuWeb.CommitController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.Commit
 
   action_fallback JutsuWeb.FallbackController
+
+  tags(["commits"])
+
+  operation(:index,
+    summary: "List commits",
+    parameters: [
+      repository_id: [in: :query, description: "Repository ID", type: :string, required: true]
+    ],
+    responses: %{
+      200 => Operation.response("Commits", "application/json", %Schema{type: :object}),
+      400 => Operation.response("Bad Request", "application/json", %Schema{type: :object})
+    }
+  )
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
@@ -17,6 +33,12 @@ defmodule JutsuWeb.CommitController do
     end
   end
 
+  operation(:create,
+    summary: "Create commit",
+    request_body: Operation.request_body("Commit", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
+
   def create(conn, params) do
     commit_params = Map.get(params, "commit", params)
 
@@ -28,10 +50,23 @@ defmodule JutsuWeb.CommitController do
     end
   end
 
+  operation(:show,
+    summary: "Get commit",
+    parameters: [id: [in: :path, description: "Commit ID", type: :string, required: true]],
+    responses: %{200 => Operation.response("Commit", "application/json", %Schema{type: :object})}
+  )
+
   def show(conn, %{"id" => id}) do
     commit = Repos.get_commit!(id)
     render(conn, :show, commit: commit)
   end
+
+  operation(:update,
+    summary: "Update commit",
+    parameters: [id: [in: :path, description: "Commit ID", type: :string, required: true]],
+    request_body: Operation.request_body("Commit", "application/json", %Schema{type: :object}),
+    responses: %{200 => Operation.response("Commit", "application/json", %Schema{type: :object})}
+  )
 
   def update(conn, %{"id" => id} = params) do
     commit = Repos.get_commit!(id)
@@ -41,6 +76,14 @@ defmodule JutsuWeb.CommitController do
       render(conn, :show, commit: commit)
     end
   end
+
+  operation(:delete,
+    summary: "Delete commit",
+    parameters: [id: [in: :path, description: "Commit ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     commit = Repos.get_commit!(id)

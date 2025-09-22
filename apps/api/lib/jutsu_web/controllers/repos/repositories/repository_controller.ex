@@ -1,15 +1,34 @@
 defmodule JutsuWeb.RepositoryController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.Repository
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["repositories"])
+
+  operation(:index,
+    summary: "List repositories",
+    responses: %{
+      200 => Operation.response("Repositories", "application/json", %Schema{type: :object})
+    }
+  )
+
   def index(conn, params) do
     %{entries: repositories, next_cursor: next} = Repos.list_repositories_paginated(params)
     render(conn, :index, repositories: repositories, next_cursor: next)
   end
+
+  operation(:create,
+    summary: "Create repository",
+    request_body:
+      Operation.request_body("Repository", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     repository_params = Map.get(params, "repository", params)
@@ -22,10 +41,28 @@ defmodule JutsuWeb.RepositoryController do
     end
   end
 
+  operation(:show,
+    summary: "Get repository",
+    parameters: [id: [in: :path, description: "Repository ID", type: :string, required: true]],
+    responses: %{
+      200 => Operation.response("Repository", "application/json", %Schema{type: :object})
+    }
+  )
+
   def show(conn, %{"id" => id}) do
     repository = Repos.get_repository!(id)
     render(conn, :show, repository: repository)
   end
+
+  operation(:update,
+    summary: "Update repository",
+    parameters: [id: [in: :path, description: "Repository ID", type: :string, required: true]],
+    request_body:
+      Operation.request_body("Repository", "application/json", %Schema{type: :object}),
+    responses: %{
+      200 => Operation.response("Repository", "application/json", %Schema{type: :object})
+    }
+  )
 
   def update(conn, %{"id" => id} = params) do
     repository = Repos.get_repository!(id)
@@ -36,6 +73,14 @@ defmodule JutsuWeb.RepositoryController do
       render(conn, :show, repository: repository)
     end
   end
+
+  operation(:delete,
+    summary: "Delete repository",
+    parameters: [id: [in: :path, description: "Repository ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     repository = Repos.get_repository!(id)

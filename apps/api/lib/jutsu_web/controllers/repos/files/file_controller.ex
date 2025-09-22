@@ -1,10 +1,26 @@
 defmodule JutsuWeb.FileController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.File
 
   action_fallback JutsuWeb.FallbackController
+
+  tags(["files"])
+
+  operation(:index,
+    summary: "List files",
+    parameters: [
+      repository_id: [in: :query, description: "Repository ID", type: :string, required: true]
+    ],
+    responses: %{
+      200 => Operation.response("Files", "application/json", %Schema{type: :object}),
+      400 => Operation.response("Bad Request", "application/json", %Schema{type: :object})
+    }
+  )
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
@@ -17,6 +33,12 @@ defmodule JutsuWeb.FileController do
     end
   end
 
+  operation(:create,
+    summary: "Create file",
+    request_body: Operation.request_body("File", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
+
   def create(conn, params) do
     file_params = Map.get(params, "file", params)
 
@@ -28,10 +50,23 @@ defmodule JutsuWeb.FileController do
     end
   end
 
+  operation(:show,
+    summary: "Get file",
+    parameters: [id: [in: :path, description: "File ID", type: :string, required: true]],
+    responses: %{200 => Operation.response("File", "application/json", %Schema{type: :object})}
+  )
+
   def show(conn, %{"id" => id}) do
     file = Repos.get_file!(id)
     render(conn, :show, file: file)
   end
+
+  operation(:update,
+    summary: "Update file",
+    parameters: [id: [in: :path, description: "File ID", type: :string, required: true]],
+    request_body: Operation.request_body("File", "application/json", %Schema{type: :object}),
+    responses: %{200 => Operation.response("File", "application/json", %Schema{type: :object})}
+  )
 
   def update(conn, %{"id" => id} = params) do
     file = Repos.get_file!(id)
@@ -41,6 +76,14 @@ defmodule JutsuWeb.FileController do
       render(conn, :show, file: file)
     end
   end
+
+  operation(:delete,
+    summary: "Delete file",
+    parameters: [id: [in: :path, description: "File ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     file = Repos.get_file!(id)

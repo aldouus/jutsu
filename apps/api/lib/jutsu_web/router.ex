@@ -1,8 +1,10 @@
 defmodule JutsuWeb.Router do
   use JutsuWeb, :router
+  alias OpenApiSpex.Plug.{PutApiSpec, RenderSpec}
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug PutApiSpec, module: JutsuWeb.ApiSpec
   end
 
   pipeline :api_auth do
@@ -13,6 +15,11 @@ defmodule JutsuWeb.Router do
     plug Guardian.Plug.VerifyHeader, scheme: "Bearer"
     plug Guardian.Plug.EnsureAuthenticated
     plug Guardian.Plug.LoadResource
+  end
+
+  scope "/api" do
+    pipe_through :api
+    get "/openapi.json", RenderSpec, []
   end
 
   scope "/api", JutsuWeb do

@@ -28,3 +28,6 @@ jutsu-*.tar
 # Hologram generated JavaScript bundles.
 /priv/static/hologram/
 
+# Ignore assets that are produced by build tools.
+/priv/static/openapi.json
+

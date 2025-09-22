@@ -1,15 +1,32 @@
 defmodule JutsuWeb.RoleController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.Operation
+  alias OpenApiSpex.Schema
 
   alias Jutsu.RBAC
   alias Jutsu.RBAC.Role
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["roles"])
+
+  operation(:index,
+    summary: "List roles",
+    responses: %{200 => Operation.response("Roles", "application/json", %Schema{type: :object})}
+  )
+
   def index(conn, _params) do
     roles = RBAC.list_roles()
     render(conn, :index, roles: roles)
   end
+
+  operation(:create,
+    summary: "Create role",
+    request_body: Operation.request_body("Role", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     role_params = Map.get(params, "role", params)
@@ -22,10 +39,23 @@ defmodule JutsuWeb.RoleController do
     end
   end
 
+  operation(:show,
+    summary: "Get role",
+    parameters: [id: [in: :path, description: "Role ID", type: :string, required: true]],
+    responses: %{200 => Operation.response("Role", "application/json", %Schema{type: :object})}
+  )
+
   def show(conn, %{"id" => id}) do
     role = RBAC.get_role!(id)
     render(conn, :show, role: role)
   end
+
+  operation(:update,
+    summary: "Update role",
+    parameters: [id: [in: :path, description: "Role ID", type: :string, required: true]],
+    request_body: Operation.request_body("Role", "application/json", %Schema{type: :object}),
+    responses: %{200 => Operation.response("Role", "application/json", %Schema{type: :object})}
+  )
 
   def update(conn, %{"id" => id} = params) do
     role = RBAC.get_role!(id)
@@ -35,6 +65,14 @@ defmodule JutsuWeb.RoleController do
       render(conn, :show, role: role)
     end
   end
+
+  operation(:delete,
+    summary: "Delete role",
+    parameters: [id: [in: :path, description: "Role ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     role = RBAC.get_role!(id)

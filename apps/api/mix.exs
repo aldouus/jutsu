@@ -51,7 +51,8 @@ defmodule Jutsu.MixProject do
       {:argon2_elixir, "~> 4.1"},
       {:cors_plug, "~> 3.0"},
       {:dotenvy, "~> 1.1"},
-      {:git_cli, "~> 0.3.0"}
+      {:git_cli, "~> 0.3.0"},
+      {:open_api_spex, "~> 3.22"}
     ]
   end
 

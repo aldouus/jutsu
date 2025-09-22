@@ -1,10 +1,26 @@
 defmodule JutsuWeb.PullRequestController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.PullRequest
 
   action_fallback JutsuWeb.FallbackController
+
+  tags(["pull_requests"])
+
+  operation(:index,
+    summary: "List pull requests",
+    parameters: [
+      repository_id: [in: :query, description: "Repository ID", type: :string, required: true]
+    ],
+    responses: %{
+      200 => Operation.response("PullRequests", "application/json", %Schema{type: :object}),
+      400 => Operation.response("Bad Request", "application/json", %Schema{type: :object})
+    }
+  )
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
@@ -17,6 +33,13 @@ defmodule JutsuWeb.PullRequestController do
     end
   end
 
+  operation(:create,
+    summary: "Create pull request",
+    request_body:
+      Operation.request_body("PullRequest", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
+
   def create(conn, params) do
     pull_request_params = Map.get(params, "pull_request", params)
 
@@ -28,10 +51,28 @@ defmodule JutsuWeb.PullRequestController do
     end
   end
 
+  operation(:show,
+    summary: "Get pull request",
+    parameters: [id: [in: :path, description: "PullRequest ID", type: :string, required: true]],
+    responses: %{
+      200 => Operation.response("PullRequest", "application/json", %Schema{type: :object})
+    }
+  )
+
   def show(conn, %{"id" => id}) do
     pull_request = Repos.get_pull_request!(id)
     render(conn, :show, pull_request: pull_request)
   end
+
+  operation(:update,
+    summary: "Update pull request",
+    parameters: [id: [in: :path, description: "PullRequest ID", type: :string, required: true]],
+    request_body:
+      Operation.request_body("PullRequest", "application/json", %Schema{type: :object}),
+    responses: %{
+      200 => Operation.response("PullRequest", "application/json", %Schema{type: :object})
+    }
+  )
 
   def update(conn, %{"id" => id} = params) do
     pull_request = Repos.get_pull_request!(id)
@@ -42,6 +83,14 @@ defmodule JutsuWeb.PullRequestController do
       render(conn, :show, pull_request: pull_request)
     end
   end
+
+  operation(:delete,
+    summary: "Delete pull request",
+    parameters: [id: [in: :path, description: "PullRequest ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     pull_request = Repos.get_pull_request!(id)

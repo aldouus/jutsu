@@ -1,15 +1,33 @@
 defmodule JutsuWeb.UserRoleController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.RBAC
   alias Jutsu.RBAC.UserRole
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["user_roles"])
+
+  operation(:index,
+    summary: "List user roles",
+    responses: %{
+      200 => Operation.response("UserRoles", "application/json", %Schema{type: :object})
+    }
+  )
+
   def index(conn, _params) do
     user_roles = RBAC.list_user_roles()
     render(conn, :index, user_roles: user_roles)
   end
+
+  operation(:create,
+    summary: "Create user role",
+    request_body: Operation.request_body("UserRole", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     user_role_params = Map.get(params, "user_role", params)
@@ -22,10 +40,27 @@ defmodule JutsuWeb.UserRoleController do
     end
   end
 
+  operation(:show,
+    summary: "Get user role",
+    parameters: [id: [in: :path, description: "UserRole ID", type: :string, required: true]],
+    responses: %{
+      200 => Operation.response("UserRole", "application/json", %Schema{type: :object})
+    }
+  )
+
   def show(conn, %{"id" => id}) do
     user_role = RBAC.get_user_role!(id)
     render(conn, :show, user_role: user_role)
   end
+
+  operation(:update,
+    summary: "Update user role",
+    parameters: [id: [in: :path, description: "UserRole ID", type: :string, required: true]],
+    request_body: Operation.request_body("UserRole", "application/json", %Schema{type: :object}),
+    responses: %{
+      200 => Operation.response("UserRole", "application/json", %Schema{type: :object})
+    }
+  )
 
   def update(conn, %{"id" => id} = params) do
     user_role = RBAC.get_user_role!(id)
@@ -35,6 +70,14 @@ defmodule JutsuWeb.UserRoleController do
       render(conn, :show, user_role: user_role)
     end
   end
+
+  operation(:delete,
+    summary: "Delete user role",
+    parameters: [id: [in: :path, description: "UserRole ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     user_role = RBAC.get_user_role!(id)

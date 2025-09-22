@@ -1,15 +1,35 @@
 defmodule JutsuWeb.PullRequestAssigneeController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.PullRequestAssignee
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["pull_request_assignees"])
+
+  operation(:index,
+    summary: "List pull request assignees",
+    responses: %{
+      200 =>
+        Operation.response("PullRequestAssignees", "application/json", %Schema{type: :object})
+    }
+  )
+
   def index(conn, _params) do
     pull_request_assignees = Repos.list_pull_request_assignees()
     render(conn, :index, pull_request_assignees: pull_request_assignees)
   end
+
+  operation(:create,
+    summary: "Create pull request assignee",
+    request_body:
+      Operation.request_body("PullRequestAssignee", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     pull_request_assignee_params = Map.get(params, "pull_request_assignee", params)
@@ -23,10 +43,32 @@ defmodule JutsuWeb.PullRequestAssigneeController do
     end
   end
 
+  operation(:show,
+    summary: "Get pull request assignee",
+    parameters: [
+      id: [in: :path, description: "PullRequestAssignee ID", type: :string, required: true]
+    ],
+    responses: %{
+      200 => Operation.response("PullRequestAssignee", "application/json", %Schema{type: :object})
+    }
+  )
+
   def show(conn, %{"id" => id}) do
     pull_request_assignee = Repos.get_pull_request_assignee!(id)
     render(conn, :show, pull_request_assignee: pull_request_assignee)
   end
+
+  operation(:update,
+    summary: "Update pull request assignee",
+    parameters: [
+      id: [in: :path, description: "PullRequestAssignee ID", type: :string, required: true]
+    ],
+    request_body:
+      Operation.request_body("PullRequestAssignee", "application/json", %Schema{type: :object}),
+    responses: %{
+      200 => Operation.response("PullRequestAssignee", "application/json", %Schema{type: :object})
+    }
+  )
 
   def update(conn, %{"id" => id} = params) do
     pull_request_assignee = Repos.get_pull_request_assignee!(id)
@@ -39,6 +81,16 @@ defmodule JutsuWeb.PullRequestAssigneeController do
       render(conn, :show, pull_request_assignee: pull_request_assignee)
     end
   end
+
+  operation(:delete,
+    summary: "Delete pull request assignee",
+    parameters: [
+      id: [in: :path, description: "PullRequestAssignee ID", type: :string, required: true]
+    ],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     pull_request_assignee = Repos.get_pull_request_assignee!(id)

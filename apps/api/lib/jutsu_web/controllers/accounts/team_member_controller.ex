@@ -1,15 +1,34 @@
 defmodule JutsuWeb.TeamMemberController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Accounts
   alias Jutsu.Accounts.TeamMember
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["team_members"])
+
+  operation(:index,
+    summary: "List team members",
+    responses: %{
+      200 => Operation.response("TeamMembers", "application/json", %Schema{type: :object})
+    }
+  )
+
   def index(conn, _params) do
     team_members = Accounts.list_team_members()
     render(conn, :index, team_members: team_members)
   end
+
+  operation(:create,
+    summary: "Create team member",
+    request_body:
+      Operation.request_body("TeamMember", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     team_member_params = Map.get(params, "team_member", params)
@@ -22,10 +41,28 @@ defmodule JutsuWeb.TeamMemberController do
     end
   end
 
+  operation(:show,
+    summary: "Get team member",
+    parameters: [id: [in: :path, description: "TeamMember ID", type: :string, required: true]],
+    responses: %{
+      200 => Operation.response("TeamMember", "application/json", %Schema{type: :object})
+    }
+  )
+
   def show(conn, %{"id" => id}) do
     team_member = Accounts.get_team_member!(id)
     render(conn, :show, team_member: team_member)
   end
+
+  operation(:update,
+    summary: "Update team member",
+    parameters: [id: [in: :path, description: "TeamMember ID", type: :string, required: true]],
+    request_body:
+      Operation.request_body("TeamMember", "application/json", %Schema{type: :object}),
+    responses: %{
+      200 => Operation.response("TeamMember", "application/json", %Schema{type: :object})
+    }
+  )
 
   def update(conn, %{"id" => id} = params) do
     team_member = Accounts.get_team_member!(id)
@@ -36,6 +73,14 @@ defmodule JutsuWeb.TeamMemberController do
       render(conn, :show, team_member: team_member)
     end
   end
+
+  operation(:delete,
+    summary: "Delete team member",
+    parameters: [id: [in: :path, description: "TeamMember ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     team_member = Accounts.get_team_member!(id)

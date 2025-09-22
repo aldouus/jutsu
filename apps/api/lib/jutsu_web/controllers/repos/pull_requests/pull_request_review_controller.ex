@@ -1,15 +1,34 @@
 defmodule JutsuWeb.PullRequestReviewController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.PullRequestReview
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["pull_request_reviews"])
+
+  operation(:index,
+    summary: "List pull request reviews",
+    responses: %{
+      200 => Operation.response("PullRequestReviews", "application/json", %Schema{type: :object})
+    }
+  )
+
   def index(conn, _params) do
     pull_request_reviews = Repos.list_pull_request_reviews()
     render(conn, :index, pull_request_reviews: pull_request_reviews)
   end
+
+  operation(:create,
+    summary: "Create pull request review",
+    request_body:
+      Operation.request_body("PullRequestReview", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     pull_request_review_params = Map.get(params, "pull_request_review", params)
@@ -23,10 +42,32 @@ defmodule JutsuWeb.PullRequestReviewController do
     end
   end
 
+  operation(:show,
+    summary: "Get pull request review",
+    parameters: [
+      id: [in: :path, description: "PullRequestReview ID", type: :string, required: true]
+    ],
+    responses: %{
+      200 => Operation.response("PullRequestReview", "application/json", %Schema{type: :object})
+    }
+  )
+
   def show(conn, %{"id" => id}) do
     pull_request_review = Repos.get_pull_request_review!(id)
     render(conn, :show, pull_request_review: pull_request_review)
   end
+
+  operation(:update,
+    summary: "Update pull request review",
+    parameters: [
+      id: [in: :path, description: "PullRequestReview ID", type: :string, required: true]
+    ],
+    request_body:
+      Operation.request_body("PullRequestReview", "application/json", %Schema{type: :object}),
+    responses: %{
+      200 => Operation.response("PullRequestReview", "application/json", %Schema{type: :object})
+    }
+  )
 
   def update(conn, %{"id" => id} = params) do
     pull_request_review = Repos.get_pull_request_review!(id)
@@ -39,6 +80,16 @@ defmodule JutsuWeb.PullRequestReviewController do
       render(conn, :show, pull_request_review: pull_request_review)
     end
   end
+
+  operation(:delete,
+    summary: "Delete pull request review",
+    parameters: [
+      id: [in: :path, description: "PullRequestReview ID", type: :string, required: true]
+    ],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     pull_request_review = Repos.get_pull_request_review!(id)

@@ -1,15 +1,31 @@
 defmodule JutsuWeb.UserController do
   use JutsuWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Accounts
   alias Jutsu.Accounts.User
 
   action_fallback JutsuWeb.FallbackController
 
+  tags(["users"])
+
+  operation(:index,
+    summary: "List users",
+    responses: %{200 => Operation.response("Users", "application/json", %Schema{type: :object})}
+  )
+
   def index(conn, params) do
     %{entries: users, next_cursor: next} = Accounts.list_users_paginated(params)
     render(conn, :index, users: users, next_cursor: next)
   end
+
+  operation(:create,
+    summary: "Create user",
+    request_body: Operation.request_body("User", "application/json", %Schema{type: :object}),
+    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
+  )
 
   def create(conn, params) do
     user_params = Map.get(params, "user", params)
@@ -21,10 +37,23 @@ defmodule JutsuWeb.UserController do
     end
   end
 
+  operation(:show,
+    summary: "Get user",
+    parameters: [id: [in: :path, description: "User ID", type: :string, required: true]],
+    responses: %{200 => Operation.response("User", "application/json", %Schema{type: :object})}
+  )
+
   def show(conn, %{"id" => id}) do
     user = Accounts.get_user!(id)
     render(conn, :show, user: user)
   end
+
+  operation(:update,
+    summary: "Update user",
+    parameters: [id: [in: :path, description: "User ID", type: :string, required: true]],
+    request_body: Operation.request_body("User", "application/json", %Schema{type: :object}),
+    responses: %{200 => Operation.response("User", "application/json", %Schema{type: :object})}
+  )
 
   def update(conn, %{"id" => id} = params) do
     user = Accounts.get_user!(id)
@@ -34,6 +63,14 @@ defmodule JutsuWeb.UserController do
       render(conn, :show, user: user)
     end
   end
+
+  operation(:delete,
+    summary: "Delete user",
+    parameters: [id: [in: :path, description: "User ID", type: :string, required: true]],
+    responses: %{
+      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
+    }
+  )
 
   def delete(conn, %{"id" => id}) do
     user = Accounts.get_user!(id)
