@@ -33,3 +33,6 @@ jutsu-*.tar
 
 # MacOS generated files.
 .DS_Store
+
+# Editor settings.
+.vscode/
