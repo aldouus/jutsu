@@ -31,3 +31,5 @@ jutsu-*.tar
 # Ignore assets that are produced by build tools.
 /priv/static/openapi.json
 
+# MacOS generated files.
+.DS_Store
