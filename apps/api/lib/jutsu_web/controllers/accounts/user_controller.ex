@@ -8,6 +8,40 @@ defmodule JutsuWeb.UserController do
   alias Jutsu.Accounts.User
 
   action_fallback JutsuWeb.FallbackController
+  plug :authorize_list_users when action in [:index]
+  plug :authorize_create_user when action in [:create]
+  plug :authorize_read_user when action in [:show]
+  plug :authorize_update_user when action in [:update]
+
+  defp authorize_list_users(conn, _opts),
+    do:
+      JutsuWeb.Plugs.Authorize.call(conn,
+        action: :list_users,
+        policy: JutsuWeb.Policies.UserPolicy
+      )
+
+  defp authorize_create_user(conn, _opts),
+    do:
+      JutsuWeb.Plugs.Authorize.call(conn,
+        action: :create_user,
+        policy: JutsuWeb.Policies.UserPolicy
+      )
+
+  defp authorize_read_user(conn, _opts),
+    do:
+      JutsuWeb.Plugs.Authorize.call(conn,
+        action: :read_user,
+        policy: JutsuWeb.Policies.UserPolicy,
+        load: :user_by_id_param
+      )
+
+  defp authorize_update_user(conn, _opts),
+    do:
+      JutsuWeb.Plugs.Authorize.call(conn,
+        action: :update_user,
+        policy: JutsuWeb.Policies.UserPolicy,
+        load: :user_by_id_param
+      )
 
   tags(["users"])
 

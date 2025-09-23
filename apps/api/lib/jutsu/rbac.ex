@@ -389,4 +389,77 @@ defmodule Jutsu.RBAC do
   def change_user_role(%UserRole{} = user_role, attrs \\ %{}) do
     UserRole.changeset(user_role, attrs)
   end
+
+  def user_has_role?(user_id, role_name, scope_type, scope_id) do
+    import Ecto.Query
+
+    base =
+      from ur in Jutsu.RBAC.UserRole,
+        join: r in Jutsu.RBAC.Role,
+        on: r.id == ur.role_id,
+        where: ur.user_id == ^user_id and r.name == ^role_name
+
+    q =
+      case scope_id do
+        nil ->
+          from ur in base,
+            where: ur.scope_type == ^scope_type and is_nil(ur.scope_id)
+
+        _ ->
+          from ur in base,
+            where: ur.scope_type == ^scope_type and ur.scope_id == ^scope_id
+      end
+
+    Repo.exists?(q)
+  end
+
+  def user_has_any_repo_role?(user_id, repo_id) do
+    import Ecto.Query
+
+    q =
+      from ur in Jutsu.RBAC.UserRole,
+        where: ur.user_id == ^user_id and ur.scope_type == "repo" and ur.scope_id == ^repo_id
+
+    Repo.aggregate(q, :count, :id) > 0
+  end
+
+  def user_has_permission?(user_id, permission_name, scope_type, scope_id) do
+    import Ecto.Query
+
+    q =
+      from ur in Jutsu.RBAC.UserRole,
+        join: rp in Jutsu.RBAC.RolePermission,
+        on: rp.role_id == ur.role_id,
+        join: p in Jutsu.RBAC.Permission,
+        on: p.id == rp.permission_id,
+        where:
+          ur.user_id == ^user_id and ur.scope_type == ^scope_type and ur.scope_id == ^scope_id and
+            p.name == ^permission_name
+
+    Repo.aggregate(q, :count, :id) > 0
+  end
+
+  def user_is_repo_collaborator?(user_id, repository_id) do
+    import Ecto.Query
+
+    q =
+      from rc in Jutsu.Repos.RepositoryCollaborator,
+        where:
+          rc.subject_type == "user" and rc.subject_id == ^user_id and
+            rc.repository_id == ^repository_id
+
+    Repo.aggregate(q, :count, :id) > 0
+  end
+
+  def user_has_named_role?(user_id, role_name) do
+    import Ecto.Query
+
+    q =
+      from ur in Jutsu.RBAC.UserRole,
+        join: r in Jutsu.RBAC.Role,
+        on: r.id == ur.role_id,
+        where: ur.user_id == ^user_id and r.name == ^role_name
+
+    Repo.exists?(q)
+  end
 end

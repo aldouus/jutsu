@@ -24,8 +24,17 @@ defmodule JutsuWeb.CommitController do
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
+      conn =
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :read_repository,
+          repo_id
+        )
+
+      current_user = conn.assigns[:current_user]
+
       %{entries: commits, next_cursor: next} =
-        Repos.list_commits_by_repository_paginated(repo_id, params)
+        Repos.list_commits_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, commits: commits, next_cursor: next)
     else
@@ -41,6 +50,21 @@ defmodule JutsuWeb.CommitController do
 
   def create(conn, params) do
     commit_params = Map.get(params, "commit", params)
+
+    case Map.get(commit_params, "repository_id") || Map.get(commit_params, :repository_id) do
+      repo_id when is_binary(repo_id) ->
+        conn =
+          JutsuWeb.Plugs.Authorize.authorize_repo(
+            conn,
+            :write_repository,
+            repo_id
+          )
+
+        conn
+
+      _ ->
+        :ok
+    end
 
     with {:ok, %Commit{} = commit} <- Repos.create_commit(commit_params) do
       conn
@@ -58,6 +82,14 @@ defmodule JutsuWeb.CommitController do
 
   def show(conn, %{"id" => id}) do
     commit = Repos.get_commit!(id)
+
+    conn =
+      if commit.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, commit.repository_id)
+      else
+        conn
+      end
+
     render(conn, :show, commit: commit)
   end
 
@@ -70,6 +102,14 @@ defmodule JutsuWeb.CommitController do
 
   def update(conn, %{"id" => id} = params) do
     commit = Repos.get_commit!(id)
+
+    conn =
+      if commit.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, commit.repository_id)
+      else
+        conn
+      end
+
     commit_params = params |> Map.get("commit", params) |> Map.delete("id")
 
     with {:ok, %Commit{} = commit} <- Repos.update_commit(commit, commit_params) do
@@ -87,6 +127,13 @@ defmodule JutsuWeb.CommitController do
 
   def delete(conn, %{"id" => id}) do
     commit = Repos.get_commit!(id)
+
+    conn =
+      if commit.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, commit.repository_id)
+      else
+        conn
+      end
 
     with {:ok, %Commit{}} <- Repos.delete_commit(commit) do
       send_resp(conn, :no_content, "")

@@ -8,7 +8,7 @@ defmodule Jutsu.Repos.Repository do
     field :name, :string
     field :description, :string
     field :url, :string
-    field :visibility, :string
+    field :visibility, Ecto.Enum, values: [:public, :private]
     field :owner_user_id, :binary_id
     field :owner_team_id, :binary_id
     field :default_branch_id, :binary_id
@@ -19,7 +19,28 @@ defmodule Jutsu.Repos.Repository do
   @doc false
   def changeset(repository, attrs) do
     repository
-    |> cast(attrs, [:name, :description, :url, :visibility])
-    |> validate_required([:name, :description, :url, :visibility])
+    |> cast(attrs, [
+      :name,
+      :description,
+      :url,
+      :visibility,
+      :owner_user_id,
+      :owner_team_id
+    ])
+    |> validate_required([:name, :visibility, :url])
+    |> check_constraint(:visibility,
+      name: :repositories_visibility_check,
+      message: "must be public or private"
+    )
+    |> unique_constraint(:url, name: :repositories_url_index)
+    |> unique_constraint([:owner_user_id, :name],
+      name: :repositories_owner_user_id_name_index,
+      error_key: :name
+    )
+    |> unique_constraint([:owner_team_id, :name],
+      name: :repositories_owner_team_id_name_index,
+      error_key: :name
+    )
+    |> check_constraint(:owner_user_id, name: :repositories_owner_xor_check)
   end
 end

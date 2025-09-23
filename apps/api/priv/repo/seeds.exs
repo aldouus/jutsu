@@ -14,8 +14,8 @@ alias Jutsu.Repo
 alias Jutsu.Accounts
 alias Jutsu.Accounts.User
 alias Jutsu.RBAC.{Role, Permission, RolePermission}
+alias Jutsu.RBAC.UserRole
 
-# Idempotent upserts
 upsert = fn changeset_fun, struct_mod, attrs, unique_fields ->
   struct_mod
   |> struct()
@@ -26,16 +26,15 @@ upsert = fn changeset_fun, struct_mod, attrs, unique_fields ->
   )
 end
 
-# Create default roles
 {:ok, admin_role} =
   upsert.(
     fn r, a -> Role.changeset(r, a) end,
     Role,
-    %{name: "admin", scope: "global", description: "Administrator"},
+    %{name: "admin", scope: "system", description: "Administrator"},
     :name
   )
 
-{:ok, maint_role} =
+{:ok, _maint_role} =
   upsert.(
     fn r, a -> Role.changeset(r, a) end,
     Role,
@@ -43,8 +42,7 @@ end
     :name
   )
 
-# Create sample permissions
-{:ok, perm_manage} =
+{:ok, _perm_manage} =
   upsert.(
     fn p, a -> Permission.changeset(p, a) end,
     Permission,
@@ -52,26 +50,52 @@ end
     :name
   )
 
-{:ok, _rp} =
-  Repo.insert(%RolePermission{role_id: admin_role.id, permission_id: perm_manage.id},
+admin_role_id = Repo.get_by!(Role, name: "admin").id
+perm_manage_id = Repo.get_by!(Permission, name: "manage_all").id
+
+_ =
+  Repo.insert(
+    %RolePermission{role_id: admin_role_id, permission_id: perm_manage_id},
     on_conflict: :nothing,
     conflict_target: [:role_id, :permission_id]
   )
 
-# Create a sample user
-{:ok, user} =
-  case Accounts.get_user_by_email("admin@example.com") do
-    nil ->
-      Accounts.create_user(%{
-        first_name: "Admin",
-        last_name: "User",
-        username: "admin",
-        email: "admin@example.com",
-        password: "password123"
-      })
+if System.get_env("SEED_ADMIN") == "true" do
+  email = System.fetch_env!("SEED_ADMIN_EMAIL")
+  password = System.fetch_env!("SEED_ADMIN_PASSWORD")
+  first_name = System.fetch_env!("SEED_ADMIN_FIRST_NAME")
+  last_name = System.fetch_env!("SEED_ADMIN_LAST_NAME")
+  username = System.fetch_env!("SEED_ADMIN_USERNAME")
 
-    u ->
-      {:ok, u}
-  end
+  {:ok, user} =
+    case Accounts.get_user_by_email(email) do
+      nil ->
+        Accounts.create_user(%{
+          first_name: first_name,
+          last_name: last_name,
+          username: username,
+          email: email,
+          password: password
+        })
 
-IO.puts("Seeded admin user: #{user.email}")
+      u ->
+        {:ok, u}
+    end
+
+  IO.puts("Seeded admin user: #{user.email}")
+
+  _ =
+    Repo.insert(
+      %UserRole{
+        user_id: user.id,
+        role_id: admin_role_id,
+        scope_type: "system",
+        scope_id: nil,
+        granted_at: DateTime.utc_now()
+      },
+      on_conflict: :nothing,
+      conflict_target: [:user_id, :role_id, :scope_type, :scope_id]
+    )
+else
+  IO.puts("Skipping admin user creation (SEED_ADMIN not set).")
+end

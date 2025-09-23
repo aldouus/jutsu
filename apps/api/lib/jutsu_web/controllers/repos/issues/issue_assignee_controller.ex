@@ -9,6 +9,8 @@ defmodule JutsuWeb.IssueAssigneeController do
 
   action_fallback JutsuWeb.FallbackController
 
+  plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
+
   tags(["issue_assignees"])
 
   operation(:index,

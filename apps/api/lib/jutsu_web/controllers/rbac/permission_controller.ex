@@ -9,6 +9,8 @@ defmodule JutsuWeb.PermissionController do
 
   action_fallback JutsuWeb.FallbackController
 
+  plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
+
   tags(["permissions"])
 
   operation(:index,

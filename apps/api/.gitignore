@@ -36,3 +36,7 @@ jutsu-*.tar
 
 # Editor settings.
 .vscode/
+
+# Environment variables.
+*.env
+!.env.example

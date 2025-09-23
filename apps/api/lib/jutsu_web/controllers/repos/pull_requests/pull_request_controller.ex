@@ -24,8 +24,17 @@ defmodule JutsuWeb.PullRequestController do
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
+      conn =
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :read_repository,
+          repo_id
+        )
+
+      current_user = conn.assigns[:current_user]
+
       %{entries: pull_requests, next_cursor: next} =
-        Repos.list_pull_requests_by_repository_paginated(repo_id, params)
+        Repos.list_pull_requests_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, pull_requests: pull_requests, next_cursor: next)
     else
@@ -42,6 +51,22 @@ defmodule JutsuWeb.PullRequestController do
 
   def create(conn, params) do
     pull_request_params = Map.get(params, "pull_request", params)
+
+    case Map.get(pull_request_params, "repository_id") ||
+           Map.get(pull_request_params, :repository_id) do
+      repo_id when is_binary(repo_id) ->
+        conn =
+          JutsuWeb.Plugs.Authorize.authorize_repo(
+            conn,
+            :write_repository,
+            repo_id
+          )
+
+        conn
+
+      _ ->
+        :ok
+    end
 
     with {:ok, %PullRequest{} = pull_request} <- Repos.create_pull_request(pull_request_params) do
       conn
@@ -61,6 +86,18 @@ defmodule JutsuWeb.PullRequestController do
 
   def show(conn, %{"id" => id}) do
     pull_request = Repos.get_pull_request!(id)
+
+    conn =
+      if pull_request.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :read_repository,
+          pull_request.repository_id
+        )
+      else
+        conn
+      end
+
     render(conn, :show, pull_request: pull_request)
   end
 
@@ -76,6 +113,18 @@ defmodule JutsuWeb.PullRequestController do
 
   def update(conn, %{"id" => id} = params) do
     pull_request = Repos.get_pull_request!(id)
+
+    conn =
+      if pull_request.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :write_repository,
+          pull_request.repository_id
+        )
+      else
+        conn
+      end
+
     pull_request_params = params |> Map.get("pull_request", params) |> Map.delete("id")
 
     with {:ok, %PullRequest{} = pull_request} <-
@@ -94,6 +143,17 @@ defmodule JutsuWeb.PullRequestController do
 
   def delete(conn, %{"id" => id}) do
     pull_request = Repos.get_pull_request!(id)
+
+    conn =
+      if pull_request.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :write_repository,
+          pull_request.repository_id
+        )
+      else
+        conn
+      end
 
     with {:ok, %PullRequest{}} <- Repos.delete_pull_request(pull_request) do
       send_resp(conn, :no_content, "")

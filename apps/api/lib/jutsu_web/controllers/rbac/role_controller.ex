@@ -10,6 +10,8 @@ defmodule JutsuWeb.RoleController do
 
   action_fallback JutsuWeb.FallbackController
 
+  plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
+
   tags(["roles"])
 
   operation(:index,

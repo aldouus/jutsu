@@ -25,6 +25,24 @@ defmodule Jutsu.Accounts.User do
     |> hash_password()
   end
 
+  def registration_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
+    |> validate_required([:first_name, :last_name, :username, :email, :password])
+    |> unique_constraint(:email)
+    |> unique_constraint(:username)
+    |> hash_password()
+  end
+
+  def update_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
+    |> validate_required([:first_name, :last_name, :username, :email])
+    |> unique_constraint(:email)
+    |> unique_constraint(:username)
+    |> hash_password()
+  end
+
   defp hash_password(%Ecto.Changeset{valid?: true, changes: %{password: password}} = changeset) do
     change(changeset, hashed_password: Argon2.hash_pwd_salt(password))
   end

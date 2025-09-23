@@ -48,6 +48,7 @@ defmodule Jutsu.MixProject do
       {:dns_cluster, "~> 0.1.1"},
       {:bandit, "~> 1.5"},
       {:guardian, "~> 2.3"},
+      {:bodyguard, "~> 2.4"},
       {:argon2_elixir, "~> 4.1"},
       {:cors_plug, "~> 3.0"},
       {:dotenvy, "~> 1.1"},

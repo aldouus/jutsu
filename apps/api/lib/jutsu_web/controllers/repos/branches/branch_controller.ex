@@ -24,8 +24,17 @@ defmodule JutsuWeb.BranchController do
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
+      conn =
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :read_repository,
+          repo_id
+        )
+
+      current_user = conn.assigns[:current_user]
+
       %{entries: branches, next_cursor: next} =
-        Repos.list_branches_by_repository_paginated(repo_id, params)
+        Repos.list_branches_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, branches: branches, next_cursor: next)
     else
@@ -41,6 +50,21 @@ defmodule JutsuWeb.BranchController do
 
   def create(conn, params) do
     branch_params = Map.get(params, "branch", params)
+
+    case Map.get(branch_params, "repository_id") || Map.get(branch_params, :repository_id) do
+      repo_id when is_binary(repo_id) ->
+        conn =
+          JutsuWeb.Plugs.Authorize.authorize_repo(
+            conn,
+            :write_repository,
+            repo_id
+          )
+
+        conn
+
+      _ ->
+        :ok
+    end
 
     with {:ok, %Branch{} = branch} <- Repos.create_branch(branch_params) do
       conn
@@ -58,6 +82,14 @@ defmodule JutsuWeb.BranchController do
 
   def show(conn, %{"id" => id}) do
     branch = Repos.get_branch!(id)
+
+    conn =
+      if branch.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, branch.repository_id)
+      else
+        conn
+      end
+
     render(conn, :show, branch: branch)
   end
 
@@ -70,6 +102,14 @@ defmodule JutsuWeb.BranchController do
 
   def update(conn, %{"id" => id} = params) do
     branch = Repos.get_branch!(id)
+
+    conn =
+      if branch.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, branch.repository_id)
+      else
+        conn
+      end
+
     branch_params = params |> Map.get("branch", params) |> Map.delete("id")
 
     with {:ok, %Branch{} = branch} <- Repos.update_branch(branch, branch_params) do
@@ -87,6 +127,13 @@ defmodule JutsuWeb.BranchController do
 
   def delete(conn, %{"id" => id}) do
     branch = Repos.get_branch!(id)
+
+    conn =
+      if branch.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, branch.repository_id)
+      else
+        conn
+      end
 
     with {:ok, %Branch{}} <- Repos.delete_branch(branch) do
       send_resp(conn, :no_content, "")

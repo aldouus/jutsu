@@ -8,6 +8,14 @@ defmodule JutsuWeb.UserRoleController do
   alias Jutsu.RBAC.UserRole
 
   action_fallback JutsuWeb.FallbackController
+  plug :authorize_admin when action in [:index, :create, :show, :update, :delete]
+
+  defp authorize_admin(conn, _opts),
+    do:
+      JutsuWeb.Plugs.Authorize.call(conn,
+        action: :admin_only,
+        policy: JutsuWeb.Policies.UserPolicy
+      )
 
   tags(["user_roles"])
 

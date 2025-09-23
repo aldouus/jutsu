@@ -21,6 +21,71 @@ defmodule Jutsu.Repos do
     Repo.all(Repository)
   end
 
+  def list_repositories_visible_to_user(user, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+      base =
+        from r in Repository,
+          order_by: [asc: r.inserted_at, asc: r.id],
+          limit: ^(limit + 1)
+
+      q =
+        case cursor do
+          %{"inserted_at" => iat, "id" => id} ->
+            {:ok, dt, _} = DateTime.from_iso8601(iat)
+            from r in base, where: r.inserted_at > ^dt or (r.inserted_at == ^dt and r.id > ^id)
+
+          _ ->
+            base
+        end
+
+      entries = Repo.all(q)
+
+      return_page(entries, limit)
+    else
+      ur_exists =
+        from ur in Jutsu.RBAC.UserRole,
+          where:
+            ur.user_id == ^user.id and ur.scope_type == "repo" and
+              ur.scope_id == parent_as(:repo).id,
+          select: 1
+
+      rc_exists =
+        from rc in Jutsu.Repos.RepositoryCollaborator,
+          where:
+            rc.subject_type == "user" and rc.subject_id == ^user.id and
+              rc.repository_id == parent_as(:repo).id,
+          select: 1
+
+      base =
+        from r in Repository,
+          as: :repo,
+          where:
+            r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists)),
+          order_by: [asc: r.inserted_at, asc: r.id],
+          limit: ^(limit + 1)
+
+      q =
+        case cursor do
+          %{"inserted_at" => iat, "id" => id} ->
+            {:ok, dt, _} = DateTime.from_iso8601(iat)
+
+            from r in base,
+              where: r.inserted_at > ^dt or (r.inserted_at == ^dt and r.id > ^id)
+
+          _ ->
+            base
+        end
+
+      entries = Repo.all(q)
+
+      return_page(entries, limit)
+    end
+  end
+
   def list_repositories_paginated(opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -46,7 +111,7 @@ defmodule Jutsu.Repos do
           last = List.last(trimmed)
 
           {trimmed,
-           encode_cursor(%{
+           Jutsu.Pagination.encode_cursor(%{
              "inserted_at" => DateTime.to_iso8601(last.inserted_at),
              "id" => last.id
            })}
@@ -141,8 +206,6 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.RepositoryCollaborator
 
-  # Removed global list of repository_collaborators; use per-repo paginated variant
-
   def list_repository_collaborators_by_repository_paginated(repository_id, opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -166,21 +229,7 @@ defmodule Jutsu.Repos do
 
     entries = Repo.all(q)
 
-    if length(entries) > limit do
-      trimmed = Enum.take(entries, limit)
-      last = List.last(trimmed)
-
-      %{
-        entries: trimmed,
-        next_cursor:
-          encode_cursor(%{
-            "inserted_at" => DateTime.to_iso8601(last.inserted_at),
-            "id" => last.id
-          })
-      }
-    else
-      %{entries: entries, next_cursor: nil}
-    end
+    return_page(entries, limit)
   end
 
   @doc """
@@ -269,8 +318,6 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.Branch
 
-  # Removed global list of branches; use per-repo paginated variant
-
   def list_branches_by_repository_paginated(repository_id, opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -301,7 +348,7 @@ defmodule Jutsu.Repos do
       %{
         entries: trimmed,
         next_cursor:
-          encode_cursor(%{
+          Jutsu.Pagination.encode_cursor(%{
             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
             "id" => last.id
           })
@@ -309,6 +356,40 @@ defmodule Jutsu.Repos do
     else
       %{entries: entries, next_cursor: nil}
     end
+  end
+
+  def list_branches_visible_to_user(user, repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    repo_scope_q = repo_accessible_query(user, repository_id)
+
+    base =
+      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+        from b in Jutsu.Repos.Branch,
+          where: b.repository_id == ^repository_id,
+          order_by: [asc: b.inserted_at, asc: b.id],
+          limit: ^(limit + 1)
+      else
+        from b in Jutsu.Repos.Branch,
+          where: b.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
+          order_by: [asc: b.inserted_at, asc: b.id],
+          limit: ^(limit + 1)
+      end
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from b in base, where: b.inserted_at > ^dt or (b.inserted_at == ^dt and b.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
   end
 
   @doc """
@@ -394,8 +475,6 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.File
 
-  # Removed global list of files; use per-repo paginated variant
-
   def list_files_by_repository_paginated(repository_id, opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -426,7 +505,7 @@ defmodule Jutsu.Repos do
       %{
         entries: trimmed,
         next_cursor:
-          encode_cursor(%{
+          Jutsu.Pagination.encode_cursor(%{
             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
             "id" => last.id
           })
@@ -434,6 +513,40 @@ defmodule Jutsu.Repos do
     else
       %{entries: entries, next_cursor: nil}
     end
+  end
+
+  def list_files_visible_to_user(user, repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    repo_scope_q = repo_accessible_query(user, repository_id)
+
+    base =
+      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+        from f in Jutsu.Repos.File,
+          where: f.repository_id == ^repository_id,
+          order_by: [asc: f.inserted_at, asc: f.id],
+          limit: ^(limit + 1)
+      else
+        from f in Jutsu.Repos.File,
+          where: f.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
+          order_by: [asc: f.inserted_at, asc: f.id],
+          limit: ^(limit + 1)
+      end
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from f in base, where: f.inserted_at > ^dt or (f.inserted_at == ^dt and f.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
   end
 
   @doc """
@@ -615,8 +728,6 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.Commit
 
-  # Removed global list of commits; use per-repo paginated variant
-
   def list_commits_by_repository_paginated(repository_id, opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -647,7 +758,7 @@ defmodule Jutsu.Repos do
       %{
         entries: trimmed,
         next_cursor:
-          encode_cursor(%{
+          Jutsu.Pagination.encode_cursor(%{
             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
             "id" => last.id
           })
@@ -655,6 +766,40 @@ defmodule Jutsu.Repos do
     else
       %{entries: entries, next_cursor: nil}
     end
+  end
+
+  def list_commits_visible_to_user(user, repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    repo_scope_q = repo_accessible_query(user, repository_id)
+
+    base =
+      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+        from c in Jutsu.Repos.Commit,
+          where: c.repository_id == ^repository_id,
+          order_by: [asc: c.inserted_at, asc: c.id],
+          limit: ^(limit + 1)
+      else
+        from c in Jutsu.Repos.Commit,
+          where: c.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
+          order_by: [asc: c.inserted_at, asc: c.id],
+          limit: ^(limit + 1)
+      end
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from c in base, where: c.inserted_at > ^dt or (c.inserted_at == ^dt and c.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
   end
 
   @doc """
@@ -932,8 +1077,6 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.PullRequest
 
-  # Removed global list of pull_requests; use per-repo paginated variant
-
   def list_pull_requests_by_repository_paginated(repository_id, opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -964,7 +1107,7 @@ defmodule Jutsu.Repos do
       %{
         entries: trimmed,
         next_cursor:
-          encode_cursor(%{
+          Jutsu.Pagination.encode_cursor(%{
             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
             "id" => last.id
           })
@@ -972,6 +1115,63 @@ defmodule Jutsu.Repos do
     else
       %{entries: entries, next_cursor: nil}
     end
+  end
+
+  def list_pull_requests_visible_to_user(user, repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    repo_scope_q =
+      from r in Repository,
+        as: :repo,
+        where:
+          r.id == ^repository_id and
+            (r.visibility == ^:public or
+               exists(
+                 subquery(
+                   from ur in Jutsu.RBAC.UserRole,
+                     where:
+                       ur.user_id == ^user.id and ur.scope_type == "repo" and
+                         ur.scope_id == ^repository_id,
+                     select: 1
+                 )
+               ) or
+               exists(
+                 subquery(
+                   from rc in Jutsu.Repos.RepositoryCollaborator,
+                     where:
+                       rc.subject_type == "user" and rc.subject_id == ^user.id and
+                         rc.repository_id == ^repository_id,
+                     select: 1
+                 )
+               ))
+
+    base =
+      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+        from p in Jutsu.Repos.PullRequest,
+          where: p.repository_id == ^repository_id,
+          order_by: [asc: p.inserted_at, asc: p.id],
+          limit: ^(limit + 1)
+      else
+        from p in Jutsu.Repos.PullRequest,
+          where: p.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
+          order_by: [asc: p.inserted_at, asc: p.id],
+          limit: ^(limit + 1)
+      end
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from p in base, where: p.inserted_at > ^dt or (p.inserted_at == ^dt and p.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
   end
 
   @doc """
@@ -1249,8 +1449,6 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.Issue
 
-  # Removed global list of issues; use per-repo paginated variant
-
   def list_issues_by_repository_paginated(repository_id, opts \\ %{}) do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
@@ -1281,7 +1479,7 @@ defmodule Jutsu.Repos do
       %{
         entries: trimmed,
         next_cursor:
-          encode_cursor(%{
+          Jutsu.Pagination.encode_cursor(%{
             "inserted_at" => DateTime.to_iso8601(last.inserted_at),
             "id" => last.id
           })
@@ -1289,6 +1487,137 @@ defmodule Jutsu.Repos do
     else
       %{entries: entries, next_cursor: nil}
     end
+  end
+
+  def list_issues_visible_to_user(user, repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    repo_scope_q =
+      from r in Repository,
+        as: :repo,
+        where:
+          r.id == ^repository_id and
+            (r.visibility == ^:public or
+               exists(
+                 subquery(
+                   from ur in Jutsu.RBAC.UserRole,
+                     where:
+                       ur.user_id == ^user.id and ur.scope_type == "repo" and
+                         ur.scope_id == ^repository_id,
+                     select: 1
+                 )
+               ) or
+               exists(
+                 subquery(
+                   from rc in Jutsu.Repos.RepositoryCollaborator,
+                     where:
+                       rc.subject_type == "user" and rc.subject_id == ^user.id and
+                         rc.repository_id == ^repository_id,
+                     select: 1
+                 )
+               ))
+
+    base =
+      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+        from i in Jutsu.Repos.Issue,
+          where: i.repository_id == ^repository_id,
+          order_by: [asc: i.inserted_at, asc: i.id],
+          limit: ^(limit + 1)
+      else
+        from i in Jutsu.Repos.Issue,
+          where: i.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
+          order_by: [asc: i.inserted_at, asc: i.id],
+          limit: ^(limit + 1)
+      end
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from i in base, where: i.inserted_at > ^dt or (i.inserted_at == ^dt and i.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
+  end
+
+  defp return_page(entries, limit) do
+    if length(entries) > limit do
+      trimmed = Enum.take(entries, limit)
+      last = List.last(trimmed)
+
+      %{
+        entries: trimmed,
+        next_cursor:
+          Jutsu.Pagination.encode_cursor(%{
+            "inserted_at" => DateTime.to_iso8601(last.inserted_at),
+            "id" => last.id
+          })
+      }
+    else
+      %{entries: entries, next_cursor: nil}
+    end
+  end
+
+  defp repo_accessible_query(user, repository_id) do
+    ur_exists =
+      from ur in Jutsu.RBAC.UserRole,
+        where:
+          ur.user_id == ^user.id and ur.scope_type == "repo" and ur.scope_id == ^repository_id,
+        select: 1
+
+    rc_exists =
+      from rc in Jutsu.Repos.RepositoryCollaborator,
+        where:
+          rc.subject_type == "user" and rc.subject_id == ^user.id and
+            rc.repository_id == ^repository_id,
+        select: 1
+
+    from r in Repository,
+      as: :repo,
+      where:
+        r.id == ^repository_id and
+          (r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
+      select: 1
+  end
+
+  def list_repository_collaborators_visible_to_user(user, repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    base =
+      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+        from rc in Jutsu.Repos.RepositoryCollaborator,
+          where: rc.repository_id == ^repository_id,
+          order_by: [asc: rc.inserted_at, asc: rc.id],
+          limit: ^(limit + 1)
+      else
+        from rc in Jutsu.Repos.RepositoryCollaborator,
+          where:
+            rc.repository_id == ^repository_id and
+              exists(subquery(repo_accessible_query(user, repository_id))),
+          order_by: [asc: rc.inserted_at, asc: rc.id],
+          limit: ^(limit + 1)
+      end
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from rc in base, where: rc.inserted_at > ^dt or (rc.inserted_at == ^dt and rc.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
   end
 
   @doc """

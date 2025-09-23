@@ -1,0 +1,66 @@
+defmodule JutsuWeb.Plugs.Authorize do
+  import Plug.Conn
+  import Phoenix.Controller, only: [json: 2]
+
+  def init(opts), do: opts
+
+  # opts: %{action: atom(), policy: module(), load: :repo | :user | {:repo, :by_param}}
+  def call(conn, opts) do
+    actor = Guardian.Plug.current_resource(conn)
+    action = Keyword.fetch!(opts, :action)
+    policy = Keyword.fetch!(opts, :policy)
+
+    with {:ok, target} <- load_target(conn, Keyword.get(opts, :load)),
+         :ok <- Bodyguard.permit(policy, action, actor, target) do
+      assign(conn, :auth_target, target)
+    else
+      {:error, :not_found} ->
+        conn |> Plug.Conn.put_status(:not_found) |> json(%{error: "not_found"}) |> halt()
+
+      {:error, _} ->
+        conn
+        |> Plug.Conn.put_status(:forbidden)
+        |> json(%{error: "forbidden"})
+        |> halt()
+    end
+  end
+
+  defp load_target(_conn, nil), do: {:ok, nil}
+  defp load_target(conn, :user_by_id_param), do: {:ok, conn.params["id"]}
+
+  defp load_target(conn, :repo_by_id_param) do
+    case conn.params["id"] do
+      nil -> {:error, :not_found}
+      repo_id -> {:ok, Jutsu.Repos.get_repository!(repo_id)}
+    end
+  rescue
+    Ecto.NoResultsError -> {:error, :not_found}
+  end
+
+  defp load_target(conn, {:repo_from_query_param, key}) do
+    case conn.params[key] do
+      nil -> {:error, :not_found}
+      repo_id -> {:ok, Jutsu.Repos.get_repository!(repo_id)}
+    end
+  rescue
+    Ecto.NoResultsError -> {:error, :not_found}
+  end
+
+  def authorize_repo(conn, action, repo_id) do
+    actor = Guardian.Plug.current_resource(conn)
+
+    with repo when not is_nil(repo) <- Jutsu.Repos.get_repository!(repo_id),
+         :ok <- Bodyguard.permit(JutsuWeb.Policies.RepoPolicy, action, actor, repo) do
+      conn
+    else
+      _ ->
+        conn
+        |> Plug.Conn.put_status(:forbidden)
+        |> json(%{error: "forbidden"})
+        |> halt()
+    end
+  rescue
+    Ecto.NoResultsError ->
+      conn |> Plug.Conn.put_status(:not_found) |> json(%{error: "not_found"}) |> halt()
+  end
+end

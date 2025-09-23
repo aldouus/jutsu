@@ -15,6 +15,7 @@ defmodule JutsuWeb.Router do
     plug Guardian.Plug.VerifyHeader, scheme: "Bearer"
     plug Guardian.Plug.EnsureAuthenticated
     plug Guardian.Plug.LoadResource
+    plug :put_current_user
   end
 
   scope "/api" do
@@ -24,9 +25,10 @@ defmodule JutsuWeb.Router do
 
   scope "/api", JutsuWeb do
     pipe_through :api
-    get "/ping", HealthController, :ping
     get "/health", HealthController, :index
+    get "/health/ping", HealthController, :ping
     post "/auth/login", AuthController, :login
+    post "/auth/register", AuthController, :register
 
     pipe_through [:api_auth]
     resources "/users", UserController, except: [:new, :edit]
@@ -49,6 +51,13 @@ defmodule JutsuWeb.Router do
     resources "/pull_request_reviews", PullRequestReviewController, except: [:new, :edit]
     resources "/issues", IssueController, except: [:new, :edit]
     resources "/issue_assignees", IssueAssigneeController, except: [:new, :edit]
+  end
+
+  defp put_current_user(conn, _opts) do
+    case Guardian.Plug.current_resource(conn) do
+      nil -> conn
+      user -> Plug.Conn.assign(conn, :current_user, user)
+    end
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

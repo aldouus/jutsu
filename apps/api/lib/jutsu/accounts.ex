@@ -46,7 +46,7 @@ defmodule Jutsu.Accounts do
           last = List.last(trimmed)
 
           {trimmed,
-           encode_cursor(%{
+           Jutsu.Pagination.encode_cursor(%{
              "inserted_at" => DateTime.to_iso8601(last.inserted_at),
              "id" => last.id
            })}
@@ -88,7 +88,7 @@ defmodule Jutsu.Accounts do
   """
   def create_user(attrs \\ %{}) do
     %User{}
-    |> User.changeset(attrs)
+    |> User.registration_changeset(attrs)
     |> Repo.insert()
   end
 
@@ -123,7 +123,7 @@ defmodule Jutsu.Accounts do
   """
   def update_user(%User{} = user, attrs) do
     user
-    |> User.changeset(attrs)
+    |> User.update_changeset(attrs)
     |> Repo.update()
   end
 
@@ -196,7 +196,7 @@ defmodule Jutsu.Accounts do
           last = List.last(trimmed)
 
           {trimmed,
-           encode_cursor(%{
+           Jutsu.Pagination.encode_cursor(%{
              "inserted_at" => DateTime.to_iso8601(last.inserted_at),
              "id" => last.id
            })}

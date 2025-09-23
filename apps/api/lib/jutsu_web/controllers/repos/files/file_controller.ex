@@ -24,8 +24,17 @@ defmodule JutsuWeb.FileController do
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
+      conn =
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :read_repository,
+          repo_id
+        )
+
+      current_user = conn.assigns[:current_user]
+
       %{entries: files, next_cursor: next} =
-        Repos.list_files_by_repository_paginated(repo_id, params)
+        Repos.list_files_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, files: files, next_cursor: next)
     else
@@ -41,6 +50,21 @@ defmodule JutsuWeb.FileController do
 
   def create(conn, params) do
     file_params = Map.get(params, "file", params)
+
+    case Map.get(file_params, "repository_id") || Map.get(file_params, :repository_id) do
+      repo_id when is_binary(repo_id) ->
+        conn =
+          JutsuWeb.Plugs.Authorize.authorize_repo(
+            conn,
+            :write_repository,
+            repo_id
+          )
+
+        conn
+
+      _ ->
+        :ok
+    end
 
     with {:ok, %File{} = file} <- Repos.create_file(file_params) do
       conn
@@ -58,6 +82,14 @@ defmodule JutsuWeb.FileController do
 
   def show(conn, %{"id" => id}) do
     file = Repos.get_file!(id)
+
+    conn =
+      if file.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, file.repository_id)
+      else
+        conn
+      end
+
     render(conn, :show, file: file)
   end
 
@@ -70,6 +102,14 @@ defmodule JutsuWeb.FileController do
 
   def update(conn, %{"id" => id} = params) do
     file = Repos.get_file!(id)
+
+    conn =
+      if file.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, file.repository_id)
+      else
+        conn
+      end
+
     file_params = params |> Map.get("file", params) |> Map.delete("id")
 
     with {:ok, %File{} = file} <- Repos.update_file(file, file_params) do
@@ -87,6 +127,13 @@ defmodule JutsuWeb.FileController do
 
   def delete(conn, %{"id" => id}) do
     file = Repos.get_file!(id)
+
+    conn =
+      if file.repository_id do
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, file.repository_id)
+      else
+        conn
+      end
 
     with {:ok, %File{}} <- Repos.delete_file(file) do
       send_resp(conn, :no_content, "")

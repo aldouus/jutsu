@@ -36,4 +36,44 @@ defmodule JutsuWeb.AuthController do
       {:error, _} -> conn |> put_status(:unauthorized) |> json(%{error: "invalid_credentials"})
     end
   end
+
+  operation(:register,
+    summary: "User registration",
+    request_body:
+      Operation.request_body("Registration", "application/json", %Schema{
+        type: :object,
+        properties: %{
+          first_name: %Schema{type: :string},
+          last_name: %Schema{type: :string},
+          username: %Schema{type: :string},
+          email: %Schema{type: :string},
+          password: %Schema{type: :string}
+        },
+        required: [:first_name, :last_name, :username, :email, :password]
+      }),
+    responses: %{
+      201 => Operation.response("Created", "application/json", %Schema{type: :object}),
+      422 =>
+        Operation.response("Unprocessable Entity", "application/json", %Schema{type: :object})
+    }
+  )
+
+  def register(conn, params) do
+    attrs = Map.get(params, "user", params)
+
+    case Jutsu.Accounts.create_user(attrs) do
+      {:ok, user} ->
+        {:ok, token, _claims} = Guardian.encode_and_sign(user)
+
+        conn
+        |> put_status(:created)
+        |> json(%{token: token, user_id: user.id})
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> put_view(json: JutsuWeb.ChangesetJSON)
+        |> render(:error, changeset: changeset)
+    end
+  end
 end

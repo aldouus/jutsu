@@ -9,6 +9,8 @@ defmodule JutsuWeb.TeamMemberController do
 
   action_fallback JutsuWeb.FallbackController
 
+  plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
+
   tags(["team_members"])
 
   operation(:index,
