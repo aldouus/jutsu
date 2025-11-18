@@ -41,8 +41,9 @@ if config_env() == :prod do
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
   config :jutsu, Jutsu.Repo,
-    # ssl: true,
     url: database_url,
+    ssl: true,
+    ssl_opts: [verify: :verify_none],
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     socket_options: maybe_ipv6,
     jwt_issuer: env!("JWT_ISSUER", :string),
@@ -129,5 +130,4 @@ if config_env() == :prod do
 end
 
 # Configure Redis/Valkey for rate limiting (all environments)
-config :jutsu, :rate_limit,
-  redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"
+config :jutsu, :rate_limit, redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"

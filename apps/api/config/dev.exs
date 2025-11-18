@@ -1,14 +1,20 @@
 import Config
 
 # Configure your database
+# Supports DATABASE_URL environment variable or individual credentials with local defaults
+hostname = System.get_env("DB_HOSTNAME") || "localhost"
+
 config :jutsu, Jutsu.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "jutsu_dev",
+  url: System.get_env("DATABASE_URL"),
+  username: System.get_env("DB_USERNAME") || "postgres",
+  password: System.get_env("DB_PASSWORD") || "postgres",
+  hostname: hostname,
+  database: System.get_env("DB_NAME") || "jutsu_dev",
+  ssl: hostname != "localhost",
+  ssl_opts: [verify: :verify_none],
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  pool_size: 10
+  pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
 
 # For development, we disable any cache and enable
 # debugging and code reloading.

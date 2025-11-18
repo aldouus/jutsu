@@ -6,12 +6,14 @@ import Config
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
 config :jutsu, Jutsu.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "jutsu_test#{System.get_env("MIX_TEST_PARTITION")}",
+  url: System.get_env("DATABASE_URL"),
+  username: System.get_env("DB_USERNAME") || "postgres",
+  password: System.get_env("DB_PASSWORD") || "postgres",
+  hostname: System.get_env("DB_HOSTNAME") || "localhost",
+  database: System.get_env("DB_NAME") || "jutsu_test#{System.get_env("MIX_TEST_PARTITION")}",
+  ssl: false,
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: String.to_integer(System.get_env("POOL_SIZE") || "#{System.schedulers_online() * 2}")
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
