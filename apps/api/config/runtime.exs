@@ -30,6 +30,19 @@ if System.get_env("PHX_SERVER") do
   config :jutsu, JutsuWeb.Endpoint, server: true
 end
 
+if config_env() == :dev do
+  database_url =
+    System.get_env("DATABASE_URL") || "postgresql://postgres:postgres@localhost/jutsu_dev"
+
+  config :jutsu, Jutsu.Repo,
+    url: database_url,
+    ssl: true,
+    ssl_opts: [verify: :verify_none],
+    stacktrace: true,
+    show_sensitive_data_on_connection_error: true,
+    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
+end
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||

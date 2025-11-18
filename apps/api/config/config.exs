@@ -31,8 +31,7 @@ config :jutsu, :jj,
   port_receive_timeout: 10_000
 
 # Rate limiting with Redis/Valkey backend
-config :jutsu, :rate_limit,
-  redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"
+config :jutsu, :rate_limit, redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"
 
 # Configures the mailer
 #

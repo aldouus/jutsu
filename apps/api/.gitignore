@@ -41,5 +41,8 @@ jutsu-*.tar
 *.env
 !.env.example
 
+# SSL certificates (self-signed, regenerate locally)
+/priv/cert/
+
 # Git repositories stored by jj integration
 /priv/jj/repos/
