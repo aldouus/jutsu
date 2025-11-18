@@ -4,7 +4,7 @@ defmodule JutsuWeb.IssueController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Issues
   alias Jutsu.Repos.Issue
 
   action_fallback JutsuWeb.FallbackController
@@ -34,7 +34,7 @@ defmodule JutsuWeb.IssueController do
       current_user = conn.assigns[:current_user]
 
       %{entries: issues, next_cursor: next} =
-        Repos.list_issues_visible_to_user(current_user, repo_id, params)
+        Issues.list_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, issues: issues, next_cursor: next)
     else
@@ -66,7 +66,7 @@ defmodule JutsuWeb.IssueController do
         :ok
     end
 
-    with {:ok, %Issue{} = issue} <- Repos.create_issue(issue_params) do
+    with {:ok, %Issue{} = issue} <- Issues.create(issue_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/issues/#{issue}")
@@ -81,7 +81,7 @@ defmodule JutsuWeb.IssueController do
   )
 
   def show(conn, %{"id" => id}) do
-    issue = Repos.get_issue!(id)
+    issue = Issues.get!(id)
 
     conn =
       if issue.repository_id do
@@ -101,7 +101,7 @@ defmodule JutsuWeb.IssueController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    issue = Repos.get_issue!(id)
+    issue = Issues.get!(id)
 
     conn =
       if issue.repository_id do
@@ -112,7 +112,7 @@ defmodule JutsuWeb.IssueController do
 
     issue_params = params |> Map.get("issue", params) |> Map.delete("id")
 
-    with {:ok, %Issue{} = issue} <- Repos.update_issue(issue, issue_params) do
+    with {:ok, %Issue{} = issue} <- Issues.update(issue, issue_params) do
       render(conn, :show, issue: issue)
     end
   end
@@ -126,7 +126,7 @@ defmodule JutsuWeb.IssueController do
   )
 
   def delete(conn, %{"id" => id}) do
-    issue = Repos.get_issue!(id)
+    issue = Issues.get!(id)
 
     conn =
       if issue.repository_id do
@@ -135,7 +135,7 @@ defmodule JutsuWeb.IssueController do
         conn
       end
 
-    with {:ok, %Issue{}} <- Repos.delete_issue(issue) do
+    with {:ok, %Issue{}} <- Issues.delete(issue) do
       send_resp(conn, :no_content, "")
     end
   end

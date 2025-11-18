@@ -35,7 +35,28 @@ defmodule JutsuWeb.RepositoryController do
   )
 
   def create(conn, params) do
-    repository_params = Map.get(params, "repository", params)
+    current_user = conn.assigns[:current_user]
+    base_params = Map.get(params, "repository", params)
+
+    name = Map.get(base_params, "name") || Map.get(base_params, :name)
+    url_param = Map.get(base_params, "url") || Map.get(base_params, :url)
+
+    url =
+      cond do
+        is_binary(url_param) and String.contains?(url_param, "/") ->
+          url_param
+
+        is_binary(name) and is_map(current_user) and Map.has_key?(current_user, :username) ->
+          current_user.username <> "/" <> name
+
+        true ->
+          url_param
+      end
+
+    repository_params =
+      base_params
+      |> Map.put_new("owner_user_id", current_user && current_user.id)
+      |> maybe_put("url", url)
 
     with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
       conn
@@ -64,6 +85,10 @@ defmodule JutsuWeb.RepositoryController do
 
     render(conn, :show, repository: conn.assigns[:auth_target])
   end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, _key, value) when value in ["", :""], do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   operation(:update,
     summary: "Update repository",

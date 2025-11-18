@@ -93,6 +93,23 @@ defmodule Jutsu.Accounts do
   end
 
   @doc """
+  Gets a single user by username.
+
+  Returns 'nil' if no user is found.
+
+  ## Examples
+
+      iex> get_user_by_username("johndoe")
+      %User{}
+
+      iex> get_user_by_username("unknown")
+      nil
+  """
+  def get_user_by_username(username) do
+    Repo.get_by(User, username: username)
+  end
+
+  @doc """
   Gets a single user by email address.
 
   Returns 'nil' if no user is found.

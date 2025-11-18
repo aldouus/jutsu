@@ -40,3 +40,6 @@ jutsu-*.tar
 # Environment variables.
 *.env
 !.env.example
+
+# Git repositories stored by jj integration
+/priv/jj/repos/

@@ -4,7 +4,7 @@ defmodule JutsuWeb.CommitFileController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Commits
   alias Jutsu.Repos.CommitFile
 
   action_fallback JutsuWeb.FallbackController
@@ -21,7 +21,7 @@ defmodule JutsuWeb.CommitFileController do
   )
 
   def index(conn, _params) do
-    commit_files = Repos.list_commit_files()
+    commit_files = Commits.list_files()
     render(conn, :index, commit_files: commit_files)
   end
 
@@ -35,7 +35,7 @@ defmodule JutsuWeb.CommitFileController do
   def create(conn, params) do
     commit_file_params = Map.get(params, "commit_file", params)
 
-    with {:ok, %CommitFile{} = commit_file} <- Repos.create_commit_file(commit_file_params) do
+    with {:ok, %CommitFile{} = commit_file} <- Commits.create_file(commit_file_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/commit_files/#{commit_file}")
@@ -52,7 +52,7 @@ defmodule JutsuWeb.CommitFileController do
   )
 
   def show(conn, %{"id" => id}) do
-    commit_file = Repos.get_commit_file!(id)
+    commit_file = Commits.get_file!(id)
     render(conn, :show, commit_file: commit_file)
   end
 
@@ -65,11 +65,11 @@ defmodule JutsuWeb.CommitFileController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    commit_file = Repos.get_commit_file!(id)
+    commit_file = Commits.get_file!(id)
     commit_file_params = params |> Map.get("commit_file", params) |> Map.delete("id")
 
     with {:ok, %CommitFile{} = commit_file} <-
-           Repos.update_commit_file(commit_file, commit_file_params) do
+           Commits.update_file(commit_file, commit_file_params) do
       render(conn, :show, commit_file: commit_file)
     end
   end
@@ -85,9 +85,9 @@ defmodule JutsuWeb.CommitFileController do
   )
 
   def delete(conn, %{"id" => id}) do
-    commit_file = Repos.get_commit_file!(id)
+    commit_file = Commits.get_file!(id)
 
-    with {:ok, %CommitFile{}} <- Repos.delete_commit_file(commit_file) do
+    with {:ok, %CommitFile{}} <- Commits.delete_file(commit_file) do
       send_resp(conn, :no_content, "")
     end
   end

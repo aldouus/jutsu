@@ -4,7 +4,7 @@ defmodule JutsuWeb.CommitController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Commits
   alias Jutsu.Repos.Commit
 
   action_fallback JutsuWeb.FallbackController
@@ -34,7 +34,7 @@ defmodule JutsuWeb.CommitController do
       current_user = conn.assigns[:current_user]
 
       %{entries: commits, next_cursor: next} =
-        Repos.list_commits_visible_to_user(current_user, repo_id, params)
+        Commits.list_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, commits: commits, next_cursor: next)
     else
@@ -66,7 +66,7 @@ defmodule JutsuWeb.CommitController do
         :ok
     end
 
-    with {:ok, %Commit{} = commit} <- Repos.create_commit(commit_params) do
+    with {:ok, %Commit{} = commit} <- Commits.create(commit_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/commits/#{commit}")
@@ -81,7 +81,7 @@ defmodule JutsuWeb.CommitController do
   )
 
   def show(conn, %{"id" => id}) do
-    commit = Repos.get_commit!(id)
+    commit = Commits.get!(id)
 
     conn =
       if commit.repository_id do
@@ -101,7 +101,7 @@ defmodule JutsuWeb.CommitController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    commit = Repos.get_commit!(id)
+    commit = Commits.get!(id)
 
     conn =
       if commit.repository_id do
@@ -112,7 +112,7 @@ defmodule JutsuWeb.CommitController do
 
     commit_params = params |> Map.get("commit", params) |> Map.delete("id")
 
-    with {:ok, %Commit{} = commit} <- Repos.update_commit(commit, commit_params) do
+    with {:ok, %Commit{} = commit} <- Commits.update(commit, commit_params) do
       render(conn, :show, commit: commit)
     end
   end
@@ -126,7 +126,7 @@ defmodule JutsuWeb.CommitController do
   )
 
   def delete(conn, %{"id" => id}) do
-    commit = Repos.get_commit!(id)
+    commit = Commits.get!(id)
 
     conn =
       if commit.repository_id do
@@ -135,7 +135,7 @@ defmodule JutsuWeb.CommitController do
         conn
       end
 
-    with {:ok, %Commit{}} <- Repos.delete_commit(commit) do
+    with {:ok, %Commit{}} <- Commits.delete(commit) do
       send_resp(conn, :no_content, "")
     end
   end

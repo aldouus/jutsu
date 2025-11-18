@@ -7,6 +7,11 @@ defmodule JutsuWeb.Router do
     plug PutApiSpec, module: JutsuWeb.ApiSpec
   end
 
+  pipeline :git do
+    plug JutsuWeb.Plugs.GitAuth
+    plug JutsuWeb.Plugs.GitRateLimit
+  end
+
   pipeline :api_auth do
     plug Guardian.Plug.Pipeline,
       module: JutsuWeb.Auth.Guardian,
@@ -51,6 +56,14 @@ defmodule JutsuWeb.Router do
     resources "/pull_request_reviews", PullRequestReviewController, except: [:new, :edit]
     resources "/issues", IssueController, except: [:new, :edit]
     resources "/issue_assignees", IssueAssigneeController, except: [:new, :edit]
+  end
+
+  scope "/", JutsuWeb do
+    pipe_through :git
+
+    # Single catch-all route for all Git HTTP requests
+    # git-http-backend handles info/refs, git-upload-pack, git-receive-pack, etc.
+    match :*, "/:owner/:repo_path/*path", GitHTTPController, :handle
   end
 
   defp put_current_user(conn, _opts) do

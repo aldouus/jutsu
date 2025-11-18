@@ -4,7 +4,7 @@ defmodule JutsuWeb.CommitParentController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Commits
   alias Jutsu.Repos.CommitParent
 
   action_fallback JutsuWeb.FallbackController
@@ -21,7 +21,7 @@ defmodule JutsuWeb.CommitParentController do
   )
 
   def index(conn, _params) do
-    commit_parents = Repos.list_commit_parents()
+    commit_parents = Commits.list_parents()
     render(conn, :index, commit_parents: commit_parents)
   end
 
@@ -36,7 +36,7 @@ defmodule JutsuWeb.CommitParentController do
     commit_parent_params = Map.get(params, "commit_parent", params)
 
     with {:ok, %CommitParent{} = commit_parent} <-
-           Repos.create_commit_parent(commit_parent_params) do
+           Commits.create_parent(commit_parent_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/commit_parents/#{commit_parent}")
@@ -53,7 +53,7 @@ defmodule JutsuWeb.CommitParentController do
   )
 
   def show(conn, %{"id" => id}) do
-    commit_parent = Repos.get_commit_parent!(id)
+    commit_parent = Commits.get_parent!(id)
     render(conn, :show, commit_parent: commit_parent)
   end
 
@@ -68,11 +68,11 @@ defmodule JutsuWeb.CommitParentController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    commit_parent = Repos.get_commit_parent!(id)
+    commit_parent = Commits.get_parent!(id)
     commit_parent_params = params |> Map.get("commit_parent", params) |> Map.delete("id")
 
     with {:ok, %CommitParent{} = commit_parent} <-
-           Repos.update_commit_parent(commit_parent, commit_parent_params) do
+           Commits.update_parent(commit_parent, commit_parent_params) do
       render(conn, :show, commit_parent: commit_parent)
     end
   end
@@ -86,9 +86,9 @@ defmodule JutsuWeb.CommitParentController do
   )
 
   def delete(conn, %{"id" => id}) do
-    commit_parent = Repos.get_commit_parent!(id)
+    commit_parent = Commits.get_parent!(id)
 
-    with {:ok, %CommitParent{}} <- Repos.delete_commit_parent(commit_parent) do
+    with {:ok, %CommitParent{}} <- Commits.delete_parent(commit_parent) do
       send_resp(conn, :no_content, "")
     end
   end

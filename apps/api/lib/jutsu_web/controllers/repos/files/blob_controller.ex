@@ -4,7 +4,7 @@ defmodule JutsuWeb.BlobController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Blobs
   alias Jutsu.Repos.Blob
 
   action_fallback JutsuWeb.FallbackController
@@ -19,7 +19,7 @@ defmodule JutsuWeb.BlobController do
   )
 
   def index(conn, _params) do
-    blobs = Repos.list_blobs()
+    blobs = Blobs.list()
     render(conn, :index, blobs: blobs)
   end
 
@@ -32,7 +32,7 @@ defmodule JutsuWeb.BlobController do
   def create(conn, params) do
     blob_params = Map.get(params, "blob", params)
 
-    with {:ok, %Blob{} = blob} <- Repos.create_blob(blob_params) do
+    with {:ok, %Blob{} = blob} <- Blobs.create(blob_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/blobs/#{blob}")
@@ -47,7 +47,7 @@ defmodule JutsuWeb.BlobController do
   )
 
   def show(conn, %{"id" => id}) do
-    blob = Repos.get_blob!(id)
+    blob = Blobs.get!(id)
     render(conn, :show, blob: blob)
   end
 
@@ -59,10 +59,10 @@ defmodule JutsuWeb.BlobController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    blob = Repos.get_blob!(id)
+    blob = Blobs.get!(id)
     blob_params = params |> Map.get("blob", params) |> Map.delete("id")
 
-    with {:ok, %Blob{} = blob} <- Repos.update_blob(blob, blob_params) do
+    with {:ok, %Blob{} = blob} <- Blobs.update(blob, blob_params) do
       render(conn, :show, blob: blob)
     end
   end
@@ -76,9 +76,9 @@ defmodule JutsuWeb.BlobController do
   )
 
   def delete(conn, %{"id" => id}) do
-    blob = Repos.get_blob!(id)
+    blob = Blobs.get!(id)
 
-    with {:ok, %Blob{}} <- Repos.delete_blob(blob) do
+    with {:ok, %Blob{}} <- Blobs.delete(blob) do
       send_resp(conn, :no_content, "")
     end
   end

@@ -21,4 +21,12 @@ defmodule JutsuWeb.FallbackController do
     |> put_view(html: JutsuWeb.ErrorHTML, json: JutsuWeb.ErrorJSON)
     |> render(:"404")
   end
+
+  # Generic error fallback
+  def call(conn, {:error, reason}) do
+    conn
+    |> put_status(:internal_server_error)
+    |> put_view(html: JutsuWeb.ErrorHTML, json: JutsuWeb.ErrorJSON)
+    |> render(:"500", reason: inspect(reason))
+  end
 end

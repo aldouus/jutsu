@@ -21,13 +21,13 @@ defmodule Jutsu.ReposTest do
     end
 
     test "create_repository/1 with valid data creates a repository" do
-      valid_attrs = %{name: "some name", description: "some description", url: "some url", visibility: "some visibility"}
+      valid_attrs = %{name: "some name", description: "some description", url: "some url", visibility: :private}
 
       assert {:ok, %Repository{} = repository} = Repos.create_repository(valid_attrs)
       assert repository.name == "some name"
       assert repository.description == "some description"
       assert repository.url == "some url"
-      assert repository.visibility == "some visibility"
+      assert repository.visibility == :private
     end
 
     test "create_repository/1 with invalid data returns error changeset" do
@@ -36,13 +36,13 @@ defmodule Jutsu.ReposTest do
 
     test "update_repository/2 with valid data updates the repository" do
       repository = repository_fixture()
-      update_attrs = %{name: "some updated name", description: "some updated description", url: "some updated url", visibility: "some updated visibility"}
+      update_attrs = %{name: "some updated name", description: "some updated description", url: "some updated url", visibility: :public}
 
       assert {:ok, %Repository{} = repository} = Repos.update_repository(repository, update_attrs)
       assert repository.name == "some updated name"
       assert repository.description == "some updated description"
       assert repository.url == "some updated url"
-      assert repository.visibility == "some updated visibility"
+      assert repository.visibility == :public
     end
 
     test "update_repository/2 with invalid data returns error changeset" do
@@ -135,43 +135,43 @@ defmodule Jutsu.ReposTest do
 
     test "get_branch!/1 returns the branch with given id" do
       branch = branch_fixture()
-      assert Repos.get_branch!(branch.id) == branch
+      assert Jutsu.Repos.Branches.get!(branch.id) == branch
     end
 
     test "create_branch/1 with valid data creates a branch" do
       valid_attrs = %{name: "some name"}
 
-      assert {:ok, %Branch{} = branch} = Repos.create_branch(valid_attrs)
+      assert {:ok, %Branch{} = branch} = Jutsu.Repos.Branches.create(valid_attrs)
       assert branch.name == "some name"
     end
 
     test "create_branch/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_branch(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Branches.create(@invalid_attrs)
     end
 
     test "update_branch/2 with valid data updates the branch" do
       branch = branch_fixture()
       update_attrs = %{name: "some updated name"}
 
-      assert {:ok, %Branch{} = branch} = Repos.update_branch(branch, update_attrs)
+      assert {:ok, %Branch{} = branch} = Jutsu.Repos.Branches.update(branch, update_attrs)
       assert branch.name == "some updated name"
     end
 
     test "update_branch/2 with invalid data returns error changeset" do
       branch = branch_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_branch(branch, @invalid_attrs)
-      assert branch == Repos.get_branch!(branch.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Branches.update(branch, @invalid_attrs)
+      assert branch == Jutsu.Repos.Branches.get!(branch.id)
     end
 
     test "delete_branch/1 deletes the branch" do
       branch = branch_fixture()
-      assert {:ok, %Branch{}} = Repos.delete_branch(branch)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_branch!(branch.id) end
+      assert {:ok, %Branch{}} = Jutsu.Repos.Branches.delete(branch)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Branches.get!(branch.id) end
     end
 
     test "change_branch/1 returns a branch changeset" do
       branch = branch_fixture()
-      assert %Ecto.Changeset{} = Repos.change_branch(branch)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Branches.change(branch)
     end
   end
 
@@ -189,43 +189,43 @@ defmodule Jutsu.ReposTest do
 
     test "get_file!/1 returns the file with given id" do
       file = file_fixture()
-      assert Repos.get_file!(file.id) == file
+      assert Jutsu.Repos.Files.get!(file.id) == file
     end
 
     test "create_file/1 with valid data creates a file" do
       valid_attrs = %{path: "some path"}
 
-      assert {:ok, %File{} = file} = Repos.create_file(valid_attrs)
+      assert {:ok, %File{} = file} = Jutsu.Repos.Files.create(valid_attrs)
       assert file.path == "some path"
     end
 
     test "create_file/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_file(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Files.create(@invalid_attrs)
     end
 
     test "update_file/2 with valid data updates the file" do
       file = file_fixture()
       update_attrs = %{path: "some updated path"}
 
-      assert {:ok, %File{} = file} = Repos.update_file(file, update_attrs)
+      assert {:ok, %File{} = file} = Jutsu.Repos.Files.update(file, update_attrs)
       assert file.path == "some updated path"
     end
 
     test "update_file/2 with invalid data returns error changeset" do
       file = file_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_file(file, @invalid_attrs)
-      assert file == Repos.get_file!(file.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Files.update(file, @invalid_attrs)
+      assert file == Jutsu.Repos.Files.get!(file.id)
     end
 
     test "delete_file/1 deletes the file" do
       file = file_fixture()
-      assert {:ok, %File{}} = Repos.delete_file(file)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_file!(file.id) end
+      assert {:ok, %File{}} = Jutsu.Repos.Files.delete(file)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Files.get!(file.id) end
     end
 
     test "change_file/1 returns a file changeset" do
       file = file_fixture()
-      assert %Ecto.Changeset{} = Repos.change_file(file)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Files.change(file)
     end
   end
 
@@ -238,32 +238,32 @@ defmodule Jutsu.ReposTest do
 
     test "list_blobs/0 returns all blobs" do
       blob = blob_fixture()
-      assert Repos.list_blobs() == [blob]
+      assert Jutsu.Repos.Blobs.list() == [blob]
     end
 
     test "get_blob!/1 returns the blob with given id" do
       blob = blob_fixture()
-      assert Repos.get_blob!(blob.id) == blob
+      assert Jutsu.Repos.Blobs.get!(blob.id) == blob
     end
 
     test "create_blob/1 with valid data creates a blob" do
       valid_attrs = %{size: 120.5, sha: "some sha", r2_key: "some r2_key"}
 
-      assert {:ok, %Blob{} = blob} = Repos.create_blob(valid_attrs)
+      assert {:ok, %Blob{} = blob} = Jutsu.Repos.Blobs.create(valid_attrs)
       assert blob.size == 120.5
       assert blob.sha == "some sha"
       assert blob.r2_key == "some r2_key"
     end
 
     test "create_blob/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_blob(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Blobs.create(@invalid_attrs)
     end
 
     test "update_blob/2 with valid data updates the blob" do
       blob = blob_fixture()
       update_attrs = %{size: 456.7, sha: "some updated sha", r2_key: "some updated r2_key"}
 
-      assert {:ok, %Blob{} = blob} = Repos.update_blob(blob, update_attrs)
+      assert {:ok, %Blob{} = blob} = Jutsu.Repos.Blobs.update(blob, update_attrs)
       assert blob.size == 456.7
       assert blob.sha == "some updated sha"
       assert blob.r2_key == "some updated r2_key"
@@ -271,19 +271,19 @@ defmodule Jutsu.ReposTest do
 
     test "update_blob/2 with invalid data returns error changeset" do
       blob = blob_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_blob(blob, @invalid_attrs)
-      assert blob == Repos.get_blob!(blob.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Blobs.update(blob, @invalid_attrs)
+      assert blob == Jutsu.Repos.Blobs.get!(blob.id)
     end
 
     test "delete_blob/1 deletes the blob" do
       blob = blob_fixture()
-      assert {:ok, %Blob{}} = Repos.delete_blob(blob)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_blob!(blob.id) end
+      assert {:ok, %Blob{}} = Jutsu.Repos.Blobs.delete(blob)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Blobs.get!(blob.id) end
     end
 
     test "change_blob/1 returns a blob changeset" do
       blob = blob_fixture()
-      assert %Ecto.Changeset{} = Repos.change_blob(blob)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Blobs.change(blob)
     end
   end
 
@@ -301,27 +301,27 @@ defmodule Jutsu.ReposTest do
 
     test "get_commit!/1 returns the commit with given id" do
       commit = commit_fixture()
-      assert Repos.get_commit!(commit.id) == commit
+      assert Jutsu.Repos.Commits.get!(commit.id) == commit
     end
 
     test "create_commit/1 with valid data creates a commit" do
       valid_attrs = %{message: "some message", sha: "some sha", committed_at: ~U[2025-09-15 14:16:00.000000Z]}
 
-      assert {:ok, %Commit{} = commit} = Repos.create_commit(valid_attrs)
+      assert {:ok, %Commit{} = commit} = Jutsu.Repos.Commits.create(valid_attrs)
       assert commit.message == "some message"
       assert commit.sha == "some sha"
       assert commit.committed_at == ~U[2025-09-15 14:16:00.000000Z]
     end
 
     test "create_commit/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_commit(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Commits.create(@invalid_attrs)
     end
 
     test "update_commit/2 with valid data updates the commit" do
       commit = commit_fixture()
       update_attrs = %{message: "some updated message", sha: "some updated sha", committed_at: ~U[2025-09-16 14:16:00.000000Z]}
 
-      assert {:ok, %Commit{} = commit} = Repos.update_commit(commit, update_attrs)
+      assert {:ok, %Commit{} = commit} = Jutsu.Repos.Commits.update(commit, update_attrs)
       assert commit.message == "some updated message"
       assert commit.sha == "some updated sha"
       assert commit.committed_at == ~U[2025-09-16 14:16:00.000000Z]
@@ -329,19 +329,19 @@ defmodule Jutsu.ReposTest do
 
     test "update_commit/2 with invalid data returns error changeset" do
       commit = commit_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_commit(commit, @invalid_attrs)
-      assert commit == Repos.get_commit!(commit.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Commits.update(commit, @invalid_attrs)
+      assert commit == Jutsu.Repos.Commits.get!(commit.id)
     end
 
     test "delete_commit/1 deletes the commit" do
       commit = commit_fixture()
-      assert {:ok, %Commit{}} = Repos.delete_commit(commit)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_commit!(commit.id) end
+      assert {:ok, %Commit{}} = Jutsu.Repos.Commits.delete(commit)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Commits.get!(commit.id) end
     end
 
     test "change_commit/1 returns a commit changeset" do
       commit = commit_fixture()
-      assert %Ecto.Changeset{} = Repos.change_commit(commit)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Commits.change(commit)
     end
   end
 
@@ -354,46 +354,46 @@ defmodule Jutsu.ReposTest do
 
     test "list_commit_parents/0 returns all commit_parents" do
       commit_parent = commit_parent_fixture()
-      assert Repos.list_commit_parents() == [commit_parent]
+      assert Jutsu.Repos.Commits.list_parents() == [commit_parent]
     end
 
     test "get_commit_parent!/1 returns the commit_parent with given id" do
       commit_parent = commit_parent_fixture()
-      assert Repos.get_commit_parent!(commit_parent.id) == commit_parent
+      assert Jutsu.Repos.Commits.get_parent!(commit_parent.id) == commit_parent
     end
 
     test "create_commit_parent/1 with valid data creates a commit_parent" do
       valid_attrs = %{}
 
-      assert {:ok, %CommitParent{} = commit_parent} = Repos.create_commit_parent(valid_attrs)
+      assert {:ok, %CommitParent{} = commit_parent} = Jutsu.Repos.Commits.create_parent(valid_attrs)
     end
 
     test "create_commit_parent/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_commit_parent(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Commits.create_parent(@invalid_attrs)
     end
 
     test "update_commit_parent/2 with valid data updates the commit_parent" do
       commit_parent = commit_parent_fixture()
       update_attrs = %{}
 
-      assert {:ok, %CommitParent{} = commit_parent} = Repos.update_commit_parent(commit_parent, update_attrs)
+      assert {:ok, %CommitParent{} = commit_parent} = Jutsu.Repos.Commits.update_parent(commit_parent, update_attrs)
     end
 
     test "update_commit_parent/2 with invalid data returns error changeset" do
       commit_parent = commit_parent_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_commit_parent(commit_parent, @invalid_attrs)
-      assert commit_parent == Repos.get_commit_parent!(commit_parent.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Commits.update_parent(commit_parent, @invalid_attrs)
+      assert commit_parent == Jutsu.Repos.Commits.get_parent!(commit_parent.id)
     end
 
     test "delete_commit_parent/1 deletes the commit_parent" do
       commit_parent = commit_parent_fixture()
-      assert {:ok, %CommitParent{}} = Repos.delete_commit_parent(commit_parent)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_commit_parent!(commit_parent.id) end
+      assert {:ok, %CommitParent{}} = Jutsu.Repos.Commits.delete_parent(commit_parent)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Commits.get_parent!(commit_parent.id) end
     end
 
     test "change_commit_parent/1 returns a commit_parent changeset" do
       commit_parent = commit_parent_fixture()
-      assert %Ecto.Changeset{} = Repos.change_commit_parent(commit_parent)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Commits.change_parent(commit_parent)
     end
   end
 
@@ -406,46 +406,46 @@ defmodule Jutsu.ReposTest do
 
     test "list_commit_files/0 returns all commit_files" do
       commit_file = commit_file_fixture()
-      assert Repos.list_commit_files() == [commit_file]
+      assert Jutsu.Repos.Commits.list_files() == [commit_file]
     end
 
     test "get_commit_file!/1 returns the commit_file with given id" do
       commit_file = commit_file_fixture()
-      assert Repos.get_commit_file!(commit_file.id) == commit_file
+      assert Jutsu.Repos.Commits.get_file!(commit_file.id) == commit_file
     end
 
     test "create_commit_file/1 with valid data creates a commit_file" do
       valid_attrs = %{}
 
-      assert {:ok, %CommitFile{} = commit_file} = Repos.create_commit_file(valid_attrs)
+      assert {:ok, %CommitFile{} = commit_file} = Jutsu.Repos.Commits.create_file(valid_attrs)
     end
 
     test "create_commit_file/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_commit_file(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Commits.create_file(@invalid_attrs)
     end
 
     test "update_commit_file/2 with valid data updates the commit_file" do
       commit_file = commit_file_fixture()
       update_attrs = %{}
 
-      assert {:ok, %CommitFile{} = commit_file} = Repos.update_commit_file(commit_file, update_attrs)
+      assert {:ok, %CommitFile{} = commit_file} = Jutsu.Repos.Commits.update_file(commit_file, update_attrs)
     end
 
     test "update_commit_file/2 with invalid data returns error changeset" do
       commit_file = commit_file_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_commit_file(commit_file, @invalid_attrs)
-      assert commit_file == Repos.get_commit_file!(commit_file.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Commits.update_file(commit_file, @invalid_attrs)
+      assert commit_file == Jutsu.Repos.Commits.get_file!(commit_file.id)
     end
 
     test "delete_commit_file/1 deletes the commit_file" do
       commit_file = commit_file_fixture()
-      assert {:ok, %CommitFile{}} = Repos.delete_commit_file(commit_file)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_commit_file!(commit_file.id) end
+      assert {:ok, %CommitFile{}} = Jutsu.Repos.Commits.delete_file(commit_file)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Commits.get_file!(commit_file.id) end
     end
 
     test "change_commit_file/1 returns a commit_file changeset" do
       commit_file = commit_file_fixture()
-      assert %Ecto.Changeset{} = Repos.change_commit_file(commit_file)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Commits.change_file(commit_file)
     end
   end
 
@@ -463,13 +463,13 @@ defmodule Jutsu.ReposTest do
 
     test "get_pull_request!/1 returns the pull_request with given id" do
       pull_request = pull_request_fixture()
-      assert Repos.get_pull_request!(pull_request.id) == pull_request
+      assert Jutsu.Repos.PullRequests.get!(pull_request.id) == pull_request
     end
 
     test "create_pull_request/1 with valid data creates a pull_request" do
       valid_attrs = %{status: "some status", title: "some title", merged_at: ~U[2025-09-15 14:22:00.000000Z], closed_at: ~U[2025-09-15 14:22:00.000000Z]}
 
-      assert {:ok, %PullRequest{} = pull_request} = Repos.create_pull_request(valid_attrs)
+      assert {:ok, %PullRequest{} = pull_request} = Jutsu.Repos.PullRequests.create(valid_attrs)
       assert pull_request.status == "some status"
       assert pull_request.title == "some title"
       assert pull_request.merged_at == ~U[2025-09-15 14:22:00.000000Z]
@@ -477,14 +477,14 @@ defmodule Jutsu.ReposTest do
     end
 
     test "create_pull_request/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_pull_request(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.PullRequests.create(@invalid_attrs)
     end
 
     test "update_pull_request/2 with valid data updates the pull_request" do
       pull_request = pull_request_fixture()
       update_attrs = %{status: "some updated status", title: "some updated title", merged_at: ~U[2025-09-16 14:22:00.000000Z], closed_at: ~U[2025-09-16 14:22:00.000000Z]}
 
-      assert {:ok, %PullRequest{} = pull_request} = Repos.update_pull_request(pull_request, update_attrs)
+      assert {:ok, %PullRequest{} = pull_request} = Jutsu.Repos.PullRequests.update(pull_request, update_attrs)
       assert pull_request.status == "some updated status"
       assert pull_request.title == "some updated title"
       assert pull_request.merged_at == ~U[2025-09-16 14:22:00.000000Z]
@@ -493,19 +493,19 @@ defmodule Jutsu.ReposTest do
 
     test "update_pull_request/2 with invalid data returns error changeset" do
       pull_request = pull_request_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_pull_request(pull_request, @invalid_attrs)
-      assert pull_request == Repos.get_pull_request!(pull_request.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.PullRequests.update(pull_request, @invalid_attrs)
+      assert pull_request == Jutsu.Repos.PullRequests.get!(pull_request.id)
     end
 
     test "delete_pull_request/1 deletes the pull_request" do
       pull_request = pull_request_fixture()
-      assert {:ok, %PullRequest{}} = Repos.delete_pull_request(pull_request)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_pull_request!(pull_request.id) end
+      assert {:ok, %PullRequest{}} = Jutsu.Repos.PullRequests.delete(pull_request)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.PullRequests.get!(pull_request.id) end
     end
 
     test "change_pull_request/1 returns a pull_request changeset" do
       pull_request = pull_request_fixture()
-      assert %Ecto.Changeset{} = Repos.change_pull_request(pull_request)
+      assert %Ecto.Changeset{} = Jutsu.Repos.PullRequests.change(pull_request)
     end
   end
 
@@ -518,46 +518,46 @@ defmodule Jutsu.ReposTest do
 
     test "list_pull_request_assignees/0 returns all pull_request_assignees" do
       pull_request_assignee = pull_request_assignee_fixture()
-      assert Repos.list_pull_request_assignees() == [pull_request_assignee]
+      assert Jutsu.Repos.PullRequests.list_assignees() == [pull_request_assignee]
     end
 
     test "get_pull_request_assignee!/1 returns the pull_request_assignee with given id" do
       pull_request_assignee = pull_request_assignee_fixture()
-      assert Repos.get_pull_request_assignee!(pull_request_assignee.id) == pull_request_assignee
+      assert Jutsu.Repos.PullRequests.get_assignee!(pull_request_assignee.id) == pull_request_assignee
     end
 
     test "create_pull_request_assignee/1 with valid data creates a pull_request_assignee" do
       valid_attrs = %{}
 
-      assert {:ok, %PullRequestAssignee{} = pull_request_assignee} = Repos.create_pull_request_assignee(valid_attrs)
+      assert {:ok, %PullRequestAssignee{} = pull_request_assignee} = Jutsu.Repos.PullRequests.create_assignee(valid_attrs)
     end
 
     test "create_pull_request_assignee/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_pull_request_assignee(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.PullRequests.create_assignee(@invalid_attrs)
     end
 
     test "update_pull_request_assignee/2 with valid data updates the pull_request_assignee" do
       pull_request_assignee = pull_request_assignee_fixture()
       update_attrs = %{}
 
-      assert {:ok, %PullRequestAssignee{} = pull_request_assignee} = Repos.update_pull_request_assignee(pull_request_assignee, update_attrs)
+      assert {:ok, %PullRequestAssignee{} = pull_request_assignee} = Jutsu.Repos.PullRequests.update_assignee(pull_request_assignee, update_attrs)
     end
 
     test "update_pull_request_assignee/2 with invalid data returns error changeset" do
       pull_request_assignee = pull_request_assignee_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_pull_request_assignee(pull_request_assignee, @invalid_attrs)
-      assert pull_request_assignee == Repos.get_pull_request_assignee!(pull_request_assignee.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.PullRequests.update_assignee(pull_request_assignee, @invalid_attrs)
+      assert pull_request_assignee == Jutsu.Repos.PullRequests.get_assignee!(pull_request_assignee.id)
     end
 
     test "delete_pull_request_assignee/1 deletes the pull_request_assignee" do
       pull_request_assignee = pull_request_assignee_fixture()
-      assert {:ok, %PullRequestAssignee{}} = Repos.delete_pull_request_assignee(pull_request_assignee)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_pull_request_assignee!(pull_request_assignee.id) end
+      assert {:ok, %PullRequestAssignee{}} = Jutsu.Repos.PullRequests.delete_assignee(pull_request_assignee)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.PullRequests.get_assignee!(pull_request_assignee.id) end
     end
 
     test "change_pull_request_assignee/1 returns a pull_request_assignee changeset" do
       pull_request_assignee = pull_request_assignee_fixture()
-      assert %Ecto.Changeset{} = Repos.change_pull_request_assignee(pull_request_assignee)
+      assert %Ecto.Changeset{} = Jutsu.Repos.PullRequests.change_assignee(pull_request_assignee)
     end
   end
 
@@ -570,48 +570,48 @@ defmodule Jutsu.ReposTest do
 
     test "list_pull_request_reviews/0 returns all pull_request_reviews" do
       pull_request_review = pull_request_review_fixture()
-      assert Repos.list_pull_request_reviews() == [pull_request_review]
+      assert Jutsu.Repos.PullRequests.list_reviews() == [pull_request_review]
     end
 
     test "get_pull_request_review!/1 returns the pull_request_review with given id" do
       pull_request_review = pull_request_review_fixture()
-      assert Repos.get_pull_request_review!(pull_request_review.id) == pull_request_review
+      assert Jutsu.Repos.PullRequests.get_review!(pull_request_review.id) == pull_request_review
     end
 
     test "create_pull_request_review/1 with valid data creates a pull_request_review" do
       valid_attrs = %{state: "some state"}
 
-      assert {:ok, %PullRequestReview{} = pull_request_review} = Repos.create_pull_request_review(valid_attrs)
+      assert {:ok, %PullRequestReview{} = pull_request_review} = Jutsu.Repos.PullRequests.create_review(valid_attrs)
       assert pull_request_review.state == "some state"
     end
 
     test "create_pull_request_review/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_pull_request_review(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.PullRequests.create_review(@invalid_attrs)
     end
 
     test "update_pull_request_review/2 with valid data updates the pull_request_review" do
       pull_request_review = pull_request_review_fixture()
       update_attrs = %{state: "some updated state"}
 
-      assert {:ok, %PullRequestReview{} = pull_request_review} = Repos.update_pull_request_review(pull_request_review, update_attrs)
+      assert {:ok, %PullRequestReview{} = pull_request_review} = Jutsu.Repos.PullRequests.update_review(pull_request_review, update_attrs)
       assert pull_request_review.state == "some updated state"
     end
 
     test "update_pull_request_review/2 with invalid data returns error changeset" do
       pull_request_review = pull_request_review_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_pull_request_review(pull_request_review, @invalid_attrs)
-      assert pull_request_review == Repos.get_pull_request_review!(pull_request_review.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.PullRequests.update_review(pull_request_review, @invalid_attrs)
+      assert pull_request_review == Jutsu.Repos.PullRequests.get_review!(pull_request_review.id)
     end
 
     test "delete_pull_request_review/1 deletes the pull_request_review" do
       pull_request_review = pull_request_review_fixture()
-      assert {:ok, %PullRequestReview{}} = Repos.delete_pull_request_review(pull_request_review)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_pull_request_review!(pull_request_review.id) end
+      assert {:ok, %PullRequestReview{}} = Jutsu.Repos.PullRequests.delete_review(pull_request_review)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.PullRequests.get_review!(pull_request_review.id) end
     end
 
     test "change_pull_request_review/1 returns a pull_request_review changeset" do
       pull_request_review = pull_request_review_fixture()
-      assert %Ecto.Changeset{} = Repos.change_pull_request_review(pull_request_review)
+      assert %Ecto.Changeset{} = Jutsu.Repos.PullRequests.change_review(pull_request_review)
     end
   end
 
@@ -629,27 +629,27 @@ defmodule Jutsu.ReposTest do
 
     test "get_issue!/1 returns the issue with given id" do
       issue = issue_fixture()
-      assert Repos.get_issue!(issue.id) == issue
+      assert Jutsu.Repos.Issues.get!(issue.id) == issue
     end
 
     test "create_issue/1 with valid data creates a issue" do
       valid_attrs = %{status: "some status", title: "some title", closed_at: ~U[2025-09-15 14:24:00.000000Z]}
 
-      assert {:ok, %Issue{} = issue} = Repos.create_issue(valid_attrs)
+      assert {:ok, %Issue{} = issue} = Jutsu.Repos.Issues.create(valid_attrs)
       assert issue.status == "some status"
       assert issue.title == "some title"
       assert issue.closed_at == ~U[2025-09-15 14:24:00.000000Z]
     end
 
     test "create_issue/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_issue(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Issues.create(@invalid_attrs)
     end
 
     test "update_issue/2 with valid data updates the issue" do
       issue = issue_fixture()
       update_attrs = %{status: "some updated status", title: "some updated title", closed_at: ~U[2025-09-16 14:24:00.000000Z]}
 
-      assert {:ok, %Issue{} = issue} = Repos.update_issue(issue, update_attrs)
+      assert {:ok, %Issue{} = issue} = Jutsu.Repos.Issues.update(issue, update_attrs)
       assert issue.status == "some updated status"
       assert issue.title == "some updated title"
       assert issue.closed_at == ~U[2025-09-16 14:24:00.000000Z]
@@ -657,19 +657,19 @@ defmodule Jutsu.ReposTest do
 
     test "update_issue/2 with invalid data returns error changeset" do
       issue = issue_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_issue(issue, @invalid_attrs)
-      assert issue == Repos.get_issue!(issue.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Issues.update(issue, @invalid_attrs)
+      assert issue == Jutsu.Repos.Issues.get!(issue.id)
     end
 
     test "delete_issue/1 deletes the issue" do
       issue = issue_fixture()
-      assert {:ok, %Issue{}} = Repos.delete_issue(issue)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_issue!(issue.id) end
+      assert {:ok, %Issue{}} = Jutsu.Repos.Issues.delete(issue)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Issues.get!(issue.id) end
     end
 
     test "change_issue/1 returns a issue changeset" do
       issue = issue_fixture()
-      assert %Ecto.Changeset{} = Repos.change_issue(issue)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Issues.change(issue)
     end
   end
 
@@ -682,46 +682,46 @@ defmodule Jutsu.ReposTest do
 
     test "list_issue_assignees/0 returns all issue_assignees" do
       issue_assignee = issue_assignee_fixture()
-      assert Repos.list_issue_assignees() == [issue_assignee]
+      assert Jutsu.Repos.Issues.list_assignees() == [issue_assignee]
     end
 
     test "get_issue_assignee!/1 returns the issue_assignee with given id" do
       issue_assignee = issue_assignee_fixture()
-      assert Repos.get_issue_assignee!(issue_assignee.id) == issue_assignee
+      assert Jutsu.Repos.Issues.get_assignee!(issue_assignee.id) == issue_assignee
     end
 
     test "create_issue_assignee/1 with valid data creates a issue_assignee" do
       valid_attrs = %{}
 
-      assert {:ok, %IssueAssignee{} = issue_assignee} = Repos.create_issue_assignee(valid_attrs)
+      assert {:ok, %IssueAssignee{} = issue_assignee} = Jutsu.Repos.Issues.create_assignee(valid_attrs)
     end
 
     test "create_issue_assignee/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Repos.create_issue_assignee(@invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Issues.create_assignee(@invalid_attrs)
     end
 
     test "update_issue_assignee/2 with valid data updates the issue_assignee" do
       issue_assignee = issue_assignee_fixture()
       update_attrs = %{}
 
-      assert {:ok, %IssueAssignee{} = issue_assignee} = Repos.update_issue_assignee(issue_assignee, update_attrs)
+      assert {:ok, %IssueAssignee{} = issue_assignee} = Jutsu.Repos.Issues.update_assignee(issue_assignee, update_attrs)
     end
 
     test "update_issue_assignee/2 with invalid data returns error changeset" do
       issue_assignee = issue_assignee_fixture()
-      assert {:error, %Ecto.Changeset{}} = Repos.update_issue_assignee(issue_assignee, @invalid_attrs)
-      assert issue_assignee == Repos.get_issue_assignee!(issue_assignee.id)
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Issues.update_assignee(issue_assignee, @invalid_attrs)
+      assert issue_assignee == Jutsu.Repos.Issues.get_assignee!(issue_assignee.id)
     end
 
     test "delete_issue_assignee/1 deletes the issue_assignee" do
       issue_assignee = issue_assignee_fixture()
-      assert {:ok, %IssueAssignee{}} = Repos.delete_issue_assignee(issue_assignee)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_issue_assignee!(issue_assignee.id) end
+      assert {:ok, %IssueAssignee{}} = Jutsu.Repos.Issues.delete_assignee(issue_assignee)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Issues.get_assignee!(issue_assignee.id) end
     end
 
     test "change_issue_assignee/1 returns a issue_assignee changeset" do
       issue_assignee = issue_assignee_fixture()
-      assert %Ecto.Changeset{} = Repos.change_issue_assignee(issue_assignee)
+      assert %Ecto.Changeset{} = Jutsu.Repos.Issues.change_assignee(issue_assignee)
     end
   end
 end

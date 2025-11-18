@@ -4,7 +4,7 @@ defmodule JutsuWeb.BranchController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Branches
   alias Jutsu.Repos.Branch
 
   action_fallback JutsuWeb.FallbackController
@@ -34,7 +34,7 @@ defmodule JutsuWeb.BranchController do
       current_user = conn.assigns[:current_user]
 
       %{entries: branches, next_cursor: next} =
-        Repos.list_branches_visible_to_user(current_user, repo_id, params)
+        Branches.list_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, branches: branches, next_cursor: next)
     else
@@ -66,7 +66,7 @@ defmodule JutsuWeb.BranchController do
         :ok
     end
 
-    with {:ok, %Branch{} = branch} <- Repos.create_branch(branch_params) do
+    with {:ok, %Branch{} = branch} <- Branches.create(branch_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/branches/#{branch}")
@@ -81,7 +81,7 @@ defmodule JutsuWeb.BranchController do
   )
 
   def show(conn, %{"id" => id}) do
-    branch = Repos.get_branch!(id)
+    branch = Branches.get!(id)
 
     conn =
       if branch.repository_id do
@@ -101,7 +101,7 @@ defmodule JutsuWeb.BranchController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    branch = Repos.get_branch!(id)
+    branch = Branches.get!(id)
 
     conn =
       if branch.repository_id do
@@ -112,7 +112,7 @@ defmodule JutsuWeb.BranchController do
 
     branch_params = params |> Map.get("branch", params) |> Map.delete("id")
 
-    with {:ok, %Branch{} = branch} <- Repos.update_branch(branch, branch_params) do
+    with {:ok, %Branch{} = branch} <- Branches.update(branch, branch_params) do
       render(conn, :show, branch: branch)
     end
   end
@@ -126,7 +126,7 @@ defmodule JutsuWeb.BranchController do
   )
 
   def delete(conn, %{"id" => id}) do
-    branch = Repos.get_branch!(id)
+    branch = Branches.get!(id)
 
     conn =
       if branch.repository_id do
@@ -135,7 +135,7 @@ defmodule JutsuWeb.BranchController do
         conn
       end
 
-    with {:ok, %Branch{}} <- Repos.delete_branch(branch) do
+    with {:ok, %Branch{}} <- Branches.delete(branch) do
       send_resp(conn, :no_content, "")
     end
   end

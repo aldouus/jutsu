@@ -127,3 +127,7 @@ if config_env() == :prod do
   #
   # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
 end
+
+# Configure Redis/Valkey for rate limiting (all environments)
+config :jutsu, :rate_limit,
+  redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"

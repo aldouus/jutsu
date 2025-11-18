@@ -22,6 +22,18 @@ config :jutsu, JutsuWeb.Endpoint,
   pubsub_server: Jutsu.PubSub,
   live_view: [signing_salt: "Dfml146o"]
 
+# Jujutsu (jj) integration settings
+config :jutsu, :jj,
+  repos_root: System.get_env("JJ_REPOS_PATH") || "priv/jj/repos",
+  allow_unauthenticated_fetch: true,
+  # Git operation timeouts (in milliseconds)
+  git_timeout: 120_000,
+  port_receive_timeout: 10_000
+
+# Rate limiting with Redis/Valkey backend
+config :jutsu, :rate_limit,
+  redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"
+
 # Configures the mailer
 #
 # By default it uses the "Local" adapter which stores the emails

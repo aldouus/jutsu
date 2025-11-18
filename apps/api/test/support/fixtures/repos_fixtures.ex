@@ -14,7 +14,7 @@ defmodule Jutsu.ReposFixtures do
         description: "some description",
         name: "some name",
         url: "some url",
-        visibility: "some visibility"
+        visibility: :private
       })
       |> Jutsu.Repos.create_repository()
 
@@ -46,7 +46,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
         name: "some name"
       })
-      |> Jutsu.Repos.create_branch()
+      |> Jutsu.Repos.Branches.create()
 
     branch
   end
@@ -60,7 +60,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
         path: "some path"
       })
-      |> Jutsu.Repos.create_file()
+      |> Jutsu.Repos.Files.create()
 
     file
   end
@@ -76,7 +76,7 @@ defmodule Jutsu.ReposFixtures do
         sha: "some sha",
         size: 120.5
       })
-      |> Jutsu.Repos.create_blob()
+      |> Jutsu.Repos.Blobs.create()
 
     blob
   end
@@ -97,7 +97,7 @@ defmodule Jutsu.ReposFixtures do
         message: "some message",
         sha: unique_commit_sha()
       })
-      |> Jutsu.Repos.create_commit()
+      |> Jutsu.Repos.Commits.create()
 
     commit
   end
@@ -111,7 +111,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
 
       })
-      |> Jutsu.Repos.create_commit_parent()
+      |> Jutsu.Repos.Commits.create_parent()
 
     commit_parent
   end
@@ -125,7 +125,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
 
       })
-      |> Jutsu.Repos.create_commit_file()
+      |> Jutsu.Repos.Commits.create_file()
 
     commit_file
   end
@@ -142,7 +142,7 @@ defmodule Jutsu.ReposFixtures do
         status: "some status",
         title: "some title"
       })
-      |> Jutsu.Repos.create_pull_request()
+      |> Jutsu.Repos.PullRequests.create()
 
     pull_request
   end
@@ -156,7 +156,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
 
       })
-      |> Jutsu.Repos.create_pull_request_assignee()
+      |> Jutsu.Repos.PullRequests.create_assignee()
 
     pull_request_assignee
   end
@@ -170,7 +170,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
         state: "some state"
       })
-      |> Jutsu.Repos.create_pull_request_review()
+      |> Jutsu.Repos.PullRequests.create_review()
 
     pull_request_review
   end
@@ -186,7 +186,7 @@ defmodule Jutsu.ReposFixtures do
         status: "some status",
         title: "some title"
       })
-      |> Jutsu.Repos.create_issue()
+      |> Jutsu.Repos.Issues.create()
 
     issue
   end
@@ -200,7 +200,7 @@ defmodule Jutsu.ReposFixtures do
       |> Enum.into(%{
 
       })
-      |> Jutsu.Repos.create_issue_assignee()
+      |> Jutsu.Repos.Issues.create_assignee()
 
     issue_assignee
   end

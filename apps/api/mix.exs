@@ -53,7 +53,9 @@ defmodule Jutsu.MixProject do
       {:cors_plug, "~> 3.0"},
       {:dotenvy, "~> 1.1"},
       {:git_cli, "~> 0.3.0"},
-      {:open_api_spex, "~> 3.22"}
+      {:open_api_spex, "~> 3.22"},
+      {:hammer, "~> 7.1"},
+      {:hammer_backend_redis, "~> 7.1"}
     ]
   end
 

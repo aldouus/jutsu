@@ -4,7 +4,7 @@ defmodule JutsuWeb.FileController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.Files
   alias Jutsu.Repos.File
 
   action_fallback JutsuWeb.FallbackController
@@ -34,7 +34,7 @@ defmodule JutsuWeb.FileController do
       current_user = conn.assigns[:current_user]
 
       %{entries: files, next_cursor: next} =
-        Repos.list_files_visible_to_user(current_user, repo_id, params)
+        Files.list_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, files: files, next_cursor: next)
     else
@@ -66,7 +66,7 @@ defmodule JutsuWeb.FileController do
         :ok
     end
 
-    with {:ok, %File{} = file} <- Repos.create_file(file_params) do
+    with {:ok, %File{} = file} <- Files.create(file_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/files/#{file}")
@@ -81,7 +81,7 @@ defmodule JutsuWeb.FileController do
   )
 
   def show(conn, %{"id" => id}) do
-    file = Repos.get_file!(id)
+    file = Files.get!(id)
 
     conn =
       if file.repository_id do
@@ -101,7 +101,7 @@ defmodule JutsuWeb.FileController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    file = Repos.get_file!(id)
+    file = Files.get!(id)
 
     conn =
       if file.repository_id do
@@ -112,7 +112,7 @@ defmodule JutsuWeb.FileController do
 
     file_params = params |> Map.get("file", params) |> Map.delete("id")
 
-    with {:ok, %File{} = file} <- Repos.update_file(file, file_params) do
+    with {:ok, %File{} = file} <- Files.update(file, file_params) do
       render(conn, :show, file: file)
     end
   end
@@ -126,7 +126,7 @@ defmodule JutsuWeb.FileController do
   )
 
   def delete(conn, %{"id" => id}) do
-    file = Repos.get_file!(id)
+    file = Files.get!(id)
 
     conn =
       if file.repository_id do
@@ -135,7 +135,7 @@ defmodule JutsuWeb.FileController do
         conn
       end
 
-    with {:ok, %File{}} <- Repos.delete_file(file) do
+    with {:ok, %File{}} <- Files.delete(file) do
       send_resp(conn, :no_content, "")
     end
   end

@@ -4,7 +4,7 @@ defmodule JutsuWeb.PullRequestController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.PullRequests
   alias Jutsu.Repos.PullRequest
 
   action_fallback JutsuWeb.FallbackController
@@ -34,7 +34,7 @@ defmodule JutsuWeb.PullRequestController do
       current_user = conn.assigns[:current_user]
 
       %{entries: pull_requests, next_cursor: next} =
-        Repos.list_pull_requests_visible_to_user(current_user, repo_id, params)
+        PullRequests.list_visible_to_user(current_user, repo_id, params)
 
       render(conn, :index, pull_requests: pull_requests, next_cursor: next)
     else
@@ -68,7 +68,7 @@ defmodule JutsuWeb.PullRequestController do
         :ok
     end
 
-    with {:ok, %PullRequest{} = pull_request} <- Repos.create_pull_request(pull_request_params) do
+    with {:ok, %PullRequest{} = pull_request} <- PullRequests.create(pull_request_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/pull_requests/#{pull_request}")
@@ -85,7 +85,7 @@ defmodule JutsuWeb.PullRequestController do
   )
 
   def show(conn, %{"id" => id}) do
-    pull_request = Repos.get_pull_request!(id)
+    pull_request = PullRequests.get!(id)
 
     conn =
       if pull_request.repository_id do
@@ -112,7 +112,7 @@ defmodule JutsuWeb.PullRequestController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    pull_request = Repos.get_pull_request!(id)
+    pull_request = PullRequests.get!(id)
 
     conn =
       if pull_request.repository_id do
@@ -128,7 +128,7 @@ defmodule JutsuWeb.PullRequestController do
     pull_request_params = params |> Map.get("pull_request", params) |> Map.delete("id")
 
     with {:ok, %PullRequest{} = pull_request} <-
-           Repos.update_pull_request(pull_request, pull_request_params) do
+           PullRequests.update(pull_request, pull_request_params) do
       render(conn, :show, pull_request: pull_request)
     end
   end
@@ -142,7 +142,7 @@ defmodule JutsuWeb.PullRequestController do
   )
 
   def delete(conn, %{"id" => id}) do
-    pull_request = Repos.get_pull_request!(id)
+    pull_request = PullRequests.get!(id)
 
     conn =
       if pull_request.repository_id do
@@ -155,7 +155,7 @@ defmodule JutsuWeb.PullRequestController do
         conn
       end
 
-    with {:ok, %PullRequest{}} <- Repos.delete_pull_request(pull_request) do
+    with {:ok, %PullRequest{}} <- PullRequests.delete(pull_request) do
       send_resp(conn, :no_content, "")
     end
   end

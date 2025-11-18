@@ -4,7 +4,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
 
   alias OpenApiSpex.{Operation, Schema}
 
-  alias Jutsu.Repos
+  alias Jutsu.Repos.PullRequests
   alias Jutsu.Repos.PullRequestAssignee
 
   action_fallback JutsuWeb.FallbackController
@@ -22,7 +22,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   )
 
   def index(conn, _params) do
-    pull_request_assignees = Repos.list_pull_request_assignees()
+    pull_request_assignees = PullRequests.list_assignees()
     render(conn, :index, pull_request_assignees: pull_request_assignees)
   end
 
@@ -40,7 +40,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
       case Map.get(pull_request_assignee_params, "pull_request_id") ||
              Map.get(pull_request_assignee_params, :pull_request_id) do
         pr_id when is_binary(pr_id) ->
-          pr = Repos.get_pull_request!(pr_id)
+          pr = PullRequests.get!(pr_id)
           JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
 
         _ ->
@@ -48,7 +48,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
       end
 
     with {:ok, %PullRequestAssignee{} = pull_request_assignee} <-
-           Repos.create_pull_request_assignee(pull_request_assignee_params) do
+           PullRequests.create_assignee(pull_request_assignee_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/pull_request_assignees/#{pull_request_assignee}")
@@ -67,11 +67,11 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   )
 
   def show(conn, %{"id" => id}) do
-    pull_request_assignee = Repos.get_pull_request_assignee!(id)
+    pull_request_assignee = PullRequests.get_assignee!(id)
 
     conn =
       if pull_request_assignee.pull_request_id do
-        pr = Repos.get_pull_request!(pull_request_assignee.pull_request_id)
+        pr = PullRequests.get!(pull_request_assignee.pull_request_id)
         JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
       else
         conn
@@ -93,11 +93,11 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   )
 
   def update(conn, %{"id" => id} = params) do
-    pull_request_assignee = Repos.get_pull_request_assignee!(id)
+    pull_request_assignee = PullRequests.get_assignee!(id)
 
     conn =
       if pull_request_assignee.pull_request_id do
-        pr = Repos.get_pull_request!(pull_request_assignee.pull_request_id)
+        pr = PullRequests.get!(pull_request_assignee.pull_request_id)
         JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
       else
         conn
@@ -107,7 +107,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
       params |> Map.get("pull_request_assignee", params) |> Map.delete("id")
 
     with {:ok, %PullRequestAssignee{} = pull_request_assignee} <-
-           Repos.update_pull_request_assignee(pull_request_assignee, pull_request_assignee_params) do
+           PullRequests.update_assignee(pull_request_assignee, pull_request_assignee_params) do
       render(conn, :show, pull_request_assignee: pull_request_assignee)
     end
   end
@@ -123,18 +123,18 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   )
 
   def delete(conn, %{"id" => id}) do
-    pull_request_assignee = Repos.get_pull_request_assignee!(id)
+    pull_request_assignee = PullRequests.get_assignee!(id)
 
     conn =
       if pull_request_assignee.pull_request_id do
-        pr = Repos.get_pull_request!(pull_request_assignee.pull_request_id)
+        pr = PullRequests.get!(pull_request_assignee.pull_request_id)
         JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
       else
         conn
       end
 
     with {:ok, %PullRequestAssignee{}} <-
-           Repos.delete_pull_request_assignee(pull_request_assignee) do
+           PullRequests.delete_assignee(pull_request_assignee) do
       send_resp(conn, :no_content, "")
     end
   end
