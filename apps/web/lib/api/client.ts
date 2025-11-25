@@ -1,7 +1,6 @@
 import { Context, Data, Effect, Layer } from "effect";
 import createClient, { type ClientOptions } from "openapi-fetch";
 import type { paths } from "./schema";
-import { status } from "effect/Fiber";
 
 type StripPrefix<T, P extends string> = {
   [K in keyof T as K extends `${P}${infer Rest}` ? Rest : K]: T[K];
