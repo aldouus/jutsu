@@ -1,8 +1,5 @@
 defmodule JutsuWeb.UserController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Accounts
   alias Jutsu.Accounts.User
@@ -43,23 +40,36 @@ defmodule JutsuWeb.UserController do
         load: :user_by_id_param
       )
 
-  tags(["users"])
+  tags ["users"]
 
-  operation(:index,
+  operation :index,
     summary: "List users",
-    responses: %{200 => Operation.response("Users", "application/json", %Schema{type: :object})}
-  )
+    security: [%{"bearer" => []}],
+    responses: [
+      ok: [
+        description: "Users",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, params) do
     %{entries: users, next_cursor: next} = Accounts.list_users_paginated(params)
     render(conn, :index, users: users, next_cursor: next)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create user",
-    request_body: Operation.request_body("User", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    security: [%{"bearer" => []}],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     user_params = Map.get(params, "user", params)
@@ -71,23 +81,36 @@ defmodule JutsuWeb.UserController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get user",
-    parameters: [id: [in: :path, description: "User ID", type: :string, required: true]],
-    responses: %{200 => Operation.response("User", "application/json", %Schema{type: :object})}
-  )
+    security: [%{"bearer" => []}],
+    parameters: [id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]],
+    responses: [
+      ok: [
+        description: "User",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     user = Accounts.get_user!(id)
     render(conn, :show, user: user)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update user",
-    parameters: [id: [in: :path, description: "User ID", type: :string, required: true]],
-    request_body: Operation.request_body("User", "application/json", %Schema{type: :object}),
-    responses: %{200 => Operation.response("User", "application/json", %Schema{type: :object})}
-  )
+    security: [%{"bearer" => []}],
+    parameters: [id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "User",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     user = Accounts.get_user!(id)
@@ -98,13 +121,16 @@ defmodule JutsuWeb.UserController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete user",
-    parameters: [id: [in: :path, description: "User ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    security: [%{"bearer" => []}],
+    parameters: [id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]],
+    responses: [
+      no_content: [
+        description: "No Content",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def delete(conn, %{"id" => id}) do
     user = Accounts.get_user!(id)

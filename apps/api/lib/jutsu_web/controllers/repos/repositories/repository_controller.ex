@@ -1,22 +1,21 @@
 defmodule JutsuWeb.RepositoryController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos
   alias Jutsu.Repos.Repository
 
   action_fallback JutsuWeb.FallbackController
 
-  tags(["repositories"])
+  tags ["repositories"]
 
-  operation(:index,
+  operation :index,
     summary: "List repositories",
-    responses: %{
-      200 => Operation.response("Repositories", "application/json", %Schema{type: :object})
-    }
-  )
+    responses: [
+      ok: [
+        description: "Repositories",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, params) do
     current_user = conn.assigns[:current_user]
@@ -27,12 +26,18 @@ defmodule JutsuWeb.RepositoryController do
     render(conn, :index, repositories: repositories, next_cursor: next)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create repository",
-    request_body:
-      Operation.request_body("Repository", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     current_user = conn.assigns[:current_user]
@@ -66,13 +71,15 @@ defmodule JutsuWeb.RepositoryController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get repository",
-    parameters: [id: [in: :path, description: "Repository ID", type: :string, required: true]],
-    responses: %{
-      200 => Operation.response("Repository", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    responses: [
+      ok: [
+        description: "Repository",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => _id}) do
     conn =
@@ -90,15 +97,19 @@ defmodule JutsuWeb.RepositoryController do
   defp maybe_put(map, _key, value) when value in ["", :""], do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
-  operation(:update,
+  operation :update,
     summary: "Update repository",
-    parameters: [id: [in: :path, description: "Repository ID", type: :string, required: true]],
-    request_body:
-      Operation.request_body("Repository", "application/json", %Schema{type: :object}),
-    responses: %{
-      200 => Operation.response("Repository", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "Repository",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => _id} = params) do
     conn =
@@ -117,13 +128,12 @@ defmodule JutsuWeb.RepositoryController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete repository",
-    parameters: [id: [in: :path, description: "Repository ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => _id}) do
     conn =

@@ -38,12 +38,14 @@ defmodule JutsuWeb do
   def controller do
     quote do
       use Phoenix.Controller,
-        formats: [:html, :json],
-        layouts: [html: JutsuWeb.Layouts]
+        formats: [:json]
 
+      use Oaskit.Controller
       use Gettext, backend: JutsuWeb.Gettext
 
       import Plug.Conn
+
+      plug Oaskit.Plugs.ValidateRequest
 
       unquote(verified_routes())
     end

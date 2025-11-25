@@ -1,26 +1,28 @@
 defmodule JutsuWeb.BranchController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos.Branches
   alias Jutsu.Repos.Branch
 
   action_fallback JutsuWeb.FallbackController
 
-  tags(["branches"])
+  tags ["branches"]
 
-  operation(:index,
+  operation :index,
     summary: "List branches",
     parameters: [
-      repository_id: [in: :query, description: "Repository ID", type: :string, required: true]
+      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
     ],
-    responses: %{
-      200 => Operation.response("Branches", "application/json", %Schema{type: :object}),
-      400 => Operation.response("Bad Request", "application/json", %Schema{type: :object})
-    }
-  )
+    responses: [
+      ok: [
+        description: "Branches",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ],
+      bad_request: [
+        description: "Bad Request",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
@@ -42,11 +44,18 @@ defmodule JutsuWeb.BranchController do
     end
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create branch",
-    request_body: Operation.request_body("Branch", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     branch_params = Map.get(params, "branch", params)
@@ -74,11 +83,15 @@ defmodule JutsuWeb.BranchController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get branch",
-    parameters: [id: [in: :path, description: "Branch ID", type: :string, required: true]],
-    responses: %{200 => Operation.response("Branch", "application/json", %Schema{type: :object})}
-  )
+    parameters: [id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]],
+    responses: [
+      ok: [
+        description: "Branch",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     branch = Branches.get!(id)
@@ -93,12 +106,19 @@ defmodule JutsuWeb.BranchController do
     render(conn, :show, branch: branch)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update branch",
-    parameters: [id: [in: :path, description: "Branch ID", type: :string, required: true]],
-    request_body: Operation.request_body("Branch", "application/json", %Schema{type: :object}),
-    responses: %{200 => Operation.response("Branch", "application/json", %Schema{type: :object})}
-  )
+    parameters: [id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "Branch",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     branch = Branches.get!(id)
@@ -117,13 +137,12 @@ defmodule JutsuWeb.BranchController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete branch",
-    parameters: [id: [in: :path, description: "Branch ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     branch = Branches.get!(id)

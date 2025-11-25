@@ -1,8 +1,5 @@
 defmodule JutsuWeb.IssueAssigneeController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos.Issues
   alias Jutsu.Repos.IssueAssignee
@@ -11,26 +8,34 @@ defmodule JutsuWeb.IssueAssigneeController do
 
   plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
 
-  tags(["issue_assignees"])
+  tags ["issue_assignees"]
 
-  operation(:index,
+  operation :index,
     summary: "List issue assignees",
-    responses: %{
-      200 => Operation.response("IssueAssignees", "application/json", %Schema{type: :object})
-    }
-  )
+    responses: [
+      ok: [
+        description: "IssueAssignees",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, _params) do
     issue_assignees = Issues.list_assignees()
     render(conn, :index, issue_assignees: issue_assignees)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create issue assignee",
-    request_body:
-      Operation.request_body("IssueAssignee", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     issue_assignee_params = Map.get(params, "issue_assignee", params)
@@ -44,28 +49,38 @@ defmodule JutsuWeb.IssueAssigneeController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get issue assignee",
-    parameters: [id: [in: :path, description: "IssueAssignee ID", type: :string, required: true]],
-    responses: %{
-      200 => Operation.response("IssueAssignee", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "IssueAssignee ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "IssueAssignee",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     issue_assignee = Issues.get_assignee!(id)
     render(conn, :show, issue_assignee: issue_assignee)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update issue assignee",
-    parameters: [id: [in: :path, description: "IssueAssignee ID", type: :string, required: true]],
-    request_body:
-      Operation.request_body("IssueAssignee", "application/json", %Schema{type: :object}),
-    responses: %{
-      200 => Operation.response("IssueAssignee", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "IssueAssignee ID", schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "IssueAssignee",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     issue_assignee = Issues.get_assignee!(id)
@@ -77,13 +92,14 @@ defmodule JutsuWeb.IssueAssigneeController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete issue assignee",
-    parameters: [id: [in: :path, description: "IssueAssignee ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "IssueAssignee ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     issue_assignee = Issues.get_assignee!(id)

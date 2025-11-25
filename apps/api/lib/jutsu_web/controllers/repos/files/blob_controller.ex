@@ -1,8 +1,5 @@
 defmodule JutsuWeb.BlobController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos.Blobs
   alias Jutsu.Repos.Blob
@@ -11,23 +8,34 @@ defmodule JutsuWeb.BlobController do
 
   plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
 
-  tags(["blobs"])
+  tags ["blobs"]
 
-  operation(:index,
+  operation :index,
     summary: "List blobs",
-    responses: %{200 => Operation.response("Blobs", "application/json", %Schema{type: :object})}
-  )
+    responses: [
+      ok: [
+        description: "Blobs",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, _params) do
     blobs = Blobs.list()
     render(conn, :index, blobs: blobs)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create blob",
-    request_body: Operation.request_body("Blob", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     blob_params = Map.get(params, "blob", params)
@@ -40,23 +48,38 @@ defmodule JutsuWeb.BlobController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get blob",
-    parameters: [id: [in: :path, description: "Blob ID", type: :string, required: true]],
-    responses: %{200 => Operation.response("Blob", "application/json", %Schema{type: :object})}
-  )
+    parameters: [
+      id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Blob",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     blob = Blobs.get!(id)
     render(conn, :show, blob: blob)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update blob",
-    parameters: [id: [in: :path, description: "Blob ID", type: :string, required: true]],
-    request_body: Operation.request_body("Blob", "application/json", %Schema{type: :object}),
-    responses: %{200 => Operation.response("Blob", "application/json", %Schema{type: :object})}
-  )
+    parameters: [
+      id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "Blob",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     blob = Blobs.get!(id)
@@ -67,13 +90,14 @@ defmodule JutsuWeb.BlobController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete blob",
-    parameters: [id: [in: :path, description: "Blob ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     blob = Blobs.get!(id)

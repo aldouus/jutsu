@@ -1,16 +1,18 @@
 defmodule JutsuWeb.ApiSpec do
-  @behaviour OpenApiSpex.OpenApi
-  alias OpenApiSpex.{OpenApi, Info, Paths, Server}
-  alias JutsuWeb.{Endpoint, Router}
+  use Oaskit
+  alias Oaskit.Spec.{Paths, Server}
 
-  @impl OpenApiSpex.OpenApi
+  @impl Oaskit
   def spec do
-    %OpenApi{
-      servers: [Server.from_endpoint(Endpoint)],
-      info: %Info{title: "Jutsu API", version: "1.0.0"},
-      paths: Paths.from_router(Router)
+    %{
+      openapi: "3.1.0",
+      info: %{
+        title: "Jutsu API",
+        version: "1.0.0",
+        description: "Phoenix/Elixir backend for Jutsu"
+      },
+      servers: [Server.from_config(:jutsu, JutsuWeb.Endpoint)],
+      paths: Paths.from_router(JutsuWeb.Router)
     }
-    |> OpenApiSpex.resolve_schema_modules()
   end
 end
-

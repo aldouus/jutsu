@@ -12,6 +12,17 @@ defmodule Jutsu.Accounts.User do
     field(:hashed_password, :string)
     field(:password, :string, virtual: true)
 
+    field(:email_verified, :boolean, default: false)
+    field(:email_verification_token, :string)
+    field(:email_verification_sent_at, :utc_datetime)
+
+    field(:password_reset_token, :string)
+    field(:password_reset_sent_at, :utc_datetime)
+
+    field(:totp_secret, :string)
+    field(:totp_enabled, :boolean, default: false)
+    field(:totp_backup_codes, {:array, :string})
+
     timestamps(type: :utc_datetime)
   end
 

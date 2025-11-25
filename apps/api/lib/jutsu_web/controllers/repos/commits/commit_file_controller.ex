@@ -1,8 +1,5 @@
 defmodule JutsuWeb.CommitFileController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos.Commits
   alias Jutsu.Repos.CommitFile
@@ -11,26 +8,34 @@ defmodule JutsuWeb.CommitFileController do
 
   plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
 
-  tags(["commit_files"])
+  tags ["commit_files"]
 
-  operation(:index,
+  operation :index,
     summary: "List commit files",
-    responses: %{
-      200 => Operation.response("CommitFiles", "application/json", %Schema{type: :object})
-    }
-  )
+    responses: [
+      ok: [
+        description: "CommitFiles",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, _params) do
     commit_files = Commits.list_files()
     render(conn, :index, commit_files: commit_files)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create commit file",
-    request_body:
-      Operation.request_body("CommitFile", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     commit_file_params = Map.get(params, "commit_file", params)
@@ -43,26 +48,38 @@ defmodule JutsuWeb.CommitFileController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get commit file",
-    parameters: [id: [in: :path, description: "CommitFile ID", type: :string, required: true]],
-    responses: %{
-      200 => Operation.response("CommitFile", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "CommitFile ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "CommitFile",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     commit_file = Commits.get_file!(id)
     render(conn, :show, commit_file: commit_file)
   end
 
-  operation(:delete,
-    summary: "Delete commit file",
-    parameters: [id: [in: :path, description: "CommitFile ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+  operation :update,
+    summary: "Update commit file",
+    parameters: [
+      id: [in: :path, description: "CommitFile ID", schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "CommitFile",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     commit_file = Commits.get_file!(id)
@@ -74,15 +91,14 @@ defmodule JutsuWeb.CommitFileController do
     end
   end
 
-  operation(:update,
-    summary: "Update commit file",
-    parameters: [id: [in: :path, description: "CommitFile ID", type: :string, required: true]],
-    request_body:
-      Operation.request_body("CommitFile", "application/json", %Schema{type: :object}),
-    responses: %{
-      200 => Operation.response("CommitFile", "application/json", %Schema{type: :object})
-    }
-  )
+  operation :delete,
+    summary: "Delete commit file",
+    parameters: [
+      id: [in: :path, description: "CommitFile ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     commit_file = Commits.get_file!(id)

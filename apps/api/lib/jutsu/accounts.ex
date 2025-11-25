@@ -127,6 +127,20 @@ defmodule Jutsu.Accounts do
   end
 
   @doc """
+  Gets a single user by email verification token.
+  """
+  def get_user_by_email_verification_token(token) do
+    Repo.get_by(User, email_verification_token: token)
+  end
+
+  @doc """
+  Gets a single user by password reset token.
+  """
+  def get_user_by_password_reset_token(token) do
+    Repo.get_by(User, password_reset_token: token)
+  end
+
+  @doc """
   Updates a user.
 
   ## Examples

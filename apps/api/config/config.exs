@@ -17,7 +17,8 @@ config :jutsu, JutsuWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
     formats: [json: JutsuWeb.ErrorJSON],
-    layout: false
+    layout: false,
+    accepts: ~w(json)
   ],
   pubsub_server: Jutsu.PubSub,
   live_view: [signing_salt: "Dfml146o"]
@@ -49,7 +50,12 @@ config :logger, :console,
 
 config :jutsu, JutsuWeb.Auth.Guardian,
   issuer: System.get_env("JWT_ISSUER") || "jutsu",
-  secret_key: System.get_env("JWT_SECRET") || "dev_secret_change_me"
+  secret_key: System.get_env("JWT_SECRET") || "dev_secret_change_me",
+  ttl: {15, :minutes},
+  token_ttl: %{
+    "access" => {15, :minutes},
+    "refresh" => {7, :days}
+  }
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

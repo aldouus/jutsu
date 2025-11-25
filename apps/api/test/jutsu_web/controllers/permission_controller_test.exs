@@ -49,7 +49,10 @@ defmodule JutsuWeb.PermissionControllerTest do
   describe "update permission" do
     setup [:create_permission]
 
-    test "renders permission when data is valid", %{conn: conn, permission: %Permission{id: id} = permission} do
+    test "renders permission when data is valid", %{
+      conn: conn,
+      permission: %Permission{id: id} = permission
+    } do
       conn = put(conn, ~p"/api/permissions/#{permission}", permission: @update_attrs)
       assert %{"id" => ^id} = json_response(conn, 200)["data"]
 

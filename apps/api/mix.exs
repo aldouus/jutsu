@@ -53,9 +53,10 @@ defmodule Jutsu.MixProject do
       {:cors_plug, "~> 3.0"},
       {:dotenvy, "~> 1.1"},
       {:git_cli, "~> 0.3.0"},
-      {:open_api_spex, "~> 3.22"},
+      {:oaskit, "~> 0.8"},
       {:hammer, "~> 7.1"},
-      {:hammer_backend_redis, "~> 7.1"}
+      {:hammer_backend_redis, "~> 7.1"},
+      {:nimble_totp, "~> 1.0"}
     ]
   end
 
@@ -71,7 +72,7 @@ defmodule Jutsu.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
-      oas: ["openapi.spec.json --spec JutsuWeb.ApiSpec --output priv/static/openapi.json"]
+      oas: ["openapi.dump JutsuWeb.ApiSpec -o priv/static/openapi.json"]
     ]
   end
 end

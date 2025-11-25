@@ -65,3 +65,13 @@ config :phoenix, :plug_init_mode, :runtime
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+# Configure your database
+config :jutsu, Jutsu.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "jutsu_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  pool_size: 10

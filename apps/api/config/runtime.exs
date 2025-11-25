@@ -30,19 +30,6 @@ if System.get_env("PHX_SERVER") do
   config :jutsu, JutsuWeb.Endpoint, server: true
 end
 
-if config_env() == :dev do
-  database_url =
-    System.get_env("DATABASE_URL") || "postgresql://postgres:postgres@localhost/jutsu_dev"
-
-  config :jutsu, Jutsu.Repo,
-    url: database_url,
-    ssl: true,
-    ssl_opts: [verify: :verify_none],
-    stacktrace: true,
-    show_sensitive_data_on_connection_error: true,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
-end
-
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||
@@ -60,7 +47,7 @@ if config_env() == :prod do
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     socket_options: maybe_ipv6,
     jwt_issuer: env!("JWT_ISSUER", :string),
-    jwt_secret: env!(env!("JWT_SECRET", :string))
+    jwt_secret: env!("JWT_SECRET", :string)
 
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you

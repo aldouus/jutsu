@@ -1,8 +1,5 @@
 defmodule JutsuWeb.CommitParentController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos.Commits
   alias Jutsu.Repos.CommitParent
@@ -11,26 +8,34 @@ defmodule JutsuWeb.CommitParentController do
 
   plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
 
-  tags(["commit_parents"])
+  tags ["commit_parents"]
 
-  operation(:index,
+  operation :index,
     summary: "List commit parents",
-    responses: %{
-      200 => Operation.response("CommitParents", "application/json", %Schema{type: :object})
-    }
-  )
+    responses: [
+      ok: [
+        description: "CommitParents",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, _params) do
     commit_parents = Commits.list_parents()
     render(conn, :index, commit_parents: commit_parents)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create commit parent",
-    request_body:
-      Operation.request_body("CommitParent", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     commit_parent_params = Map.get(params, "commit_parent", params)
@@ -44,28 +49,38 @@ defmodule JutsuWeb.CommitParentController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get commit parent",
-    parameters: [id: [in: :path, description: "CommitParent ID", type: :string, required: true]],
-    responses: %{
-      200 => Operation.response("CommitParent", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "CommitParent ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "CommitParent",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     commit_parent = Commits.get_parent!(id)
     render(conn, :show, commit_parent: commit_parent)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update commit parent",
-    parameters: [id: [in: :path, description: "CommitParent ID", type: :string, required: true]],
-    request_body:
-      Operation.request_body("CommitParent", "application/json", %Schema{type: :object}),
-    responses: %{
-      200 => Operation.response("CommitParent", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "CommitParent ID", schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "CommitParent",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     commit_parent = Commits.get_parent!(id)
@@ -77,13 +92,14 @@ defmodule JutsuWeb.CommitParentController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete commit parent",
-    parameters: [id: [in: :path, description: "CommitParent ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "CommitParent ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     commit_parent = Commits.get_parent!(id)

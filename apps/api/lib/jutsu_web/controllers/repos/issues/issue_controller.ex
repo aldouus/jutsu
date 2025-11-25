@@ -1,26 +1,28 @@
 defmodule JutsuWeb.IssueController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Repos.Issues
   alias Jutsu.Repos.Issue
 
   action_fallback JutsuWeb.FallbackController
 
-  tags(["issues"])
+  tags ["issues"]
 
-  operation(:index,
+  operation :index,
     summary: "List issues",
     parameters: [
-      repository_id: [in: :query, description: "Repository ID", type: :string, required: true]
+      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
     ],
-    responses: %{
-      200 => Operation.response("Issues", "application/json", %Schema{type: :object}),
-      400 => Operation.response("Bad Request", "application/json", %Schema{type: :object})
-    }
-  )
+    responses: [
+      ok: [
+        description: "Issues",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ],
+      bad_request: [
+        description: "Bad Request",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
@@ -42,11 +44,18 @@ defmodule JutsuWeb.IssueController do
     end
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create issue",
-    request_body: Operation.request_body("Issue", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     issue_params = Map.get(params, "issue", params)
@@ -74,11 +83,17 @@ defmodule JutsuWeb.IssueController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get issue",
-    parameters: [id: [in: :path, description: "Issue ID", type: :string, required: true]],
-    responses: %{200 => Operation.response("Issue", "application/json", %Schema{type: :object})}
-  )
+    parameters: [
+      id: [in: :path, description: "Issue ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Issue",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     issue = Issues.get!(id)
@@ -93,12 +108,21 @@ defmodule JutsuWeb.IssueController do
     render(conn, :show, issue: issue)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update issue",
-    parameters: [id: [in: :path, description: "Issue ID", type: :string, required: true]],
-    request_body: Operation.request_body("Issue", "application/json", %Schema{type: :object}),
-    responses: %{200 => Operation.response("Issue", "application/json", %Schema{type: :object})}
-  )
+    parameters: [
+      id: [in: :path, description: "Issue ID", schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "Issue",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     issue = Issues.get!(id)
@@ -117,13 +141,14 @@ defmodule JutsuWeb.IssueController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete issue",
-    parameters: [id: [in: :path, description: "Issue ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "Issue ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     issue = Issues.get!(id)

@@ -1,8 +1,5 @@
 defmodule JutsuWeb.TeamController do
   use JutsuWeb, :controller
-  use OpenApiSpex.ControllerSpecs
-
-  alias OpenApiSpex.{Operation, Schema}
 
   alias Jutsu.Accounts
   alias Jutsu.Accounts.Team
@@ -11,23 +8,34 @@ defmodule JutsuWeb.TeamController do
 
   plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
 
-  tags(["teams"])
+  tags ["teams"]
 
-  operation(:index,
+  operation :index,
     summary: "List teams",
-    responses: %{200 => Operation.response("Teams", "application/json", %Schema{type: :object})}
-  )
+    responses: [
+      ok: [
+        description: "Teams",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def index(conn, params) do
     %{entries: teams, next_cursor: next} = Accounts.list_teams_paginated(params)
     render(conn, :index, teams: teams, next_cursor: next)
   end
 
-  operation(:create,
+  operation :create,
     summary: "Create team",
-    request_body: Operation.request_body("Team", "application/json", %Schema{type: :object}),
-    responses: %{201 => Operation.response("Created", "application/json", %Schema{type: :object})}
-  )
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def create(conn, params) do
     team_params = Map.get(params, "team", params)
@@ -40,23 +48,38 @@ defmodule JutsuWeb.TeamController do
     end
   end
 
-  operation(:show,
+  operation :show,
     summary: "Get team",
-    parameters: [id: [in: :path, description: "Team ID", type: :string, required: true]],
-    responses: %{200 => Operation.response("Team", "application/json", %Schema{type: :object})}
-  )
+    parameters: [
+      id: [in: :path, description: "Team ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Team",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def show(conn, %{"id" => id}) do
     team = Accounts.get_team!(id)
     render(conn, :show, team: team)
   end
 
-  operation(:update,
+  operation :update,
     summary: "Update team",
-    parameters: [id: [in: :path, description: "Team ID", type: :string, required: true]],
-    request_body: Operation.request_body("Team", "application/json", %Schema{type: :object}),
-    responses: %{200 => Operation.response("Team", "application/json", %Schema{type: :object})}
-  )
+    parameters: [
+      id: [in: :path, description: "Team ID", schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{"application/json" => [schema: %{type: :object}]}
+    ],
+    responses: [
+      ok: [
+        description: "Team",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
 
   def update(conn, %{"id" => id} = params) do
     team = Accounts.get_team!(id)
@@ -67,13 +90,14 @@ defmodule JutsuWeb.TeamController do
     end
   end
 
-  operation(:delete,
+  operation :delete,
     summary: "Delete team",
-    parameters: [id: [in: :path, description: "Team ID", type: :string, required: true]],
-    responses: %{
-      204 => Operation.response("No Content", "application/json", %Schema{type: :object})
-    }
-  )
+    parameters: [
+      id: [in: :path, description: "Team ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
 
   def delete(conn, %{"id" => id}) do
     team = Accounts.get_team!(id)
