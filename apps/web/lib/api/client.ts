@@ -30,7 +30,8 @@ export const makeApiLayer = (options: ClientOptions) =>
   );
 
 export const request = <
-  R extends { data?: unknown; error?: unknown; response: Response },
+  // biome-ignore lint/suspicious/noExplicitAny: we want to allow the caller to specify the output type
+  R extends { data?: any; error?: any; response: Response },
 >(
   execute: (client: ReturnType<typeof createClient<ApiPaths>>) => Promise<R>,
 ) =>
@@ -49,7 +50,7 @@ export const request = <
     });
 
     if (res.error) {
-      console.error("API Error:", {
+      yield* Effect.logError("API Error:", {
         status: res.response.status,
         url: res.response.url,
         body: res.error,
@@ -65,5 +66,5 @@ export const request = <
       );
     }
 
-    return res.data as NonNullable<R["data"]>;
+    return res.data as Exclude<R["data"], undefined>;
   });
