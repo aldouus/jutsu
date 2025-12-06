@@ -13,24 +13,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm lint` - Run Biome linter checks
 - `pnpm format` - Format code with Biome
 
-### Database
-- `tsx lib/db/[script].ts` - Run database scripts using tsx
-
 ## Architecture
 
 ### Tech Stack
 - **Framework**: Next.js 16 (App Router) with React 19 and React Compiler enabled
 - **Styling**: Tailwind CSS 4 with CSS variables for theming
 - **UI Components**: Base UI Components (headless) + custom UI layer
-- **Database**: PostgreSQL with Drizzle ORM
-- **Auth**: better-auth library
+- **Auth**: jose (JWT) and middleware - JWT handled by the backend
 - **Effects/Functional**: Effect library
 - **Linting**: Biome (with Next.js and React domains enabled)
 
 ### Project Structure
 - `app/` - Next.js App Router pages and layouts
 - `components/ui/` - Reusable UI components built on Base UI Components
-- `lib/db/` - Database schema and connection configuration
 - `lib/` - Shared utilities and libraries
 
 ### UI Component System
@@ -39,12 +34,6 @@ Components use Base UI Components as headless primitives with custom styling:
 - Styled using `class-variance-authority` (cva) for variant management
 - Tailwind CSS with design tokens and CSS variables
 - Components follow a consistent pattern: headless primitive → styled variant → exported component
-
-### Database Layer
-- Drizzle ORM with PostgreSQL connection (SSL enabled)
-- Schema defined in `lib/db/schema.ts`
-- Connection configuration in `lib/db/index.ts` using `DATABASE_URL` environment variable
-- Database scripts should use `tsx` for execution
 
 ### Styling Conventions
 - Tailwind CSS 4 with PostCSS
@@ -64,3 +53,4 @@ Components use Base UI Components as headless primitives with custom styling:
 - Biome handles both linting and formatting (no ESLint/Prettier)
 - Next.js React Compiler is enabled for automatic optimization
 - Component registry available from COSS UI (@coss registry)
+
