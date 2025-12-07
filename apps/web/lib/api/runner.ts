@@ -1,14 +1,35 @@
 import { Effect } from "effect";
+import { cookies } from "next/headers";
 import type createClient from "openapi-fetch";
 import { type ApiPaths, makeApiLayer, request } from "@/lib/api/client";
 
-const LiveApi = makeApiLayer({
-  baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api",
-  headers: { "Content-Type": "application/json" },
-});
+async function getAuthHeaders() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("jutsu-auth-token")?.value;
 
-export const query = <
+  if (token) {
+    return {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+  }
+
+  return { "Content-Type": "application/json" };
+}
+
+export async function getLiveApi() {
+  const headers = await getAuthHeaders();
+  return makeApiLayer({
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api",
+    headers,
+  });
+}
+
+export const query = async <
   R extends { data?: unknown; error?: unknown; response: Response },
 >(
   execute: (client: ReturnType<typeof createClient<ApiPaths>>) => Promise<R>,
-) => Effect.runPromise(Effect.provide(request(execute), LiveApi));
+) => {
+  const LiveApi = await getLiveApi();
+  return Effect.runPromise(Effect.provide(request(execute), LiveApi));
+};
