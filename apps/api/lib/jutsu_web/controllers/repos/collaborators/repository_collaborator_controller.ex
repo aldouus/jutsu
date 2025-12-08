@@ -3,12 +3,64 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
 
   alias Jutsu.Repos
   alias Jutsu.Repos.RepositoryCollaborator
+  alias JutsuWeb.Schemas.Repos.RepositoryCollaboratorSchema
+  alias JutsuWeb.Plugs.Authorize
 
   action_fallback JutsuWeb.FallbackController
 
+  tags ["repository_collaborators"]
+
+  operation :index,
+    operation_id: "list_repository_collaborators",
+    summary: "List repository collaborators",
+    security: [%{"bearer" => []}],
+    parameters: [
+      repository_id: [
+        in: :query,
+        description: "Repository ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
+    ],
+    responses: [
+      ok: [
+        description: "Repository collaborators",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{
+                  type: :array,
+                  items: RepositoryCollaboratorSchema.json_schema()
+                },
+                next_cursor: %{
+                  type: [:string, :null]
+                }
+              },
+              required: [:data, :next_cursor]
+            }
+          ]
+        }
+      ],
+      bad_request: [
+        description: "Bad request",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                error: %{type: :string}
+              }
+            }
+          ]
+        }
+      ]
+    ]
+
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
-      JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, repo_id)
+      Authorize.authorize_repo(conn, :read_repository, repo_id)
 
       %{entries: repository_collaborators, next_cursor: next} =
         Repos.list_repository_collaborators_by_repository_paginated(repo_id, params)
@@ -19,11 +71,38 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
     end
   end
 
+  operation :create,
+    operation_id: "create_repository_collaborator",
+    summary: "Create repository collaborator",
+    security: [%{"bearer" => []}],
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              user_id: %{type: :string, format: :uuid},
+              role: %{type: :string, enum: ["read", "write", "admin"]}
+            },
+            required: [:repository_id, :user_id]
+          }
+        ]
+      }
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: RepositoryCollaboratorSchema.json_schema()]}
+      ]
+    ]
+
   def create(conn, %{"repository_collaborator" => repository_collaborator_params}) do
     case Map.get(repository_collaborator_params, "repository_id") ||
            Map.get(repository_collaborator_params, :repository_id) do
       repo_id when is_binary(repo_id) ->
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, repo_id)
+        Authorize.authorize_repo(conn, :write_repository, repo_id)
 
       _ ->
         :ok
@@ -38,12 +117,31 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
     end
   end
 
+  operation :show,
+    operation_id: "get_repository_collaborator",
+    summary: "Get repository collaborator",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [
+        in: :path,
+        description: "Collaborator ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
+    ],
+    responses: [
+      ok: [
+        description: "Repository collaborator",
+        content: %{"application/json" => [schema: RepositoryCollaboratorSchema.json_schema()]}
+      ]
+    ]
+
   def show(conn, %{"id" => id}) do
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
     if repository_collaborator.repository_id,
       do:
-        JutsuWeb.Plugs.Authorize.authorize_repo(
+        Authorize.authorize_repo(
           conn,
           :read_repository,
           repository_collaborator.repository_id
@@ -52,12 +150,46 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
     render(conn, :show, repository_collaborator: repository_collaborator)
   end
 
+  operation :update,
+    operation_id: "update_repository_collaborator",
+    summary: "Update repository collaborator",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [
+        in: :path,
+        description: "Collaborator ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
+    ],
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              user_id: %{type: :string, format: :uuid},
+              role: %{type: :string, enum: ["read", "write", "admin"]}
+            }
+          }
+        ]
+      }
+    ],
+    responses: [
+      ok: [
+        description: "Updated",
+        content: %{"application/json" => [schema: RepositoryCollaboratorSchema.json_schema()]}
+      ]
+    ]
+
   def update(conn, %{"id" => id, "repository_collaborator" => repository_collaborator_params}) do
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
     if repository_collaborator.repository_id,
       do:
-        JutsuWeb.Plugs.Authorize.authorize_repo(
+        Authorize.authorize_repo(
           conn,
           :write_repository,
           repository_collaborator.repository_id
@@ -72,12 +204,28 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
     end
   end
 
+  operation :delete,
+    operation_id: "delete_repository_collaborator",
+    summary: "Delete repository collaborator",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [
+        in: :path,
+        description: "Collaborator ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
+    ],
+    responses: [
+      no_content: [description: "No Content"]
+    ]
+
   def delete(conn, %{"id" => id}) do
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
     if repository_collaborator.repository_id,
       do:
-        JutsuWeb.Plugs.Authorize.authorize_repo(
+        Authorize.authorize_repo(
           conn,
           :write_repository,
           repository_collaborator.repository_id
