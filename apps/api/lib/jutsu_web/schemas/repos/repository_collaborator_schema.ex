@@ -6,8 +6,11 @@ defmodule JutsuWeb.Schemas.Repos.RepositoryCollaboratorSchema do
     properties: %{
       id: %{type: :string, format: :uuid},
       repository_id: %{type: :string, format: :uuid},
-      user_id: %{type: :string, format: :uuid},
-      role: %{type: :string, enum: ["read", "write", "admin"]},
+      role_id: %{type: :string, format: :uuid},
+      granted_by: %{type: :string, format: :uuid, nullable: true},
+      subject_type: %{type: :string},
+      subject_id: %{type: :string, format: :uuid},
+      granted_at: %{type: :string, format: :"date-time"},
       inserted_at: %{type: :string, format: :"date-time"},
       updated_at: %{type: :string, format: :"date-time"}
     }

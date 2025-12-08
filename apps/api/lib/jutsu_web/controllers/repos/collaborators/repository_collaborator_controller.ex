@@ -83,10 +83,13 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
             type: :object,
             properties: %{
               repository_id: %{type: :string, format: :uuid},
-              user_id: %{type: :string, format: :uuid},
-              role: %{type: :string, enum: ["read", "write", "admin"]}
+              subject_type: %{type: :string},
+              subject_id: %{type: :string, format: :uuid},
+              granted_at: %{type: :string, format: :"date-time"},
+              role_id: %{type: :string, format: :uuid},
+              granted_by: %{type: :string, format: :uuid}
             },
-            required: [:repository_id, :user_id]
+            required: [:subject_type, :subject_id, :granted_at]
           }
         ]
       }
@@ -170,8 +173,11 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
             type: :object,
             properties: %{
               repository_id: %{type: :string, format: :uuid},
-              user_id: %{type: :string, format: :uuid},
-              role: %{type: :string, enum: ["read", "write", "admin"]}
+              subject_type: %{type: :string},
+              subject_id: %{type: :string, format: :uuid},
+              granted_at: %{type: :string, format: :"date-time"},
+              role_id: %{type: :string, format: :uuid},
+              granted_by: %{type: :string, format: :uuid}
             }
           }
         ]
