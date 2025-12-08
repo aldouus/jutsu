@@ -12,15 +12,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get team */
-        get: operations["team_show_7XCORFY"];
+        get: operations["get_team"];
         put?: never;
         post?: never;
         /** Delete team */
-        delete: operations["team_delete_7XCORFY"];
+        delete: operations["delete_team"];
         options?: never;
         head?: never;
         /** Update team */
-        patch: operations["team_update_7XCORFY"];
+        patch: operations["update_team"];
         trace?: never;
     };
     "/api/role_permissions/{id}": {
@@ -534,10 +534,10 @@ export interface paths {
             cookie?: never;
         };
         /** List teams */
-        get: operations["team_index_7XCORFY"];
+        get: operations["list_teams"];
         put?: never;
         /** Create team */
-        post: operations["team_create_7XCORFY"];
+        post: operations["create_team"];
         delete?: never;
         options?: never;
         head?: never;
@@ -698,10 +698,10 @@ export interface paths {
             cookie?: never;
         };
         /** List team members */
-        get: operations["team_member_index_OHHU64A"];
+        get: operations["list_team_members"];
         put?: never;
         /** Create team member */
-        post: operations["team_member_create_OHHU64A"];
+        post: operations["create_team_member"];
         delete?: never;
         options?: never;
         head?: never;
@@ -790,15 +790,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get team member */
-        get: operations["team_member_show_OHHU64A"];
+        get: operations["get_team_member"];
         put?: never;
         post?: never;
         /** Delete team member */
-        delete: operations["team_member_delete_OHHU64A"];
+        delete: operations["delete_team_member"];
         options?: never;
         head?: never;
         /** Update team member */
-        patch: operations["team_member_update_OHHU64A"];
+        patch: operations["update_team_member"];
         trace?: never;
     };
     "/api/commit_files": {
@@ -1007,7 +1007,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    team_show_7XCORFY: {
+    get_team: {
         parameters: {
             query?: never;
             header?: never;
@@ -1024,12 +1024,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: email */
+                        email?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        slug?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    team_delete_7XCORFY: {
+    delete_team: {
         parameters: {
             query?: never;
             header?: never;
@@ -1049,7 +1060,7 @@ export interface operations {
             };
         };
     };
-    team_update_7XCORFY: {
+    update_team: {
         parameters: {
             query?: never;
             header?: never;
@@ -1060,7 +1071,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: email */
+                    email?: string;
+                    name?: string;
+                    slug?: string;
+                };
             };
         };
         responses: {
@@ -1070,7 +1086,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: email */
+                        email?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        slug?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -2509,7 +2536,7 @@ export interface operations {
             };
         };
     };
-    team_index_7XCORFY: {
+    list_teams: {
         parameters: {
             query?: never;
             header?: never;
@@ -2524,12 +2551,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data: {
+                            /** Format: email */
+                            email?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            name?: string;
+                            slug?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                        }[];
+                        next_cursor: string | null;
+                    };
                 };
             };
         };
     };
-    team_create_7XCORFY: {
+    create_team: {
         parameters: {
             query?: never;
             header?: never;
@@ -2538,7 +2579,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name: string;
+                    slug: string;
+                };
             };
         };
         responses: {
@@ -2548,7 +2594,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: email */
+                        email?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        slug?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -3001,7 +3058,7 @@ export interface operations {
             };
         };
     };
-    team_member_index_OHHU64A: {
+    list_team_members: {
         parameters: {
             query?: never;
             header?: never;
@@ -3016,12 +3073,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: uuid */
+                            invited_by?: string | null;
+                            /** Format: date-time */
+                            joined_at?: string | null;
+                            /** Format: uuid */
+                            team_id?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** Format: uuid */
+                            user_id?: string;
+                        }[];
+                        next_cursor: string | null;
+                    };
                 };
             };
         };
     };
-    team_member_create_OHHU64A: {
+    create_team_member: {
         parameters: {
             query?: never;
             header?: never;
@@ -3030,7 +3105,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    invited_by?: string | null;
+                    /** Format: date-time */
+                    joined_at?: string | null;
+                    /** Format: uuid */
+                    team_id: string;
+                    /** Format: uuid */
+                    user_id: string;
+                };
             };
         };
         responses: {
@@ -3040,7 +3124,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        invited_by?: string | null;
+                        /** Format: date-time */
+                        joined_at?: string | null;
+                        /** Format: uuid */
+                        team_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -3280,7 +3379,7 @@ export interface operations {
             };
         };
     };
-    team_member_show_OHHU64A: {
+    get_team_member: {
         parameters: {
             query?: never;
             header?: never;
@@ -3297,12 +3396,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        invited_by?: string | null;
+                        /** Format: date-time */
+                        joined_at?: string | null;
+                        /** Format: uuid */
+                        team_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
     };
-    team_member_delete_OHHU64A: {
+    delete_team_member: {
         parameters: {
             query?: never;
             header?: never;
@@ -3322,7 +3436,7 @@ export interface operations {
             };
         };
     };
-    team_member_update_OHHU64A: {
+    update_team_member: {
         parameters: {
             query?: never;
             header?: never;
@@ -3333,7 +3447,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    invited_by?: string | null;
+                    /** Format: date-time */
+                    joined_at?: string | null;
+                    /** Format: uuid */
+                    team_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
             };
         };
         responses: {
@@ -3343,7 +3466,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        invited_by?: string | null;
+                        /** Format: date-time */
+                        joined_at?: string | null;
+                        /** Format: uuid */
+                        team_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -3677,7 +3815,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data?: {
+                        data: {
                             /** Format: email */
                             email?: string;
                             email_verified?: boolean;
@@ -3692,7 +3830,7 @@ export interface operations {
                             updated_at?: string;
                             username?: string;
                         }[];
-                        next_cursor?: string | null;
+                        next_cursor: string | null;
                     };
                 };
             };

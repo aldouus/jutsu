@@ -16,7 +16,7 @@ export type JutsuWebSchemasAccountsUserSchema = {
   username?: string;
 };
 
-export type TeamDelete7XcorfyData = {
+export type DeleteTeamData = {
   body?: never;
   path: {
     id: string;
@@ -25,17 +25,16 @@ export type TeamDelete7XcorfyData = {
   url: "/api/teams/{id}";
 };
 
-export type TeamDelete7XcorfyResponses = {
+export type DeleteTeamResponses = {
   /**
    * No Content
    */
   204: void;
 };
 
-export type TeamDelete7XcorfyResponse =
-  TeamDelete7XcorfyResponses[keyof TeamDelete7XcorfyResponses];
+export type DeleteTeamResponse = DeleteTeamResponses[keyof DeleteTeamResponses];
 
-export type TeamShow7XcorfyData = {
+export type GetTeamData = {
   body?: never;
   path: {
     id: string;
@@ -44,21 +43,27 @@ export type TeamShow7XcorfyData = {
   url: "/api/teams/{id}";
 };
 
-export type TeamShow7XcorfyResponses = {
+export type GetTeamResponses = {
   /**
    * Team
    */
   200: {
-    [key: string]: unknown;
+    email?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    slug?: string;
+    updated_at?: string;
   };
 };
 
-export type TeamShow7XcorfyResponse =
-  TeamShow7XcorfyResponses[keyof TeamShow7XcorfyResponses];
+export type GetTeamResponse = GetTeamResponses[keyof GetTeamResponses];
 
-export type TeamUpdate7XcorfyData = {
+export type UpdateTeamData = {
   body: {
-    [key: string]: unknown;
+    email?: string;
+    name?: string;
+    slug?: string;
   };
   path: {
     id: string;
@@ -67,17 +72,21 @@ export type TeamUpdate7XcorfyData = {
   url: "/api/teams/{id}";
 };
 
-export type TeamUpdate7XcorfyResponses = {
+export type UpdateTeamResponses = {
   /**
    * Team
    */
   200: {
-    [key: string]: unknown;
+    email?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    slug?: string;
+    updated_at?: string;
   };
 };
 
-export type TeamUpdate7XcorfyResponse =
-  TeamUpdate7XcorfyResponses[keyof TeamUpdate7XcorfyResponses];
+export type UpdateTeamResponse = UpdateTeamResponses[keyof UpdateTeamResponses];
 
 export type RolePermissionDeleteLcb4PkaData = {
   body?: never;
@@ -1391,45 +1400,58 @@ export type UserRoleUpdateMeydxuaResponses = {
 export type UserRoleUpdateMeydxuaResponse =
   UserRoleUpdateMeydxuaResponses[keyof UserRoleUpdateMeydxuaResponses];
 
-export type TeamIndex7XcorfyData = {
+export type ListTeamsData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/teams";
 };
 
-export type TeamIndex7XcorfyResponses = {
+export type ListTeamsResponses = {
   /**
    * Teams
    */
   200: {
-    [key: string]: unknown;
+    data: Array<{
+      email?: string;
+      id?: string;
+      inserted_at?: string;
+      name?: string;
+      slug?: string;
+      updated_at?: string;
+    }>;
+    next_cursor: string | null;
   };
 };
 
-export type TeamIndex7XcorfyResponse =
-  TeamIndex7XcorfyResponses[keyof TeamIndex7XcorfyResponses];
+export type ListTeamsResponse = ListTeamsResponses[keyof ListTeamsResponses];
 
-export type TeamCreate7XcorfyData = {
+export type CreateTeamData = {
   body: {
-    [key: string]: unknown;
+    email: string;
+    name: string;
+    slug: string;
   };
   path?: never;
   query?: never;
   url: "/api/teams";
 };
 
-export type TeamCreate7XcorfyResponses = {
+export type CreateTeamResponses = {
   /**
    * Created
    */
   201: {
-    [key: string]: unknown;
+    email?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    slug?: string;
+    updated_at?: string;
   };
 };
 
-export type TeamCreate7XcorfyResponse =
-  TeamCreate7XcorfyResponses[keyof TeamCreate7XcorfyResponses];
+export type CreateTeamResponse = CreateTeamResponses[keyof CreateTeamResponses];
 
 export type IssueDeleteLodbybiData = {
   body?: never;
@@ -1838,45 +1860,63 @@ export type RepositoryCreate62Tth7qResponses = {
 export type RepositoryCreate62Tth7qResponse =
   RepositoryCreate62Tth7qResponses[keyof RepositoryCreate62Tth7qResponses];
 
-export type TeamMemberIndexOhhu64aData = {
+export type ListTeamMembersData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/team_members";
 };
 
-export type TeamMemberIndexOhhu64aResponses = {
+export type ListTeamMembersResponses = {
   /**
    * TeamMembers
    */
   200: {
-    [key: string]: unknown;
+    data: Array<{
+      id?: string;
+      inserted_at?: string;
+      invited_by?: string;
+      joined_at?: string;
+      team_id?: string;
+      updated_at?: string;
+      user_id?: string;
+    }>;
+    next_cursor: string | null;
   };
 };
 
-export type TeamMemberIndexOhhu64aResponse =
-  TeamMemberIndexOhhu64aResponses[keyof TeamMemberIndexOhhu64aResponses];
+export type ListTeamMembersResponse =
+  ListTeamMembersResponses[keyof ListTeamMembersResponses];
 
-export type TeamMemberCreateOhhu64aData = {
+export type CreateTeamMemberData = {
   body: {
-    [key: string]: unknown;
+    invited_by?: string;
+    joined_at?: string;
+    team_id: string;
+    user_id: string;
   };
   path?: never;
   query?: never;
   url: "/api/team_members";
 };
 
-export type TeamMemberCreateOhhu64aResponses = {
+export type CreateTeamMemberResponses = {
   /**
    * Created
    */
   201: {
-    [key: string]: unknown;
+    id?: string;
+    inserted_at?: string;
+    invited_by?: string;
+    joined_at?: string;
+    team_id?: string;
+    updated_at?: string;
+    user_id?: string;
   };
 };
 
-export type TeamMemberCreateOhhu64aResponse =
-  TeamMemberCreateOhhu64aResponses[keyof TeamMemberCreateOhhu64aResponses];
+export type CreateTeamMemberResponse =
+  CreateTeamMemberResponses[keyof CreateTeamMemberResponses];
 
 export type PullRequestReviewIndexMcirpnqData = {
   body?: never;
@@ -2098,7 +2138,7 @@ export type IssueCreateLodbybiResponses = {
 export type IssueCreateLodbybiResponse =
   IssueCreateLodbybiResponses[keyof IssueCreateLodbybiResponses];
 
-export type TeamMemberDeleteOhhu64aData = {
+export type DeleteTeamMemberData = {
   body?: never;
   path: {
     id: string;
@@ -2107,17 +2147,17 @@ export type TeamMemberDeleteOhhu64aData = {
   url: "/api/team_members/{id}";
 };
 
-export type TeamMemberDeleteOhhu64aResponses = {
+export type DeleteTeamMemberResponses = {
   /**
    * No Content
    */
   204: void;
 };
 
-export type TeamMemberDeleteOhhu64aResponse =
-  TeamMemberDeleteOhhu64aResponses[keyof TeamMemberDeleteOhhu64aResponses];
+export type DeleteTeamMemberResponse =
+  DeleteTeamMemberResponses[keyof DeleteTeamMemberResponses];
 
-export type TeamMemberShowOhhu64aData = {
+export type GetTeamMemberData = {
   body?: never;
   path: {
     id: string;
@@ -2126,21 +2166,30 @@ export type TeamMemberShowOhhu64aData = {
   url: "/api/team_members/{id}";
 };
 
-export type TeamMemberShowOhhu64aResponses = {
+export type GetTeamMemberResponses = {
   /**
    * TeamMember
    */
   200: {
-    [key: string]: unknown;
+    id?: string;
+    inserted_at?: string;
+    invited_by?: string;
+    joined_at?: string;
+    team_id?: string;
+    updated_at?: string;
+    user_id?: string;
   };
 };
 
-export type TeamMemberShowOhhu64aResponse =
-  TeamMemberShowOhhu64aResponses[keyof TeamMemberShowOhhu64aResponses];
+export type GetTeamMemberResponse =
+  GetTeamMemberResponses[keyof GetTeamMemberResponses];
 
-export type TeamMemberUpdateOhhu64aData = {
+export type UpdateTeamMemberData = {
   body: {
-    [key: string]: unknown;
+    invited_by?: string;
+    joined_at?: string;
+    team_id?: string;
+    user_id?: string;
   };
   path: {
     id: string;
@@ -2149,17 +2198,23 @@ export type TeamMemberUpdateOhhu64aData = {
   url: "/api/team_members/{id}";
 };
 
-export type TeamMemberUpdateOhhu64aResponses = {
+export type UpdateTeamMemberResponses = {
   /**
    * TeamMember
    */
   200: {
-    [key: string]: unknown;
+    id?: string;
+    inserted_at?: string;
+    invited_by?: string;
+    joined_at?: string;
+    team_id?: string;
+    updated_at?: string;
+    user_id?: string;
   };
 };
 
-export type TeamMemberUpdateOhhu64aResponse =
-  TeamMemberUpdateOhhu64aResponses[keyof TeamMemberUpdateOhhu64aResponses];
+export type UpdateTeamMemberResponse =
+  UpdateTeamMemberResponses[keyof UpdateTeamMemberResponses];
 
 export type CommitFileIndexQpjhdeqData = {
   body?: never;
@@ -2451,7 +2506,7 @@ export type ListUsersResponses = {
    * Users
    */
   200: {
-    data?: Array<{
+    data: Array<{
       email?: string;
       email_verified?: boolean;
       first_name?: string;
@@ -2462,7 +2517,7 @@ export type ListUsersResponses = {
       updated_at?: string;
       username?: string;
     }>;
-    next_cursor?: string | null;
+    next_cursor: string | null;
   };
 };
 
