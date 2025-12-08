@@ -1,6 +1,7 @@
 defmodule JutsuWeb.TeamMemberController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Accounts.TeamMemberSchema
   alias Jutsu.Accounts
   alias Jutsu.Accounts.TeamMember
 
@@ -11,11 +12,23 @@ defmodule JutsuWeb.TeamMemberController do
   tags ["team_members"]
 
   operation :index,
+    operation_id: "list_team_members",
     summary: "List team members",
     responses: [
       ok: [
         description: "TeamMembers",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: TeamMemberSchema.json_schema()},
+                next_cursor: %{type: [:string, :null]}
+              },
+              required: [:data, :next_cursor]
+            }
+          ]
+        }
       ]
     ]
 
@@ -25,15 +38,29 @@ defmodule JutsuWeb.TeamMemberController do
   end
 
   operation :create,
+    operation_id: "create_team_member",
     summary: "Create team member",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              team_id: %{type: :string, format: :uuid},
+              user_id: %{type: :string, format: :uuid},
+              invited_by: %{type: :string, format: :uuid, nullable: true},
+              joined_at: %{type: :string, format: :"date-time", nullable: true}
+            },
+            required: [:team_id, :user_id]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: TeamMemberSchema.json_schema()]}
       ]
     ]
 
@@ -49,12 +76,15 @@ defmodule JutsuWeb.TeamMemberController do
   end
 
   operation :show,
+    operation_id: "get_team_member",
     summary: "Get team member",
-    parameters: [id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       ok: [
         description: "TeamMember",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: TeamMemberSchema.json_schema()]}
       ]
     ]
 
@@ -64,16 +94,31 @@ defmodule JutsuWeb.TeamMemberController do
   end
 
   operation :update,
+    operation_id: "update_team_member",
     summary: "Update team member",
-    parameters: [id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              team_id: %{type: :string, format: :uuid},
+              user_id: %{type: :string, format: :uuid},
+              invited_by: %{type: :string, format: :uuid, nullable: true},
+              joined_at: %{type: :string, format: :"date-time", nullable: true}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "TeamMember",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: TeamMemberSchema.json_schema()]}
       ]
     ]
 
@@ -88,8 +133,11 @@ defmodule JutsuWeb.TeamMemberController do
   end
 
   operation :delete,
+    operation_id: "delete_team_member",
     summary: "Delete team member",
-    parameters: [id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       no_content: [description: "No Content"]
     ]

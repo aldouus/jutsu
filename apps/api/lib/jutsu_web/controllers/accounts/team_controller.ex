@@ -1,6 +1,7 @@
 defmodule JutsuWeb.TeamController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Accounts.TeamSchema
   alias Jutsu.Accounts
   alias Jutsu.Accounts.Team
 
@@ -11,11 +12,23 @@ defmodule JutsuWeb.TeamController do
   tags ["teams"]
 
   operation :index,
+    operation_id: "list_teams",
     summary: "List teams",
     responses: [
       ok: [
         description: "Teams",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: TeamSchema.json_schema()},
+                next_cursor: %{type: [:string, :null]}
+              },
+              required: [:data, :next_cursor]
+            }
+          ]
+        }
       ]
     ]
 
@@ -25,15 +38,28 @@ defmodule JutsuWeb.TeamController do
   end
 
   operation :create,
+    operation_id: "create_team",
     summary: "Create team",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              slug: %{type: :string},
+              email: %{type: :string, format: :email}
+            },
+            required: [:name, :slug, :email]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: TeamSchema.json_schema()]}
       ]
     ]
 
@@ -49,6 +75,7 @@ defmodule JutsuWeb.TeamController do
   end
 
   operation :show,
+    operation_id: "get_team",
     summary: "Get team",
     parameters: [
       id: [in: :path, description: "Team ID", schema: %{type: :string}, required: true]
@@ -56,7 +83,7 @@ defmodule JutsuWeb.TeamController do
     responses: [
       ok: [
         description: "Team",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: TeamSchema.json_schema()]}
       ]
     ]
 
@@ -66,18 +93,35 @@ defmodule JutsuWeb.TeamController do
   end
 
   operation :update,
+    operation_id: "update_team",
     summary: "Update team",
     parameters: [
-      id: [in: :path, description: "Team ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "Team ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              slug: %{type: :string},
+              email: %{type: :string, format: :email}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Team",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: TeamSchema.json_schema()]}
       ]
     ]
 
@@ -91,6 +135,7 @@ defmodule JutsuWeb.TeamController do
   end
 
   operation :delete,
+    operation_id: "delete_team",
     summary: "Delete team",
     parameters: [
       id: [in: :path, description: "Team ID", schema: %{type: :string}, required: true]
