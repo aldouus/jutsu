@@ -3,6 +3,7 @@ defmodule JutsuWeb.UserController do
 
   alias Jutsu.Accounts
   alias Jutsu.Accounts.User
+  alias JutsuWeb.Schemas.Accounts.UserSchema
 
   action_fallback JutsuWeb.FallbackController
   plug :authorize_list_users when action in [:index]
@@ -43,12 +44,29 @@ defmodule JutsuWeb.UserController do
   tags ["users"]
 
   operation :index,
+    operation_id: "list_users",
     summary: "List users",
     security: [%{"bearer" => []}],
     responses: [
       ok: [
         description: "Users",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{
+                  type: :array,
+                  items: UserSchema.json_schema()
+                },
+                next_cursor: %{
+                  type: [:string, :null]
+                }
+              },
+              required: [:data, :next_cursor]
+            }
+          ]
+        }
       ]
     ]
 
@@ -58,16 +76,31 @@ defmodule JutsuWeb.UserController do
   end
 
   operation :create,
+    operation_id: "create_user",
     summary: "Create user",
     security: [%{"bearer" => []}],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              first_name: %{type: :string},
+              last_name: %{type: :string},
+              username: %{type: :string},
+              email: %{type: :string, format: :email},
+              password: %{type: :string, minLength: 8}
+            },
+            required: [:first_name, :last_name, :username, :email, :password]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: UserSchema]}
       ]
     ]
 
@@ -82,13 +115,16 @@ defmodule JutsuWeb.UserController do
   end
 
   operation :show,
+    operation_id: "get_user",
     summary: "Get user",
     security: [%{"bearer" => []}],
-    parameters: [id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       ok: [
         description: "User",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: UserSchema]}
       ]
     ]
 
@@ -98,17 +134,33 @@ defmodule JutsuWeb.UserController do
   end
 
   operation :update,
+    operation_id: "update_user",
     summary: "Update user",
     security: [%{"bearer" => []}],
-    parameters: [id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              first_name: %{type: :string},
+              last_name: %{type: :string},
+              username: %{type: :string},
+              email: %{type: :string, format: :email},
+              password: %{type: :string, minLength: 8}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "User",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: UserSchema]}
       ]
     ]
 
@@ -122,13 +174,15 @@ defmodule JutsuWeb.UserController do
   end
 
   operation :delete,
+    operation_id: "delete_user",
     summary: "Delete user",
     security: [%{"bearer" => []}],
-    parameters: [id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       no_content: [
-        description: "No Content",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        description: "No Content"
       ]
     ]
 

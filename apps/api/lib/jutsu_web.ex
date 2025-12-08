@@ -45,7 +45,7 @@ defmodule JutsuWeb do
 
       import Plug.Conn
 
-      plug Oaskit.Plugs.ValidateRequest
+      plug Oaskit.Plugs.ValidateRequest, security: false
 
       unquote(verified_routes())
     end
