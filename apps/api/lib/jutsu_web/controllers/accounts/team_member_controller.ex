@@ -14,6 +14,7 @@ defmodule JutsuWeb.TeamMemberController do
   operation :index,
     operation_id: "list_team_members",
     summary: "List team members",
+    security: [%{"bearer" => []}],
     responses: [
       ok: [
         description: "TeamMembers",
@@ -40,6 +41,7 @@ defmodule JutsuWeb.TeamMemberController do
   operation :create,
     operation_id: "create_team_member",
     summary: "Create team member",
+    security: [%{"bearer" => []}],
     request_body: [
       required: true,
       content: %{
@@ -78,6 +80,7 @@ defmodule JutsuWeb.TeamMemberController do
   operation :show,
     operation_id: "get_team_member",
     summary: "Get team member",
+    security: [%{"bearer" => []}],
     parameters: [
       id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]
     ],
@@ -96,6 +99,7 @@ defmodule JutsuWeb.TeamMemberController do
   operation :update,
     operation_id: "update_team_member",
     summary: "Update team member",
+    security: [%{"bearer" => []}],
     parameters: [
       id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]
     ],
@@ -135,6 +139,7 @@ defmodule JutsuWeb.TeamMemberController do
   operation :delete,
     operation_id: "delete_team_member",
     summary: "Delete team member",
+    security: [%{"bearer" => []}],
     parameters: [
       id: [in: :path, description: "TeamMember ID", schema: %{type: :string}, required: true]
     ],
