@@ -8,6 +8,7 @@ defmodule JutsuWeb.AuthController do
   tags ["auth"]
 
   operation :login,
+    operation_id: "login_user",
     summary: "User login",
     request_body: [
       required: true,
@@ -83,6 +84,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :register,
+    operation_id: "register_user",
     summary: "User registration",
     request_body: [
       required: true,
@@ -153,6 +155,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :refresh,
+    operation_id: "refresh_access_token",
     summary: "Refresh access token",
     request_body: [
       required: false,
@@ -226,6 +229,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :logout,
+    operation_id: "logout",
     summary: "Logout and revoke tokens",
     responses: [
       ok: [
@@ -272,6 +276,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :me,
+    operation_id: "get_current_user",
     summary: "Get current authenticated user",
     security: [%{"bearer" => []}],
     responses: [
@@ -318,6 +323,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :revoke,
+    operation_id: "revoke_refresh_token",
     summary: "Revoke refresh token",
     request_body: [
       required: false,
@@ -384,6 +390,7 @@ defmodule JutsuWeb.AuthController do
   # Email Verification
 
   operation :request_email_verification,
+    operation_id: "request_email_verification",
     summary: "Request email verification (resend)",
     request_body: [
       required: true,
@@ -445,6 +452,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :verify_email,
+    operation_id: "verify_email",
     summary: "Verify email address",
     parameters: [
       token: [
@@ -499,6 +507,7 @@ defmodule JutsuWeb.AuthController do
   # Password Reset
 
   operation :request_password_reset,
+    operation_id: "request_password_reset",
     summary: "Request password reset",
     request_body: [
       required: true,
@@ -545,6 +554,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :reset_password,
+    operation_id: "reset_password",
     summary: "Reset password with token",
     request_body: [
       required: true,
@@ -612,6 +622,7 @@ defmodule JutsuWeb.AuthController do
   # Two-Factor Authentication
 
   operation :setup_2fa,
+    operation_id: "setup_2fa",
     summary: "Setup two-factor authentication",
     security: [%{"bearer" => []}],
     responses: [
@@ -646,7 +657,8 @@ defmodule JutsuWeb.AuthController do
           backup_codes: backup_codes,
           provisioning_uri: provisioning_uri,
           qr_code_url: qr_code_url,
-          message: "Scan the QR code with your authenticator app, then verify with a code to enable 2FA"
+          message:
+            "Scan the QR code with your authenticator app, then verify with a code to enable 2FA"
         })
 
       {:error, changeset} ->
@@ -658,6 +670,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :enable_2fa,
+    operation_id: "enable_2fa",
     summary: "Enable two-factor authentication",
     security: [%{"bearer" => []}],
     request_body: [
@@ -712,6 +725,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :disable_2fa,
+    operation_id: "disable_2fa",
     summary: "Disable two-factor authentication",
     security: [%{"bearer" => []}],
     request_body: [
@@ -790,6 +804,7 @@ defmodule JutsuWeb.AuthController do
   end
 
   operation :verify_2fa,
+    operation_id: "verify_2fa_code",
     summary: "Verify two-factor authentication code",
     request_body: [
       required: true,
