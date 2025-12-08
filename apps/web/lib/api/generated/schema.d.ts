@@ -31,15 +31,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get role permission */
-        get: operations["role_permission_show_LCB4PKA"];
+        get: operations["get_role_permission"];
         put?: never;
         post?: never;
         /** Delete role permission */
-        delete: operations["role_permission_delete_LCB4PKA"];
+        delete: operations["delete_role_permission"];
         options?: never;
         head?: never;
         /** Update role permission */
-        patch: operations["role_permission_update_LCB4PKA"];
+        patch: operations["update_role_permission"];
         trace?: never;
     };
     "/api/pull_request_reviews/{id}": {
@@ -69,10 +69,10 @@ export interface paths {
             cookie?: never;
         };
         /** List user_role */
-        get: operations["user_role_index_MEYDXUA"];
+        get: operations["list_user_roles"];
         put?: never;
         /** Create user role */
-        post: operations["user_role_create_MEYDXUA"];
+        post: operations["create_user_role"];
         delete?: never;
         options?: never;
         head?: never;
@@ -127,7 +127,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Revoke refresh token */
-        post: operations["auth_revoke_BQZQT4Y"];
+        post: operations["revoke_refresh_token"];
         delete?: never;
         options?: never;
         head?: never;
@@ -161,10 +161,10 @@ export interface paths {
             cookie?: never;
         };
         /** List role */
-        get: operations["role_index_4TAEPJI"];
+        get: operations["list_roles"];
         put?: never;
         /** Create role */
-        post: operations["role_create_4TAEPJI"];
+        post: operations["create_role"];
         delete?: never;
         options?: never;
         head?: never;
@@ -181,7 +181,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Reset password with token */
-        post: operations["auth_reset_password_BQZQT4Y"];
+        post: operations["reset_password"];
         delete?: never;
         options?: never;
         head?: never;
@@ -217,7 +217,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Logout and revoke tokens */
-        post: operations["auth_logout_BQZQT4Y"];
+        post: operations["logout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -234,7 +234,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** User login */
-        post: operations["auth_login_BQZQT4Y"];
+        post: operations["login_user"];
         delete?: never;
         options?: never;
         head?: never;
@@ -251,7 +251,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Setup two-factor authentication */
-        post: operations["auth_setup_2fa_BQZQT4Y"];
+        post: operations["setup_2fa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -266,10 +266,10 @@ export interface paths {
             cookie?: never;
         };
         /** List permissions */
-        get: operations["permission_index_BVAMWII"];
+        get: operations["list_permissions"];
         put?: never;
         /** Create permission */
-        post: operations["permission_create_BVAMWII"];
+        post: operations["create_permission"];
         delete?: never;
         options?: never;
         head?: never;
@@ -284,15 +284,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get permission */
-        get: operations["permission_show_BVAMWII"];
+        get: operations["get_permission"];
         put?: never;
         post?: never;
         /** Delete permission */
-        delete: operations["permission_delete_BVAMWII"];
+        delete: operations["delete_permission"];
         options?: never;
         head?: never;
         /** Update permission */
-        patch: operations["permission_update_BVAMWII"];
+        patch: operations["update_permission"];
         trace?: never;
     };
     "/api/auth/2fa/verify": {
@@ -305,7 +305,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Verify two-factor authentication code */
-        post: operations["auth_verify_2fa_BQZQT4Y"];
+        post: operations["verify_2fa_code"];
         delete?: never;
         options?: never;
         head?: never;
@@ -320,10 +320,10 @@ export interface paths {
             cookie?: never;
         };
         /** List branches */
-        get: operations["branch_index_KL2CGFY"];
+        get: operations["list_branches"];
         put?: never;
         /** Create branch */
-        post: operations["branch_create_KL2CGFY"];
+        post: operations["create_branch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -359,7 +359,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** User registration */
-        post: operations["auth_register_BQZQT4Y"];
+        post: operations["register_user"];
         delete?: never;
         options?: never;
         head?: never;
@@ -392,15 +392,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get role */
-        get: operations["role_show_4TAEPJI"];
+        get: operations["get_role"];
         put?: never;
         post?: never;
         /** Delete role */
-        delete: operations["role_delete_4TAEPJI"];
+        delete: operations["delete_role"];
         options?: never;
         head?: never;
         /** Update role */
-        patch: operations["role_update_4TAEPJI"];
+        patch: operations["update_role"];
         trace?: never;
     };
     "/api/auth/2fa/disable": {
@@ -413,7 +413,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Disable two-factor authentication */
-        post: operations["auth_disable_2fa_BQZQT4Y"];
+        post: operations["disable_2fa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -428,7 +428,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get current authenticated user */
-        get: operations["auth_me_BQZQT4Y"];
+        get: operations["get_current_user"];
         put?: never;
         post?: never;
         delete?: never;
@@ -447,7 +447,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Refresh access token */
-        post: operations["auth_refresh_BQZQT4Y"];
+        post: operations["refresh_access_token"];
         delete?: never;
         options?: never;
         head?: never;
@@ -480,7 +480,7 @@ export interface paths {
             cookie?: never;
         };
         /** Verify email address */
-        get: operations["auth_verify_email_BQZQT4Y"];
+        get: operations["verify_email"];
         put?: never;
         post?: never;
         delete?: never;
@@ -497,10 +497,10 @@ export interface paths {
             cookie?: never;
         };
         /** List role_permission */
-        get: operations["role_permission_index_LCB4PKA"];
+        get: operations["list_role_permissions"];
         put?: never;
         /** Create role permission */
-        post: operations["role_permission_create_LCB4PKA"];
+        post: operations["create_role_permission"];
         delete?: never;
         options?: never;
         head?: never;
@@ -515,15 +515,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get user role */
-        get: operations["user_role_show_MEYDXUA"];
+        get: operations["get_user_role"];
         put?: never;
         post?: never;
         /** Delete user role */
-        delete: operations["user_role_delete_MEYDXUA"];
+        delete: operations["delete_user_role"];
         options?: never;
         head?: never;
         /** Update user role */
-        patch: operations["user_role_update_MEYDXUA"];
+        patch: operations["update_user_role"];
         trace?: never;
     };
     "/api/teams": {
@@ -628,7 +628,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Enable two-factor authentication */
-        post: operations["auth_enable_2fa_BQZQT4Y"];
+        post: operations["enable_2fa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -782,6 +782,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/repository_collaborators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List repository collaborators */
+        get: operations["list_repository_collaborators"];
+        put?: never;
+        /** Create repository collaborator */
+        post: operations["create_repository_collaborator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/team_members/{id}": {
         parameters: {
             query?: never;
@@ -827,15 +845,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get branch */
-        get: operations["branch_show_KL2CGFY"];
+        get: operations["get_branch"];
         put?: never;
         post?: never;
         /** Delete branch */
-        delete: operations["branch_delete_KL2CGFY"];
+        delete: operations["delete_branch"];
         options?: never;
         head?: never;
         /** Update branch */
-        patch: operations["branch_update_KL2CGFY"];
+        patch: operations["update_branch"];
         trace?: never;
     };
     "/api/health/ping": {
@@ -874,6 +892,25 @@ export interface paths {
         patch: operations["pull_request_assignee_update_QHG2ZEI"];
         trace?: never;
     };
+    "/api/repository_collaborators/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get repository collaborator */
+        get: operations["get_repository_collaborator"];
+        put?: never;
+        post?: never;
+        /** Delete repository collaborator */
+        delete: operations["delete_repository_collaborator"];
+        options?: never;
+        head?: never;
+        /** Update repository collaborator */
+        patch: operations["update_repository_collaborator"];
+        trace?: never;
+    };
     "/api/auth/password/reset/request": {
         parameters: {
             query?: never;
@@ -884,7 +921,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Request password reset */
-        post: operations["auth_request_password_reset_BQZQT4Y"];
+        post: operations["request_password_reset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -901,7 +938,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Request email verification (resend) */
-        post: operations["auth_request_email_verification_BQZQT4Y"];
+        post: operations["request_email_verification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1102,7 +1139,7 @@ export interface operations {
             };
         };
     };
-    role_permission_show_LCB4PKA: {
+    get_role_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1124,7 +1161,7 @@ export interface operations {
             };
         };
     };
-    role_permission_delete_LCB4PKA: {
+    delete_role_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1144,7 +1181,7 @@ export interface operations {
             };
         };
     };
-    role_permission_update_LCB4PKA: {
+    update_role_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1238,7 +1275,7 @@ export interface operations {
             };
         };
     };
-    user_role_index_MEYDXUA: {
+    list_user_roles: {
         parameters: {
             query?: never;
             header?: never;
@@ -1258,7 +1295,7 @@ export interface operations {
             };
         };
     };
-    user_role_create_MEYDXUA: {
+    create_user_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -1418,7 +1455,7 @@ export interface operations {
             };
         };
     };
-    auth_revoke_BQZQT4Y: {
+    revoke_refresh_token: {
         parameters: {
             query?: never;
             header?: never;
@@ -1525,7 +1562,7 @@ export interface operations {
             };
         };
     };
-    role_index_4TAEPJI: {
+    list_roles: {
         parameters: {
             query?: never;
             header?: never;
@@ -1545,7 +1582,7 @@ export interface operations {
             };
         };
     };
-    role_create_4TAEPJI: {
+    create_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -1569,7 +1606,7 @@ export interface operations {
             };
         };
     };
-    auth_reset_password_BQZQT4Y: {
+    reset_password: {
         parameters: {
             query?: never;
             header?: never;
@@ -1677,7 +1714,7 @@ export interface operations {
             };
         };
     };
-    auth_logout_BQZQT4Y: {
+    logout: {
         parameters: {
             query?: never;
             header?: never;
@@ -1710,7 +1747,7 @@ export interface operations {
             };
         };
     };
-    auth_login_BQZQT4Y: {
+    login_user: {
         parameters: {
             query?: never;
             header?: never;
@@ -1755,7 +1792,7 @@ export interface operations {
             };
         };
     };
-    auth_setup_2fa_BQZQT4Y: {
+    setup_2fa: {
         parameters: {
             query?: never;
             header?: never;
@@ -1780,7 +1817,7 @@ export interface operations {
             };
         };
     };
-    permission_index_BVAMWII: {
+    list_permissions: {
         parameters: {
             query?: never;
             header?: never;
@@ -1795,12 +1832,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data?: {
+                            description?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            name?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                        }[];
+                    };
                 };
             };
         };
     };
-    permission_create_BVAMWII: {
+    create_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1809,7 +1857,10 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    description: string;
+                    name: string;
+                };
             };
         };
         responses: {
@@ -1819,12 +1870,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    permission_show_BVAMWII: {
+    get_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1841,12 +1901,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    permission_delete_BVAMWII: {
+    delete_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1866,7 +1935,7 @@ export interface operations {
             };
         };
     };
-    permission_update_BVAMWII: {
+    update_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -1877,7 +1946,10 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    description?: string;
+                    name?: string;
+                };
             };
         };
         responses: {
@@ -1887,12 +1959,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    auth_verify_2fa_BQZQT4Y: {
+    verify_2fa_code: {
         parameters: {
             query?: never;
             header?: never;
@@ -1937,7 +2018,7 @@ export interface operations {
             };
         };
     };
-    branch_index_KL2CGFY: {
+    list_branches: {
         parameters: {
             query: {
                 repository_id: string;
@@ -1968,7 +2049,7 @@ export interface operations {
             };
         };
     };
-    branch_create_KL2CGFY: {
+    create_branch: {
         parameters: {
             query?: never;
             header?: never;
@@ -2060,7 +2141,7 @@ export interface operations {
             };
         };
     };
-    auth_register_BQZQT4Y: {
+    register_user: {
         parameters: {
             query?: never;
             header?: never;
@@ -2148,7 +2229,7 @@ export interface operations {
             };
         };
     };
-    role_show_4TAEPJI: {
+    get_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -2170,7 +2251,7 @@ export interface operations {
             };
         };
     };
-    role_delete_4TAEPJI: {
+    delete_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -2190,7 +2271,7 @@ export interface operations {
             };
         };
     };
-    role_update_4TAEPJI: {
+    update_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -2216,7 +2297,7 @@ export interface operations {
             };
         };
     };
-    auth_disable_2fa_BQZQT4Y: {
+    disable_2fa: {
         parameters: {
             query?: never;
             header?: never;
@@ -2256,7 +2337,7 @@ export interface operations {
             };
         };
     };
-    auth_me_BQZQT4Y: {
+    get_current_user: {
         parameters: {
             query?: never;
             header?: never;
@@ -2293,7 +2374,7 @@ export interface operations {
             };
         };
     };
-    auth_refresh_BQZQT4Y: {
+    refresh_access_token: {
         parameters: {
             query?: never;
             header?: never;
@@ -2389,7 +2470,7 @@ export interface operations {
             };
         };
     };
-    auth_verify_email_BQZQT4Y: {
+    verify_email: {
         parameters: {
             query?: never;
             header?: never;
@@ -2424,7 +2505,7 @@ export interface operations {
             };
         };
     };
-    role_permission_index_LCB4PKA: {
+    list_role_permissions: {
         parameters: {
             query?: never;
             header?: never;
@@ -2444,7 +2525,7 @@ export interface operations {
             };
         };
     };
-    role_permission_create_LCB4PKA: {
+    create_role_permission: {
         parameters: {
             query?: never;
             header?: never;
@@ -2468,7 +2549,7 @@ export interface operations {
             };
         };
     };
-    user_role_show_MEYDXUA: {
+    get_user_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -2490,7 +2571,7 @@ export interface operations {
             };
         };
     };
-    user_role_delete_MEYDXUA: {
+    delete_user_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -2510,7 +2591,7 @@ export interface operations {
             };
         };
     };
-    user_role_update_MEYDXUA: {
+    update_user_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -2845,7 +2926,7 @@ export interface operations {
             };
         };
     };
-    auth_enable_2fa_BQZQT4Y: {
+    enable_2fa: {
         parameters: {
             query?: never;
             header?: never;
@@ -3379,6 +3460,114 @@ export interface operations {
             };
         };
     };
+    list_repository_collaborators: {
+        parameters: {
+            query: {
+                repository_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository collaborators */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: date-time */
+                            granted_at?: string;
+                            /** Format: uuid */
+                            granted_by?: string | null;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: uuid */
+                            repository_id?: string;
+                            /** Format: uuid */
+                            role_id?: string;
+                            /** Format: uuid */
+                            subject_id?: string;
+                            subject_type?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                        }[];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    create_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    repository_id?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                    /** Format: uuid */
+                    subject_id: string;
+                    subject_type: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        subject_id?: string;
+                        subject_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
     get_team_member: {
         parameters: {
             query?: never;
@@ -3530,7 +3719,7 @@ export interface operations {
             };
         };
     };
-    branch_show_KL2CGFY: {
+    get_branch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3552,7 +3741,7 @@ export interface operations {
             };
         };
     };
-    branch_delete_KL2CGFY: {
+    delete_branch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3572,7 +3761,7 @@ export interface operations {
             };
         };
     };
-    branch_update_KL2CGFY: {
+    update_branch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3688,7 +3877,123 @@ export interface operations {
             };
         };
     };
-    auth_request_password_reset_BQZQT4Y: {
+    get_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository collaborator */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        subject_id?: string;
+                        subject_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at?: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    repository_id?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                    /** Format: uuid */
+                    subject_id?: string;
+                    subject_type?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        subject_id?: string;
+                        subject_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    request_password_reset: {
         parameters: {
             query?: never;
             header?: never;
@@ -3716,7 +4021,7 @@ export interface operations {
             };
         };
     };
-    auth_request_email_verification_BQZQT4Y: {
+    request_email_verification: {
         parameters: {
             query?: never;
             header?: never;

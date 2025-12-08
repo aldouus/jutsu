@@ -88,7 +88,7 @@ export type UpdateTeamResponses = {
 
 export type UpdateTeamResponse = UpdateTeamResponses[keyof UpdateTeamResponses];
 
-export type RolePermissionDeleteLcb4PkaData = {
+export type DeleteRolePermissionData = {
   body?: never;
   path: {
     id: string;
@@ -97,17 +97,17 @@ export type RolePermissionDeleteLcb4PkaData = {
   url: "/api/role_permissions/{id}";
 };
 
-export type RolePermissionDeleteLcb4PkaResponses = {
+export type DeleteRolePermissionResponses = {
   /**
    * Deleted
    */
   204: void;
 };
 
-export type RolePermissionDeleteLcb4PkaResponse =
-  RolePermissionDeleteLcb4PkaResponses[keyof RolePermissionDeleteLcb4PkaResponses];
+export type DeleteRolePermissionResponse =
+  DeleteRolePermissionResponses[keyof DeleteRolePermissionResponses];
 
-export type RolePermissionShowLcb4PkaData = {
+export type GetRolePermissionData = {
   body?: never;
   path: {
     id: string;
@@ -116,7 +116,7 @@ export type RolePermissionShowLcb4PkaData = {
   url: "/api/role_permissions/{id}";
 };
 
-export type RolePermissionShowLcb4PkaResponses = {
+export type GetRolePermissionResponses = {
   /**
    * Role_permission
    */
@@ -125,10 +125,10 @@ export type RolePermissionShowLcb4PkaResponses = {
   };
 };
 
-export type RolePermissionShowLcb4PkaResponse =
-  RolePermissionShowLcb4PkaResponses[keyof RolePermissionShowLcb4PkaResponses];
+export type GetRolePermissionResponse =
+  GetRolePermissionResponses[keyof GetRolePermissionResponses];
 
-export type RolePermissionUpdateLcb4PkaData = {
+export type UpdateRolePermissionData = {
   body: {
     [key: string]: unknown;
   };
@@ -139,7 +139,7 @@ export type RolePermissionUpdateLcb4PkaData = {
   url: "/api/role_permissions/{id}";
 };
 
-export type RolePermissionUpdateLcb4PkaResponses = {
+export type UpdateRolePermissionResponses = {
   /**
    * Updated
    */
@@ -148,8 +148,8 @@ export type RolePermissionUpdateLcb4PkaResponses = {
   };
 };
 
-export type RolePermissionUpdateLcb4PkaResponse =
-  RolePermissionUpdateLcb4PkaResponses[keyof RolePermissionUpdateLcb4PkaResponses];
+export type UpdateRolePermissionResponse =
+  UpdateRolePermissionResponses[keyof UpdateRolePermissionResponses];
 
 export type PullRequestReviewDeleteMcirpnqData = {
   body?: never;
@@ -214,14 +214,14 @@ export type PullRequestReviewUpdateMcirpnqResponses = {
 export type PullRequestReviewUpdateMcirpnqResponse =
   PullRequestReviewUpdateMcirpnqResponses[keyof PullRequestReviewUpdateMcirpnqResponses];
 
-export type UserRoleIndexMeydxuaData = {
+export type ListUserRolesData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/user_roles";
 };
 
-export type UserRoleIndexMeydxuaResponses = {
+export type ListUserRolesResponses = {
   /**
    * User_role
    */
@@ -230,10 +230,10 @@ export type UserRoleIndexMeydxuaResponses = {
   };
 };
 
-export type UserRoleIndexMeydxuaResponse =
-  UserRoleIndexMeydxuaResponses[keyof UserRoleIndexMeydxuaResponses];
+export type ListUserRolesResponse =
+  ListUserRolesResponses[keyof ListUserRolesResponses];
 
-export type UserRoleCreateMeydxuaData = {
+export type CreateUserRoleData = {
   body: {
     [key: string]: unknown;
   };
@@ -242,7 +242,7 @@ export type UserRoleCreateMeydxuaData = {
   url: "/api/user_roles";
 };
 
-export type UserRoleCreateMeydxuaResponses = {
+export type CreateUserRoleResponses = {
   /**
    * Created
    */
@@ -251,8 +251,8 @@ export type UserRoleCreateMeydxuaResponses = {
   };
 };
 
-export type UserRoleCreateMeydxuaResponse =
-  UserRoleCreateMeydxuaResponses[keyof UserRoleCreateMeydxuaResponses];
+export type CreateUserRoleResponse =
+  CreateUserRoleResponses[keyof CreateUserRoleResponses];
 
 export type PullRequestDelete3Re7JvaData = {
   body?: never;
@@ -380,7 +380,7 @@ export type FileUpdateI6WrelqResponses = {
 export type FileUpdateI6WrelqResponse =
   FileUpdateI6WrelqResponses[keyof FileUpdateI6WrelqResponses];
 
-export type AuthRevokeBqzqt4yData = {
+export type RevokeRefreshTokenData = {
   body?: {
     refresh_token?: string;
   };
@@ -389,7 +389,7 @@ export type AuthRevokeBqzqt4yData = {
   url: "/api/auth/revoke";
 };
 
-export type AuthRevokeBqzqt4yErrors = {
+export type RevokeRefreshTokenErrors = {
   /**
    * Bad Request
    */
@@ -398,10 +398,10 @@ export type AuthRevokeBqzqt4yErrors = {
   };
 };
 
-export type AuthRevokeBqzqt4yError =
-  AuthRevokeBqzqt4yErrors[keyof AuthRevokeBqzqt4yErrors];
+export type RevokeRefreshTokenError =
+  RevokeRefreshTokenErrors[keyof RevokeRefreshTokenErrors];
 
-export type AuthRevokeBqzqt4yResponses = {
+export type RevokeRefreshTokenResponses = {
   /**
    * Token revoked
    */
@@ -410,8 +410,8 @@ export type AuthRevokeBqzqt4yResponses = {
   };
 };
 
-export type AuthRevokeBqzqt4yResponse =
-  AuthRevokeBqzqt4yResponses[keyof AuthRevokeBqzqt4yResponses];
+export type RevokeRefreshTokenResponse =
+  RevokeRefreshTokenResponses[keyof RevokeRefreshTokenResponses];
 
 export type BlobDelete7K75WdyData = {
   body?: never;
@@ -476,14 +476,14 @@ export type BlobUpdate7K75WdyResponses = {
 export type BlobUpdate7K75WdyResponse =
   BlobUpdate7K75WdyResponses[keyof BlobUpdate7K75WdyResponses];
 
-export type RoleIndex4TaepjiData = {
+export type ListRolesData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/roles";
 };
 
-export type RoleIndex4TaepjiResponses = {
+export type ListRolesResponses = {
   /**
    * Role
    */
@@ -492,10 +492,9 @@ export type RoleIndex4TaepjiResponses = {
   };
 };
 
-export type RoleIndex4TaepjiResponse =
-  RoleIndex4TaepjiResponses[keyof RoleIndex4TaepjiResponses];
+export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
 
-export type RoleCreate4TaepjiData = {
+export type CreateRoleData = {
   body: {
     [key: string]: unknown;
   };
@@ -504,7 +503,7 @@ export type RoleCreate4TaepjiData = {
   url: "/api/roles";
 };
 
-export type RoleCreate4TaepjiResponses = {
+export type CreateRoleResponses = {
   /**
    * Created
    */
@@ -513,10 +512,9 @@ export type RoleCreate4TaepjiResponses = {
   };
 };
 
-export type RoleCreate4TaepjiResponse =
-  RoleCreate4TaepjiResponses[keyof RoleCreate4TaepjiResponses];
+export type CreateRoleResponse = CreateRoleResponses[keyof CreateRoleResponses];
 
-export type AuthResetPasswordBqzqt4yData = {
+export type ResetPasswordData = {
   body: {
     password: string;
     token: string;
@@ -526,7 +524,7 @@ export type AuthResetPasswordBqzqt4yData = {
   url: "/api/auth/password/reset";
 };
 
-export type AuthResetPasswordBqzqt4yErrors = {
+export type ResetPasswordErrors = {
   /**
    * Invalid or expired token
    */
@@ -535,10 +533,9 @@ export type AuthResetPasswordBqzqt4yErrors = {
   };
 };
 
-export type AuthResetPasswordBqzqt4yError =
-  AuthResetPasswordBqzqt4yErrors[keyof AuthResetPasswordBqzqt4yErrors];
+export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
 
-export type AuthResetPasswordBqzqt4yResponses = {
+export type ResetPasswordResponses = {
   /**
    * Password reset
    */
@@ -547,8 +544,8 @@ export type AuthResetPasswordBqzqt4yResponses = {
   };
 };
 
-export type AuthResetPasswordBqzqt4yResponse =
-  AuthResetPasswordBqzqt4yResponses[keyof AuthResetPasswordBqzqt4yResponses];
+export type ResetPasswordResponse =
+  ResetPasswordResponses[keyof ResetPasswordResponses];
 
 export type CommitParentDeleteMwjjqayData = {
   body?: never;
@@ -613,14 +610,14 @@ export type CommitParentUpdateMwjjqayResponses = {
 export type CommitParentUpdateMwjjqayResponse =
   CommitParentUpdateMwjjqayResponses[keyof CommitParentUpdateMwjjqayResponses];
 
-export type AuthLogoutBqzqt4yData = {
+export type LogoutData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/auth/logout";
 };
 
-export type AuthLogoutBqzqt4yErrors = {
+export type LogoutErrors = {
   /**
    * Unauthorized
    */
@@ -629,10 +626,9 @@ export type AuthLogoutBqzqt4yErrors = {
   };
 };
 
-export type AuthLogoutBqzqt4yError =
-  AuthLogoutBqzqt4yErrors[keyof AuthLogoutBqzqt4yErrors];
+export type LogoutError = LogoutErrors[keyof LogoutErrors];
 
-export type AuthLogoutBqzqt4yResponses = {
+export type LogoutResponses = {
   /**
    * Logged out
    */
@@ -641,10 +637,9 @@ export type AuthLogoutBqzqt4yResponses = {
   };
 };
 
-export type AuthLogoutBqzqt4yResponse =
-  AuthLogoutBqzqt4yResponses[keyof AuthLogoutBqzqt4yResponses];
+export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
-export type AuthLoginBqzqt4yData = {
+export type LoginUserData = {
   body: {
     email: string;
     password: string;
@@ -654,7 +649,7 @@ export type AuthLoginBqzqt4yData = {
   url: "/api/auth/login";
 };
 
-export type AuthLoginBqzqt4yErrors = {
+export type LoginUserErrors = {
   /**
    * Unauthorized
    */
@@ -663,10 +658,9 @@ export type AuthLoginBqzqt4yErrors = {
   };
 };
 
-export type AuthLoginBqzqt4yError =
-  AuthLoginBqzqt4yErrors[keyof AuthLoginBqzqt4yErrors];
+export type LoginUserError = LoginUserErrors[keyof LoginUserErrors];
 
-export type AuthLoginBqzqt4yResponses = {
+export type LoginUserResponses = {
   /**
    * Authenticated
    */
@@ -680,17 +674,16 @@ export type AuthLoginBqzqt4yResponses = {
   };
 };
 
-export type AuthLoginBqzqt4yResponse =
-  AuthLoginBqzqt4yResponses[keyof AuthLoginBqzqt4yResponses];
+export type LoginUserResponse = LoginUserResponses[keyof LoginUserResponses];
 
-export type AuthSetup2FaBqzqt4yData = {
+export type Setup2FaData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/auth/2fa/setup";
 };
 
-export type AuthSetup2FaBqzqt4yResponses = {
+export type Setup2FaResponses = {
   /**
    * 2FA setup initiated
    */
@@ -702,50 +695,60 @@ export type AuthSetup2FaBqzqt4yResponses = {
   };
 };
 
-export type AuthSetup2FaBqzqt4yResponse =
-  AuthSetup2FaBqzqt4yResponses[keyof AuthSetup2FaBqzqt4yResponses];
+export type Setup2FaResponse = Setup2FaResponses[keyof Setup2FaResponses];
 
-export type PermissionIndexBvamwiiData = {
+export type ListPermissionsData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/permissions";
 };
 
-export type PermissionIndexBvamwiiResponses = {
+export type ListPermissionsResponses = {
   /**
    * Permissions
    */
   200: {
-    [key: string]: unknown;
+    data?: Array<{
+      description?: string;
+      id?: string;
+      inserted_at?: string;
+      name?: string;
+      updated_at?: string;
+    }>;
   };
 };
 
-export type PermissionIndexBvamwiiResponse =
-  PermissionIndexBvamwiiResponses[keyof PermissionIndexBvamwiiResponses];
+export type ListPermissionsResponse =
+  ListPermissionsResponses[keyof ListPermissionsResponses];
 
-export type PermissionCreateBvamwiiData = {
+export type CreatePermissionData = {
   body: {
-    [key: string]: unknown;
+    description: string;
+    name: string;
   };
   path?: never;
   query?: never;
   url: "/api/permissions";
 };
 
-export type PermissionCreateBvamwiiResponses = {
+export type CreatePermissionResponses = {
   /**
    * Created
    */
   201: {
-    [key: string]: unknown;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    updated_at?: string;
   };
 };
 
-export type PermissionCreateBvamwiiResponse =
-  PermissionCreateBvamwiiResponses[keyof PermissionCreateBvamwiiResponses];
+export type CreatePermissionResponse =
+  CreatePermissionResponses[keyof CreatePermissionResponses];
 
-export type PermissionDeleteBvamwiiData = {
+export type DeletePermissionData = {
   body?: never;
   path: {
     id: string;
@@ -754,17 +757,17 @@ export type PermissionDeleteBvamwiiData = {
   url: "/api/permissions/{id}";
 };
 
-export type PermissionDeleteBvamwiiResponses = {
+export type DeletePermissionResponses = {
   /**
    * Deleted
    */
   204: void;
 };
 
-export type PermissionDeleteBvamwiiResponse =
-  PermissionDeleteBvamwiiResponses[keyof PermissionDeleteBvamwiiResponses];
+export type DeletePermissionResponse =
+  DeletePermissionResponses[keyof DeletePermissionResponses];
 
-export type PermissionShowBvamwiiData = {
+export type GetPermissionData = {
   body?: never;
   path: {
     id: string;
@@ -773,21 +776,26 @@ export type PermissionShowBvamwiiData = {
   url: "/api/permissions/{id}";
 };
 
-export type PermissionShowBvamwiiResponses = {
+export type GetPermissionResponses = {
   /**
    * Permission
    */
   200: {
-    [key: string]: unknown;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    updated_at?: string;
   };
 };
 
-export type PermissionShowBvamwiiResponse =
-  PermissionShowBvamwiiResponses[keyof PermissionShowBvamwiiResponses];
+export type GetPermissionResponse =
+  GetPermissionResponses[keyof GetPermissionResponses];
 
-export type PermissionUpdateBvamwiiData = {
+export type UpdatePermissionData = {
   body: {
-    [key: string]: unknown;
+    description?: string;
+    name?: string;
   };
   path: {
     id: string;
@@ -796,19 +804,23 @@ export type PermissionUpdateBvamwiiData = {
   url: "/api/permissions/{id}";
 };
 
-export type PermissionUpdateBvamwiiResponses = {
+export type UpdatePermissionResponses = {
   /**
    * Updated
    */
   200: {
-    [key: string]: unknown;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    updated_at?: string;
   };
 };
 
-export type PermissionUpdateBvamwiiResponse =
-  PermissionUpdateBvamwiiResponses[keyof PermissionUpdateBvamwiiResponses];
+export type UpdatePermissionResponse =
+  UpdatePermissionResponses[keyof UpdatePermissionResponses];
 
-export type AuthVerify2FaBqzqt4yData = {
+export type Verify2FaCodeData = {
   body: {
     backup_code?: string;
     code?: string;
@@ -820,7 +832,7 @@ export type AuthVerify2FaBqzqt4yData = {
   url: "/api/auth/2fa/verify";
 };
 
-export type AuthVerify2FaBqzqt4yErrors = {
+export type Verify2FaCodeErrors = {
   /**
    * Unauthorized
    */
@@ -829,10 +841,9 @@ export type AuthVerify2FaBqzqt4yErrors = {
   };
 };
 
-export type AuthVerify2FaBqzqt4yError =
-  AuthVerify2FaBqzqt4yErrors[keyof AuthVerify2FaBqzqt4yErrors];
+export type Verify2FaCodeError = Verify2FaCodeErrors[keyof Verify2FaCodeErrors];
 
-export type AuthVerify2FaBqzqt4yResponses = {
+export type Verify2FaCodeResponses = {
   /**
    * Authenticated
    */
@@ -844,10 +855,10 @@ export type AuthVerify2FaBqzqt4yResponses = {
   };
 };
 
-export type AuthVerify2FaBqzqt4yResponse =
-  AuthVerify2FaBqzqt4yResponses[keyof AuthVerify2FaBqzqt4yResponses];
+export type Verify2FaCodeResponse =
+  Verify2FaCodeResponses[keyof Verify2FaCodeResponses];
 
-export type BranchIndexKl2CgfyData = {
+export type ListBranchesData = {
   body?: never;
   path?: never;
   query: {
@@ -856,7 +867,7 @@ export type BranchIndexKl2CgfyData = {
   url: "/api/branches";
 };
 
-export type BranchIndexKl2CgfyErrors = {
+export type ListBranchesErrors = {
   /**
    * Bad Request
    */
@@ -865,10 +876,9 @@ export type BranchIndexKl2CgfyErrors = {
   };
 };
 
-export type BranchIndexKl2CgfyError =
-  BranchIndexKl2CgfyErrors[keyof BranchIndexKl2CgfyErrors];
+export type ListBranchesError = ListBranchesErrors[keyof ListBranchesErrors];
 
-export type BranchIndexKl2CgfyResponses = {
+export type ListBranchesResponses = {
   /**
    * Branches
    */
@@ -877,10 +887,10 @@ export type BranchIndexKl2CgfyResponses = {
   };
 };
 
-export type BranchIndexKl2CgfyResponse =
-  BranchIndexKl2CgfyResponses[keyof BranchIndexKl2CgfyResponses];
+export type ListBranchesResponse =
+  ListBranchesResponses[keyof ListBranchesResponses];
 
-export type BranchCreateKl2CgfyData = {
+export type CreateBranchData = {
   body: {
     [key: string]: unknown;
   };
@@ -889,7 +899,7 @@ export type BranchCreateKl2CgfyData = {
   url: "/api/branches";
 };
 
-export type BranchCreateKl2CgfyResponses = {
+export type CreateBranchResponses = {
   /**
    * Created
    */
@@ -898,8 +908,8 @@ export type BranchCreateKl2CgfyResponses = {
   };
 };
 
-export type BranchCreateKl2CgfyResponse =
-  BranchCreateKl2CgfyResponses[keyof BranchCreateKl2CgfyResponses];
+export type CreateBranchResponse =
+  CreateBranchResponses[keyof CreateBranchResponses];
 
 export type CommitFileDeleteQpjhdeqData = {
   body?: never;
@@ -964,7 +974,7 @@ export type CommitFileUpdateQpjhdeqResponses = {
 export type CommitFileUpdateQpjhdeqResponse =
   CommitFileUpdateQpjhdeqResponses[keyof CommitFileUpdateQpjhdeqResponses];
 
-export type AuthRegisterBqzqt4yData = {
+export type RegisterUserData = {
   body: {
     email: string;
     first_name: string;
@@ -977,7 +987,7 @@ export type AuthRegisterBqzqt4yData = {
   url: "/api/auth/register";
 };
 
-export type AuthRegisterBqzqt4yErrors = {
+export type RegisterUserErrors = {
   /**
    * Unprocessable Entity
    */
@@ -986,10 +996,9 @@ export type AuthRegisterBqzqt4yErrors = {
   };
 };
 
-export type AuthRegisterBqzqt4yError =
-  AuthRegisterBqzqt4yErrors[keyof AuthRegisterBqzqt4yErrors];
+export type RegisterUserError = RegisterUserErrors[keyof RegisterUserErrors];
 
-export type AuthRegisterBqzqt4yResponses = {
+export type RegisterUserResponses = {
   /**
    * Created
    */
@@ -1001,8 +1010,8 @@ export type AuthRegisterBqzqt4yResponses = {
   };
 };
 
-export type AuthRegisterBqzqt4yResponse =
-  AuthRegisterBqzqt4yResponses[keyof AuthRegisterBqzqt4yResponses];
+export type RegisterUserResponse =
+  RegisterUserResponses[keyof RegisterUserResponses];
 
 export type IssueAssigneeIndexVbrwcviData = {
   body?: never;
@@ -1044,7 +1053,7 @@ export type IssueAssigneeCreateVbrwcviResponses = {
 export type IssueAssigneeCreateVbrwcviResponse =
   IssueAssigneeCreateVbrwcviResponses[keyof IssueAssigneeCreateVbrwcviResponses];
 
-export type RoleDelete4TaepjiData = {
+export type DeleteRoleData = {
   body?: never;
   path: {
     id: string;
@@ -1053,17 +1062,16 @@ export type RoleDelete4TaepjiData = {
   url: "/api/roles/{id}";
 };
 
-export type RoleDelete4TaepjiResponses = {
+export type DeleteRoleResponses = {
   /**
    * Deleted
    */
   204: void;
 };
 
-export type RoleDelete4TaepjiResponse =
-  RoleDelete4TaepjiResponses[keyof RoleDelete4TaepjiResponses];
+export type DeleteRoleResponse = DeleteRoleResponses[keyof DeleteRoleResponses];
 
-export type RoleShow4TaepjiData = {
+export type GetRoleData = {
   body?: never;
   path: {
     id: string;
@@ -1072,7 +1080,7 @@ export type RoleShow4TaepjiData = {
   url: "/api/roles/{id}";
 };
 
-export type RoleShow4TaepjiResponses = {
+export type GetRoleResponses = {
   /**
    * Role
    */
@@ -1081,10 +1089,9 @@ export type RoleShow4TaepjiResponses = {
   };
 };
 
-export type RoleShow4TaepjiResponse =
-  RoleShow4TaepjiResponses[keyof RoleShow4TaepjiResponses];
+export type GetRoleResponse = GetRoleResponses[keyof GetRoleResponses];
 
-export type RoleUpdate4TaepjiData = {
+export type UpdateRoleData = {
   body: {
     [key: string]: unknown;
   };
@@ -1095,7 +1102,7 @@ export type RoleUpdate4TaepjiData = {
   url: "/api/roles/{id}";
 };
 
-export type RoleUpdate4TaepjiResponses = {
+export type UpdateRoleResponses = {
   /**
    * Updated
    */
@@ -1104,10 +1111,9 @@ export type RoleUpdate4TaepjiResponses = {
   };
 };
 
-export type RoleUpdate4TaepjiResponse =
-  RoleUpdate4TaepjiResponses[keyof RoleUpdate4TaepjiResponses];
+export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
 
-export type AuthDisable2FaBqzqt4yData = {
+export type Disable2FaData = {
   body: {
     backup_code?: string;
     code?: string;
@@ -1117,7 +1123,7 @@ export type AuthDisable2FaBqzqt4yData = {
   url: "/api/auth/2fa/disable";
 };
 
-export type AuthDisable2FaBqzqt4yErrors = {
+export type Disable2FaErrors = {
   /**
    * Invalid code
    */
@@ -1126,10 +1132,9 @@ export type AuthDisable2FaBqzqt4yErrors = {
   };
 };
 
-export type AuthDisable2FaBqzqt4yError =
-  AuthDisable2FaBqzqt4yErrors[keyof AuthDisable2FaBqzqt4yErrors];
+export type Disable2FaError = Disable2FaErrors[keyof Disable2FaErrors];
 
-export type AuthDisable2FaBqzqt4yResponses = {
+export type Disable2FaResponses = {
   /**
    * 2FA disabled
    */
@@ -1138,17 +1143,16 @@ export type AuthDisable2FaBqzqt4yResponses = {
   };
 };
 
-export type AuthDisable2FaBqzqt4yResponse =
-  AuthDisable2FaBqzqt4yResponses[keyof AuthDisable2FaBqzqt4yResponses];
+export type Disable2FaResponse = Disable2FaResponses[keyof Disable2FaResponses];
 
-export type AuthMeBqzqt4yData = {
+export type GetCurrentUserData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/auth/me";
 };
 
-export type AuthMeBqzqt4yErrors = {
+export type GetCurrentUserErrors = {
   /**
    * Unauthorized
    */
@@ -1157,9 +1161,10 @@ export type AuthMeBqzqt4yErrors = {
   };
 };
 
-export type AuthMeBqzqt4yError = AuthMeBqzqt4yErrors[keyof AuthMeBqzqt4yErrors];
+export type GetCurrentUserError =
+  GetCurrentUserErrors[keyof GetCurrentUserErrors];
 
-export type AuthMeBqzqt4yResponses = {
+export type GetCurrentUserResponses = {
   /**
    * Current user
    */
@@ -1172,10 +1177,10 @@ export type AuthMeBqzqt4yResponses = {
   };
 };
 
-export type AuthMeBqzqt4yResponse =
-  AuthMeBqzqt4yResponses[keyof AuthMeBqzqt4yResponses];
+export type GetCurrentUserResponse =
+  GetCurrentUserResponses[keyof GetCurrentUserResponses];
 
-export type AuthRefreshBqzqt4yData = {
+export type RefreshAccessTokenData = {
   body?: {
     refresh_token?: string;
   };
@@ -1184,7 +1189,7 @@ export type AuthRefreshBqzqt4yData = {
   url: "/api/auth/refresh";
 };
 
-export type AuthRefreshBqzqt4yErrors = {
+export type RefreshAccessTokenErrors = {
   /**
    * Unauthorized
    */
@@ -1193,10 +1198,10 @@ export type AuthRefreshBqzqt4yErrors = {
   };
 };
 
-export type AuthRefreshBqzqt4yError =
-  AuthRefreshBqzqt4yErrors[keyof AuthRefreshBqzqt4yErrors];
+export type RefreshAccessTokenError =
+  RefreshAccessTokenErrors[keyof RefreshAccessTokenErrors];
 
-export type AuthRefreshBqzqt4yResponses = {
+export type RefreshAccessTokenResponses = {
   /**
    * Token refreshed
    */
@@ -1207,8 +1212,8 @@ export type AuthRefreshBqzqt4yResponses = {
   };
 };
 
-export type AuthRefreshBqzqt4yResponse =
-  AuthRefreshBqzqt4yResponses[keyof AuthRefreshBqzqt4yResponses];
+export type RefreshAccessTokenResponse =
+  RefreshAccessTokenResponses[keyof RefreshAccessTokenResponses];
 
 export type FileIndexI6WrelqData = {
   body?: never;
@@ -1264,7 +1269,7 @@ export type FileCreateI6WrelqResponses = {
 export type FileCreateI6WrelqResponse =
   FileCreateI6WrelqResponses[keyof FileCreateI6WrelqResponses];
 
-export type AuthVerifyEmailBqzqt4yData = {
+export type VerifyEmailData = {
   body?: never;
   path: {
     token: string;
@@ -1273,7 +1278,7 @@ export type AuthVerifyEmailBqzqt4yData = {
   url: "/api/auth/email/verify/{token}";
 };
 
-export type AuthVerifyEmailBqzqt4yErrors = {
+export type VerifyEmailErrors = {
   /**
    * Invalid or expired token
    */
@@ -1282,10 +1287,9 @@ export type AuthVerifyEmailBqzqt4yErrors = {
   };
 };
 
-export type AuthVerifyEmailBqzqt4yError =
-  AuthVerifyEmailBqzqt4yErrors[keyof AuthVerifyEmailBqzqt4yErrors];
+export type VerifyEmailError = VerifyEmailErrors[keyof VerifyEmailErrors];
 
-export type AuthVerifyEmailBqzqt4yResponses = {
+export type VerifyEmailResponses = {
   /**
    * Email verified
    */
@@ -1294,17 +1298,17 @@ export type AuthVerifyEmailBqzqt4yResponses = {
   };
 };
 
-export type AuthVerifyEmailBqzqt4yResponse =
-  AuthVerifyEmailBqzqt4yResponses[keyof AuthVerifyEmailBqzqt4yResponses];
+export type VerifyEmailResponse =
+  VerifyEmailResponses[keyof VerifyEmailResponses];
 
-export type RolePermissionIndexLcb4PkaData = {
+export type ListRolePermissionsData = {
   body?: never;
   path?: never;
   query?: never;
   url: "/api/role_permissions";
 };
 
-export type RolePermissionIndexLcb4PkaResponses = {
+export type ListRolePermissionsResponses = {
   /**
    * Role_permission
    */
@@ -1313,10 +1317,10 @@ export type RolePermissionIndexLcb4PkaResponses = {
   };
 };
 
-export type RolePermissionIndexLcb4PkaResponse =
-  RolePermissionIndexLcb4PkaResponses[keyof RolePermissionIndexLcb4PkaResponses];
+export type ListRolePermissionsResponse =
+  ListRolePermissionsResponses[keyof ListRolePermissionsResponses];
 
-export type RolePermissionCreateLcb4PkaData = {
+export type CreateRolePermissionData = {
   body: {
     [key: string]: unknown;
   };
@@ -1325,7 +1329,7 @@ export type RolePermissionCreateLcb4PkaData = {
   url: "/api/role_permissions";
 };
 
-export type RolePermissionCreateLcb4PkaResponses = {
+export type CreateRolePermissionResponses = {
   /**
    * Created
    */
@@ -1334,10 +1338,10 @@ export type RolePermissionCreateLcb4PkaResponses = {
   };
 };
 
-export type RolePermissionCreateLcb4PkaResponse =
-  RolePermissionCreateLcb4PkaResponses[keyof RolePermissionCreateLcb4PkaResponses];
+export type CreateRolePermissionResponse =
+  CreateRolePermissionResponses[keyof CreateRolePermissionResponses];
 
-export type UserRoleDeleteMeydxuaData = {
+export type DeleteUserRoleData = {
   body?: never;
   path: {
     id: string;
@@ -1346,17 +1350,17 @@ export type UserRoleDeleteMeydxuaData = {
   url: "/api/user_roles/{id}";
 };
 
-export type UserRoleDeleteMeydxuaResponses = {
+export type DeleteUserRoleResponses = {
   /**
    * Deleted
    */
   204: void;
 };
 
-export type UserRoleDeleteMeydxuaResponse =
-  UserRoleDeleteMeydxuaResponses[keyof UserRoleDeleteMeydxuaResponses];
+export type DeleteUserRoleResponse =
+  DeleteUserRoleResponses[keyof DeleteUserRoleResponses];
 
-export type UserRoleShowMeydxuaData = {
+export type GetUserRoleData = {
   body?: never;
   path: {
     id: string;
@@ -1365,7 +1369,7 @@ export type UserRoleShowMeydxuaData = {
   url: "/api/user_roles/{id}";
 };
 
-export type UserRoleShowMeydxuaResponses = {
+export type GetUserRoleResponses = {
   /**
    * User_role
    */
@@ -1374,10 +1378,10 @@ export type UserRoleShowMeydxuaResponses = {
   };
 };
 
-export type UserRoleShowMeydxuaResponse =
-  UserRoleShowMeydxuaResponses[keyof UserRoleShowMeydxuaResponses];
+export type GetUserRoleResponse =
+  GetUserRoleResponses[keyof GetUserRoleResponses];
 
-export type UserRoleUpdateMeydxuaData = {
+export type UpdateUserRoleData = {
   body: {
     [key: string]: unknown;
   };
@@ -1388,7 +1392,7 @@ export type UserRoleUpdateMeydxuaData = {
   url: "/api/user_roles/{id}";
 };
 
-export type UserRoleUpdateMeydxuaResponses = {
+export type UpdateUserRoleResponses = {
   /**
    * Updated
    */
@@ -1397,8 +1401,8 @@ export type UserRoleUpdateMeydxuaResponses = {
   };
 };
 
-export type UserRoleUpdateMeydxuaResponse =
-  UserRoleUpdateMeydxuaResponses[keyof UserRoleUpdateMeydxuaResponses];
+export type UpdateUserRoleResponse =
+  UpdateUserRoleResponses[keyof UpdateUserRoleResponses];
 
 export type ListTeamsData = {
   body?: never;
@@ -1673,7 +1677,7 @@ export type BlobCreate7K75WdyResponses = {
 export type BlobCreate7K75WdyResponse =
   BlobCreate7K75WdyResponses[keyof BlobCreate7K75WdyResponses];
 
-export type AuthEnable2FaBqzqt4yData = {
+export type Enable2FaData = {
   body: {
     code: string;
   };
@@ -1682,7 +1686,7 @@ export type AuthEnable2FaBqzqt4yData = {
   url: "/api/auth/2fa/enable";
 };
 
-export type AuthEnable2FaBqzqt4yErrors = {
+export type Enable2FaErrors = {
   /**
    * Invalid code
    */
@@ -1691,10 +1695,9 @@ export type AuthEnable2FaBqzqt4yErrors = {
   };
 };
 
-export type AuthEnable2FaBqzqt4yError =
-  AuthEnable2FaBqzqt4yErrors[keyof AuthEnable2FaBqzqt4yErrors];
+export type Enable2FaError = Enable2FaErrors[keyof Enable2FaErrors];
 
-export type AuthEnable2FaBqzqt4yResponses = {
+export type Enable2FaResponses = {
   /**
    * 2FA enabled
    */
@@ -1703,8 +1706,7 @@ export type AuthEnable2FaBqzqt4yResponses = {
   };
 };
 
-export type AuthEnable2FaBqzqt4yResponse =
-  AuthEnable2FaBqzqt4yResponses[keyof AuthEnable2FaBqzqt4yResponses];
+export type Enable2FaResponse = Enable2FaResponses[keyof Enable2FaResponses];
 
 export type CommitIndex7Kal3DqData = {
   body?: never;
@@ -2138,6 +2140,84 @@ export type IssueCreateLodbybiResponses = {
 export type IssueCreateLodbybiResponse =
   IssueCreateLodbybiResponses[keyof IssueCreateLodbybiResponses];
 
+export type ListRepositoryCollaboratorsData = {
+  body?: never;
+  path?: never;
+  query: {
+    repository_id: string;
+  };
+  url: "/api/repository_collaborators";
+};
+
+export type ListRepositoryCollaboratorsErrors = {
+  /**
+   * Bad request
+   */
+  400: {
+    error?: string;
+  };
+};
+
+export type ListRepositoryCollaboratorsError =
+  ListRepositoryCollaboratorsErrors[keyof ListRepositoryCollaboratorsErrors];
+
+export type ListRepositoryCollaboratorsResponses = {
+  /**
+   * Repository collaborators
+   */
+  200: {
+    data: Array<{
+      granted_at?: string;
+      granted_by?: string;
+      id?: string;
+      inserted_at?: string;
+      repository_id?: string;
+      role_id?: string;
+      subject_id?: string;
+      subject_type?: string;
+      updated_at?: string;
+    }>;
+    next_cursor: string | null;
+  };
+};
+
+export type ListRepositoryCollaboratorsResponse =
+  ListRepositoryCollaboratorsResponses[keyof ListRepositoryCollaboratorsResponses];
+
+export type CreateRepositoryCollaboratorData = {
+  body: {
+    granted_at: string;
+    granted_by?: string;
+    repository_id?: string;
+    role_id?: string;
+    subject_id: string;
+    subject_type: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/repository_collaborators";
+};
+
+export type CreateRepositoryCollaboratorResponses = {
+  /**
+   * Created
+   */
+  201: {
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    repository_id?: string;
+    role_id?: string;
+    subject_id?: string;
+    subject_type?: string;
+    updated_at?: string;
+  };
+};
+
+export type CreateRepositoryCollaboratorResponse =
+  CreateRepositoryCollaboratorResponses[keyof CreateRepositoryCollaboratorResponses];
+
 export type DeleteTeamMemberData = {
   body?: never;
   path: {
@@ -2256,7 +2336,7 @@ export type CommitFileCreateQpjhdeqResponses = {
 export type CommitFileCreateQpjhdeqResponse =
   CommitFileCreateQpjhdeqResponses[keyof CommitFileCreateQpjhdeqResponses];
 
-export type BranchDeleteKl2CgfyData = {
+export type DeleteBranchData = {
   body?: never;
   path: {
     id: string;
@@ -2265,17 +2345,17 @@ export type BranchDeleteKl2CgfyData = {
   url: "/api/branches/{id}";
 };
 
-export type BranchDeleteKl2CgfyResponses = {
+export type DeleteBranchResponses = {
   /**
    * No Content
    */
   204: void;
 };
 
-export type BranchDeleteKl2CgfyResponse =
-  BranchDeleteKl2CgfyResponses[keyof BranchDeleteKl2CgfyResponses];
+export type DeleteBranchResponse =
+  DeleteBranchResponses[keyof DeleteBranchResponses];
 
-export type BranchShowKl2CgfyData = {
+export type GetBranchData = {
   body?: never;
   path: {
     id: string;
@@ -2284,7 +2364,7 @@ export type BranchShowKl2CgfyData = {
   url: "/api/branches/{id}";
 };
 
-export type BranchShowKl2CgfyResponses = {
+export type GetBranchResponses = {
   /**
    * Branch
    */
@@ -2293,10 +2373,9 @@ export type BranchShowKl2CgfyResponses = {
   };
 };
 
-export type BranchShowKl2CgfyResponse =
-  BranchShowKl2CgfyResponses[keyof BranchShowKl2CgfyResponses];
+export type GetBranchResponse = GetBranchResponses[keyof GetBranchResponses];
 
-export type BranchUpdateKl2CgfyData = {
+export type UpdateBranchData = {
   body: {
     [key: string]: unknown;
   };
@@ -2307,7 +2386,7 @@ export type BranchUpdateKl2CgfyData = {
   url: "/api/branches/{id}";
 };
 
-export type BranchUpdateKl2CgfyResponses = {
+export type UpdateBranchResponses = {
   /**
    * Branch
    */
@@ -2316,8 +2395,8 @@ export type BranchUpdateKl2CgfyResponses = {
   };
 };
 
-export type BranchUpdateKl2CgfyResponse =
-  BranchUpdateKl2CgfyResponses[keyof BranchUpdateKl2CgfyResponses];
+export type UpdateBranchResponse =
+  UpdateBranchResponses[keyof UpdateBranchResponses];
 
 export type PingData = {
   body?: never;
@@ -2400,7 +2479,91 @@ export type PullRequestAssigneeUpdateQhg2ZeiResponses = {
 export type PullRequestAssigneeUpdateQhg2ZeiResponse =
   PullRequestAssigneeUpdateQhg2ZeiResponses[keyof PullRequestAssigneeUpdateQhg2ZeiResponses];
 
-export type AuthRequestPasswordResetBqzqt4yData = {
+export type DeleteRepositoryCollaboratorData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/repository_collaborators/{id}";
+};
+
+export type DeleteRepositoryCollaboratorResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type DeleteRepositoryCollaboratorResponse =
+  DeleteRepositoryCollaboratorResponses[keyof DeleteRepositoryCollaboratorResponses];
+
+export type GetRepositoryCollaboratorData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/repository_collaborators/{id}";
+};
+
+export type GetRepositoryCollaboratorResponses = {
+  /**
+   * Repository collaborator
+   */
+  200: {
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    repository_id?: string;
+    role_id?: string;
+    subject_id?: string;
+    subject_type?: string;
+    updated_at?: string;
+  };
+};
+
+export type GetRepositoryCollaboratorResponse =
+  GetRepositoryCollaboratorResponses[keyof GetRepositoryCollaboratorResponses];
+
+export type UpdateRepositoryCollaboratorData = {
+  body: {
+    granted_at?: string;
+    granted_by?: string;
+    repository_id?: string;
+    role_id?: string;
+    subject_id?: string;
+    subject_type?: string;
+  };
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/repository_collaborators/{id}";
+};
+
+export type UpdateRepositoryCollaboratorResponses = {
+  /**
+   * Updated
+   */
+  200: {
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    repository_id?: string;
+    role_id?: string;
+    subject_id?: string;
+    subject_type?: string;
+    updated_at?: string;
+  };
+};
+
+export type UpdateRepositoryCollaboratorResponse =
+  UpdateRepositoryCollaboratorResponses[keyof UpdateRepositoryCollaboratorResponses];
+
+export type RequestPasswordResetData = {
   body: {
     email: string;
   };
@@ -2409,7 +2572,7 @@ export type AuthRequestPasswordResetBqzqt4yData = {
   url: "/api/auth/password/reset/request";
 };
 
-export type AuthRequestPasswordResetBqzqt4yResponses = {
+export type RequestPasswordResetResponses = {
   /**
    * Reset email sent
    */
@@ -2418,10 +2581,10 @@ export type AuthRequestPasswordResetBqzqt4yResponses = {
   };
 };
 
-export type AuthRequestPasswordResetBqzqt4yResponse =
-  AuthRequestPasswordResetBqzqt4yResponses[keyof AuthRequestPasswordResetBqzqt4yResponses];
+export type RequestPasswordResetResponse =
+  RequestPasswordResetResponses[keyof RequestPasswordResetResponses];
 
-export type AuthRequestEmailVerificationBqzqt4yData = {
+export type RequestEmailVerificationData = {
   body: {
     email: string;
   };
@@ -2430,7 +2593,7 @@ export type AuthRequestEmailVerificationBqzqt4yData = {
   url: "/api/auth/email/verify/request";
 };
 
-export type AuthRequestEmailVerificationBqzqt4yErrors = {
+export type RequestEmailVerificationErrors = {
   /**
    * User not found
    */
@@ -2439,10 +2602,10 @@ export type AuthRequestEmailVerificationBqzqt4yErrors = {
   };
 };
 
-export type AuthRequestEmailVerificationBqzqt4yError =
-  AuthRequestEmailVerificationBqzqt4yErrors[keyof AuthRequestEmailVerificationBqzqt4yErrors];
+export type RequestEmailVerificationError =
+  RequestEmailVerificationErrors[keyof RequestEmailVerificationErrors];
 
-export type AuthRequestEmailVerificationBqzqt4yResponses = {
+export type RequestEmailVerificationResponses = {
   /**
    * Verification email sent
    */
@@ -2451,8 +2614,8 @@ export type AuthRequestEmailVerificationBqzqt4yResponses = {
   };
 };
 
-export type AuthRequestEmailVerificationBqzqt4yResponse =
-  AuthRequestEmailVerificationBqzqt4yResponses[keyof AuthRequestEmailVerificationBqzqt4yResponses];
+export type RequestEmailVerificationResponse =
+  RequestEmailVerificationResponses[keyof RequestEmailVerificationResponses];
 
 export type PullRequestAssigneeIndexQhg2ZeiData = {
   body?: never;
