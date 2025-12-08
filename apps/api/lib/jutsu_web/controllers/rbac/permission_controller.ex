@@ -1,5 +1,6 @@
 defmodule JutsuWeb.PermissionController do
   use JutsuWeb, :controller
+  alias JutsuWeb.Schemas.RBAC.PermissionSchema
   alias Jutsu.RBAC
   alias Jutsu.RBAC.Permission
 
@@ -10,11 +11,22 @@ defmodule JutsuWeb.PermissionController do
   tags ["permissions"]
 
   operation :index,
+    operation_id: "list_permissions",
     summary: "List permissions",
+    security: [%{"bearer" => []}],
     responses: [
       ok: [
         description: "Permissions",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: PermissionSchema.json_schema()}
+              }
+            }
+          ]
+        }
       ]
     ]
 
@@ -24,15 +36,28 @@ defmodule JutsuWeb.PermissionController do
   end
 
   operation :create,
+    operation_id: "create_permission",
     summary: "Create permission",
+    security: [%{"bearer" => []}],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              description: %{type: :string}
+            },
+            required: [:name, :description]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PermissionSchema.json_schema()]}
       ]
     ]
 
@@ -48,12 +73,21 @@ defmodule JutsuWeb.PermissionController do
   end
 
   operation :show,
+    operation_id: "get_permission",
     summary: "Get permission",
-    parameters: [id: [in: :path, description: "Permission ID", schema: %{type: :string}, required: true]],
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [
+        in: :path,
+        description: "Permission ID",
+        schema: %{type: :string},
+        required: true
+      ]
+    ],
     responses: [
       ok: [
         description: "Permission",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PermissionSchema.json_schema()]}
       ]
     ]
 
@@ -63,16 +97,30 @@ defmodule JutsuWeb.PermissionController do
   end
 
   operation :update,
+    operation_id: "update_permission",
     summary: "Update permission",
-    parameters: [id: [in: :path, description: "Permission ID", schema: %{type: :string}, required: true]],
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, description: "Permission ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              description: %{type: :string}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Updated",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PermissionSchema.json_schema()]}
       ]
     ]
 
@@ -87,8 +135,12 @@ defmodule JutsuWeb.PermissionController do
   end
 
   operation :delete,
+    operation_id: "delete_permission",
     summary: "Delete permission",
-    parameters: [id: [in: :path, description: "Permission ID", schema: %{type: :string}, required: true]],
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, description: "Permission ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       no_content: [description: "Deleted"]
     ]
