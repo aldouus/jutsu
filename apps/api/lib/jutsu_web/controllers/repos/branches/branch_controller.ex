@@ -3,15 +3,22 @@ defmodule JutsuWeb.BranchController do
 
   alias Jutsu.Repos.Branches
   alias Jutsu.Repos.Branch
+  alias JutsuWeb.Plugs.Authorize
 
   action_fallback JutsuWeb.FallbackController
 
   tags ["branches"]
 
   operation :index,
+    operation_id: "list_branches",
     summary: "List branches",
     parameters: [
-      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
+      repository_id: [
+        in: :query,
+        description: "Repository ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     responses: [
       ok: [
@@ -27,7 +34,7 @@ defmodule JutsuWeb.BranchController do
   def index(conn, params) do
     with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
       conn =
-        JutsuWeb.Plugs.Authorize.authorize_repo(
+        Authorize.authorize_repo(
           conn,
           :read_repository,
           repo_id
@@ -45,6 +52,7 @@ defmodule JutsuWeb.BranchController do
   end
 
   operation :create,
+    operation_id: "create_branch",
     summary: "Create branch",
     request_body: [
       required: true,
@@ -63,7 +71,7 @@ defmodule JutsuWeb.BranchController do
     case Map.get(branch_params, "repository_id") || Map.get(branch_params, :repository_id) do
       repo_id when is_binary(repo_id) ->
         conn =
-          JutsuWeb.Plugs.Authorize.authorize_repo(
+          Authorize.authorize_repo(
             conn,
             :write_repository,
             repo_id
@@ -84,8 +92,11 @@ defmodule JutsuWeb.BranchController do
   end
 
   operation :show,
+    operation_id: "get_branch",
     summary: "Get branch",
-    parameters: [id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       ok: [
         description: "Branch",
@@ -98,7 +109,7 @@ defmodule JutsuWeb.BranchController do
 
     conn =
       if branch.repository_id do
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, branch.repository_id)
+        Authorize.authorize_repo(conn, :read_repository, branch.repository_id)
       else
         conn
       end
@@ -107,8 +118,11 @@ defmodule JutsuWeb.BranchController do
   end
 
   operation :update,
+    operation_id: "update_branch",
     summary: "Update branch",
-    parameters: [id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
       content: %{"application/json" => [schema: %{type: :object}]}
@@ -125,7 +139,7 @@ defmodule JutsuWeb.BranchController do
 
     conn =
       if branch.repository_id do
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, branch.repository_id)
+        Authorize.authorize_repo(conn, :write_repository, branch.repository_id)
       else
         conn
       end
@@ -138,8 +152,11 @@ defmodule JutsuWeb.BranchController do
   end
 
   operation :delete,
+    operation_id: "delete_branch",
     summary: "Delete branch",
-    parameters: [id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Branch ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       no_content: [description: "No Content"]
     ]
@@ -149,7 +166,7 @@ defmodule JutsuWeb.BranchController do
 
     conn =
       if branch.repository_id do
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, branch.repository_id)
+        Authorize.authorize_repo(conn, :write_repository, branch.repository_id)
       else
         conn
       end
