@@ -1,7 +1,4 @@
 defmodule JutsuWeb.Schemas.Accounts.UserSchema do
-  @moduledoc """
-  OpenAPI schema for User responses
-  """
   use JSV.Schema
 
   defschema(%{
