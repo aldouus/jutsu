@@ -1,4 +1,4 @@
-import { getHealthCheck } from "@/lib/dal/health";
+import { getHealthCheck } from "@/lib/dal/system/health";
 
 export default async function Home() {
   const data = await getHealthCheck();
