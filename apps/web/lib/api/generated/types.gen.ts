@@ -2258,7 +2258,7 @@ export type ListRepositoryCollaboratorsResponses = {
    * Repository collaborators
    */
   200: {
-    data: Array<{
+    items?: {
       granted_at?: string;
       granted_by?: string;
       id?: string;
@@ -2268,7 +2268,7 @@ export type ListRepositoryCollaboratorsResponses = {
       subject_id?: string;
       subject_type?: string;
       updated_at?: string;
-    }>;
+    };
     next_cursor: string | null;
   };
 };

@@ -3695,7 +3695,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: {
+                        items?: {
                             /** Format: date-time */
                             granted_at?: string;
                             /** Format: uuid */
@@ -3713,7 +3713,7 @@ export interface operations {
                             subject_type?: string;
                             /** Format: date-time */
                             updated_at?: string;
-                        }[];
+                        };
                         next_cursor: string | null;
                     };
                 };
