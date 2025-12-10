@@ -3,7 +3,7 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
 
   alias Jutsu.Repos
   alias Jutsu.Repos.RepositoryCollaborator
-  alias JutsuWeb.Schemas.Repos.RepositoryCollaboratorSchema
+  alias JutsuWeb.Schemas.Repos.Collaborators.RepositoryCollaboratorSchema
   alias JutsuWeb.Plugs.Authorize
 
   action_fallback JutsuWeb.FallbackController
@@ -30,10 +30,7 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
             schema: %{
               type: :object,
               properties: %{
-                data: %{
-                  type: :array,
-                  items: RepositoryCollaboratorSchema.json_schema()
-                },
+                items: RepositoryCollaboratorSchema.json_schema(),
                 next_cursor: %{
                   type: [:string, :null]
                 }
