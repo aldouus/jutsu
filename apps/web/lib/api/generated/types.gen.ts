@@ -920,9 +920,14 @@ export type ListBranchesResponses = {
   /**
    * Branches
    */
-  200: {
-    [key: string]: unknown;
-  };
+  200: Array<{
+    head_commit_id?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    repository_id?: string;
+    updated_at?: string;
+  }>;
 };
 
 export type ListBranchesResponse =
@@ -930,7 +935,9 @@ export type ListBranchesResponse =
 
 export type CreateBranchData = {
   body: {
-    [key: string]: unknown;
+    head_commit_id?: string;
+    name: string;
+    repository_id: string;
   };
   path?: never;
   query?: never;
@@ -942,7 +949,12 @@ export type CreateBranchResponses = {
    * Created
    */
   201: {
-    [key: string]: unknown;
+    head_commit_id?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    repository_id?: string;
+    updated_at?: string;
   };
 };
 
@@ -2449,7 +2461,12 @@ export type GetBranchResponses = {
    * Branch
    */
   200: {
-    [key: string]: unknown;
+    head_commit_id?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    repository_id?: string;
+    updated_at?: string;
   };
 };
 
@@ -2457,7 +2474,8 @@ export type GetBranchResponse = GetBranchResponses[keyof GetBranchResponses];
 
 export type UpdateBranchData = {
   body: {
-    [key: string]: unknown;
+    head_commit_id?: string;
+    name?: string;
   };
   path: {
     id: string;
@@ -2471,7 +2489,12 @@ export type UpdateBranchResponses = {
    * Branch
    */
   200: {
-    [key: string]: unknown;
+    head_commit_id?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    repository_id?: string;
+    updated_at?: string;
   };
 };
 

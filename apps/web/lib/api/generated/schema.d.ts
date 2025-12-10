@@ -2123,7 +2123,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
             /** @description Bad Request */
@@ -2146,7 +2158,13 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    head_commit_id?: string;
+                    name: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                };
             };
         };
         responses: {
@@ -2156,7 +2174,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -3923,7 +3953,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -3959,7 +4001,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    head_commit_id?: string;
+                    name?: string;
+                };
             };
         };
         responses: {
@@ -3969,7 +4015,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
