@@ -1,5 +1,6 @@
 defmodule JutsuWeb.RoleController do
   use JutsuWeb, :controller
+  alias JutsuWeb.Schemas.RBAC.RoleSchema
   alias Jutsu.RBAC
   alias Jutsu.RBAC.Role
 
@@ -13,7 +14,9 @@ defmodule JutsuWeb.RoleController do
     responses: [
       ok: [
         description: "Role",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: RoleSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -27,12 +30,24 @@ defmodule JutsuWeb.RoleController do
     summary: "Create role",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              scope: %{type: :string},
+              description: %{type: :string}
+            },
+            required: [:name, :scope, :description]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RoleSchema.json_schema()]}
       ]
     ]
 
@@ -56,7 +71,7 @@ defmodule JutsuWeb.RoleController do
     responses: [
       ok: [
         description: "Role",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RoleSchema.json_schema()]}
       ]
     ]
 
@@ -73,12 +88,23 @@ defmodule JutsuWeb.RoleController do
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              scope: %{type: :string},
+              description: %{type: :string}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Updated",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RoleSchema.json_schema()]}
       ]
     ]
 
