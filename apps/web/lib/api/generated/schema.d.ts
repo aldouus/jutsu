@@ -1306,7 +1306,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    }[];
                 };
             };
         };
@@ -1320,7 +1338,19 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    role_id: string;
+                    /** Format: uuid */
+                    scope_id?: string;
+                    scope_type: string;
+                    /** Format: uuid */
+                    user_id: string;
+                };
             };
         };
         responses: {
@@ -1330,7 +1360,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -2657,7 +2705,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -2693,7 +2759,19 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at?: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                    /** Format: uuid */
+                    scope_id?: string;
+                    scope_type?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
             };
         };
         responses: {
@@ -2703,7 +2781,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };

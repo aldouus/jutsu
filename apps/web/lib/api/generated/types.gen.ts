@@ -230,9 +230,17 @@ export type ListUserRolesResponses = {
   /**
    * User_role
    */
-  200: {
-    [key: string]: unknown;
-  };
+  200: Array<{
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    role_id?: string;
+    scope_id?: string;
+    scope_type?: string;
+    updated_at?: string;
+    user_id?: string;
+  }>;
 };
 
 export type ListUserRolesResponse =
@@ -240,7 +248,12 @@ export type ListUserRolesResponse =
 
 export type CreateUserRoleData = {
   body: {
-    [key: string]: unknown;
+    granted_at: string;
+    granted_by?: string;
+    role_id: string;
+    scope_id?: string;
+    scope_type: string;
+    user_id: string;
   };
   path?: never;
   query?: never;
@@ -252,7 +265,15 @@ export type CreateUserRoleResponses = {
    * Created
    */
   201: {
-    [key: string]: unknown;
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    role_id?: string;
+    scope_id?: string;
+    scope_type?: string;
+    updated_at?: string;
+    user_id?: string;
   };
 };
 
@@ -1412,7 +1433,15 @@ export type GetUserRoleResponses = {
    * User_role
    */
   200: {
-    [key: string]: unknown;
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    role_id?: string;
+    scope_id?: string;
+    scope_type?: string;
+    updated_at?: string;
+    user_id?: string;
   };
 };
 
@@ -1421,7 +1450,12 @@ export type GetUserRoleResponse =
 
 export type UpdateUserRoleData = {
   body: {
-    [key: string]: unknown;
+    granted_at?: string;
+    granted_by?: string;
+    role_id?: string;
+    scope_id?: string;
+    scope_type?: string;
+    user_id?: string;
   };
   path: {
     id: string;
@@ -1435,7 +1469,15 @@ export type UpdateUserRoleResponses = {
    * Updated
    */
   200: {
-    [key: string]: unknown;
+    granted_at?: string;
+    granted_by?: string;
+    id?: string;
+    inserted_at?: string;
+    role_id?: string;
+    scope_id?: string;
+    scope_type?: string;
+    updated_at?: string;
+    user_id?: string;
   };
 };
 
