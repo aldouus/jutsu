@@ -1,0 +1,65 @@
+import { cache } from "react";
+import type { CreateRoleData, UpdateRoleData } from "@/lib/api/generated";
+import { query } from "@/lib/api/runner";
+
+///////////////////////////////////////////////////////////////////////////
+// List roles
+///////////////////////////////////////////////////////////////////////////
+export const listRoles = cache(() => {
+  return query((client) =>
+    client.GET("/roles", {
+      params: {},
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Create role
+///////////////////////////////////////////////////////////////////////////
+export const createRole = (body: CreateRoleData["body"]) => {
+  return query((client) =>
+    client.POST("/roles", {
+      body,
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// Get role
+///////////////////////////////////////////////////////////////////////////
+export const getRole = cache((id: string) => {
+  return query((client) =>
+    client.GET("/roles/{id}", {
+      params: {
+        path: { id },
+      },
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Update role
+///////////////////////////////////////////////////////////////////////////
+export const updateRole = (id: string, body: UpdateRoleData["body"]) => {
+  return query((client) =>
+    client.PATCH("/roles/{id}", {
+      params: {
+        path: { id },
+      },
+      body,
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// Delete role
+///////////////////////////////////////////////////////////////////////////
+export const deleteRole = (id: string) => {
+  return query((client) =>
+    client.DELETE("/roles/{id}", {
+      params: {
+        path: { id },
+      },
+    }),
+  );
+};

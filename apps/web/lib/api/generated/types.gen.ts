@@ -487,16 +487,23 @@ export type ListRolesResponses = {
   /**
    * Role
    */
-  200: {
-    [key: string]: unknown;
-  };
+  200: Array<{
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    scope?: string;
+    updated_at?: string;
+  }>;
 };
 
 export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
 
 export type CreateRoleData = {
   body: {
-    [key: string]: unknown;
+    description: string;
+    name: string;
+    scope: string;
   };
   path?: never;
   query?: never;
@@ -508,7 +515,12 @@ export type CreateRoleResponses = {
    * Created
    */
   201: {
-    [key: string]: unknown;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    scope?: string;
+    updated_at?: string;
   };
 };
 
@@ -1085,7 +1097,12 @@ export type GetRoleResponses = {
    * Role
    */
   200: {
-    [key: string]: unknown;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    scope?: string;
+    updated_at?: string;
   };
 };
 
@@ -1093,7 +1110,9 @@ export type GetRoleResponse = GetRoleResponses[keyof GetRoleResponses];
 
 export type UpdateRoleData = {
   body: {
-    [key: string]: unknown;
+    description?: string;
+    name?: string;
+    scope?: string;
   };
   path: {
     id: string;
@@ -1107,7 +1126,12 @@ export type UpdateRoleResponses = {
    * Updated
    */
   200: {
-    [key: string]: unknown;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    scope?: string;
+    updated_at?: string;
   };
 };
 
