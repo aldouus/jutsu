@@ -1,5 +1,6 @@
 defmodule JutsuWeb.UserRoleController do
   use JutsuWeb, :controller
+  alias JutsuWeb.Schemas.RBAC.UserRoleSchema
   alias Jutsu.RBAC
   alias Jutsu.RBAC.UserRole
 
@@ -13,7 +14,9 @@ defmodule JutsuWeb.UserRoleController do
     responses: [
       ok: [
         description: "User_role",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: UserRoleSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -27,12 +30,27 @@ defmodule JutsuWeb.UserRoleController do
     summary: "Create user role",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              scope_type: %{type: :string},
+              scope_id: %{type: :string, format: :uuid},
+              granted_at: %{type: :string, format: :"date-time"},
+              user_id: %{type: :string, format: :uuid},
+              role_id: %{type: :string, format: :uuid},
+              granted_by: %{type: :string, format: :uuid}
+            },
+            required: [:scope_type, :granted_at, :user_id, :role_id]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: UserRoleSchema.json_schema()]}
       ]
     ]
 
@@ -57,12 +75,12 @@ defmodule JutsuWeb.UserRoleController do
     responses: [
       ok: [
         description: "User_role",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: UserRoleSchema.json_schema()]}
       ]
     ]
 
   def show(conn, %{"id" => id}) do
-    user_role = Jutsu.RBAC.get_user_role!(id)
+    user_role = RBAC.get_user_role!(id)
     render(conn, :show, user_role: user_role)
   end
 
@@ -74,12 +92,26 @@ defmodule JutsuWeb.UserRoleController do
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              scope_type: %{type: :string},
+              scope_id: %{type: :string, format: :uuid},
+              granted_at: %{type: :string, format: :"date-time"},
+              user_id: %{type: :string, format: :uuid},
+              role_id: %{type: :string, format: :uuid},
+              granted_by: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Updated",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: UserRoleSchema.json_schema()]}
       ]
     ]
 
