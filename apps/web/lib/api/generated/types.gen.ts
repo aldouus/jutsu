@@ -121,7 +121,11 @@ export type GetRolePermissionResponses = {
    * Role_permission
    */
   200: {
-    [key: string]: unknown;
+    id?: string;
+    inserted_at?: string;
+    permission_id?: string;
+    role_id?: string;
+    updated_at?: string;
   };
 };
 
@@ -130,7 +134,8 @@ export type GetRolePermissionResponse =
 
 export type UpdateRolePermissionData = {
   body: {
-    [key: string]: unknown;
+    permission_id?: string;
+    role_id?: string;
   };
   path: {
     id: string;
@@ -1336,9 +1341,13 @@ export type ListRolePermissionsResponses = {
   /**
    * Role_permission
    */
-  200: {
-    [key: string]: unknown;
-  };
+  200: Array<{
+    id?: string;
+    inserted_at?: string;
+    permission_id?: string;
+    role_id?: string;
+    updated_at?: string;
+  }>;
 };
 
 export type ListRolePermissionsResponse =
@@ -1346,7 +1355,8 @@ export type ListRolePermissionsResponse =
 
 export type CreateRolePermissionData = {
   body: {
-    [key: string]: unknown;
+    permission_id: string;
+    role_id: string;
   };
   path?: never;
   query?: never;
@@ -1358,7 +1368,11 @@ export type CreateRolePermissionResponses = {
    * Created
    */
   201: {
-    [key: string]: unknown;
+    id?: string;
+    inserted_at?: string;
+    permission_id?: string;
+    role_id?: string;
+    updated_at?: string;
   };
 };
 

@@ -6,11 +6,7 @@ import { query } from "@/lib/api/runner";
 // List roles
 ///////////////////////////////////////////////////////////////////////////
 export const listRoles = cache(() => {
-  return query((client) =>
-    client.GET("/roles", {
-      params: {},
-    }),
-  );
+  return query((client) => client.GET("/roles"));
 });
 
 ///////////////////////////////////////////////////////////////////////////
