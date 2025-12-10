@@ -1,5 +1,6 @@
 defmodule JutsuWeb.RolePermissionController do
   use JutsuWeb, :controller
+  alias JutsuWeb.Schemas.RBAC.RolePermissionSchema
   alias Jutsu.RBAC
   alias Jutsu.RBAC.RolePermission
 
@@ -13,7 +14,11 @@ defmodule JutsuWeb.RolePermissionController do
     responses: [
       ok: [
         description: "Role_permission",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [
+            schema: %{type: :array, items: RolePermissionSchema.json_schema()}
+          ]
+        }
       ]
     ]
 
@@ -27,12 +32,23 @@ defmodule JutsuWeb.RolePermissionController do
     summary: "Create role permission",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              role_id: %{type: :string, format: :uuid},
+              permission_id: %{type: :string, format: :uuid}
+            },
+            required: [:role_id, :permission_id]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RolePermissionSchema.json_schema()]}
       ]
     ]
 
@@ -57,12 +73,12 @@ defmodule JutsuWeb.RolePermissionController do
     responses: [
       ok: [
         description: "Role_permission",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RolePermissionSchema.json_schema()]}
       ]
     ]
 
   def show(conn, %{"id" => id}) do
-    role_permission = Jutsu.RBAC.get_role_permission!(id)
+    role_permission = RBAC.get_role_permission!(id)
     render(conn, :show, role_permission: role_permission)
   end
 
@@ -74,7 +90,17 @@ defmodule JutsuWeb.RolePermissionController do
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              role_id: %{type: :string, format: :uuid},
+              permission_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [

@@ -5,7 +5,6 @@ defmodule Jutsu.RBAC.RolePermission do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "role_permissions" do
-
     field :role_id, :binary_id
     field :permission_id, :binary_id
 
