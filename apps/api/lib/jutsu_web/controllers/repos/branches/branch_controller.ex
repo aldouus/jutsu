@@ -1,6 +1,7 @@
 defmodule JutsuWeb.BranchController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Branches.BranchSchema
   alias Jutsu.Repos.Branches
   alias Jutsu.Repos.Branch
   alias JutsuWeb.Plugs.Authorize
@@ -23,7 +24,9 @@ defmodule JutsuWeb.BranchController do
     responses: [
       ok: [
         description: "Branches",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: BranchSchema.json_schema()}]
+        }
       ],
       bad_request: [
         description: "Bad Request",
@@ -56,12 +59,24 @@ defmodule JutsuWeb.BranchController do
     summary: "Create branch",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              name: %{type: :string},
+              head_commit_id: %{type: :string, format: :uuid}
+            },
+            required: [:repository_id, :name]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: BranchSchema.json_schema()]}
       ]
     ]
 
@@ -100,7 +115,7 @@ defmodule JutsuWeb.BranchController do
     responses: [
       ok: [
         description: "Branch",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: BranchSchema.json_schema()]}
       ]
     ]
 
@@ -125,12 +140,22 @@ defmodule JutsuWeb.BranchController do
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              head_commit_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Branch",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: BranchSchema.json_schema()]}
       ]
     ]
 
