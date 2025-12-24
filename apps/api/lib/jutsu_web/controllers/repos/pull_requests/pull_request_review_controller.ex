@@ -1,6 +1,7 @@
 defmodule JutsuWeb.PullRequestReviewController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.PullRequests.PullRequestReviewSchema
   alias Jutsu.Repos.PullRequests
   alias Jutsu.Repos.PullRequestReview
 
@@ -9,11 +10,14 @@ defmodule JutsuWeb.PullRequestReviewController do
   tags ["pull_request_reviews"]
 
   operation :index,
+    operation_id: "list_pull_request_reviews",
     summary: "List pull request reviews",
     responses: [
       ok: [
         description: "PullRequestReviews",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: PullRequestReviewSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -29,15 +33,27 @@ defmodule JutsuWeb.PullRequestReviewController do
   end
 
   operation :create,
+    operation_id: "create_pull_request_review",
     summary: "Create pull request review",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              pull_request_id: %{type: :string, format: :uuid},
+              state: %{type: :string}
+            },
+            required: [:pull_request_id, :state]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestReviewSchema.json_schema()]}
       ]
     ]
 
@@ -65,6 +81,7 @@ defmodule JutsuWeb.PullRequestReviewController do
   end
 
   operation :show,
+    operation_id: "get_pull_request_review",
     summary: "Get pull request review",
     parameters: [
       id: [in: :path, description: "PullRequestReview ID", schema: %{type: :string}, required: true]
@@ -72,7 +89,7 @@ defmodule JutsuWeb.PullRequestReviewController do
     responses: [
       ok: [
         description: "PullRequestReview",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestReviewSchema.json_schema()]}
       ]
     ]
 
@@ -91,18 +108,28 @@ defmodule JutsuWeb.PullRequestReviewController do
   end
 
   operation :update,
+    operation_id: "update_pull_request_review",
     summary: "Update pull request review",
     parameters: [
       id: [in: :path, description: "PullRequestReview ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              state: %{type: :string}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "PullRequestReview",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestReviewSchema.json_schema()]}
       ]
     ]
 
@@ -127,6 +154,7 @@ defmodule JutsuWeb.PullRequestReviewController do
   end
 
   operation :delete,
+    operation_id: "delete_pull_request_review",
     summary: "Delete pull request review",
     parameters: [
       id: [in: :path, description: "PullRequestReview ID", schema: %{type: :string}, required: true]
