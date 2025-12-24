@@ -1,6 +1,7 @@
 defmodule JutsuWeb.BlobController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Files.BlobSchema
   alias Jutsu.Repos.Blobs
   alias Jutsu.Repos.Blob
 
@@ -11,11 +12,14 @@ defmodule JutsuWeb.BlobController do
   tags ["blobs"]
 
   operation :index,
+    operation_id: "list_blobs",
     summary: "List blobs",
     responses: [
       ok: [
         description: "Blobs",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: BlobSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -25,15 +29,28 @@ defmodule JutsuWeb.BlobController do
   end
 
   operation :create,
+    operation_id: "create_blob",
     summary: "Create blob",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              r2_key: %{type: :string},
+              size: %{type: :number},
+              sha: %{type: :string}
+            },
+            required: [:r2_key, :size, :sha]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: BlobSchema.json_schema()]}
       ]
     ]
 
@@ -49,6 +66,7 @@ defmodule JutsuWeb.BlobController do
   end
 
   operation :show,
+    operation_id: "get_blob",
     summary: "Get blob",
     parameters: [
       id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
@@ -56,7 +74,7 @@ defmodule JutsuWeb.BlobController do
     responses: [
       ok: [
         description: "Blob",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: BlobSchema.json_schema()]}
       ]
     ]
 
@@ -66,18 +84,30 @@ defmodule JutsuWeb.BlobController do
   end
 
   operation :update,
+    operation_id: "update_blob",
     summary: "Update blob",
     parameters: [
       id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              r2_key: %{type: :string},
+              size: %{type: :number},
+              sha: %{type: :string}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Blob",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: BlobSchema.json_schema()]}
       ]
     ]
 
@@ -91,6 +121,7 @@ defmodule JutsuWeb.BlobController do
   end
 
   operation :delete,
+    operation_id: "delete_blob",
     summary: "Delete blob",
     parameters: [
       id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
