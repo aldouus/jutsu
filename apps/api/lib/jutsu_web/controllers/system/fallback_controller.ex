@@ -29,11 +29,4 @@ defmodule JutsuWeb.FallbackController do
     |> put_view(json: JutsuWeb.ErrorJSON)
     |> render(:"500", reason: inspect(reason))
   end
-
-  def not_found(conn, _params) do
-    conn
-    |> put_status(:not_found)
-    |> put_view(json: JutsuWeb.ErrorJSON)
-    |> render(:"404")
-  end
 end

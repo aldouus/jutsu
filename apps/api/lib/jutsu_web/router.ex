@@ -264,7 +264,7 @@ defmodule JutsuWeb.Router do
 
   scope "/api", JutsuWeb do
     pipe_through :api
-    match :*, "/*path", FallbackController, :not_found
+    match :*, "/*path", ErrorController, :not_found
   end
 
   scope "/", JutsuWeb do
