@@ -1,6 +1,7 @@
 defmodule JutsuWeb.PullRequestAssigneeController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.PullRequests.PullRequestAssigneeSchema
   alias Jutsu.Repos.PullRequests
   alias Jutsu.Repos.PullRequestAssignee
 
@@ -11,11 +12,14 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   tags ["pull_request_assignees"]
 
   operation :index,
+    operation_id: "list_pull_request_assignees",
     summary: "List pull request assignees",
     responses: [
       ok: [
         description: "PullRequestAssignees",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: PullRequestAssigneeSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -25,15 +29,26 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   end
 
   operation :create,
+    operation_id: "create_pull_request_assignee",
     summary: "Create pull request assignee",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              user_id: %{type: :string, format: :uuid},
+              pull_request_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestAssigneeSchema.json_schema()]}
       ]
     ]
 
@@ -61,6 +76,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   end
 
   operation :show,
+    operation_id: "get_pull_request_assignee",
     summary: "Get pull request assignee",
     parameters: [
       id: [in: :path, description: "PullRequestAssignee ID", schema: %{type: :string}, required: true]
@@ -68,7 +84,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
     responses: [
       ok: [
         description: "PullRequestAssignee",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestAssigneeSchema.json_schema()]}
       ]
     ]
 
@@ -87,18 +103,29 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   end
 
   operation :update,
+    operation_id: "update_pull_request_assignee",
     summary: "Update pull request assignee",
     parameters: [
       id: [in: :path, description: "PullRequestAssignee ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              user_id: %{type: :string, format: :uuid},
+              pull_request_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "PullRequestAssignee",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestAssigneeSchema.json_schema()]}
       ]
     ]
 
@@ -123,6 +150,7 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   end
 
   operation :delete,
+    operation_id: "delete_pull_request_assignee",
     summary: "Delete pull request assignee",
     parameters: [
       id: [in: :path, description: "PullRequestAssignee ID", schema: %{type: :string}, required: true]
