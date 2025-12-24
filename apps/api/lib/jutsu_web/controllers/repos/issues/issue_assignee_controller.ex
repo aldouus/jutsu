@@ -1,6 +1,7 @@
 defmodule JutsuWeb.IssueAssigneeController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Issues.IssueAssigneeSchema
   alias Jutsu.Repos.Issues
   alias Jutsu.Repos.IssueAssignee
 
@@ -11,11 +12,14 @@ defmodule JutsuWeb.IssueAssigneeController do
   tags ["issue_assignees"]
 
   operation :index,
+    operation_id: "list_issue_assignees",
     summary: "List issue assignees",
     responses: [
       ok: [
         description: "IssueAssignees",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: IssueAssigneeSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -25,15 +29,26 @@ defmodule JutsuWeb.IssueAssigneeController do
   end
 
   operation :create,
+    operation_id: "create_issue_assignee",
     summary: "Create issue assignee",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              user_id: %{type: :string, format: :uuid},
+              issue_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: IssueAssigneeSchema.json_schema()]}
       ]
     ]
 
@@ -50,6 +65,7 @@ defmodule JutsuWeb.IssueAssigneeController do
   end
 
   operation :show,
+    operation_id: "get_issue_assignee",
     summary: "Get issue assignee",
     parameters: [
       id: [in: :path, description: "IssueAssignee ID", schema: %{type: :string}, required: true]
@@ -57,7 +73,7 @@ defmodule JutsuWeb.IssueAssigneeController do
     responses: [
       ok: [
         description: "IssueAssignee",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: IssueAssigneeSchema.json_schema()]}
       ]
     ]
 
@@ -67,18 +83,29 @@ defmodule JutsuWeb.IssueAssigneeController do
   end
 
   operation :update,
+    operation_id: "update_issue_assignee",
     summary: "Update issue assignee",
     parameters: [
       id: [in: :path, description: "IssueAssignee ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              user_id: %{type: :string, format: :uuid},
+              issue_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "IssueAssignee",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: IssueAssigneeSchema.json_schema()]}
       ]
     ]
 
@@ -93,6 +120,7 @@ defmodule JutsuWeb.IssueAssigneeController do
   end
 
   operation :delete,
+    operation_id: "delete_issue_assignee",
     summary: "Delete issue assignee",
     parameters: [
       id: [in: :path, description: "IssueAssignee ID", schema: %{type: :string}, required: true]
