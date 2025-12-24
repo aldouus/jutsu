@@ -1,6 +1,7 @@
 defmodule JutsuWeb.PullRequestController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.PullRequests.PullRequestSchema
   alias Jutsu.Repos.PullRequests
   alias Jutsu.Repos.PullRequest
 
@@ -9,6 +10,7 @@ defmodule JutsuWeb.PullRequestController do
   tags ["pull_requests"]
 
   operation :index,
+    operation_id: "list_pull_requests",
     summary: "List pull requests",
     parameters: [
       repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
@@ -16,7 +18,9 @@ defmodule JutsuWeb.PullRequestController do
     responses: [
       ok: [
         description: "PullRequests",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: PullRequestSchema.json_schema()}]
+        }
       ],
       bad_request: [
         description: "Bad Request",
@@ -45,15 +49,30 @@ defmodule JutsuWeb.PullRequestController do
   end
 
   operation :create,
+    operation_id: "create_pull_request",
     summary: "Create pull request",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              title: %{type: :string},
+              status: %{type: :string},
+              merged_at: %{type: :string, format: :"date-time"},
+              closed_at: %{type: :string, format: :"date-time"}
+            },
+            required: [:repository_id, :title, :status, :merged_at, :closed_at]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestSchema.json_schema()]}
       ]
     ]
 
@@ -85,6 +104,7 @@ defmodule JutsuWeb.PullRequestController do
   end
 
   operation :show,
+    operation_id: "get_pull_request",
     summary: "Get pull request",
     parameters: [
       id: [in: :path, description: "PullRequest ID", schema: %{type: :string}, required: true]
@@ -92,7 +112,7 @@ defmodule JutsuWeb.PullRequestController do
     responses: [
       ok: [
         description: "PullRequest",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestSchema.json_schema()]}
       ]
     ]
 
@@ -114,18 +134,31 @@ defmodule JutsuWeb.PullRequestController do
   end
 
   operation :update,
+    operation_id: "update_pull_request",
     summary: "Update pull request",
     parameters: [
       id: [in: :path, description: "PullRequest ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              title: %{type: :string},
+              status: %{type: :string},
+              merged_at: %{type: :string, format: :"date-time"},
+              closed_at: %{type: :string, format: :"date-time"}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "PullRequest",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: PullRequestSchema.json_schema()]}
       ]
     ]
 
@@ -152,6 +185,7 @@ defmodule JutsuWeb.PullRequestController do
   end
 
   operation :delete,
+    operation_id: "delete_pull_request",
     summary: "Delete pull request",
     parameters: [
       id: [in: :path, description: "PullRequest ID", schema: %{type: :string}, required: true]
