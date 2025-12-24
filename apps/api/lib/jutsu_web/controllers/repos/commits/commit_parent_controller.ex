@@ -1,6 +1,7 @@
 defmodule JutsuWeb.CommitParentController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Commits.CommitParentSchema
   alias Jutsu.Repos.Commits
   alias Jutsu.Repos.CommitParent
 
@@ -11,11 +12,14 @@ defmodule JutsuWeb.CommitParentController do
   tags ["commit_parents"]
 
   operation :index,
+    operation_id: "list_commit_parents",
     summary: "List commit parents",
     responses: [
       ok: [
         description: "CommitParents",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: CommitParentSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -25,15 +29,26 @@ defmodule JutsuWeb.CommitParentController do
   end
 
   operation :create,
+    operation_id: "create_commit_parent",
     summary: "Create commit parent",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              commit_id: %{type: :string, format: :uuid},
+              parent_commit_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitParentSchema.json_schema()]}
       ]
     ]
 
@@ -50,6 +65,7 @@ defmodule JutsuWeb.CommitParentController do
   end
 
   operation :show,
+    operation_id: "get_commit_parent",
     summary: "Get commit parent",
     parameters: [
       id: [in: :path, description: "CommitParent ID", schema: %{type: :string}, required: true]
@@ -57,7 +73,7 @@ defmodule JutsuWeb.CommitParentController do
     responses: [
       ok: [
         description: "CommitParent",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitParentSchema.json_schema()]}
       ]
     ]
 
@@ -67,18 +83,29 @@ defmodule JutsuWeb.CommitParentController do
   end
 
   operation :update,
+    operation_id: "update_commit_parent",
     summary: "Update commit parent",
     parameters: [
       id: [in: :path, description: "CommitParent ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              commit_id: %{type: :string, format: :uuid},
+              parent_commit_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "CommitParent",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitParentSchema.json_schema()]}
       ]
     ]
 
@@ -93,6 +120,7 @@ defmodule JutsuWeb.CommitParentController do
   end
 
   operation :delete,
+    operation_id: "delete_commit_parent",
     summary: "Delete commit parent",
     parameters: [
       id: [in: :path, description: "CommitParent ID", schema: %{type: :string}, required: true]
