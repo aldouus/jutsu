@@ -1,6 +1,7 @@
 defmodule JutsuWeb.FileController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Files.FileSchema
   alias Jutsu.Repos.Files
   alias Jutsu.Repos.File
 
@@ -9,6 +10,7 @@ defmodule JutsuWeb.FileController do
   tags ["files"]
 
   operation :index,
+    operation_id: "list_files",
     summary: "List files",
     parameters: [
       repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
@@ -16,7 +18,9 @@ defmodule JutsuWeb.FileController do
     responses: [
       ok: [
         description: "Files",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: FileSchema.json_schema()}]
+        }
       ],
       bad_request: [
         description: "Bad Request",
@@ -45,15 +49,27 @@ defmodule JutsuWeb.FileController do
   end
 
   operation :create,
+    operation_id: "create_file",
     summary: "Create file",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              path: %{type: :string}
+            },
+            required: [:repository_id, :path]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: FileSchema.json_schema()]}
       ]
     ]
 
@@ -84,6 +100,7 @@ defmodule JutsuWeb.FileController do
   end
 
   operation :show,
+    operation_id: "get_file",
     summary: "Get file",
     parameters: [
       id: [in: :path, description: "File ID", schema: %{type: :string}, required: true]
@@ -91,7 +108,7 @@ defmodule JutsuWeb.FileController do
     responses: [
       ok: [
         description: "File",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: FileSchema.json_schema()]}
       ]
     ]
 
@@ -109,18 +126,28 @@ defmodule JutsuWeb.FileController do
   end
 
   operation :update,
+    operation_id: "update_file",
     summary: "Update file",
     parameters: [
       id: [in: :path, description: "File ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              path: %{type: :string}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "File",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: FileSchema.json_schema()]}
       ]
     ]
 
@@ -142,6 +169,7 @@ defmodule JutsuWeb.FileController do
   end
 
   operation :delete,
+    operation_id: "delete_file",
     summary: "Delete file",
     parameters: [
       id: [in: :path, description: "File ID", schema: %{type: :string}, required: true]
