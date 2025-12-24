@@ -1,6 +1,7 @@
 defmodule JutsuWeb.RepositoryController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Repositories.RepositorySchema
   alias Jutsu.Repos
   alias Jutsu.Repos.Repository
 
@@ -9,11 +10,14 @@ defmodule JutsuWeb.RepositoryController do
   tags ["repositories"]
 
   operation :index,
+    operation_id: "list_repositories",
     summary: "List repositories",
     responses: [
       ok: [
         description: "Repositories",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: RepositorySchema.json_schema()}]
+        }
       ]
     ]
 
@@ -27,15 +31,31 @@ defmodule JutsuWeb.RepositoryController do
   end
 
   operation :create,
+    operation_id: "create_repository",
     summary: "Create repository",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              description: %{type: :string},
+              url: %{type: :string},
+              visibility: %{type: :string, enum: ["public", "private"]},
+              owner_user_id: %{type: :string, format: :uuid},
+              owner_team_id: %{type: :string, format: :uuid}
+            },
+            required: [:name, :visibility, :url]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
       ]
     ]
 
@@ -72,12 +92,13 @@ defmodule JutsuWeb.RepositoryController do
   end
 
   operation :show,
+    operation_id: "get_repository",
     summary: "Get repository",
     parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
     responses: [
       ok: [
         description: "Repository",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
       ]
     ]
 
@@ -98,16 +119,31 @@ defmodule JutsuWeb.RepositoryController do
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   operation :update,
+    operation_id: "update_repository",
     summary: "Update repository",
     parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              description: %{type: :string},
+              url: %{type: :string},
+              visibility: %{type: :string, enum: ["public", "private"]},
+              owner_user_id: %{type: :string, format: :uuid},
+              owner_team_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Repository",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
       ]
     ]
 
@@ -129,6 +165,7 @@ defmodule JutsuWeb.RepositoryController do
   end
 
   operation :delete,
+    operation_id: "delete_repository",
     summary: "Delete repository",
     parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
     responses: [
