@@ -1,6 +1,7 @@
 defmodule JutsuWeb.CommitFileController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Commits.CommitFileSchema
   alias Jutsu.Repos.Commits
   alias Jutsu.Repos.CommitFile
 
@@ -11,11 +12,14 @@ defmodule JutsuWeb.CommitFileController do
   tags ["commit_files"]
 
   operation :index,
+    operation_id: "list_commit_files",
     summary: "List commit files",
     responses: [
       ok: [
         description: "CommitFiles",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: CommitFileSchema.json_schema()}]
+        }
       ]
     ]
 
@@ -25,15 +29,27 @@ defmodule JutsuWeb.CommitFileController do
   end
 
   operation :create,
+    operation_id: "create_commit_file",
     summary: "Create commit file",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              commit_id: %{type: :string, format: :uuid},
+              file_id: %{type: :string, format: :uuid},
+              blob_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitFileSchema.json_schema()]}
       ]
     ]
 
@@ -49,6 +65,7 @@ defmodule JutsuWeb.CommitFileController do
   end
 
   operation :show,
+    operation_id: "get_commit_file",
     summary: "Get commit file",
     parameters: [
       id: [in: :path, description: "CommitFile ID", schema: %{type: :string}, required: true]
@@ -56,7 +73,7 @@ defmodule JutsuWeb.CommitFileController do
     responses: [
       ok: [
         description: "CommitFile",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitFileSchema.json_schema()]}
       ]
     ]
 
@@ -66,18 +83,30 @@ defmodule JutsuWeb.CommitFileController do
   end
 
   operation :update,
+    operation_id: "update_commit_file",
     summary: "Update commit file",
     parameters: [
       id: [in: :path, description: "CommitFile ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              commit_id: %{type: :string, format: :uuid},
+              file_id: %{type: :string, format: :uuid},
+              blob_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "CommitFile",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitFileSchema.json_schema()]}
       ]
     ]
 
@@ -92,6 +121,7 @@ defmodule JutsuWeb.CommitFileController do
   end
 
   operation :delete,
+    operation_id: "delete_commit_file",
     summary: "Delete commit file",
     parameters: [
       id: [in: :path, description: "CommitFile ID", schema: %{type: :string}, required: true]
