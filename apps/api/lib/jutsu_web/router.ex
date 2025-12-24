@@ -260,7 +260,10 @@ defmodule JutsuWeb.Router do
       patch "/:id", IssueAssigneeController, :update
       delete "/:id", IssueAssigneeController, :delete
     end
+  end
 
+  scope "/api", JutsuWeb do
+    pipe_through :api
     match :*, "/*path", FallbackController, :not_found
   end
 
