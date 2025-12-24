@@ -1,6 +1,7 @@
 defmodule JutsuWeb.IssueController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Issues.IssueSchema
   alias Jutsu.Repos.Issues
   alias Jutsu.Repos.Issue
 
@@ -9,6 +10,7 @@ defmodule JutsuWeb.IssueController do
   tags ["issues"]
 
   operation :index,
+    operation_id: "list_issues",
     summary: "List issues",
     parameters: [
       repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
@@ -16,7 +18,9 @@ defmodule JutsuWeb.IssueController do
     responses: [
       ok: [
         description: "Issues",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: IssueSchema.json_schema()}]
+        }
       ],
       bad_request: [
         description: "Bad Request",
@@ -45,15 +49,29 @@ defmodule JutsuWeb.IssueController do
   end
 
   operation :create,
+    operation_id: "create_issue",
     summary: "Create issue",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              title: %{type: :string},
+              status: %{type: :string},
+              closed_at: %{type: :string, format: :"date-time"}
+            },
+            required: [:repository_id, :title, :status, :closed_at]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: IssueSchema.json_schema()]}
       ]
     ]
 
@@ -84,6 +102,7 @@ defmodule JutsuWeb.IssueController do
   end
 
   operation :show,
+    operation_id: "get_issue",
     summary: "Get issue",
     parameters: [
       id: [in: :path, description: "Issue ID", schema: %{type: :string}, required: true]
@@ -91,7 +110,7 @@ defmodule JutsuWeb.IssueController do
     responses: [
       ok: [
         description: "Issue",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: IssueSchema.json_schema()]}
       ]
     ]
 
@@ -109,18 +128,30 @@ defmodule JutsuWeb.IssueController do
   end
 
   operation :update,
+    operation_id: "update_issue",
     summary: "Update issue",
     parameters: [
       id: [in: :path, description: "Issue ID", schema: %{type: :string}, required: true]
     ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              title: %{type: :string},
+              status: %{type: :string},
+              closed_at: %{type: :string, format: :"date-time"}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Issue",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: IssueSchema.json_schema()]}
       ]
     ]
 
@@ -142,6 +173,7 @@ defmodule JutsuWeb.IssueController do
   end
 
   operation :delete,
+    operation_id: "delete_issue",
     summary: "Delete issue",
     parameters: [
       id: [in: :path, description: "Issue ID", schema: %{type: :string}, required: true]
