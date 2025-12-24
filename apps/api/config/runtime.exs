@@ -42,10 +42,10 @@ if config_env() == :prod do
 
   config :jutsu, Jutsu.Repo,
     url: database_url,
-    ssl: true,
-    ssl_opts: [verify: :verify_none],
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    socket_options: maybe_ipv6,
+    socket_options: maybe_ipv6
+
+  config :jutsu, :guardian,
     jwt_issuer: env!("JWT_ISSUER", :string),
     jwt_secret: env!("JWT_SECRET", :string)
 
