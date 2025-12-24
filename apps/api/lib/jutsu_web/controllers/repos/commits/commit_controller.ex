@@ -1,6 +1,7 @@
 defmodule JutsuWeb.CommitController do
   use JutsuWeb, :controller
 
+  alias JutsuWeb.Schemas.Repos.Commits.CommitSchema
   alias Jutsu.Repos.Commits
   alias Jutsu.Repos.Commit
 
@@ -9,14 +10,22 @@ defmodule JutsuWeb.CommitController do
   tags ["commits"]
 
   operation :index,
+    operation_id: "list_commits",
     summary: "List commits",
     parameters: [
-      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
+      repository_id: [
+        in: :query,
+        description: "Repository ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     responses: [
       ok: [
         description: "Commits",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{
+          "application/json" => [schema: %{type: :array, items: CommitSchema.json_schema()}]
+        }
       ],
       bad_request: [
         description: "Bad Request",
@@ -45,15 +54,29 @@ defmodule JutsuWeb.CommitController do
   end
 
   operation :create,
+    operation_id: "create_commit",
     summary: "Create commit",
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              repository_id: %{type: :string, format: :uuid},
+              sha: %{type: :string},
+              message: %{type: :string},
+              committed_at: %{type: :string, format: :"date-time"}
+            },
+            required: [:repository_id, :sha, :message, :committed_at]
+          }
+        ]
+      }
     ],
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitSchema.json_schema()]}
       ]
     ]
 
@@ -84,12 +107,15 @@ defmodule JutsuWeb.CommitController do
   end
 
   operation :show,
+    operation_id: "get_commit",
     summary: "Get commit",
-    parameters: [id: [in: :path, description: "Commit ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Commit ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       ok: [
         description: "Commit",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitSchema.json_schema()]}
       ]
     ]
 
@@ -107,16 +133,30 @@ defmodule JutsuWeb.CommitController do
   end
 
   operation :update,
+    operation_id: "update_commit",
     summary: "Update commit",
-    parameters: [id: [in: :path, description: "Commit ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Commit ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
-      content: %{"application/json" => [schema: %{type: :object}]}
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              sha: %{type: :string},
+              message: %{type: :string},
+              committed_at: %{type: :string, format: :"date-time"}
+            }
+          }
+        ]
+      }
     ],
     responses: [
       ok: [
         description: "Commit",
-        content: %{"application/json" => [schema: %{type: :object}]}
+        content: %{"application/json" => [schema: CommitSchema.json_schema()]}
       ]
     ]
 
@@ -138,8 +178,11 @@ defmodule JutsuWeb.CommitController do
   end
 
   operation :delete,
+    operation_id: "delete_commit",
     summary: "Delete commit",
-    parameters: [id: [in: :path, description: "Commit ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Commit ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       no_content: [description: "No Content"]
     ]
