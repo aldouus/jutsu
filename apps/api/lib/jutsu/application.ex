@@ -15,7 +15,7 @@ defmodule Jutsu.Application do
       # Start the Finch HTTP client for sending emails
       {Finch, name: Jutsu.Finch},
       # Start rate limiter with Redis connection
-      {Jutsu.RateLimit, [url: Application.get_env(:jutsu, :rate_limit)[:redis_url]]},
+      {Jutsu.RateLimit, redis_opts()},
       # Start a worker by calling: Jutsu.Worker.start_link(arg)
       # {Jutsu.Worker, arg},
       # Start to serve requests, typically the last entry
@@ -34,5 +34,26 @@ defmodule Jutsu.Application do
   def config_change(changed, _new, removed) do
     JutsuWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  defp redis_opts do
+    redis_url = Application.get_env(:jutsu, :rate_limit)[:redis_url] || "redis://localhost:6379"
+    uri = URI.parse(redis_url)
+
+    [
+      host: uri.host,
+      port: uri.port || 6379,
+      password: extract_password(uri),
+      socket_opts: [:inet6]
+    ]
+  end
+
+  defp extract_password(%URI{userinfo: nil}), do: nil
+
+  defp extract_password(%URI{userinfo: userinfo}) do
+    case String.split(userinfo, ":", parts: 2) do
+      [_, password] -> password
+      _ -> nil
+    end
   end
 end
