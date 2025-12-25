@@ -51,11 +51,6 @@ defmodule JutsuWeb.Router do
     get "/health", HealthController, :index
     get "/health/ping", HealthController, :ping
 
-    scope "/" do
-      pipe_through [:openapi_rate_limit]
-      get "/openapi.json", OpenApiController, :show
-    end
-
     # Public auth endpoints with rate limiting
     scope "/auth" do
       pipe_through [:auth_login_rate_limit]
@@ -86,6 +81,11 @@ defmodule JutsuWeb.Router do
     scope "/auth/2fa" do
       pipe_through [:auth_2fa_rate_limit]
       post "/verify", AuthController, :verify_2fa
+    end
+
+    scope "/" do
+      pipe_through [:openapi_rate_limit, :api_auth]
+      get "/openapi.json", OpenApiController, :show
     end
 
     # Protected auth endpoints

@@ -43,7 +43,7 @@ mix test test/path/to/test.exs:42 # Run test at line 42
 mix oas                          # Generate OpenAPI spec to priv/static/openapi.json
 ```
 
-View the spec at: `/api/openapi.json` when server is running
+The spec is generated during Docker build and served at `/api/openapi.json` (system admin only, rate limited).
 
 ## Architecture
 
@@ -115,12 +115,12 @@ Pattern: Query limit+1 records, if more exist, trim to limit and return cursor t
 
 ### Rate Limiting
 
-Git HTTP endpoints are protected with Hammer-based rate limiting using Redis/Valkey:
-- **Unauthenticated fetch**: 60 requests/minute per IP
-- **Authenticated fetch**: 300 requests/minute per user
-- **Push operations**: 100 requests/minute per user
+Hammer-based rate limiting using Redis/Valkey:
+- **Git unauthenticated fetch**: 60 requests/minute per IP
+- **Git authenticated fetch**: 300 requests/minute per user
+- **Git push operations**: 100 requests/minute per user
+- **OpenAPI spec**: 10 requests/minute per IP
 
-Rate limiting is applied via `JutsuWeb.Plugs.GitRateLimit` in the `:git` pipeline.
 Returns `429 Too Many Requests` with `Retry-After` header when limit exceeded.
 
 ## Configuration
@@ -185,3 +185,9 @@ Use `*_visible_to_user/2` functions to filter resources by user permissions:
 - `Repos.list_files_visible_to_user/3`
 
 These respect public visibility, role assignments, and collaborator status.
+
+## Code Style
+
+Add comments sparingly. Focus on why something is done, especially for complex logic, rather than what is done. Only add high-value comments if necessary for clarity or if requested. Do not edit comments separate from the code being changed. Never use comments to communicate changes or describe work being done. Never use emojis.
+
+Write simple, clean, maintainable, production-ready code. When helping with issues, provide causes and steps to find a solution rather than full solutions unless specifically asked.
