@@ -1,7 +1,7 @@
 defmodule JutsuWeb.Policies.UserPolicy do
   @behaviour Bodyguard.Policy
 
-  def authorize(_action, %{id: actor_id} = _actor, :admin_only) do
+  def authorize(:admin_only, %{id: actor_id} = _actor, _target) do
     case Jutsu.RBAC.user_has_role?(actor_id, "admin", "system", nil) do
       true -> :ok
       _ -> {:error, :unauthorized}
