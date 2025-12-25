@@ -22,8 +22,6 @@ defmodule JutsuWeb.Router do
     plug :put_current_user
   end
 
-
-  # Define rate limited auth pipelines
   pipeline :auth_login_rate_limit do
     plug JutsuWeb.Plugs.AuthRateLimit, action: :login
   end
@@ -44,10 +42,19 @@ defmodule JutsuWeb.Router do
     plug JutsuWeb.Plugs.AuthRateLimit, action: :two_factor_verify
   end
 
+  pipeline :openapi_rate_limit do
+    plug JutsuWeb.Plugs.AuthRateLimit, action: :openapi_access
+  end
+
   scope "/api", JutsuWeb do
     pipe_through :api
     get "/health", HealthController, :index
     get "/health/ping", HealthController, :ping
+
+    scope "/" do
+      pipe_through [:openapi_rate_limit]
+      get "/openapi.json", OpenApiController, :show
+    end
 
     # Public auth endpoints with rate limiting
     scope "/auth" do
@@ -60,10 +67,8 @@ defmodule JutsuWeb.Router do
       post "/register", AuthController, :register
     end
 
-    # Refresh (no rate limit - already protected by token validity)
     post "/auth/refresh", AuthController, :refresh
 
-    # Email verification
     scope "/auth/email" do
       pipe_through [:auth_email_verify_rate_limit]
       post "/verify/request", AuthController, :request_email_verification
@@ -71,7 +76,6 @@ defmodule JutsuWeb.Router do
 
     get "/auth/email/verify/:token", AuthController, :verify_email
 
-    # Password reset
     scope "/auth/password" do
       pipe_through [:auth_password_reset_rate_limit]
       post "/reset/request", AuthController, :request_password_reset
@@ -79,7 +83,6 @@ defmodule JutsuWeb.Router do
 
     post "/auth/password/reset", AuthController, :reset_password
 
-    # 2FA verification (public but rate limited)
     scope "/auth/2fa" do
       pipe_through [:auth_2fa_rate_limit]
       post "/verify", AuthController, :verify_2fa
@@ -90,9 +93,6 @@ defmodule JutsuWeb.Router do
     get "/auth/me", AuthController, :me
     post "/auth/logout", AuthController, :logout
     post "/auth/revoke", AuthController, :revoke
-
-    # OpenAPI spec (system admin only)
-    get "/openapi.json", OpenApiController, :show
 
     # 2FA setup/management (protected)
     post "/auth/2fa/setup", AuthController, :setup_2fa
