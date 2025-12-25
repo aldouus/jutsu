@@ -57,6 +57,9 @@ COPY lib lib
 # Compile the release
 RUN mix compile
 
+# Generate OpenAPI spec
+RUN mix oas
+
 # Changes to config/runtime.exs don't require recompiling the code
 COPY config/runtime.exs config/
 
