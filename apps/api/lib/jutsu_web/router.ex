@@ -22,10 +22,6 @@ defmodule JutsuWeb.Router do
     plug :put_current_user
   end
 
-  scope "/api" do
-    pipe_through :api
-    get "/openapi.json", Oaskit.SpecController, :show
-  end
 
   # Define rate limited auth pipelines
   pipeline :auth_login_rate_limit do
@@ -94,6 +90,9 @@ defmodule JutsuWeb.Router do
     get "/auth/me", AuthController, :me
     post "/auth/logout", AuthController, :logout
     post "/auth/revoke", AuthController, :revoke
+
+    # OpenAPI spec (system admin only)
+    get "/openapi.json", OpenApiController, :show
 
     # 2FA setup/management (protected)
     post "/auth/2fa/setup", AuthController, :setup_2fa
