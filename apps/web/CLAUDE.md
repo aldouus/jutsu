@@ -54,3 +54,8 @@ Components use Base UI Components as headless primitives with custom styling:
 - Next.js React Compiler is enabled for automatic optimization
 - Component registry available from COSS UI (@coss registry)
 
+## Code Style
+
+Add comments sparingly. Focus on why something is done, especially for complex logic, rather than what is done. Only add high-value comments if necessary for clarity or if requested. Do not edit comments separate from the code being changed. Never use comments to communicate changes or describe work being done. Never use emojis.
+
+Write simple, clean, maintainable, production-ready code. When helping with issues, provide causes and steps to find a solution rather than full solutions unless specifically asked.
