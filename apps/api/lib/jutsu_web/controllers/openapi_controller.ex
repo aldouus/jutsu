@@ -8,9 +8,13 @@ defmodule JutsuWeb.OpenApiController do
         policy: JutsuWeb.Policies.UserPolicy
       )
 
-    case conn.private[:oaskit_spec] do
-      nil -> conn |> put_status(:not_found) |> json(%{error: "not_found"})
-      spec -> json(conn, spec)
+    if conn.halted do
+      conn
+    else
+      case conn.private[:oaskit] do
+        %{spec: module} -> json(conn, module.spec())
+        _ -> conn |> put_status(:not_found) |> json(%{error: "not_found"})
+      end
     end
   end
 end
