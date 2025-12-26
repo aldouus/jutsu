@@ -12,8 +12,13 @@ defmodule JutsuWeb.OpenApiController do
       conn
     else
       case conn.private[:oaskit] do
-        %{spec: module} -> json(conn, module.spec())
-        _ -> conn |> put_status(:not_found) |> json(%{error: "not_found"})
+        %{spec: module} ->
+          conn
+          |> put_resp_content_type("application/json")
+          |> send_resp(200, Oaskit.to_json!(module))
+
+        _ ->
+          conn |> put_status(:not_found) |> json(%{error: "not_found"})
       end
     end
   end
