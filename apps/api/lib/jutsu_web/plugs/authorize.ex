@@ -28,6 +28,17 @@ defmodule JutsuWeb.Plugs.Authorize do
   defp load_target(_conn, nil), do: {:ok, nil}
   defp load_target(conn, :user_by_id_param), do: {:ok, conn.params["id"]}
 
+  defp load_target(conn, :user_by_username_param) do
+    case conn.params["username"] do
+      nil -> {:error, :not_found}
+      username ->
+        case Jutsu.Accounts.get_user_by_username(username) do
+          nil -> {:error, :not_found}
+          user -> {:ok, user.id}
+        end
+    end
+  end
+
   defp load_target(conn, :repo_by_id_param) do
     case conn.params["id"] do
       nil -> {:error, :not_found}

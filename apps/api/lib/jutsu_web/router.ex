@@ -64,6 +64,8 @@ defmodule JutsuWeb.Router do
 
     post "/auth/refresh", AuthController, :refresh
 
+    get "/users/username/:username", UserController, :show_by_username
+
     scope "/auth/email" do
       pipe_through [:auth_email_verify_rate_limit]
       post "/verify/request", AuthController, :request_email_verification

@@ -16,6 +16,13 @@ defmodule JutsuWeb.UserJSON do
     %{data: data(user)}
   end
 
+  @doc """
+  Renders a public user profile (without sensitive fields like email).
+  """
+  def show_public(%{user: user}) do
+    %{data: public_data(user)}
+  end
+
   defp data(%User{} = user) do
     %{
       id: user.id,
@@ -23,6 +30,17 @@ defmodule JutsuWeb.UserJSON do
       last_name: user.last_name,
       username: user.username,
       email: user.email,
+      inserted_at: user.inserted_at,
+      updated_at: user.updated_at
+    }
+  end
+
+  defp public_data(%User{} = user) do
+    %{
+      id: user.id,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      username: user.username,
       inserted_at: user.inserted_at,
       updated_at: user.updated_at
     }

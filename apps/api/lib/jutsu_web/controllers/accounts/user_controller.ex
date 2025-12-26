@@ -4,6 +4,7 @@ defmodule JutsuWeb.UserController do
   alias Jutsu.Accounts
   alias Jutsu.Accounts.User
   alias JutsuWeb.Schemas.Accounts.UserSchema
+  alias JutsuWeb.Schemas.Accounts.PublicUserSchema
 
   action_fallback JutsuWeb.FallbackController
   plug :authorize_list_users when action in [:index]
@@ -131,6 +132,29 @@ defmodule JutsuWeb.UserController do
   def show(conn, %{"id" => id}) do
     user = Accounts.get_user!(id)
     render(conn, :show, user: user)
+  end
+
+  operation :show_by_username,
+    operation_id: "get_user_by_username",
+    summary: "Get public user profile by username",
+    parameters: [
+      username: [in: :path, description: "Username", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Public user profile",
+        content: %{"application/json" => [schema: PublicUserSchema]}
+      ],
+      not_found: [
+        description: "User not found"
+      ]
+    ]
+
+  def show_by_username(conn, %{"username" => username}) do
+    case Accounts.get_user_by_username(username) do
+      nil -> {:error, :not_found}
+      user -> render(conn, :show_public, user: user)
+    end
   end
 
   operation :update,
