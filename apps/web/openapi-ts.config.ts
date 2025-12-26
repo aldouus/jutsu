@@ -1,7 +1,7 @@
 import { defineConfig } from "@hey-api/openapi-ts";
 
 export default defineConfig({
-  input: "http://jutsu.local/api/openapi.json",
+  input: "./openapi.json",
   output: {
     path: "./lib/api/generated",
     format: "biome",

@@ -50,15 +50,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get pull request review */
-        get: operations["pull_request_review_show_MCIRPNQ"];
+        get: operations["get_pull_request_review"];
         put?: never;
         post?: never;
         /** Delete pull request review */
-        delete: operations["pull_request_review_delete_MCIRPNQ"];
+        delete: operations["delete_pull_request_review"];
         options?: never;
         head?: never;
         /** Update pull request review */
-        patch: operations["pull_request_review_update_MCIRPNQ"];
+        patch: operations["update_pull_request_review"];
         trace?: never;
     };
     "/api/user_roles": {
@@ -87,15 +87,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get pull request */
-        get: operations["pull_request_show_3RE7JVA"];
+        get: operations["get_pull_request"];
         put?: never;
         post?: never;
         /** Delete pull request */
-        delete: operations["pull_request_delete_3RE7JVA"];
+        delete: operations["delete_pull_request"];
         options?: never;
         head?: never;
         /** Update pull request */
-        patch: operations["pull_request_update_3RE7JVA"];
+        patch: operations["update_pull_request"];
         trace?: never;
     };
     "/api/files/{id}": {
@@ -106,15 +106,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get file */
-        get: operations["file_show_I6WRELQ"];
+        get: operations["get_file"];
         put?: never;
         post?: never;
         /** Delete file */
-        delete: operations["file_delete_I6WRELQ"];
+        delete: operations["delete_file"];
         options?: never;
         head?: never;
         /** Update file */
-        patch: operations["file_update_I6WRELQ"];
+        patch: operations["update_file"];
         trace?: never;
     };
     "/api/auth/revoke": {
@@ -142,15 +142,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get blob */
-        get: operations["blob_show_7K75WDY"];
+        get: operations["get_blob"];
         put?: never;
         post?: never;
         /** Delete blob */
-        delete: operations["blob_delete_7K75WDY"];
+        delete: operations["delete_blob"];
         options?: never;
         head?: never;
         /** Update blob */
-        patch: operations["blob_update_7K75WDY"];
+        patch: operations["update_blob"];
         trace?: never;
     };
     "/api/roles": {
@@ -196,15 +196,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get commit parent */
-        get: operations["commit_parent_show_MWJJQAY"];
+        get: operations["get_commit_parent"];
         put?: never;
         post?: never;
         /** Delete commit parent */
-        delete: operations["commit_parent_delete_MWJJQAY"];
+        delete: operations["delete_commit_parent"];
         options?: never;
         head?: never;
         /** Update commit parent */
-        patch: operations["commit_parent_update_MWJJQAY"];
+        patch: operations["update_commit_parent"];
         trace?: never;
     };
     "/api/auth/logout": {
@@ -338,15 +338,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get commit file */
-        get: operations["commit_file_show_QPJHDEQ"];
+        get: operations["get_commit_file"];
         put?: never;
         post?: never;
         /** Delete commit file */
-        delete: operations["commit_file_delete_QPJHDEQ"];
+        delete: operations["delete_commit_file"];
         options?: never;
         head?: never;
         /** Update commit file */
-        patch: operations["commit_file_update_QPJHDEQ"];
+        patch: operations["update_commit_file"];
         trace?: never;
     };
     "/api/auth/register": {
@@ -374,10 +374,10 @@ export interface paths {
             cookie?: never;
         };
         /** List issue assignees */
-        get: operations["issue_assignee_index_VBRWCVI"];
+        get: operations["list_issue_assignees"];
         put?: never;
         /** Create issue assignee */
-        post: operations["issue_assignee_create_VBRWCVI"];
+        post: operations["create_issue_assignee"];
         delete?: never;
         options?: never;
         head?: never;
@@ -462,10 +462,10 @@ export interface paths {
             cookie?: never;
         };
         /** List files */
-        get: operations["file_index_I6WRELQ"];
+        get: operations["list_files"];
         put?: never;
         /** Create file */
-        post: operations["file_create_I6WRELQ"];
+        post: operations["create_file"];
         delete?: never;
         options?: never;
         head?: never;
@@ -552,15 +552,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get issue */
-        get: operations["issue_show_LODBYBI"];
+        get: operations["get_issue"];
         put?: never;
         post?: never;
         /** Delete issue */
-        delete: operations["issue_delete_LODBYBI"];
+        delete: operations["delete_issue"];
         options?: never;
         head?: never;
         /** Update issue */
-        patch: operations["issue_update_LODBYBI"];
+        patch: operations["update_issue"];
         trace?: never;
     };
     "/api/pull_requests": {
@@ -571,10 +571,10 @@ export interface paths {
             cookie?: never;
         };
         /** List pull requests */
-        get: operations["pull_request_index_3RE7JVA"];
+        get: operations["list_pull_requests"];
         put?: never;
         /** Create pull request */
-        post: operations["pull_request_create_3RE7JVA"];
+        post: operations["create_pull_request"];
         delete?: never;
         options?: never;
         head?: never;
@@ -589,15 +589,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get repository */
-        get: operations["repository_show_62TTH7Q"];
+        get: operations["get_repository"];
         put?: never;
         post?: never;
         /** Delete repository */
-        delete: operations["repository_delete_62TTH7Q"];
+        delete: operations["delete_repository"];
         options?: never;
         head?: never;
         /** Update repository */
-        patch: operations["repository_update_62TTH7Q"];
+        patch: operations["update_repository"];
         trace?: never;
     };
     "/api/blobs": {
@@ -608,10 +608,10 @@ export interface paths {
             cookie?: never;
         };
         /** List blobs */
-        get: operations["blob_index_7K75WDY"];
+        get: operations["list_blobs"];
         put?: never;
         /** Create blob */
-        post: operations["blob_create_7K75WDY"];
+        post: operations["create_blob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -643,10 +643,10 @@ export interface paths {
             cookie?: never;
         };
         /** List commits */
-        get: operations["commit_index_7KAL3DQ"];
+        get: operations["list_commits"];
         put?: never;
         /** Create commit */
-        post: operations["commit_create_7KAL3DQ"];
+        post: operations["create_commit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -680,10 +680,10 @@ export interface paths {
             cookie?: never;
         };
         /** List repositories */
-        get: operations["repository_index_62TTH7Q"];
+        get: operations["list_repositories"];
         put?: never;
         /** Create repository */
-        post: operations["repository_create_62TTH7Q"];
+        post: operations["create_repository"];
         delete?: never;
         options?: never;
         head?: never;
@@ -716,10 +716,10 @@ export interface paths {
             cookie?: never;
         };
         /** List pull request reviews */
-        get: operations["pull_request_review_index_MCIRPNQ"];
+        get: operations["list_pull_request_reviews"];
         put?: never;
         /** Create pull request review */
-        post: operations["pull_request_review_create_MCIRPNQ"];
+        post: operations["create_pull_request_review"];
         delete?: never;
         options?: never;
         head?: never;
@@ -734,15 +734,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get commit */
-        get: operations["commit_show_7KAL3DQ"];
+        get: operations["get_commit"];
         put?: never;
         post?: never;
         /** Delete commit */
-        delete: operations["commit_delete_7KAL3DQ"];
+        delete: operations["delete_commit"];
         options?: never;
         head?: never;
         /** Update commit */
-        patch: operations["commit_update_7KAL3DQ"];
+        patch: operations["update_commit"];
         trace?: never;
     };
     "/api/issue_assignees/{id}": {
@@ -753,15 +753,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get issue assignee */
-        get: operations["issue_assignee_show_VBRWCVI"];
+        get: operations["get_issue_assignee"];
         put?: never;
         post?: never;
         /** Delete issue assignee */
-        delete: operations["issue_assignee_delete_VBRWCVI"];
+        delete: operations["delete_issue_assignee"];
         options?: never;
         head?: never;
         /** Update issue assignee */
-        patch: operations["issue_assignee_update_VBRWCVI"];
+        patch: operations["update_issue_assignee"];
         trace?: never;
     };
     "/api/issues": {
@@ -772,10 +772,10 @@ export interface paths {
             cookie?: never;
         };
         /** List issues */
-        get: operations["issue_index_LODBYBI"];
+        get: operations["list_issues"];
         put?: never;
         /** Create issue */
-        post: operations["issue_create_LODBYBI"];
+        post: operations["create_issue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -827,10 +827,10 @@ export interface paths {
             cookie?: never;
         };
         /** List commit files */
-        get: operations["commit_file_index_QPJHDEQ"];
+        get: operations["list_commit_files"];
         put?: never;
         /** Create commit file */
-        post: operations["commit_file_create_QPJHDEQ"];
+        post: operations["create_commit_file"];
         delete?: never;
         options?: never;
         head?: never;
@@ -881,15 +881,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get pull request assignee */
-        get: operations["pull_request_assignee_show_QHG2ZEI"];
+        get: operations["get_pull_request_assignee"];
         put?: never;
         post?: never;
         /** Delete pull request assignee */
-        delete: operations["pull_request_assignee_delete_QHG2ZEI"];
+        delete: operations["delete_pull_request_assignee"];
         options?: never;
         head?: never;
         /** Update pull request assignee */
-        patch: operations["pull_request_assignee_update_QHG2ZEI"];
+        patch: operations["update_pull_request_assignee"];
         trace?: never;
     };
     "/api/repository_collaborators/{id}": {
@@ -953,10 +953,10 @@ export interface paths {
             cookie?: never;
         };
         /** List pull request assignees */
-        get: operations["pull_request_assignee_index_QHG2ZEI"];
+        get: operations["list_pull_request_assignees"];
         put?: never;
         /** Create pull request assignee */
-        post: operations["pull_request_assignee_create_QHG2ZEI"];
+        post: operations["create_pull_request_assignee"];
         delete?: never;
         options?: never;
         head?: never;
@@ -989,10 +989,10 @@ export interface paths {
             cookie?: never;
         };
         /** List commit parents */
-        get: operations["commit_parent_index_MWJJQAY"];
+        get: operations["list_commit_parents"];
         put?: never;
         /** Create commit parent */
-        post: operations["commit_parent_create_MWJJQAY"];
+        post: operations["create_commit_parent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1223,7 +1223,7 @@ export interface operations {
             };
         };
     };
-    pull_request_review_show_MCIRPNQ: {
+    get_pull_request_review: {
         parameters: {
             query?: never;
             header?: never;
@@ -1240,12 +1240,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    pull_request_review_delete_MCIRPNQ: {
+    delete_pull_request_review: {
         parameters: {
             query?: never;
             header?: never;
@@ -1265,7 +1279,7 @@ export interface operations {
             };
         };
     };
-    pull_request_review_update_MCIRPNQ: {
+    update_pull_request_review: {
         parameters: {
             query?: never;
             header?: never;
@@ -1276,7 +1290,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    state?: string;
+                };
             };
         };
         responses: {
@@ -1286,7 +1302,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -1383,7 +1413,7 @@ export interface operations {
             };
         };
     };
-    pull_request_show_3RE7JVA: {
+    get_pull_request: {
         parameters: {
             query?: never;
             header?: never;
@@ -1400,12 +1430,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string;
+                        /** Format: uuid */
+                        merged_by?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_branch_id?: string;
+                        status?: string;
+                        /** Format: uuid */
+                        target_branch_id?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    pull_request_delete_3RE7JVA: {
+    delete_pull_request: {
         parameters: {
             query?: never;
             header?: never;
@@ -1425,7 +1480,7 @@ export interface operations {
             };
         };
     };
-    pull_request_update_3RE7JVA: {
+    update_pull_request: {
         parameters: {
             query?: never;
             header?: never;
@@ -1436,7 +1491,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    closed_at?: string;
+                    /** Format: date-time */
+                    merged_at?: string;
+                    status?: string;
+                    title?: string;
+                };
             };
         };
         responses: {
@@ -1446,12 +1508,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string;
+                        /** Format: uuid */
+                        merged_by?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_branch_id?: string;
+                        status?: string;
+                        /** Format: uuid */
+                        target_branch_id?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    file_show_I6WRELQ: {
+    get_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -1468,12 +1555,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    file_delete_I6WRELQ: {
+    delete_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -1493,7 +1590,7 @@ export interface operations {
             };
         };
     };
-    file_update_I6WRELQ: {
+    update_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -1504,7 +1601,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    path?: string;
+                };
             };
         };
         responses: {
@@ -1514,7 +1613,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -1558,7 +1667,7 @@ export interface operations {
             };
         };
     };
-    blob_show_7K75WDY: {
+    get_blob: {
         parameters: {
             query?: never;
             header?: never;
@@ -1575,12 +1684,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    blob_delete_7K75WDY: {
+    delete_blob: {
         parameters: {
             query?: never;
             header?: never;
@@ -1600,7 +1719,7 @@ export interface operations {
             };
         };
     };
-    blob_update_7K75WDY: {
+    update_blob: {
         parameters: {
             query?: never;
             header?: never;
@@ -1611,7 +1730,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    r2_key?: string;
+                    sha?: string;
+                    size?: number;
+                };
             };
         };
         responses: {
@@ -1621,7 +1744,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -1734,7 +1867,7 @@ export interface operations {
             };
         };
     };
-    commit_parent_show_MWJJQAY: {
+    get_commit_parent: {
         parameters: {
             query?: never;
             header?: never;
@@ -1751,12 +1884,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    commit_parent_delete_MWJJQAY: {
+    delete_commit_parent: {
         parameters: {
             query?: never;
             header?: never;
@@ -1776,7 +1920,7 @@ export interface operations {
             };
         };
     };
-    commit_parent_update_MWJJQAY: {
+    update_commit_parent: {
         parameters: {
             query?: never;
             header?: never;
@@ -1787,7 +1931,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    parent_commit_id?: string;
+                };
             };
         };
         responses: {
@@ -1797,7 +1946,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -2191,7 +2351,7 @@ export interface operations {
             };
         };
     };
-    commit_file_show_QPJHDEQ: {
+    get_commit_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -2208,12 +2368,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    commit_file_delete_QPJHDEQ: {
+    delete_commit_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -2233,7 +2406,7 @@ export interface operations {
             };
         };
     };
-    commit_file_update_QPJHDEQ: {
+    update_commit_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -2244,7 +2417,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    blob_id?: string;
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    file_id?: string;
+                };
             };
         };
         responses: {
@@ -2254,7 +2434,20 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -2303,7 +2496,7 @@ export interface operations {
             };
         };
     };
-    issue_assignee_index_VBRWCVI: {
+    list_issue_assignees: {
         parameters: {
             query?: never;
             header?: never;
@@ -2318,12 +2511,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    }[];
                 };
             };
         };
     };
-    issue_assignee_create_VBRWCVI: {
+    create_issue_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -2332,7 +2536,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    issue_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
             };
         };
         responses: {
@@ -2342,7 +2551,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -2557,7 +2777,7 @@ export interface operations {
             };
         };
     };
-    file_index_I6WRELQ: {
+    list_files: {
         parameters: {
             query: {
                 repository_id: string;
@@ -2574,7 +2794,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
             /** @description Bad Request */
@@ -2588,7 +2818,7 @@ export interface operations {
             };
         };
     };
-    file_create_I6WRELQ: {
+    create_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -2597,7 +2827,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    path: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                };
             };
         };
         responses: {
@@ -2607,7 +2841,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -2908,7 +3152,7 @@ export interface operations {
             };
         };
     };
-    issue_show_LODBYBI: {
+    get_issue: {
         parameters: {
             query?: never;
             header?: never;
@@ -2925,12 +3169,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    issue_delete_LODBYBI: {
+    delete_issue: {
         parameters: {
             query?: never;
             header?: never;
@@ -2950,7 +3211,7 @@ export interface operations {
             };
         };
     };
-    issue_update_LODBYBI: {
+    update_issue: {
         parameters: {
             query?: never;
             header?: never;
@@ -2961,7 +3222,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    closed_at?: string;
+                    status?: string;
+                    title?: string;
+                };
             };
         };
         responses: {
@@ -2971,12 +3237,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    pull_request_index_3RE7JVA: {
+    list_pull_requests: {
         parameters: {
             query: {
                 repository_id: string;
@@ -2993,7 +3276,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string;
+                        /** Format: uuid */
+                        merged_by?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_branch_id?: string;
+                        status?: string;
+                        /** Format: uuid */
+                        target_branch_id?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
             /** @description Bad Request */
@@ -3007,7 +3315,7 @@ export interface operations {
             };
         };
     };
-    pull_request_create_3RE7JVA: {
+    create_pull_request: {
         parameters: {
             query?: never;
             header?: never;
@@ -3016,7 +3324,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    closed_at: string;
+                    /** Format: date-time */
+                    merged_at: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                    status: string;
+                    title: string;
+                };
             };
         };
         responses: {
@@ -3026,12 +3343,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string;
+                        /** Format: uuid */
+                        merged_by?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_branch_id?: string;
+                        status?: string;
+                        /** Format: uuid */
+                        target_branch_id?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    repository_show_62TTH7Q: {
+    get_repository: {
         parameters: {
             query?: never;
             header?: never;
@@ -3048,12 +3390,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        default_branch_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
                 };
             };
         };
     };
-    repository_delete_62TTH7Q: {
+    delete_repository: {
         parameters: {
             query?: never;
             header?: never;
@@ -3073,7 +3433,7 @@ export interface operations {
             };
         };
     };
-    repository_update_62TTH7Q: {
+    update_repository: {
         parameters: {
             query?: never;
             header?: never;
@@ -3084,7 +3444,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    description?: string;
+                    name?: string;
+                    /** Format: uuid */
+                    owner_team_id?: string;
+                    /** Format: uuid */
+                    owner_user_id?: string;
+                    url?: string;
+                    /** @enum {string} */
+                    visibility?: "public" | "private";
+                };
             };
         };
         responses: {
@@ -3094,12 +3464,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        default_branch_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
                 };
             };
         };
     };
-    blob_index_7K75WDY: {
+    list_blobs: {
         parameters: {
             query?: never;
             header?: never;
@@ -3114,12 +3502,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
         };
     };
-    blob_create_7K75WDY: {
+    create_blob: {
         parameters: {
             query?: never;
             header?: never;
@@ -3128,7 +3526,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    r2_key: string;
+                    sha: string;
+                    size: number;
+                };
             };
         };
         responses: {
@@ -3138,7 +3540,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -3182,7 +3594,7 @@ export interface operations {
             };
         };
     };
-    commit_index_7KAL3DQ: {
+    list_commits: {
         parameters: {
             query: {
                 repository_id: string;
@@ -3199,7 +3611,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        message?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        sha?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
             /** @description Bad Request */
@@ -3213,7 +3640,7 @@ export interface operations {
             };
         };
     };
-    commit_create_7KAL3DQ: {
+    create_commit: {
         parameters: {
             query?: never;
             header?: never;
@@ -3222,7 +3649,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    committed_at: string;
+                    message: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                    sha: string;
+                };
             };
         };
         responses: {
@@ -3232,7 +3666,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        message?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        sha?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -3312,7 +3761,7 @@ export interface operations {
             };
         };
     };
-    repository_index_62TTH7Q: {
+    list_repositories: {
         parameters: {
             query?: never;
             header?: never;
@@ -3327,12 +3776,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        default_branch_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    }[];
                 };
             };
         };
     };
-    repository_create_62TTH7Q: {
+    create_repository: {
         parameters: {
             query?: never;
             header?: never;
@@ -3341,7 +3808,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    description?: string;
+                    name: string;
+                    /** Format: uuid */
+                    owner_team_id?: string;
+                    /** Format: uuid */
+                    owner_user_id?: string;
+                    url: string;
+                    /** @enum {string} */
+                    visibility: "public" | "private";
+                };
             };
         };
         responses: {
@@ -3351,7 +3828,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        default_branch_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
                 };
             };
         };
@@ -3442,7 +3937,7 @@ export interface operations {
             };
         };
     };
-    pull_request_review_index_MCIRPNQ: {
+    list_pull_request_reviews: {
         parameters: {
             query?: never;
             header?: never;
@@ -3457,12 +3952,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
         };
     };
-    pull_request_review_create_MCIRPNQ: {
+    create_pull_request_review: {
         parameters: {
             query?: never;
             header?: never;
@@ -3471,7 +3980,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    pull_request_id: string;
+                    state: string;
+                };
             };
         };
         responses: {
@@ -3481,12 +3994,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    commit_show_7KAL3DQ: {
+    get_commit: {
         parameters: {
             query?: never;
             header?: never;
@@ -3503,12 +4030,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        message?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        sha?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    commit_delete_7KAL3DQ: {
+    delete_commit: {
         parameters: {
             query?: never;
             header?: never;
@@ -3528,7 +4070,7 @@ export interface operations {
             };
         };
     };
-    commit_update_7KAL3DQ: {
+    update_commit: {
         parameters: {
             query?: never;
             header?: never;
@@ -3539,7 +4081,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    committed_at?: string;
+                    message?: string;
+                    sha?: string;
+                };
             };
         };
         responses: {
@@ -3549,12 +4096,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        message?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        sha?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
     };
-    issue_assignee_show_VBRWCVI: {
+    get_issue_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -3571,12 +4133,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
     };
-    issue_assignee_delete_VBRWCVI: {
+    delete_issue_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -3596,7 +4169,7 @@ export interface operations {
             };
         };
     };
-    issue_assignee_update_VBRWCVI: {
+    update_issue_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -3607,7 +4180,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    issue_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
             };
         };
         responses: {
@@ -3617,12 +4195,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
     };
-    issue_index_LODBYBI: {
+    list_issues: {
         parameters: {
             query: {
                 repository_id: string;
@@ -3639,7 +4228,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
             /** @description Bad Request */
@@ -3653,7 +4259,7 @@ export interface operations {
             };
         };
     };
-    issue_create_LODBYBI: {
+    create_issue: {
         parameters: {
             query?: never;
             header?: never;
@@ -3662,7 +4268,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: date-time */
+                    closed_at: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                    status: string;
+                    title: string;
+                };
             };
         };
         responses: {
@@ -3672,7 +4285,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        /** Format: date-time */
+                        closed_at?: string;
+                        /** Format: uuid */
+                        description_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        title?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -3892,7 +4522,7 @@ export interface operations {
             };
         };
     };
-    commit_file_index_QPJHDEQ: {
+    list_commit_files: {
         parameters: {
             query?: never;
             header?: never;
@@ -3907,12 +4537,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
         };
     };
-    commit_file_create_QPJHDEQ: {
+    create_commit_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -3921,7 +4564,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    blob_id?: string;
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    file_id?: string;
+                };
             };
         };
         responses: {
@@ -3931,7 +4581,20 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
@@ -4054,7 +4717,7 @@ export interface operations {
             };
         };
     };
-    pull_request_assignee_show_QHG2ZEI: {
+    get_pull_request_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -4071,12 +4734,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
     };
-    pull_request_assignee_delete_QHG2ZEI: {
+    delete_pull_request_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -4096,7 +4770,7 @@ export interface operations {
             };
         };
     };
-    pull_request_assignee_update_QHG2ZEI: {
+    update_pull_request_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -4107,7 +4781,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    pull_request_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
             };
         };
         responses: {
@@ -4117,7 +4796,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -4305,7 +4995,7 @@ export interface operations {
             };
         };
     };
-    pull_request_assignee_index_QHG2ZEI: {
+    list_pull_request_assignees: {
         parameters: {
             query?: never;
             header?: never;
@@ -4320,12 +5010,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    }[];
                 };
             };
         };
     };
-    pull_request_assignee_create_QHG2ZEI: {
+    create_pull_request_assignee: {
         parameters: {
             query?: never;
             header?: never;
@@ -4334,7 +5035,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    pull_request_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
             };
         };
         responses: {
@@ -4344,7 +5050,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
                 };
             };
         };
@@ -4417,7 +5134,7 @@ export interface operations {
             };
         };
     };
-    commit_parent_index_MWJJQAY: {
+    list_commit_parents: {
         parameters: {
             query?: never;
             header?: never;
@@ -4432,12 +5149,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
                 };
             };
         };
     };
-    commit_parent_create_MWJJQAY: {
+    create_commit_parent: {
         parameters: {
             query?: never;
             header?: never;
@@ -4446,7 +5174,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    parent_commit_id?: string;
+                };
             };
         };
         responses: {
@@ -4456,7 +5189,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
                 };
             };
         };
