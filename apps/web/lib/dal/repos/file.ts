@@ -1,0 +1,69 @@
+import { cache } from "react";
+import type { CreateFileData, UpdateFileData } from "@/lib/api/generated";
+import { query } from "@/lib/api/runner";
+
+///////////////////////////////////////////////////////////////////////////
+// List files
+///////////////////////////////////////////////////////////////////////////
+export const listFiles = cache((repositoryId: string) => {
+  return query((client) =>
+    client.GET("/files", {
+      params: {
+        query: {
+          repository_id: repositoryId,
+        },
+      },
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Create file
+///////////////////////////////////////////////////////////////////////////
+export const createFile = (body: CreateFileData["body"]) => {
+  return query((client) =>
+    client.POST("/files", {
+      body,
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// Get file
+///////////////////////////////////////////////////////////////////////////
+export const getFile = cache((id: string) => {
+  return query((client) =>
+    client.GET("/files/{id}", {
+      params: {
+        path: { id },
+      },
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Update file
+///////////////////////////////////////////////////////////////////////////
+export const updateFile = (id: string, body: UpdateFileData["body"]) => {
+  return query((client) =>
+    client.PATCH("/files/{id}", {
+      params: {
+        path: { id },
+      },
+      body,
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// Delete file
+///////////////////////////////////////////////////////////////////////////
+export const deleteFile = (id: string) => {
+  return query((client) =>
+    client.DELETE("/files/{id}", {
+      params: {
+        path: { id },
+      },
+    }),
+  );
+};
