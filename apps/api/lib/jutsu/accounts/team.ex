@@ -9,7 +9,15 @@ defmodule Jutsu.Accounts.Team do
     field :slug, :string
     field :email, :string
 
+    field :avatar_uploaded_at, :utc_datetime
+
     timestamps(type: :utc_datetime)
+  end
+
+  def avatar_urls(%__MODULE__{avatar_uploaded_at: nil}), do: nil
+
+  def avatar_urls(%__MODULE__{id: id, avatar_uploaded_at: _}) do
+    Jutsu.Avatars.generate_urls(:team, id)
   end
 
   @doc false
@@ -19,5 +27,10 @@ defmodule Jutsu.Accounts.Team do
     |> validate_required([:name, :slug, :email])
     |> unique_constraint(:email)
     |> unique_constraint(:slug)
+  end
+
+  def avatar_changeset(team, attrs) do
+    team
+    |> cast(attrs, [:avatar_uploaded_at])
   end
 end

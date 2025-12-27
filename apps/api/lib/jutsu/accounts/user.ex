@@ -23,7 +23,15 @@ defmodule Jutsu.Accounts.User do
     field(:totp_enabled, :boolean, default: false)
     field(:totp_backup_codes, {:array, :string})
 
+    field(:avatar_uploaded_at, :utc_datetime)
+
     timestamps(type: :utc_datetime)
+  end
+
+  def avatar_urls(%__MODULE__{avatar_uploaded_at: nil}), do: nil
+
+  def avatar_urls(%__MODULE__{id: id, avatar_uploaded_at: _}) do
+    Jutsu.Avatars.generate_urls(:user, id)
   end
 
   @doc false
@@ -52,6 +60,11 @@ defmodule Jutsu.Accounts.User do
     |> unique_constraint(:email)
     |> unique_constraint(:username)
     |> hash_password()
+  end
+
+  def avatar_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:avatar_uploaded_at])
   end
 
   defp hash_password(%Ecto.Changeset{valid?: true, changes: %{password: password}} = changeset) do

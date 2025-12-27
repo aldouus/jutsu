@@ -17,12 +17,17 @@ defmodule JutsuWeb.TeamJSON do
   end
 
   defp data(%Team{} = team) do
-    %{
+    base = %{
       id: team.id,
       name: team.name,
       slug: team.slug,
       email: team.email
     }
+
+    case Team.avatar_urls(team) do
+      nil -> base
+      urls -> Map.put(base, :avatar_urls, urls)
+    end
   end
 
   defp maybe_cursor(payload, %{next_cursor: nil}), do: payload

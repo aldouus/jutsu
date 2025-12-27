@@ -41,7 +41,7 @@ defmodule Jutsu.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:swoosh, "~> 1.5"},
-      {:finch, "~> 0.13"},
+      {:finch, "~> 0.20.0"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 0.26"},
@@ -57,7 +57,11 @@ defmodule Jutsu.MixProject do
       {:oaskit, "~> 0.8"},
       {:hammer, "~> 7.1"},
       {:hammer_backend_redis, "~> 7.1"},
-      {:nimble_totp, "~> 1.0"}
+      {:nimble_totp, "~> 1.0"},
+      {:ex_aws, "~> 2.6"},
+      {:ex_aws_s3, "~> 2.5"},
+      {:sweet_xml, "~> 0.7.5"},
+      {:image, "~> 0.62.1"}
     ]
   end
 

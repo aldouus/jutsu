@@ -140,6 +140,26 @@ defmodule JutsuWeb.RepositoryController do
     end
   end
 
+  operation :list_by_owner,
+    operation_id: "list_public_repositories_by_owner",
+    summary: "List public repositories by owner username",
+    parameters: [
+      owner: [in: :path, description: "Repository owner username", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Public repositories",
+        content: %{
+          "application/json" => [schema: %{type: :array, items: RepositorySchema.json_schema()}]
+        }
+      ]
+    ]
+
+  def list_by_owner(conn, %{"owner" => owner}) do
+    repositories = Repos.list_public_repositories_by_owner(owner)
+    render(conn, :index, repositories: repositories)
+  end
+
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, _key, value) when value in ["", :""], do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)

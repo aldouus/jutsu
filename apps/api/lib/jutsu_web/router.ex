@@ -65,7 +65,12 @@ defmodule JutsuWeb.Router do
     post "/auth/refresh", AuthController, :refresh
 
     get "/users/username/:username", UserController, :show_by_username
+    get "/users/:owner/repositories", RepositoryController, :list_by_owner
     get "/repositories/:owner/:name", RepositoryController, :show_by_url
+    get "/repositories/id/:repository_id/commits", CommitController, :list_by_public_repository
+    get "/repositories/id/:repository_id/commits/:change_id", CommitController, :show_by_change_id
+    get "/repositories/id/:repository_id/commits/:change_id/diff", CommitDiffController, :show_public
+    get "/commits/:id/diff", CommitDiffController, :show
 
     scope "/auth/email" do
       pipe_through [:auth_email_verify_rate_limit]
@@ -109,6 +114,9 @@ defmodule JutsuWeb.Router do
       get "/:id", UserController, :show
       patch "/:id", UserController, :update
       delete "/:id", UserController, :delete
+
+      post "/:id/avatar", UserAvatarController, :upload
+      delete "/:id/avatar", UserAvatarController, :delete
     end
 
     scope "/teams" do
@@ -117,6 +125,9 @@ defmodule JutsuWeb.Router do
       get "/:id", TeamController, :show
       patch "/:id", TeamController, :update
       delete "/:id", TeamController, :delete
+
+      post "/:id/avatar", TeamAvatarController, :upload
+      delete "/:id/avatar", TeamAvatarController, :delete
     end
 
     scope "/team_members" do

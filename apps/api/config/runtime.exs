@@ -49,6 +49,20 @@ if config_env() == :prod do
     jwt_issuer: env!("JWT_ISSUER", :string),
     jwt_secret: env!("JWT_SECRET", :string)
 
+  # Cloudflare R2 configuration for avatar uploads
+  config :jutsu, :avatars,
+    bucket_name: env!("R2_BUCKET_NAME", :string),
+    public_url_base: env!("R2_PUBLIC_URL", :string)
+
+  config :ex_aws,
+    access_key_id: env!("R2_ACCESS_KEY_ID", :string),
+    secret_access_key: env!("R2_SECRET_ACCESS_KEY", :string)
+
+  config :ex_aws, :s3,
+    scheme: "https://",
+    host: env!("R2_ENDPOINT", :string),
+    region: "auto"
+
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you
   # want to use a different value for prod and you most likely don't want

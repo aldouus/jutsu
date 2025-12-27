@@ -120,7 +120,7 @@ defmodule JutsuWeb.CommitController do
     ]
 
   def show(conn, %{"id" => id}) do
-    commit = Commits.get!(id)
+    commit = get_commit_by_id_or_change_id!(id)
 
     conn =
       if commit.repository_id do
@@ -130,6 +130,70 @@ defmodule JutsuWeb.CommitController do
       end
 
     render(conn, :show, commit: commit)
+  end
+
+  operation :list_by_public_repository,
+    operation_id: "list_commits_for_public_repository",
+    summary: "List commits for a public repository",
+    parameters: [
+      repository_id: [
+        in: :path,
+        description: "Repository ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
+    ],
+    responses: [
+      ok: [
+        description: "Commits",
+        content: %{
+          "application/json" => [schema: %{type: :array, items: CommitSchema.json_schema()}]
+        }
+      ]
+    ]
+
+  def list_by_public_repository(conn, %{"repository_id" => repository_id}) do
+    commits = Commits.list_for_public_repository(repository_id)
+    render(conn, :index, commits: commits)
+  end
+
+  operation :show_by_change_id,
+    operation_id: "get_commit_by_change_id",
+    summary: "Get a commit by jj change_id for a public repository",
+    parameters: [
+      repository_id: [
+        in: :path,
+        description: "Repository ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ],
+      change_id: [
+        in: :path,
+        description: "jj change ID",
+        schema: %{type: :string},
+        required: true
+      ]
+    ],
+    responses: [
+      ok: [
+        description: "Commit",
+        content: %{"application/json" => [schema: CommitSchema.json_schema()]}
+      ],
+      not_found: [description: "Commit not found"]
+    ]
+
+  def show_by_change_id(conn, %{"repository_id" => repository_id, "change_id" => change_id}) do
+    case Commits.get_for_public_repository(repository_id, change_id) do
+      nil -> {:error, :not_found}
+      commit -> render(conn, :show, commit: commit)
+    end
+  end
+
+  defp get_commit_by_id_or_change_id!(id) do
+    case Commits.get_by_change_id(id) do
+      {:ok, commit} -> commit
+      {:error, :not_found} -> Commits.get!(id)
+    end
   end
 
   operation :update,

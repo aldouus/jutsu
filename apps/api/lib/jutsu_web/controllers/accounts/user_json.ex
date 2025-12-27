@@ -4,27 +4,26 @@ defmodule JutsuWeb.UserJSON do
   @doc """
   Renders a list of users.
   """
-  def index(%{users: users} = assigns) do
-    %{data: for(user <- users, do: data(user))}
-    |> maybe_cursor(assigns)
+  def index(%{users: users} = _assigns) do
+    for(user <- users, do: data(user))
   end
 
   @doc """
   Renders a single user.
   """
   def show(%{user: user}) do
-    %{data: data(user)}
+    data(user)
   end
 
   @doc """
   Renders a public user profile (without sensitive fields like email).
   """
   def show_public(%{user: user}) do
-    %{data: public_data(user)}
+    public_data(user)
   end
 
   defp data(%User{} = user) do
-    %{
+    base = %{
       id: user.id,
       first_name: user.first_name,
       last_name: user.last_name,
@@ -33,10 +32,15 @@ defmodule JutsuWeb.UserJSON do
       inserted_at: user.inserted_at,
       updated_at: user.updated_at
     }
+
+    case User.avatar_urls(user) do
+      nil -> base
+      urls -> Map.put(base, :avatar_urls, urls)
+    end
   end
 
   defp public_data(%User{} = user) do
-    %{
+    base = %{
       id: user.id,
       first_name: user.first_name,
       last_name: user.last_name,
@@ -44,11 +48,10 @@ defmodule JutsuWeb.UserJSON do
       inserted_at: user.inserted_at,
       updated_at: user.updated_at
     }
-  end
 
-  defp maybe_cursor(payload, %{next_cursor: nil}), do: payload
-
-  defp maybe_cursor(payload, %{next_cursor: cursor}) when is_binary(cursor) do
-    Map.put(payload, :next_cursor, cursor)
+    case User.avatar_urls(user) do
+      nil -> base
+      urls -> Map.put(base, :avatar_urls, urls)
+    end
   end
 end

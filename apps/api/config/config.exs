@@ -60,6 +60,28 @@ config :jutsu, JutsuWeb.Auth.Guardian,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Avatar upload settings
+config :jutsu, :avatars,
+  enabled: true,
+  max_file_size: 2_097_152,
+  allowed_mime_types: ~w(image/jpeg image/png image/webp image/avif image/gif),
+  sizes: [64, 512, 1024],
+  bucket_name: System.get_env("R2_BUCKET_NAME") || "jutsu-uploads",
+  public_url_base: System.get_env("R2_PUBLIC_URL"),
+  upload_timeout: 30_000
+
+config :ex_aws,
+  access_key_id: System.get_env("R2_ACCESS_KEY_ID"),
+  secret_access_key: System.get_env("R2_SECRET_ACCESS_KEY"),
+  region: "auto",
+  json_codec: Jason,
+  http_client: ExAws.Request.Finch
+
+config :ex_aws, :s3,
+  scheme: "https://",
+  host: System.get_env("R2_ENDPOINT") || "your-account-id.r2.cloudflarestorage.com",
+  region: "auto"
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

@@ -75,3 +75,8 @@ config :jutsu, Jutsu.Repo,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
+
+config :ex_aws, :s3,
+  scheme: "http://",
+  host: System.get_env("R2_ENDPOINT") || "localhost:9000",
+  region: "auto"

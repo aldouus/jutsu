@@ -7,13 +7,21 @@ defmodule JutsuWeb.CommitFileController do
 
   action_fallback JutsuWeb.FallbackController
 
-  plug JutsuWeb.Plugs.RequireAdmin when action in [:index, :create, :show, :update, :delete]
+  plug JutsuWeb.Plugs.RequireAdmin when action in [:create, :update, :delete]
 
   tags ["commit_files"]
 
   operation :index,
     operation_id: "list_commit_files",
     summary: "List commit files",
+    parameters: [
+      commit_id: [
+        in: :query,
+        description: "Filter by commit ID",
+        schema: %{type: :string, format: :uuid},
+        required: false
+      ]
+    ],
     responses: [
       ok: [
         description: "CommitFiles",
@@ -22,6 +30,26 @@ defmodule JutsuWeb.CommitFileController do
         }
       ]
     ]
+
+  def index(conn, %{"commit_id" => commit_id}) do
+    current_user = conn.assigns[:current_user]
+
+    commit_files =
+      if current_user do
+        Commits.list_files_visible_to_user(current_user, commit_id)
+      else
+        commit = Commits.get!(commit_id)
+        repo = Jutsu.Repos.get_repository!(commit.repository_id)
+
+        if repo.visibility == :public do
+          Commits.list_files_by_commit(commit_id)
+        else
+          []
+        end
+      end
+
+    render(conn, :index, commit_files: commit_files)
+  end
 
   def index(conn, _params) do
     commit_files = Commits.list_files()
@@ -37,10 +65,15 @@ defmodule JutsuWeb.CommitFileController do
         "application/json" => [
           schema: %{
             type: :object,
+            required: [:commit_id, :file_id],
             properties: %{
               commit_id: %{type: :string, format: :uuid},
               file_id: %{type: :string, format: :uuid},
-              blob_id: %{type: :string, format: :uuid}
+              blob_id: %{type: :string, format: :uuid},
+              old_blob_id: %{type: :string, format: :uuid},
+              change_type: %{type: :string, enum: ["added", "modified", "deleted", "renamed"]},
+              lines_added: %{type: :integer},
+              lines_deleted: %{type: :integer}
             }
           }
         ]
@@ -78,7 +111,7 @@ defmodule JutsuWeb.CommitFileController do
     ]
 
   def show(conn, %{"id" => id}) do
-    commit_file = Commits.get_file!(id)
+    commit_file = Commits.get_file_with_details!(id)
     render(conn, :show, commit_file: commit_file)
   end
 
@@ -97,7 +130,11 @@ defmodule JutsuWeb.CommitFileController do
             properties: %{
               commit_id: %{type: :string, format: :uuid},
               file_id: %{type: :string, format: :uuid},
-              blob_id: %{type: :string, format: :uuid}
+              blob_id: %{type: :string, format: :uuid},
+              old_blob_id: %{type: :string, format: :uuid},
+              change_type: %{type: :string, enum: ["added", "modified", "deleted", "renamed"]},
+              lines_added: %{type: :integer},
+              lines_deleted: %{type: :integer}
             }
           }
         ]

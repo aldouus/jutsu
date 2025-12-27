@@ -7,6 +7,7 @@ defmodule Jutsu.Repos.Commit do
   schema "commits" do
     field :message, :string
     field :sha, :string
+    field :change_id, :string
     field :committed_at, :utc_datetime_usec
     field :repository_id, :binary_id
     field :author_id, :binary_id
@@ -17,8 +18,9 @@ defmodule Jutsu.Repos.Commit do
   @doc false
   def changeset(commit, attrs) do
     commit
-    |> cast(attrs, [:sha, :message, :committed_at])
+    |> cast(attrs, [:sha, :change_id, :message, :committed_at])
     |> validate_required([:sha, :message, :committed_at])
     |> unique_constraint(:sha)
+    |> unique_constraint(:change_id)
   end
 end

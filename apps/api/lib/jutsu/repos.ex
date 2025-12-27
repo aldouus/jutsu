@@ -150,6 +150,26 @@ defmodule Jutsu.Repos do
   end
 
   @doc """
+  Gets a public repository by ID, returns nil if not found or private.
+  """
+  def get_public_repository_by_id(id) do
+    Repo.one(from r in Repository, where: r.id == ^id and r.visibility == ^:public)
+  end
+
+  @doc """
+  Lists public repositories owned by a user (by username prefix in URL).
+  """
+  def list_public_repositories_by_owner(owner_username) do
+    prefix = "#{owner_username}/"
+
+    Repo.all(
+      from r in Repository,
+        where: r.visibility == ^:public and like(r.url, ^"#{prefix}%"),
+        order_by: [desc: r.inserted_at]
+    )
+  end
+
+  @doc """
   Creates a repository.
 
   Initializes a bare Git repository on the filesystem and grants
