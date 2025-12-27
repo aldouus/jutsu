@@ -16,4 +16,3 @@ export const getJsonHeaders = (): Record<string, string> => ({
   "Content-Type": "application/json",
   ...getCfAccessHeaders(),
 });
-

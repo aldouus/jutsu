@@ -1,12 +1,20 @@
 import { Effect } from "effect";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { getHealthPing } from "@/lib/dal/system/health";
 
-export default async function Home() {
+async function HealthContent() {
+  await connection();
   const data = await Effect.runPromise(getHealthPing());
+  return <pre>{JSON.stringify(data, null, 2)}</pre>;
+}
 
+export default function Home() {
   return (
     <main className="flex min-h-screen w-full items-center justify-center">
-      <pre>{JSON.stringify(data, null, 2)}</pre>
+      <Suspense fallback={null}>
+        <HealthContent />
+      </Suspense>
     </main>
   );
 }
