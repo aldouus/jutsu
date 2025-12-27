@@ -138,6 +138,18 @@ defmodule Jutsu.Repos do
   def get_repository_by_url!(url), do: Repo.get_by!(Repository, url: url)
 
   @doc """
+  Gets a repository by URL, returns nil if not found.
+  """
+  def get_repository_by_url(url), do: Repo.get_by(Repository, url: url)
+
+  @doc """
+  Gets a public repository by URL, returns nil if not found or if private.
+  """
+  def get_public_repository_by_url(url) do
+    Repo.one(from r in Repository, where: r.url == ^url and r.visibility == ^:public)
+  end
+
+  @doc """
   Creates a repository.
 
   Initializes a bare Git repository on the filesystem and grants

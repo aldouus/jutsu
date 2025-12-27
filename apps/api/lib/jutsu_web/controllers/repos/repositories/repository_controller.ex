@@ -114,6 +114,32 @@ defmodule JutsuWeb.RepositoryController do
     render(conn, :show, repository: conn.assigns[:auth_target])
   end
 
+  operation :show_by_url,
+    operation_id: "get_repository_by_url",
+    summary: "Get public repository by owner and name",
+    parameters: [
+      owner: [in: :path, description: "Repository owner username", schema: %{type: :string}, required: true],
+      name: [in: :path, description: "Repository name", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Public repository",
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
+      ],
+      not_found: [
+        description: "Repository not found"
+      ]
+    ]
+
+  def show_by_url(conn, %{"owner" => owner, "name" => name}) do
+    url = "#{owner}/#{name}"
+
+    case Repos.get_public_repository_by_url(url) do
+      nil -> {:error, :not_found}
+      repository -> render(conn, :show, repository: repository)
+    end
+  end
+
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, _key, value) when value in ["", :""], do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
