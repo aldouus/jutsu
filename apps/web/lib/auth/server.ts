@@ -1,81 +1,96 @@
-import { cookies, headers } from "next/headers";
+import { Effect } from "effect";
+import { headers } from "next/headers";
+import type { GetCurrentUserResponse } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
-import { type JWTPayload, verifyAccessToken } from "./jwt";
+import { getAccessToken, getSession as getIronSession } from "./cookies";
+import { NoSessionError, UnauthorizedError } from "./errors";
+import { getCfAccessHeaders } from "./headers";
+import { verifyAccessToken } from "./jwt";
 
-export interface User {
-  id: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  username: string;
-}
+export type User = GetCurrentUserResponse;
 
-export async function getSession(): Promise<JWTPayload | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("jutsu-auth-token")?.value;
+export const getSession = Effect.gen(function* () {
+  const session = yield* getIronSession;
+  const token = session.accessToken;
 
   if (!token) {
     return null;
   }
 
-  return await verifyAccessToken(token);
-}
+  const payload = yield* verifyAccessToken(token).pipe(
+    Effect.catchAll((error) =>
+      Effect.logWarning("Failed to verify access token", { error }).pipe(
+        Effect.map(() => null),
+      ),
+    ),
+  );
 
-export async function getCurrentUser(): Promise<User | null> {
-  const session = await getSession();
+  return payload;
+});
+
+export const getCurrentUser = Effect.gen(function* () {
+  const session = yield* getSession;
 
   if (!session) {
     return null;
   }
 
-  try {
-    const data = await query((client) => client.GET("/auth/me"));
+  const user = yield* query((client) => client.GET("/auth/me")).pipe(
+    Effect.catchAll((error) =>
+      Effect.logWarning("Failed to fetch current user", { error }).pipe(
+        Effect.map(() => null),
+      ),
+    ),
+  );
 
-    if (!data.id) {
-      return null;
-    }
+  return user;
+});
 
-    return {
-      id: data.id,
-      email: data.email ?? "",
-      first_name: data.first_name ?? "",
-      last_name: data.last_name ?? "",
-      username: data.username ?? "",
-    };
-  } catch (error) {
-    console.error("Failed to fetch current user:", error);
-    return null;
-  }
-}
-
-export async function getUserId(): Promise<string | null> {
-  const headersList = await headers();
+export const getUserId = Effect.gen(function* () {
+  const headersList = yield* Effect.promise(() => headers());
   const userId = headersList.get("x-user-id");
 
   if (userId) {
     return userId;
   }
 
-  const session = await getSession();
+  const session = yield* getSession;
   return session?.sub ?? null;
-}
+});
 
-export async function requireAuth(): Promise<JWTPayload> {
-  const session = await getSession();
+export const requireSession = Effect.gen(function* () {
+  const session = yield* getSession;
 
   if (!session) {
-    throw new Error("Unauthorized");
+    return yield* Effect.fail(new NoSessionError());
   }
 
   return session;
-}
+});
 
-export async function requireUser(): Promise<User> {
-  const user = await getCurrentUser();
+export const requireUser = Effect.gen(function* () {
+  const user = yield* getCurrentUser;
 
   if (!user) {
-    throw new Error("Unauthorized");
+    return yield* Effect.fail(
+      new UnauthorizedError({ message: "User not found" }),
+    );
   }
 
   return user;
-}
+});
+
+export const getAuthHeaders = Effect.gen(function* () {
+  const token = yield* getAccessToken;
+
+  const authHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...getCfAccessHeaders(),
+  };
+
+  if (token) {
+    authHeaders.Authorization = `Bearer ${token}`;
+  }
+
+  return authHeaders;
+});

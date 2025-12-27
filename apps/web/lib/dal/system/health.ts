@@ -1,3 +1,4 @@
+import "server-only";
 import { query } from "@/lib/api/runner";
 
 export function getHealthCheck() {

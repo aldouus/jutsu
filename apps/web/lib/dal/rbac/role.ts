@@ -1,3 +1,4 @@
+import "server-only";
 import { cache } from "react";
 import type { CreateRoleData, UpdateRoleData } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";

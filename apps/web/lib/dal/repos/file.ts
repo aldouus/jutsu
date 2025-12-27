@@ -1,3 +1,4 @@
+import "server-only";
 import { cache } from "react";
 import type { CreateFileData, UpdateFileData } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";

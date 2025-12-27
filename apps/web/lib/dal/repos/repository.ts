@@ -1,3 +1,4 @@
+import "server-only";
 import { cache } from "react";
 import type {
   CreateRepositoryData,
@@ -31,6 +32,19 @@ export const getRepository = cache((id: string) => {
     client.GET("/repositories/{id}", {
       params: {
         path: { id },
+      },
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Get repository by username + slug
+///////////////////////////////////////////////////////////////////////////
+export const getRepositoryBySlug = cache((owner: string, name: string) => {
+  return query((client) =>
+    client.GET("/repositories/{owner}/{name}", {
+      params: {
+        path: { owner: owner, name: name },
       },
     }),
   );

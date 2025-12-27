@@ -1,9 +1,20 @@
+import { Effect } from "effect";
 import { jwtVerify } from "jose";
+import { InvalidTokenTypeError, TokenVerificationError } from "./errors";
 
-const secretString = process.env.JWT_SECRET || "dev_secret_change_me";
+const getSecret = () => {
+  const secretString = process.env.JWT_SECRET;
 
-// Guardian uses the secret as a plain UTF-8 encoded string for HS512
-const secret = new TextEncoder().encode(secretString);
+  if (!secretString && process.env.NODE_ENV === "production") {
+    throw new Error("JWT_SECRET environment variable is required in production");
+  }
+
+  return new TextEncoder().encode(
+    (secretString || "dev_secret_change_me").trim(),
+  );
+};
+
+const secret = getSecret();
 
 export interface JWTPayload {
   sub: string;
@@ -14,39 +25,49 @@ export interface JWTPayload {
   iss: string;
 }
 
-export async function verifyJWT(token: string): Promise<JWTPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, secret, {
-      algorithms: ["HS512"],
-    });
+export const verifyJWT = (token: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      const { payload } = await jwtVerify(token, secret, {
+        algorithms: ["HS512"],
+      });
+      return payload as unknown as JWTPayload;
+    },
+    catch: (error) =>
+      new TokenVerificationError({
+        message:
+          error instanceof Error ? error.message : "Token verification failed",
+      }),
+  });
 
-    return payload as unknown as JWTPayload;
-  } catch (error) {
-    console.error("JWT verification failed:", error);
-    return null;
-  }
-}
+export const verifyAccessToken = (token: string) =>
+  Effect.gen(function* () {
+    const payload = yield* verifyJWT(token);
 
-export async function verifyAccessToken(
-  token: string,
-): Promise<JWTPayload | null> {
-  const payload = await verifyJWT(token);
+    if (payload.typ !== "access") {
+      return yield* Effect.fail(
+        new InvalidTokenTypeError({
+          expected: "access",
+          actual: payload.typ,
+        }),
+      );
+    }
 
-  if (!payload || payload.typ !== "access") {
-    return null;
-  }
+    return payload;
+  });
 
-  return payload;
-}
+export const verifyRefreshToken = (token: string) =>
+  Effect.gen(function* () {
+    const payload = yield* verifyJWT(token);
 
-export async function verifyRefreshToken(
-  token: string,
-): Promise<JWTPayload | null> {
-  const payload = await verifyJWT(token);
+    if (payload.typ !== "refresh") {
+      return yield* Effect.fail(
+        new InvalidTokenTypeError({
+          expected: "refresh",
+          actual: payload.typ,
+        }),
+      );
+    }
 
-  if (!payload || payload.typ !== "refresh") {
-    return null;
-  }
-
-  return payload;
-}
+    return payload;
+  });
