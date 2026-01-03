@@ -1,4 +1,5 @@
 import "server-only";
+
 import { cache } from "react";
 import type {
   CreateCommitFileData,
@@ -11,6 +12,19 @@ import { query } from "@/lib/api/runner";
 ///////////////////////////////////////////////////////////////////////////
 export const listCommitFiles = cache(() => {
   return query((client) => client.GET("/commit_files"));
+});
+
+///////////////////////////////////////////////////////////////////////////
+// List commit files by commit ID
+///////////////////////////////////////////////////////////////////////////
+export const listCommitFilesByCommitId = cache((commitId: string) => {
+  return query((client) =>
+    client.GET("/commit_files", {
+      params: {
+        query: { commit_id: commitId },
+      },
+    }),
+  );
 });
 
 ///////////////////////////////////////////////////////////////////////////

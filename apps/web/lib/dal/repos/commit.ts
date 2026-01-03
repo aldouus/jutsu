@@ -19,6 +19,19 @@ export const listCommits = cache((repositoryId: string) => {
 });
 
 ///////////////////////////////////////////////////////////////////////////
+// List commits for public repository
+///////////////////////////////////////////////////////////////////////////
+export const listCommitsForPublicRepository = cache((repositoryId: string) => {
+  return query((client) =>
+    client.GET("/repositories/id/{repository_id}/commits", {
+      params: {
+        path: { repository_id: repositoryId },
+      },
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
 // Create commit
 ///////////////////////////////////////////////////////////////////////////
 export const createCommit = (body: CreateCommitData["body"]) => {
@@ -41,6 +54,21 @@ export const getCommit = cache((id: string) => {
     }),
   );
 });
+
+///////////////////////////////////////////////////////////////////////////
+// Get commit by change_id for public repository
+///////////////////////////////////////////////////////////////////////////
+export const getCommitByChangeId = cache(
+  (repositoryId: string, changeId: string) => {
+    return query((client) =>
+      client.GET("/repositories/id/{repository_id}/commits/{change_id}", {
+        params: {
+          path: { repository_id: repositoryId, change_id: changeId },
+        },
+      }),
+    );
+  },
+);
 
 ///////////////////////////////////////////////////////////////////////////
 // Update commit

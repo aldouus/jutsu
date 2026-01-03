@@ -5,6 +5,9 @@ export type ClientOptions = {
 };
 
 export type JutsuWebSchemasAccountsPublicUserSchema = {
+  avatar_urls?: {
+    [key: string]: string;
+  };
   first_name?: string;
   id?: string;
   inserted_at?: string;
@@ -14,6 +17,9 @@ export type JutsuWebSchemasAccountsPublicUserSchema = {
 };
 
 export type JutsuWebSchemasAccountsUserSchema = {
+  avatar_urls?: {
+    [key: string]: string;
+  };
   email?: string;
   email_verified?: boolean;
   first_name?: string;
@@ -737,7 +743,9 @@ export type UpdateBranchResponse =
 export type ListCommitFilesData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    commit_id?: string;
+  };
   url: "/api/commit_files";
 };
 
@@ -747,10 +755,15 @@ export type ListCommitFilesResponses = {
    */
   200: Array<{
     blob_id?: string;
+    change_type?: "added" | "modified" | "deleted" | "renamed";
     commit_id?: string;
     file_id?: string;
     id?: string;
     inserted_at?: string;
+    lines_added?: number;
+    lines_deleted?: number;
+    old_blob_id?: string;
+    path?: string;
     updated_at?: string;
   }>;
 };
@@ -761,8 +774,12 @@ export type ListCommitFilesResponse =
 export type CreateCommitFileData = {
   body: {
     blob_id?: string;
-    commit_id?: string;
-    file_id?: string;
+    change_type?: "added" | "modified" | "deleted" | "renamed";
+    commit_id: string;
+    file_id: string;
+    lines_added?: number;
+    lines_deleted?: number;
+    old_blob_id?: string;
   };
   path?: never;
   query?: never;
@@ -775,10 +792,15 @@ export type CreateCommitFileResponses = {
    */
   201: {
     blob_id?: string;
+    change_type?: "added" | "modified" | "deleted" | "renamed";
     commit_id?: string;
     file_id?: string;
     id?: string;
     inserted_at?: string;
+    lines_added?: number;
+    lines_deleted?: number;
+    old_blob_id?: string;
+    path?: string;
     updated_at?: string;
   };
 };
@@ -820,10 +842,15 @@ export type GetCommitFileResponses = {
    */
   200: {
     blob_id?: string;
+    change_type?: "added" | "modified" | "deleted" | "renamed";
     commit_id?: string;
     file_id?: string;
     id?: string;
     inserted_at?: string;
+    lines_added?: number;
+    lines_deleted?: number;
+    old_blob_id?: string;
+    path?: string;
     updated_at?: string;
   };
 };
@@ -834,8 +861,12 @@ export type GetCommitFileResponse =
 export type UpdateCommitFileData = {
   body: {
     blob_id?: string;
+    change_type?: "added" | "modified" | "deleted" | "renamed";
     commit_id?: string;
     file_id?: string;
+    lines_added?: number;
+    lines_deleted?: number;
+    old_blob_id?: string;
   };
   path: {
     id: string;
@@ -850,10 +881,15 @@ export type UpdateCommitFileResponses = {
    */
   200: {
     blob_id?: string;
+    change_type?: "added" | "modified" | "deleted" | "renamed";
     commit_id?: string;
     file_id?: string;
     id?: string;
     inserted_at?: string;
+    lines_added?: number;
+    lines_deleted?: number;
+    old_blob_id?: string;
+    path?: string;
     updated_at?: string;
   };
 };
@@ -1008,6 +1044,7 @@ export type ListCommitsResponses = {
    */
   200: Array<{
     author_id?: string;
+    change_id?: string;
     committed_at?: string;
     id?: string;
     inserted_at?: string;
@@ -1039,6 +1076,7 @@ export type CreateCommitResponses = {
    */
   201: {
     author_id?: string;
+    change_id?: string;
     committed_at?: string;
     id?: string;
     inserted_at?: string;
@@ -1086,6 +1124,7 @@ export type GetCommitResponses = {
    */
   200: {
     author_id?: string;
+    change_id?: string;
     committed_at?: string;
     id?: string;
     inserted_at?: string;
@@ -1117,6 +1156,7 @@ export type UpdateCommitResponses = {
    */
   200: {
     author_id?: string;
+    change_id?: string;
     committed_at?: string;
     id?: string;
     inserted_at?: string;
@@ -1129,6 +1169,39 @@ export type UpdateCommitResponses = {
 
 export type UpdateCommitResponse =
   UpdateCommitResponses[keyof UpdateCommitResponses];
+
+export type GetCommitDiffData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/commits/{id}/diff";
+};
+
+export type GetCommitDiffErrors = {
+  /**
+   * Commit not found
+   */
+  404: unknown;
+};
+
+export type GetCommitDiffResponses = {
+  /**
+   * Diff content
+   */
+  200: {
+    files?: Array<{
+      new_content?: string;
+      old_content?: string;
+      path?: string;
+      status?: string;
+    }>;
+  };
+};
+
+export type GetCommitDiffResponse =
+  GetCommitDiffResponses[keyof GetCommitDiffResponses];
 
 export type ListFilesData = {
   body?: never;
@@ -2173,6 +2246,106 @@ export type CreateRepositoryResponses = {
 export type CreateRepositoryResponse =
   CreateRepositoryResponses[keyof CreateRepositoryResponses];
 
+export type ListCommitsForPublicRepositoryData = {
+  body?: never;
+  path: {
+    repository_id: string;
+  };
+  query?: never;
+  url: "/api/repositories/id/{repository_id}/commits";
+};
+
+export type ListCommitsForPublicRepositoryResponses = {
+  /**
+   * Commits
+   */
+  200: Array<{
+    author_id?: string;
+    change_id?: string;
+    committed_at?: string;
+    id?: string;
+    inserted_at?: string;
+    message?: string;
+    repository_id?: string;
+    sha?: string;
+    updated_at?: string;
+  }>;
+};
+
+export type ListCommitsForPublicRepositoryResponse =
+  ListCommitsForPublicRepositoryResponses[keyof ListCommitsForPublicRepositoryResponses];
+
+export type GetCommitByChangeIdData = {
+  body?: never;
+  path: {
+    repository_id: string;
+    change_id: string;
+  };
+  query?: never;
+  url: "/api/repositories/id/{repository_id}/commits/{change_id}";
+};
+
+export type GetCommitByChangeIdErrors = {
+  /**
+   * Commit not found
+   */
+  404: unknown;
+};
+
+export type GetCommitByChangeIdResponses = {
+  /**
+   * Commit
+   */
+  200: {
+    author_id?: string;
+    change_id?: string;
+    committed_at?: string;
+    id?: string;
+    inserted_at?: string;
+    message?: string;
+    repository_id?: string;
+    sha?: string;
+    updated_at?: string;
+  };
+};
+
+export type GetCommitByChangeIdResponse =
+  GetCommitByChangeIdResponses[keyof GetCommitByChangeIdResponses];
+
+export type GetPublicCommitDiffData = {
+  body?: never;
+  path: {
+    repository_id: string;
+    change_id: string;
+  };
+  query?: never;
+  url: "/api/repositories/id/{repository_id}/commits/{change_id}/diff";
+};
+
+export type GetPublicCommitDiffErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+};
+
+export type GetPublicCommitDiffResponses = {
+  /**
+   * Diff content
+   */
+  200: {
+    files?: Array<{
+      new_content?: string;
+      old_content?: string;
+      path?: string;
+      status?: string;
+    }>;
+  };
+};
+
+export type GetPublicCommitDiffResponse =
+  GetPublicCommitDiffResponses[keyof GetPublicCommitDiffResponses];
+
 export type DeleteRepositoryData = {
   body?: never;
   path: {
@@ -2847,6 +3020,9 @@ export type ListTeamsResponses = {
    */
   200: {
     data: Array<{
+      avatar_urls?: {
+        [key: string]: string;
+      };
       email?: string;
       id?: string;
       inserted_at?: string;
@@ -2876,6 +3052,9 @@ export type CreateTeamResponses = {
    * Created
    */
   201: {
+    avatar_urls?: {
+      [key: string]: string;
+    };
     email?: string;
     id?: string;
     inserted_at?: string;
@@ -2919,6 +3098,9 @@ export type GetTeamResponses = {
    * Team
    */
   200: {
+    avatar_urls?: {
+      [key: string]: string;
+    };
     email?: string;
     id?: string;
     inserted_at?: string;
@@ -2948,6 +3130,9 @@ export type UpdateTeamResponses = {
    * Team
    */
   200: {
+    avatar_urls?: {
+      [key: string]: string;
+    };
     email?: string;
     id?: string;
     inserted_at?: string;
@@ -2958,6 +3143,68 @@ export type UpdateTeamResponses = {
 };
 
 export type UpdateTeamResponse = UpdateTeamResponses[keyof UpdateTeamResponses];
+
+export type DeleteTeamAvatarData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/teams/{id}/avatar";
+};
+
+export type DeleteTeamAvatarErrors = {
+  /**
+   * Unauthorized
+   */
+  401: unknown;
+};
+
+export type DeleteTeamAvatarResponses = {
+  /**
+   * Avatar deleted
+   */
+  204: void;
+};
+
+export type DeleteTeamAvatarResponse =
+  DeleteTeamAvatarResponses[keyof DeleteTeamAvatarResponses];
+
+export type UploadTeamAvatarData = {
+  body: {
+    avatar: Blob | File;
+  };
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/teams/{id}/avatar";
+};
+
+export type UploadTeamAvatarErrors = {
+  /**
+   * Invalid file
+   */
+  400: unknown;
+  /**
+   * Unauthorized
+   */
+  401: unknown;
+};
+
+export type UploadTeamAvatarResponses = {
+  /**
+   * Avatar uploaded successfully
+   */
+  200: {
+    avatar_urls?: {
+      [key: string]: string;
+    };
+  };
+};
+
+export type UploadTeamAvatarResponse =
+  UploadTeamAvatarResponses[keyof UploadTeamAvatarResponses];
 
 export type ListUserRolesData = {
   body?: never;
@@ -3117,6 +3364,9 @@ export type ListUsersResponses = {
    */
   200: {
     data: Array<{
+      avatar_urls?: {
+        [key: string]: string;
+      };
       email?: string;
       email_verified?: boolean;
       first_name?: string;
@@ -3240,3 +3490,95 @@ export type UpdateUserResponses = {
 };
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
+export type DeleteUserAvatarData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/users/{id}/avatar";
+};
+
+export type DeleteUserAvatarErrors = {
+  /**
+   * Unauthorized
+   */
+  401: unknown;
+};
+
+export type DeleteUserAvatarResponses = {
+  /**
+   * Avatar deleted
+   */
+  204: void;
+};
+
+export type DeleteUserAvatarResponse =
+  DeleteUserAvatarResponses[keyof DeleteUserAvatarResponses];
+
+export type UploadUserAvatarData = {
+  body: {
+    avatar: Blob | File;
+  };
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/users/{id}/avatar";
+};
+
+export type UploadUserAvatarErrors = {
+  /**
+   * Invalid file
+   */
+  400: unknown;
+  /**
+   * Unauthorized
+   */
+  401: unknown;
+};
+
+export type UploadUserAvatarResponses = {
+  /**
+   * Avatar uploaded successfully
+   */
+  200: {
+    avatar_urls?: {
+      [key: string]: string;
+    };
+  };
+};
+
+export type UploadUserAvatarResponse =
+  UploadUserAvatarResponses[keyof UploadUserAvatarResponses];
+
+export type ListPublicRepositoriesByOwnerData = {
+  body?: never;
+  path: {
+    owner: string;
+  };
+  query?: never;
+  url: "/api/users/{owner}/repositories";
+};
+
+export type ListPublicRepositoriesByOwnerResponses = {
+  /**
+   * Public repositories
+   */
+  200: Array<{
+    default_branch_id?: string;
+    description?: string;
+    id?: string;
+    inserted_at?: string;
+    name?: string;
+    owner_team_id?: string;
+    owner_user_id?: string;
+    updated_at?: string;
+    url?: string;
+    visibility?: "public" | "private";
+  }>;
+};
+
+export type ListPublicRepositoriesByOwnerResponse =
+  ListPublicRepositoriesByOwnerResponses[keyof ListPublicRepositoriesByOwnerResponses];

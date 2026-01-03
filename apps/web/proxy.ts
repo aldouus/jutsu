@@ -9,10 +9,31 @@ import {
   sessionOptions,
 } from "@/lib/auth/session";
 
-const PUBLIC_PATHS = ["/login", "/register"];
+const PUBLIC_AUTH_PATHS = ["/login", "/register"];
+const PROTECTED_ROOT_PATHS = ["settings", "api"];
 
 function isPublicPath(pathname: string) {
-  return PUBLIC_PATHS.some((path) => pathname.startsWith(path));
+  if (PUBLIC_AUTH_PATHS.some((path) => pathname.startsWith(path))) {
+    return true;
+  }
+
+  const segments = pathname.split("/").filter(Boolean);
+
+  if (segments.length === 0) {
+    return true;
+  }
+
+  if (PROTECTED_ROOT_PATHS.includes(segments[0])) {
+    return false;
+  }
+
+  // User profile: /username (1 segment)
+  // Repository page: /username/repo (2 segments)
+  if (segments.length <= 2) {
+    return true;
+  }
+
+  return false;
 }
 
 type RefreshResult = RefreshAccessTokenResponse & { refresh_token?: string };

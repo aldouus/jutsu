@@ -43,3 +43,6 @@ next-env.d.ts
 
 # downloaded openapi spec
 openapi.json
+
+*storybook.log
+storybook-static

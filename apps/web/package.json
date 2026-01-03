@@ -8,10 +8,15 @@
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
     "generate:api": "openapi-ts && openapi-typescript ./openapi.json -o ./lib/api/generated/schema.d.ts"
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-beta.5",
+    "@git-diff-view/core": "^0.0.35",
+    "@git-diff-view/file": "^0.0.35",
+    "@git-diff-view/react": "^0.0.35",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "effect": "^3.19.4",
@@ -30,8 +35,11 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.0",
+    "@biomejs/biome": "2.3.8",
     "@hey-api/openapi-ts": "^0.88.1",
+    "@storybook/addon-a11y": "^10.1.11",
+    "@storybook/addon-docs": "^10.1.11",
+    "@storybook/nextjs": "^10.1.11",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^20",
@@ -40,6 +48,7 @@
     "@types/set-cookie-parser": "^2.4.10",
     "babel-plugin-react-compiler": "1.0.0",
     "openapi-typescript": "^7.10.1",
+    "storybook": "^10.1.11",
     "tailwindcss": "^4",
     "tsx": "^4.20.6",
     "typescript": "^5"
