@@ -4,6 +4,7 @@ import "../app/globals.css";
 
 const preview: Preview = {
   parameters: {
+    layout: "centered",
     docs: {
       theme,
     },
