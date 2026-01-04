@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Providers } from "@/app/providers";
 import { BottomBar } from "@/components/layout/bottom-bar";
 import { BottomBarProvider } from "@/components/layout/bottom-bar/context";
 
@@ -25,14 +26,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <BottomBarProvider>
-          {children}
-          <BottomBar />
-        </BottomBarProvider>
+        <Providers>
+          <BottomBarProvider>
+            {children}
+            <BottomBar />
+          </BottomBarProvider>
+        </Providers>
       </body>
     </html>
   );
