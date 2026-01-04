@@ -23,6 +23,22 @@ const preview: Preview = {
     },
   },
 
+  globalTypes: {
+    theme: {
+      description: "Global theme for components",
+      toolbar: {
+        title: "Theme",
+        icon: "circlehollow",
+        items: ["light", "dark"],
+        dynamicTitle: true,
+      },
+    },
+  },
+
+  initialGlobals: {
+    theme: "light",
+  },
+
   tags: ["autodocs"],
 };
 
