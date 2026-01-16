@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Architecture
 
 ### Tech Stack
-- **Framework**: Next.js 16 (App Router) with React 19 and React Compiler enabled
+- **Framework**: Next.js 16 (App Router) with React 19 and React Compiler & cacheComponents enabled
 - **Styling**: Tailwind CSS 4 with CSS variables for theming
 - **UI Components**: Base UI Components (headless) + custom UI layer
 - **Auth**: jose (JWT) and middleware - JWT handled by the backend
@@ -53,6 +53,14 @@ Components use Base UI Components as headless primitives with custom styling:
 - Biome handles both linting and formatting (no ESLint/Prettier)
 - Next.js React Compiler is enabled for automatic optimization
 - Component registry available from COSS UI (@coss registry)
+
+### Effect Library Usage
+This project uses the Effect library for functional programming patterns. Always use Effect idiomatically:
+- Use `Effect.all` instead of `Promise.all`
+- Use `Effect.promise` instead of `new Promise`
+- Prefer Effect's error handling and concurrency primitives
+- Follow Effect patterns for async operations, error handling, and composition
+- Reference the official documentation: https://effect.website/docs
 
 ## Code Style
 
