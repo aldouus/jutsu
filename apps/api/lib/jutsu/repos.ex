@@ -6,7 +6,7 @@ defmodule Jutsu.Repos do
   import Ecto.Query, warn: false
   alias Jutsu.Repo
 
-  alias Jutsu.Repos.{Repository, RepositoryCollaborator}
+  alias Jutsu.Repos.{Repository, RepositoryCollaborator, RepositoryStar}
 
   # Repository operations
 
@@ -86,6 +86,34 @@ defmodule Jutsu.Repos do
   end
 
   @doc """
+  Returns paginated list of public repositories.
+  """
+  def list_public_repositories_paginated(opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    base =
+      from r in Repository,
+        where: r.visibility == ^:public,
+        order_by: [asc: r.inserted_at, asc: r.id],
+        limit: ^(limit + 1)
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from r in base, where: r.inserted_at > ^dt or (r.inserted_at == ^dt and r.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
+  end
+
+  @doc """
   Returns paginated list of repositories.
   """
   def list_repositories_paginated(opts \\ %{}) do
@@ -147,26 +175,6 @@ defmodule Jutsu.Repos do
   """
   def get_public_repository_by_url(url) do
     Repo.one(from r in Repository, where: r.url == ^url and r.visibility == ^:public)
-  end
-
-  @doc """
-  Gets a public repository by ID, returns nil if not found or private.
-  """
-  def get_public_repository_by_id(id) do
-    Repo.one(from r in Repository, where: r.id == ^id and r.visibility == ^:public)
-  end
-
-  @doc """
-  Lists public repositories owned by a user (by username prefix in URL).
-  """
-  def list_public_repositories_by_owner(owner_username) do
-    prefix = "#{owner_username}/"
-
-    Repo.all(
-      from r in Repository,
-        where: r.visibility == ^:public and like(r.url, ^"#{prefix}%"),
-        order_by: [desc: r.inserted_at]
-    )
   end
 
   @doc """
@@ -349,6 +357,148 @@ defmodule Jutsu.Repos do
         attrs \\ %{}
       ) do
     RepositoryCollaborator.changeset(repository_collaborator, attrs)
+  end
+
+  # Repository Stars
+
+  @doc """
+  Returns paginated list of stars for a repository.
+  """
+  def list_repository_stars_by_repository_paginated(repository_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    base =
+      from rs in RepositoryStar,
+        where: rs.repository_id == ^repository_id,
+        order_by: [asc: rs.inserted_at, asc: rs.id],
+        limit: ^(limit + 1)
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from rs in base, where: rs.inserted_at > ^dt or (rs.inserted_at == ^dt and rs.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
+  end
+
+  @doc """
+  Returns paginated list of repositories starred by a user.
+  """
+  def list_starred_repositories_by_user_paginated(user_id, opts \\ %{}) do
+    import Jutsu.Pagination
+    limit = cap_limit(Map.get(opts, "limit"))
+    cursor = decode_cursor(Map.get(opts, "cursor"))
+
+    base =
+      from rs in RepositoryStar,
+        where: rs.user_id == ^user_id,
+        order_by: [asc: rs.inserted_at, asc: rs.id],
+        limit: ^(limit + 1)
+
+    q =
+      case cursor do
+        %{"inserted_at" => iat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(iat)
+          from rs in base, where: rs.inserted_at > ^dt or (rs.inserted_at == ^dt and rs.id > ^id)
+
+        _ ->
+          base
+      end
+
+    entries = Repo.all(q)
+    return_page(entries, limit)
+  end
+
+  @doc """
+  Gets a single repository_star.
+
+  Raises `Ecto.NoResultsError` if the RepositoryStar does not exist.
+  """
+  def get_repository_star!(id), do: Repo.get!(RepositoryStar, id)
+
+  @doc """
+  Gets a repository star by user and repository.
+
+  Returns nil if the star does not exist.
+  """
+  def get_repository_star_by_user_and_repo(user_id, repository_id) do
+    Repo.get_by(RepositoryStar, user_id: user_id, repository_id: repository_id)
+  end
+
+  @doc """
+  Checks if a user has starred a repository.
+  """
+  def user_starred_repository?(user_id, repository_id) do
+    Repo.exists?(
+      from rs in RepositoryStar,
+        where: rs.user_id == ^user_id and rs.repository_id == ^repository_id
+    )
+  end
+
+  @doc """
+  Stars a repository for a user.
+
+  Increments the repository's stars_count in a transaction.
+  """
+  def create_repository_star(attrs \\ %{}) do
+    alias Ecto.Multi
+
+    changeset = RepositoryStar.changeset(%RepositoryStar{}, attrs)
+
+    Multi.new()
+    |> Multi.insert(:star, changeset)
+    |> Multi.update_all(
+      :increment_count,
+      fn %{star: star} ->
+        from r in Repository, where: r.id == ^star.repository_id
+      end,
+      inc: [stars_count: 1]
+    )
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{star: star}} -> {:ok, star}
+      {:error, :star, changeset, _changes} -> {:error, changeset}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
+  end
+
+  @doc """
+  Unstars a repository for a user.
+
+  Decrements the repository's stars_count in a transaction.
+  """
+  def delete_repository_star(%RepositoryStar{} = repository_star) do
+    alias Ecto.Multi
+
+    Multi.new()
+    |> Multi.delete(:star, repository_star)
+    |> Multi.update_all(
+      :decrement_count,
+      from(r in Repository,
+        where: r.id == ^repository_star.repository_id and r.stars_count > 0
+      ),
+      inc: [stars_count: -1]
+    )
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{star: star}} -> {:ok, star}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking repository_star changes.
+  """
+  def change_repository_star(%RepositoryStar{} = repository_star, attrs \\ %{}) do
+    RepositoryStar.changeset(repository_star, attrs)
   end
 
   # Private helpers

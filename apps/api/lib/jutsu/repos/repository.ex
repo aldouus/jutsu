@@ -12,6 +12,7 @@ defmodule Jutsu.Repos.Repository do
     field :owner_user_id, :binary_id
     field :owner_team_id, :binary_id
     field :default_branch_id, :binary_id
+    field :stars_count, :integer, default: 0
 
     timestamps(type: :utc_datetime)
   end

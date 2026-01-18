@@ -5,14 +5,14 @@ defmodule JutsuWeb.CommitJSON do
   Renders a list of commits.
   """
   def index(%{commits: commits}) do
-    for(commit <- commits, do: data(commit))
+    %{data: for(commit <- commits, do: data(commit))}
   end
 
   @doc """
   Renders a single commit.
   """
   def show(%{commit: commit}) do
-    data(commit)
+    %{data: data(commit)}
   end
 
   defp data(%Commit{} = commit) do

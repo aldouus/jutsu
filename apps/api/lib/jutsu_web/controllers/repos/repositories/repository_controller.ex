@@ -12,20 +12,55 @@ defmodule JutsuWeb.RepositoryController do
   operation :index,
     operation_id: "list_repositories",
     summary: "List repositories",
+    parameters: [
+      limit: [
+        in: :query,
+        description: "Maximum number of repositories to return (1-100, default 50)",
+        schema: %{type: :integer, minimum: 1, maximum: 100, default: 50},
+        required: false
+      ],
+      cursor: [
+        in: :query,
+        description: "Pagination cursor from previous response",
+        schema: %{type: :string},
+        required: false
+      ]
+    ],
     responses: [
       ok: [
-        description: "Repositories",
+        description: "Paginated list of repositories",
         content: %{
-          "application/json" => [schema: %{type: :array, items: RepositorySchema.json_schema()}]
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: RepositorySchema.json_schema()},
+                next_cursor: %{type: :string, nullable: true, description: "Cursor for next page, null if no more results"}
+              },
+              required: [:data]
+            }
+          ]
+        }
+      ],
+      too_many_requests: [
+        description: "Rate limit exceeded",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                error: %{type: :string},
+                retry_after: %{type: :integer, description: "Seconds until rate limit resets"}
+              }
+            }
+          ]
         }
       ]
     ]
 
   def index(conn, params) do
-    current_user = conn.assigns[:current_user]
-
     %{entries: repositories, next_cursor: next} =
-      Repos.list_repositories_visible_to_user(current_user, params)
+      Repos.list_public_repositories_paginated(params)
 
     render(conn, :index, repositories: repositories, next_cursor: next)
   end
@@ -138,26 +173,6 @@ defmodule JutsuWeb.RepositoryController do
       nil -> {:error, :not_found}
       repository -> render(conn, :show, repository: repository)
     end
-  end
-
-  operation :list_by_owner,
-    operation_id: "list_public_repositories_by_owner",
-    summary: "List public repositories by owner username",
-    parameters: [
-      owner: [in: :path, description: "Repository owner username", schema: %{type: :string}, required: true]
-    ],
-    responses: [
-      ok: [
-        description: "Public repositories",
-        content: %{
-          "application/json" => [schema: %{type: :array, items: RepositorySchema.json_schema()}]
-        }
-      ]
-    ]
-
-  def list_by_owner(conn, %{"owner" => owner}) do
-    repositories = Repos.list_public_repositories_by_owner(owner)
-    render(conn, :index, repositories: repositories)
   end
 
   defp maybe_put(map, _key, nil), do: map
