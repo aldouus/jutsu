@@ -12,8 +12,18 @@ defmodule JutsuWeb.Auth.Guardian do
     {:error, :no_id_provided}
   end
 
+  @doc """
+  Adds JTI (JWT ID) to token claims for revocation support.
+  """
+  def build_claims(claims, _resource, _opts) do
+    {:ok, Map.put(claims, "jti", generate_jti())}
+  end
+
+  defp generate_jti do
+    :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)
+  end
+
   def resource_from_claims(%{"sub" => id} = claims) do
-    # Check if token is revoked
     with {:ok, false} <- check_revocation(claims),
          user when not is_nil(user) <- Accounts.get_user!(id) do
       {:ok, user}
@@ -59,16 +69,15 @@ defmodule JutsuWeb.Auth.Guardian do
   Refreshes an access token using a refresh token.
   """
   def refresh_tokens(refresh_token) do
-    with {:ok, %{"typ" => "refresh"} = claims, {new_access_token, _new_access_claims}} <-
+    with {:ok, {_old_token, %{"typ" => "refresh"} = old_claims}, {new_access_token, _new_access_claims}} <-
            exchange(refresh_token, "refresh", "access"),
-         {:ok, user} <- resource_from_claims(claims),
+         {:ok, user} <- resource_from_claims(old_claims),
          {:ok, new_refresh_token, _new_refresh_claims} <-
            encode_and_sign(user, %{}, token_type: "refresh"),
-         # Revoke old refresh token
-         :ok <- revoke_token(refresh_token, claims) do
+         :ok <- revoke_token(refresh_token, old_claims) do
       {:ok, new_access_token, new_refresh_token}
     else
-      {:ok, %{"typ" => _other}, _} -> {:error, :invalid_token_type}
+      {:ok, {_, %{"typ" => _other}}, _} -> {:error, :invalid_token_type}
       {:error, reason} -> {:error, reason}
       _ -> {:error, :invalid_token}
     end
@@ -80,18 +89,23 @@ defmodule JutsuWeb.Auth.Guardian do
   def revoke_token(token, claims \\ nil) do
     claims = claims || get_claims(token)
 
-    case claims do
-      {:ok, %{"exp" => exp}} ->
+    # Handle both wrapped {:ok, claims} and unwrapped claims map
+    exp =
+      case claims do
+        {:ok, %{"exp" => e}} -> e
+        %{"exp" => e} -> e
+        _ -> nil
+      end
+
+    case exp do
+      nil ->
+        {:error, :invalid_token}
+
+      exp ->
         case TokenRevocation.revoke_token(token, exp) do
           {:ok, _} -> :ok
           {:error, reason} -> {:error, reason}
         end
-
-      {:error, reason} ->
-        {:error, reason}
-
-      _ ->
-        {:error, :invalid_token}
     end
   end
 
@@ -116,12 +130,19 @@ defmodule JutsuWeb.Auth.Guardian do
     end
   end
 
-  defp check_revocation(%{"jti" => _jti, "sub" => user_id} = _claims) do
-    # First check if all user tokens are revoked
+  defp check_revocation(%{"jti" => jti, "sub" => user_id}) do
+    # Check if all user tokens are revoked
     case TokenRevocation.user_tokens_revoked?(user_id) do
-      {:ok, true} -> {:ok, true}
-      {:ok, false} -> {:ok, false}
-      {:error, _} -> {:ok, false}
+      {:ok, true} ->
+        {:ok, true}
+
+      {:ok, false} ->
+        # Check if this specific token is revoked
+        TokenRevocation.jti_revoked?(jti)
+
+      {:error, _} ->
+        # On error, check individual token revocation
+        TokenRevocation.jti_revoked?(jti)
     end
   end
 

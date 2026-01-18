@@ -46,6 +46,27 @@ defmodule JutsuWeb.Auth.TokenRevocation do
   end
 
   @doc """
+  Checks if a token is revoked by JTI directly.
+  Returns {:ok, false} if not revoked, {:ok, true} if revoked.
+  """
+  def jti_revoked?(jti) do
+    with {:ok, redis_url} <- get_redis_url(),
+         {:ok, conn} <- Redix.start_link(redis_url) do
+      result =
+        case Redix.command(conn, ["GET", "revoked:#{jti}"]) do
+          {:ok, nil} -> {:ok, false}
+          {:ok, _} -> {:ok, true}
+          {:error, _} -> {:ok, false}
+        end
+
+      Redix.stop(conn)
+      result
+    else
+      _ -> {:ok, false}
+    end
+  end
+
+  @doc """
   Revokes all tokens for a specific user.
   """
   def revoke_user_tokens(user_id) do

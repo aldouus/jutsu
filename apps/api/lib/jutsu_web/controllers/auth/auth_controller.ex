@@ -198,7 +198,6 @@ defmodule JutsuWeb.AuthController do
     ]
 
   def refresh(conn, params) do
-    # Try to get refresh token from cookie first, then from body
     refresh_token =
       get_refresh_token_from_cookie(conn) || Map.get(params, "refresh_token")
 
