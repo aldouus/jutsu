@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SetBottomBar } from "@/components/layout";
+import { CloneDropdown } from "@/components/repo";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getRepositoryBySlug } from "@/lib/dal/repos/repository";
+import { RepoSettingsForm } from "./repo-settings-form";
 
 interface PageProps {
   params: Promise<{
@@ -37,19 +41,33 @@ async function SettingsContent({ params }: PageProps) {
     ),
   );
 
+  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+
   return (
     <main className="container mx-auto max-w-4xl p-6">
+      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
       <h1 className="mb-6 font-semibold text-2xl">Repository Settings</h1>
-      <pre className="rounded-lg bg-muted p-4 text-sm">
-        {JSON.stringify(repository, null, 2)}
-      </pre>
+      <RepoSettingsForm repository={repository} ownerUsername={username} />
+    </main>
+  );
+}
+
+function SettingsLoading() {
+  return (
+    <main className="container mx-auto max-w-4xl p-6">
+      <Skeleton className="mb-6 h-8 w-48" />
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-80 w-full rounded-2xl" />
+        <Skeleton className="h-px w-full" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      </div>
     </main>
   );
 }
 
 export default function RepoSettingsPage({ params }: PageProps) {
   return (
-    <Suspense fallback={<div className="p-6">Loading settings...</div>}>
+    <Suspense fallback={<SettingsLoading />}>
       <SettingsContent params={params} />
     </Suspense>
   );

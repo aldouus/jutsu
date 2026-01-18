@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { headers } from "next/headers";
 import type { GetCurrentUserResponse } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
-import { getAccessToken } from "./cookies";
+import { getAccessToken, getCachedUser } from "./cookies";
 import { NoSessionError, UnauthorizedError } from "./errors";
 import { getCfAccessHeaders } from "./headers";
 import { verifyAccessToken } from "./jwt";
@@ -54,7 +54,12 @@ export const getUserId = Effect.gen(function* () {
   }
 
   const session = yield* getSession;
-  return session?.sub ?? null;
+  if (session?.sub) {
+    return session.sub;
+  }
+
+  const cachedUser = yield* getCachedUser;
+  return cachedUser?.id ?? null;
 });
 
 export const requireSession = Effect.gen(function* () {

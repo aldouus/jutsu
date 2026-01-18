@@ -8,50 +8,66 @@ import type {
   ChangedFile,
   FileStatus,
 } from "@/lib/types/change";
-import { listBranches } from "./branch";
-import { getCommitByChangeId, listCommitsForPublicRepository } from "./commit";
+import { listBookmarksRaw } from "./bookmark";
+import { getCommit, listCommits } from "./commit";
+import { listCommitFilesByCommitId } from "./commit-file";
 
 ///////////////////////////////////////////////////////////////////////////
 // Get change by ID with files
 ///////////////////////////////////////////////////////////////////////////
-export const getChange = cache((repositoryId: string, changeId: string) => {
-  return Effect.all([
-    getCommitByChangeId(repositoryId, changeId),
-    getChangeDiff(repositoryId, changeId),
-  ]).pipe(
-    Effect.map(([commit, diffContents]) => {
-      const files: ChangedFile[] = Object.entries(diffContents).map(
-        ([path, content]) => ({
-          path,
-          status:
-            content.oldContent === undefined
-              ? "added"
-              : content.newContent === undefined
-                ? "deleted"
-                : ("modified" as FileStatus),
-          additions: undefined,
-          deletions: undefined,
+export const getChange = cache((_repositoryId: string, changeId: string) => {
+  return getCommit(changeId).pipe(
+    Effect.flatMap((commitResponse) => {
+      const commit =
+        commitResponse &&
+        typeof commitResponse === "object" &&
+        "data" in commitResponse
+          ? (commitResponse as { data: typeof commitResponse }).data
+          : commitResponse;
+
+      const commitDbId = commit.id ?? changeId;
+
+      return listCommitFilesByCommitId(commitDbId).pipe(
+        Effect.map((commitFilesResponse) => {
+          const unwrappedFiles =
+            commitFilesResponse &&
+            typeof commitFilesResponse === "object" &&
+            "data" in commitFilesResponse
+              ? (commitFilesResponse as { data: unknown }).data
+              : commitFilesResponse;
+
+          const commitFilesArray = Array.isArray(unwrappedFiles)
+            ? unwrappedFiles
+            : [];
+          const files: ChangedFile[] = commitFilesArray.map((cf) => ({
+            path: cf.path ?? "unknown",
+            status: (cf.change_type as FileStatus) ?? "modified",
+            additions: cf.lines_added,
+            deletions: cf.lines_deleted,
+          }));
+
+          const authors: Change["authors"] = [];
+          if (commit.author) {
+            authors.push({
+              id: commit.author.id,
+              username: commit.author.username,
+              name: commit.author.name,
+              email: commit.author.email ?? "unknown@example.com",
+            });
+          }
+
+          const change: Change = {
+            changeId: changeId,
+            commitId: commit.sha ?? changeId,
+            description: commit.message ?? "",
+            authors,
+            timestamp: commit.committed_at ?? new Date().toISOString(),
+            files,
+          };
+
+          return change;
         }),
       );
-
-      const change: Change = {
-        changeId: commit.change_id ?? changeId,
-        commitId: commit.sha ?? changeId,
-        description: commit.message ?? "",
-        authors: commit.author_id
-          ? [
-              {
-                id: commit.author_id,
-                username: "unknown",
-                email: "unknown@example.com",
-              },
-            ]
-          : [],
-        timestamp: commit.committed_at ?? new Date().toISOString(),
-        files,
-      };
-
-      return change;
     }),
   );
 });
@@ -60,42 +76,59 @@ export const getChange = cache((repositoryId: string, changeId: string) => {
 // List changes for a repository
 // Note: Currently maps to commits endpoint.
 ///////////////////////////////////////////////////////////////////////////
-export const listChanges = cache((repositoryId: string) => {
-  return listCommitsForPublicRepository(repositoryId).pipe(
-    Effect.map((commits) => {
-      const changes: Change[] = commits.map((commit) => ({
-        changeId: commit.change_id ?? commit.id ?? "",
-        commitId: commit.sha ?? "",
-        description: commit.message ?? "",
-        authors: commit.author_id
-          ? [
-              {
-                id: commit.author_id,
-                username: "unknown",
-                email: "unknown@example.com",
-              },
-            ]
-          : [],
-        timestamp: commit.committed_at ?? new Date().toISOString(),
-        files: [],
-      }));
+export const listChanges = cache(
+  (repositoryId: string, bookmarkId?: string) => {
+    return listCommits(repositoryId, bookmarkId).pipe(
+      Effect.map((commits) => {
+        const unwrapped =
+          commits && typeof commits === "object" && "data" in commits
+            ? (commits as { data: unknown }).data
+            : commits;
+        const commitArray = Array.isArray(unwrapped) ? unwrapped : [];
+        const changes: Change[] = commitArray.map((commit) => {
+          const authors: Change["authors"] = [];
+          if (commit.author) {
+            authors.push({
+              id: commit.author.id,
+              username: commit.author.username,
+              name: commit.author.name,
+              email: commit.author.email ?? "unknown@example.com",
+            });
+          }
+          return {
+            changeId: commit.change_id ?? commit.id ?? "",
+            commitId: commit.sha ?? "",
+            description: commit.message ?? "",
+            authors,
+            timestamp: commit.committed_at ?? new Date().toISOString(),
+            files: [],
+          };
+        });
 
-      return changes;
-    }),
-  );
-});
+        return changes;
+      }),
+    );
+  },
+);
 
 ///////////////////////////////////////////////////////////////////////////
 // Get bookmarks (branches) for a repository
 // Note: Jujutsu uses "bookmarks" instead of "branches"
 ///////////////////////////////////////////////////////////////////////////
 export const listBookmarks = cache((repositoryId: string) => {
-  return listBranches(repositoryId).pipe(
-    Effect.map((branches) => {
-      const bookmarks: Bookmark[] = branches.map((branch) => ({
-        id: branch.id ?? branch.name ?? "",
-        name: branch.name ?? "",
-        headCommitId: branch.head_commit_id,
+  return listBookmarksRaw(repositoryId).pipe(
+    Effect.map((bookmarksData) => {
+      const unwrapped =
+        bookmarksData &&
+        typeof bookmarksData === "object" &&
+        "data" in bookmarksData
+          ? (bookmarksData as { data: unknown }).data
+          : bookmarksData;
+      const bookmarkArray = Array.isArray(unwrapped) ? unwrapped : [];
+      const bookmarks: Bookmark[] = bookmarkArray.map((bookmark) => ({
+        id: bookmark.id ?? bookmark.name ?? "",
+        name: bookmark.name ?? "",
+        headCommitId: bookmark.head_commit_id,
       }));
 
       return bookmarks;
@@ -106,32 +139,39 @@ export const listBookmarks = cache((repositoryId: string) => {
 ///////////////////////////////////////////////////////////////////////////
 // Get diff contents for a change
 ///////////////////////////////////////////////////////////////////////////
-export const getChangeDiff = cache((repositoryId: string, changeId: string) => {
-  return query((client) =>
-    client.GET("/repositories/id/{repository_id}/commits/{change_id}/diff", {
-      params: { path: { repository_id: repositoryId, change_id: changeId } },
-    }),
-  ).pipe(
-    Effect.map((response) => {
-      const diffContents: Record<
-        string,
-        { oldContent?: string; newContent?: string }
-      > = {};
+export const getChangeDiff = cache(
+  (_repositoryId: string, changeId: string) => {
+    return query((client) =>
+      client.GET("/commits/{id}/diff", {
+        params: { path: { id: changeId } },
+      }),
+    ).pipe(
+      Effect.map((response) => {
+        const unwrapped =
+          response && typeof response === "object" && "data" in response
+            ? (response as { data: typeof response }).data
+            : response;
 
-      for (const file of response.files ?? []) {
-        if (file.path) {
-          diffContents[file.path] = {
-            oldContent: file.old_content ?? undefined,
-            newContent: file.new_content ?? undefined,
-          };
+        const diffContents: Record<
+          string,
+          { oldContent?: string; newContent?: string }
+        > = {};
+
+        for (const file of unwrapped?.files ?? []) {
+          if (file.path) {
+            diffContents[file.path] = {
+              oldContent: file.old_content ?? undefined,
+              newContent: file.new_content ?? undefined,
+            };
+          }
         }
-      }
 
-      return diffContents;
-    }),
-    Effect.catchAll(() => Effect.succeed({})),
-  );
-});
+        return diffContents;
+      }),
+      Effect.catchAll(() => Effect.succeed({})),
+    );
+  },
+);
 
 ///////////////////////////////////////////////////////////////////////////
 // Get changed files for a commit/change

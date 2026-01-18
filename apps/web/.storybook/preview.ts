@@ -3,6 +3,9 @@ import type { Preview } from "@storybook/nextjs";
 import { ThemeSyncDecorator } from "./decorators/theme-decorator";
 import theme from "./theme";
 import "../app/globals.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "./fonts.css";
 
 const preview: Preview = {
   parameters: {

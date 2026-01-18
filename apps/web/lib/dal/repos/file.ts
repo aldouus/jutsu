@@ -1,4 +1,5 @@
 import "server-only";
+import { Effect } from "effect";
 import { cache } from "react";
 import type { CreateFileData, UpdateFileData } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
@@ -6,14 +7,23 @@ import { query } from "@/lib/api/runner";
 ///////////////////////////////////////////////////////////////////////////
 // List files
 ///////////////////////////////////////////////////////////////////////////
-export const listFiles = cache((repositoryId: string) => {
+export const listFiles = cache((repositoryId: string, bookmarkId?: string) => {
   return query((client) =>
     client.GET("/files", {
       params: {
         query: {
           repository_id: repositoryId,
+          bookmark_id: bookmarkId,
         },
       },
+    }),
+  ).pipe(
+    Effect.map((response) => {
+      const unwrapped =
+        response && typeof response === "object" && "data" in response
+          ? (response as { data: unknown }).data
+          : response;
+      return Array.isArray(unwrapped) ? unwrapped : [];
     }),
   );
 });

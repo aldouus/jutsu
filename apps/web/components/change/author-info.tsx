@@ -15,7 +15,7 @@ function formatTimeAgo(dateString: string): string {
 
   if (seconds < 60) return `${seconds} seconds ago`;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} minute${minutes !== 1 ? "s" : ""} ago`;
+  if (minutes < 60) return `${minutes} minute${minutes !== 2 ? "s" : ""} ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
   const days = Math.floor(hours / 24);
@@ -40,36 +40,41 @@ function formatDate(dateString: string): string {
 }
 
 export function AuthorInfo({ authors, timestamp }: AuthorInfoProps) {
+  const safeAuthors = Array.isArray(authors) ? authors : [];
+
   return (
     <div className="space-y-2 px-3 py-2">
       <div className="flex items-center justify-between">
-        <span className="text-muted-foreground text-[10px] uppercase tracking-wide">
+        <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
           Author(s):
         </span>
         <div className="text-right">
           <div className="font-medium text-xs">{formatTimeAgo(timestamp)}</div>
-          <div className="text-muted-foreground text-[10px]">
+          <div className="text-[10px] text-muted-foreground">
             {formatDate(timestamp)}
           </div>
         </div>
       </div>
       <div className="space-y-1.5">
-        {authors.map((author) => (
-          <div key={author.email} className="flex items-center gap-2">
-            <Avatar className="size-5">
-              {author.avatarUrl && <AvatarImage src={author.avatarUrl} />}
-              <AvatarFallback className="text-[10px]">
-                {author.username.slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1">
-              <span className="font-medium text-sm">{author.username}</span>{" "}
-              <span className="text-muted-foreground text-xs">
-                &lt;{author.email}&gt;
-              </span>
+        {safeAuthors.map((author) => {
+          const displayName = author.username ?? author.name ?? "Unknown";
+          return (
+            <div key={author.email} className="flex items-center gap-2">
+              <Avatar className="size-5">
+                {author.avatarUrl && <AvatarImage src={author.avatarUrl} />}
+                <AvatarFallback className="text-[10px]">
+                  {displayName.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <span className="font-medium text-sm">{displayName}</span>{" "}
+                <span className="text-muted-foreground text-xs">
+                  &lt;{author.email}&gt;
+                </span>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

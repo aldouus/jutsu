@@ -1,4 +1,5 @@
 import "server-only";
+import { Effect } from "effect";
 import { cache } from "react";
 import type {
   CreateRepositoryData,
@@ -44,21 +45,16 @@ export const getRepositoryBySlug = cache((owner: string, name: string) => {
   return query((client) =>
     client.GET("/repositories/{owner}/{name}", {
       params: {
-        path: { owner: owner, name: name },
+        path: { owner, name },
       },
     }),
-  );
-});
-
-///////////////////////////////////////////////////////////////////////////
-// List public repositories by owner
-///////////////////////////////////////////////////////////////////////////
-export const listPublicRepositoriesByOwner = cache((owner: string) => {
-  return query((client) =>
-    client.GET("/users/{owner}/repositories", {
-      params: {
-        path: { owner },
-      },
+  ).pipe(
+    Effect.map((response) => {
+      const unwrapped =
+        response && typeof response === "object" && "data" in response
+          ? (response as { data: typeof response }).data
+          : response;
+      return unwrapped;
     }),
   );
 });
@@ -92,3 +88,68 @@ export const deleteRepository = (id: string) => {
     }),
   );
 };
+
+///////////////////////////////////////////////////////////////////////////
+// List public repositories by owner
+// Note: API doesn't support owner filter - filtering done client-side
+///////////////////////////////////////////////////////////////////////////
+export const listPublicRepositoriesByOwner = cache((owner: string) => {
+  return query((client) => client.GET("/repositories")).pipe(
+    Effect.map((response) => {
+      const repos = response.data ?? [];
+      return repos.filter((repo) => repo.url?.startsWith(`${owner}/`));
+    }),
+  );
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Star repository
+///////////////////////////////////////////////////////////////////////////
+export const starRepository = (repository_id: string) => {
+  return query((client) =>
+    client.POST("/repository_stars", {
+      body: {
+        repository_id,
+      },
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// Unstar repository (by star ID - deprecated, use unstarRepositoryByRepoId)
+///////////////////////////////////////////////////////////////////////////
+export const unstarRepository = (id: string) => {
+  return query((client) =>
+    client.DELETE("/repository_stars/{id}", {
+      params: {
+        path: { id },
+      },
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// Unstar repository by repository ID (preferred)
+///////////////////////////////////////////////////////////////////////////
+export const unstarRepositoryByRepoId = (repositoryId: string) => {
+  return query((client) =>
+    client.DELETE("/repository_stars/repo/{repository_id}", {
+      params: {
+        path: { repository_id: repositoryId },
+      },
+    }),
+  );
+};
+
+///////////////////////////////////////////////////////////////////////////
+// List my starred repositories
+///////////////////////////////////////////////////////////////////////////
+export const listMyStarredRepositories = cache(() => {
+  return query((client) =>
+    client.GET("/repository_stars/me", {
+      params: {
+        query: { limit: 100 },
+      },
+    }),
+  );
+});

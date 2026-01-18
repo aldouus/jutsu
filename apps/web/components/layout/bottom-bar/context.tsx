@@ -5,13 +5,16 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useMemo,
+  useRef,
   useState,
 } from "react";
 
-interface BottomBarSlots {
+export interface BottomBarSlots {
   left?: ReactNode;
   center?: ReactNode;
   right?: ReactNode;
+  panel?: ReactNode;
 }
 
 interface BottomBarContextValue {
@@ -19,40 +22,115 @@ interface BottomBarContextValue {
   setLeftItems: (items: ReactNode) => void;
   setCenterItems: (items: ReactNode) => void;
   setRightItems: (items: ReactNode) => void;
+  setPanelContent: (content: ReactNode) => void;
 }
 
 const BottomBarContext = createContext<BottomBarContextValue | undefined>(
   undefined,
 );
 
-export function BottomBarProvider({ children }: { children: ReactNode }) {
-  const [slots, setSlots] = useState<BottomBarSlots>({});
+interface BottomBarProviderProps {
+  children: ReactNode;
+  defaultOptions?: BottomBarSlots;
+}
 
-  const setLeftItems = useCallback((items: ReactNode) => {
-    setSlots((prev) => ({ ...prev, left: items }));
+export function BottomBarProvider({
+  children,
+  defaultOptions,
+}: BottomBarProviderProps) {
+  const [overrides, setOverrides] = useState<BottomBarSlots>({});
+
+  // Batch rapid sequential updates (cleanup → setup) into a single state change
+  // to prevent double animations during page navigation
+  const pendingUpdates = useRef<Partial<BottomBarSlots>>({});
+  const flushScheduled = useRef(false);
+
+  const flushPendingUpdates = useCallback(() => {
+    const updates = pendingUpdates.current;
+    if (Object.keys(updates).length > 0) {
+      setOverrides((prev) => ({ ...prev, ...updates }));
+      pendingUpdates.current = {};
+    }
+    flushScheduled.current = false;
   }, []);
 
-  const setCenterItems = useCallback((items: ReactNode) => {
-    setSlots((prev) => ({ ...prev, center: items }));
-  }, []);
+  const scheduleFlush = useCallback(() => {
+    if (!flushScheduled.current) {
+      flushScheduled.current = true;
+      queueMicrotask(flushPendingUpdates);
+    }
+  }, [flushPendingUpdates]);
 
-  const setRightItems = useCallback((items: ReactNode) => {
-    setSlots((prev) => ({ ...prev, right: items }));
-  }, []);
+  const slots = useMemo<BottomBarSlots>(
+    () => ({
+      left: overrides.left ?? defaultOptions?.left,
+      center: overrides.center ?? defaultOptions?.center,
+      right: overrides.right ?? defaultOptions?.right,
+      panel: overrides.panel ?? defaultOptions?.panel,
+    }),
+    [overrides, defaultOptions],
+  );
+
+  const setLeftItems = useCallback(
+    (items: ReactNode) => {
+      pendingUpdates.current.left = items;
+      scheduleFlush();
+    },
+    [scheduleFlush],
+  );
+
+  const setCenterItems = useCallback(
+    (items: ReactNode) => {
+      pendingUpdates.current.center = items;
+      scheduleFlush();
+    },
+    [scheduleFlush],
+  );
+
+  const setRightItems = useCallback(
+    (items: ReactNode) => {
+      pendingUpdates.current.right = items;
+      scheduleFlush();
+    },
+    [scheduleFlush],
+  );
+
+  const setPanelContent = useCallback(
+    (content: ReactNode) => {
+      pendingUpdates.current.panel = content;
+      scheduleFlush();
+    },
+    [scheduleFlush],
+  );
 
   return (
     <BottomBarContext.Provider
-      value={{ slots, setLeftItems, setCenterItems, setRightItems }}
+      value={{
+        slots,
+        setLeftItems,
+        setCenterItems,
+        setRightItems,
+        setPanelContent,
+      }}
     >
       {children}
     </BottomBarContext.Provider>
   );
 }
 
+const noopContext: BottomBarContextValue = {
+  slots: {},
+  setLeftItems: () => {},
+  setCenterItems: () => {},
+  setRightItems: () => {},
+  setPanelContent: () => {},
+};
+
 export function useBottomBar() {
   const context = useContext(BottomBarContext);
+  // Return no-op context during SSR to allow client components to render safely
   if (!context) {
-    throw new Error("useBottomBar must be used within BottomBarProvider");
+    return noopContext;
   }
   return context;
 }

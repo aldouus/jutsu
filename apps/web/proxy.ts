@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { isProtectedRoute } from "@/lib/auth/protected-routes";
 
 const ACCESS_TOKEN_COOKIE = "jutsu-access-token";
 const REFRESH_TOKEN_COOKIE = "refresh_token";
@@ -13,6 +14,9 @@ export async function proxy(request: NextRequest) {
 
   try {
     const [, payloadB64] = accessToken.split(".");
+    if (!payloadB64) {
+      return attemptRefresh(request);
+    }
     const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString());
     const exp = payload.exp as number;
     const now = Math.floor(Date.now() / 1000);
@@ -99,10 +103,8 @@ async function attemptRefresh(request: NextRequest): Promise<NextResponse> {
 
 function handleFailedRefresh(request: NextRequest): NextResponse {
   const pathname = request.nextUrl.pathname;
-  const protectedPrefixes = ["/settings", "/new"];
-  const isProtected = protectedPrefixes.some((p) => pathname.startsWith(p));
 
-  if (isProtected) {
+  if (isProtectedRoute(pathname)) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     const response = NextResponse.redirect(loginUrl);
@@ -119,3 +121,6 @@ export const config = {
     "/((?!_next/static|_next/image|favicon.ico|api|login|register|.*\\..*$).*)",
   ],
 };
+
+
+

@@ -6,14 +6,28 @@ import {
   CodeIcon,
   HomeIcon,
   SettingsIcon,
+  Star,
 } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState, useTransition } from "react";
+import { useLoginPanel } from "@/components/auth/login-panel";
+import { useRegisterPanel } from "@/components/auth/register-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
+declare global {
+  interface Window {
+    __JUTSU_USER__?: {
+      id: string;
+      username: string;
+      avatarUrl?: string;
+    };
+  }
+}
+
 export function HomeButton() {
   return (
-    <Button variant="ghost" size="sm" render={<Link href="/" />}>
+    <Button key="home" variant="ghost" size="sm" render={<Link href="/" />}>
       <HomeIcon className="size-4" />
       <span>Home</span>
     </Button>
@@ -21,8 +35,10 @@ export function HomeButton() {
 }
 
 interface FileNavigationProps {
-  onPrevious: () => void;
-  onNext: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  previousHref?: string;
+  nextHref?: string;
   hasPrevious: boolean;
   hasNext: boolean;
 }
@@ -30,22 +46,35 @@ interface FileNavigationProps {
 export function FileNavigation({
   onPrevious,
   onNext,
+  previousHref,
+  nextHref,
   hasPrevious,
   hasNext,
 }: FileNavigationProps) {
   return (
     <>
       <Button
+        key="prev-file"
         variant="ghost"
         size="sm"
-        onClick={onPrevious}
+        onClick={previousHref ? undefined : onPrevious}
         disabled={!hasPrevious}
+        render={
+          previousHref && hasPrevious ? <Link href={previousHref} /> : undefined
+        }
       >
         <ChevronLeftIcon className="size-4" />
         <span>Previous File</span>
       </Button>
 
-      <Button variant="ghost" size="sm" onClick={onNext} disabled={!hasNext}>
+      <Button
+        key="next-file"
+        variant="ghost"
+        size="sm"
+        onClick={nextHref ? undefined : onNext}
+        disabled={!hasNext}
+        render={nextHref && hasNext ? <Link href={nextHref} /> : undefined}
+      >
         <span>Next File</span>
         <ChevronRightIcon className="size-4" />
       </Button>
@@ -60,12 +89,18 @@ interface RepoButtonsProps {
 export function RepoButtons({ repoPath }: RepoButtonsProps) {
   return (
     <>
-      <Button variant="ghost" size="sm" render={<Link href={`/${repoPath}`} />}>
+      <Button
+        key="code"
+        variant="ghost"
+        size="sm"
+        render={<Link href={`/${repoPath}`} />}
+      >
         <CodeIcon className="size-4" />
         <span>Code</span>
       </Button>
 
       <Button
+        key="settings"
         variant="ghost"
         size="sm"
         render={<Link href={`/${repoPath}/settings`} />}
@@ -85,10 +120,22 @@ export interface AuthButtonsProps {
   } | null;
 }
 
-export function AuthButtons({ user }: AuthButtonsProps) {
+export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
+  const [clientUser, setClientUser] =
+    useState<AuthButtonsProps["user"]>(undefined);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.__JUTSU_USER__) {
+      setClientUser(window.__JUTSU_USER__);
+    }
+  }, []);
+
+  const user = serverUser ?? clientUser;
+
   if (user) {
     return (
       <Button
+        key="profile"
         variant="ghost"
         size="icon"
         render={<Link href="/settings/profile" />}
@@ -103,14 +150,71 @@ export function AuthButtons({ user }: AuthButtonsProps) {
     );
   }
 
+  return <AuthButtonsLoggedOut />;
+}
+
+function AuthButtonsLoggedOut() {
+  const { open: openLogin } = useLoginPanel();
+  const { open: openRegister } = useRegisterPanel();
+
   return (
     <>
-      <Button variant="ghost" size="sm" render={<Link href="/login" />}>
+      <Button key="signin" variant="ghost" size="sm" onClick={openLogin}>
         Sign in
       </Button>
-      <Button size="sm" render={<Link href="/register" />}>
+      <Button key="signup" size="sm" onClick={openRegister}>
         Sign up
       </Button>
     </>
   );
 }
+
+export interface StarButtonProps {
+  repositoryId: string;
+  isStarred: boolean;
+  starId?: string;
+  onStar: (repositoryId: string) => Promise<void>;
+  onUnstar: (starId: string) => Promise<void>;
+}
+
+export function StarButton({
+  repositoryId,
+  isStarred,
+  starId,
+  onStar,
+  onUnstar,
+}: StarButtonProps) {
+  const [isPending, startTransition] = useTransition();
+  const [optimisticStarred, setOptimisticStarred] = useState(isStarred);
+
+  useEffect(() => {
+    setOptimisticStarred(isStarred);
+  }, [isStarred]);
+
+  const handleClick = () => {
+    setOptimisticStarred(!optimisticStarred);
+    startTransition(async () => {
+      if (isStarred && starId) {
+        await onUnstar(starId);
+      } else {
+        await onStar(repositoryId);
+      }
+    });
+  };
+
+  return (
+    <Button
+      key="star"
+      variant="ghost"
+      size="sm"
+      onClick={handleClick}
+      disabled={isPending}
+    >
+      <Star
+        className={`size-4 ${optimisticStarred ? "fill-yellow-400 text-yellow-400" : ""}`}
+      />
+      <span>{optimisticStarred ? "Starred" : "Star"}</span>
+    </Button>
+  );
+}
+

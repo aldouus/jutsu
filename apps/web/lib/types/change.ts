@@ -2,7 +2,8 @@ export type FileStatus = "added" | "modified" | "deleted";
 
 export interface ChangeAuthor {
   id?: string;
-  username: string;
+  username?: string;
+  name?: string;
   email: string;
   avatarUrl?: string;
 }

@@ -23,7 +23,7 @@ export function IdDisplay({ label, value, truncate = true }: IdDisplayProps) {
 
   return (
     <div className="space-y-1 border-t px-3 py-2">
-      <span className="text-muted-foreground text-[10px] uppercase tracking-wide">
+      <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
         {label}:
       </span>
       <div className="flex items-center gap-2">

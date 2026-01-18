@@ -1,0 +1,28 @@
+import {
+  registerCustomTheme,
+  type ThemeRegistrationResolved,
+} from "@pierre/diffs";
+
+let isRegistered = false;
+
+export function registerThemes() {
+  if (isRegistered) return;
+
+  registerCustomTheme(
+    "tokyo-night",
+    () =>
+      import(
+        "./themes/tokyo-night.json"
+      ) as unknown as Promise<ThemeRegistrationResolved>,
+  );
+
+  registerCustomTheme(
+    "tokyo-night-light",
+    () =>
+      import(
+        "./themes/tokyo-night-light.json"
+      ) as unknown as Promise<ThemeRegistrationResolved>,
+  );
+
+  isRegistered = true;
+}

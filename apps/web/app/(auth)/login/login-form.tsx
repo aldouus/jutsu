@@ -2,33 +2,29 @@
 
 import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { loginAction } from "../actions";
 import { type LoginFormData, LoginSchema } from "../schemas";
 
 export function LoginForm() {
-  const [serverError, setServerError] = useState<string | null>(null);
-
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<LoginFormData>({
     resolver: effectTsResolver(LoginSchema),
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    setServerError(null);
-
     const result = await loginAction(data);
 
     if (!result.success && result.error) {
-      setServerError(result.error);
+      toastManager.add({ title: result.error, type: "error" });
     }
   };
 
@@ -37,12 +33,6 @@ export function LoginForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-sm space-y-4"
     >
-      {serverError && (
-        <Alert variant="error">
-          <AlertDescription>{serverError}</AlertDescription>
-        </Alert>
-      )}
-
       <Field>
         <FieldLabel>Email</FieldLabel>
         <Input
@@ -52,27 +42,16 @@ export function LoginForm() {
           disabled={isSubmitting}
           {...register("email")}
         />
-        {errors.email && (
-          <span className="text-destructive-foreground text-xs">
-            {errors.email.message}
-          </span>
-        )}
       </Field>
 
       <Field>
         <FieldLabel>Password</FieldLabel>
-        <Input
-          type="password"
+        <PasswordInput
           placeholder="Enter your password"
           autoComplete="current-password"
           disabled={isSubmitting}
           {...register("password")}
         />
-        {errors.password && (
-          <span className="text-destructive-foreground text-xs">
-            {errors.password.message}
-          </span>
-        )}
       </Field>
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>

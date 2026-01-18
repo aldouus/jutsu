@@ -1,15 +1,9 @@
 import { Effect } from "effect";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ChangePageClient } from "@/components/change/change-page-client";
-import { getCurrentUser } from "@/lib/auth";
-import {
-  getChange,
-  listBookmarks,
-  getChangeDiff,
-} from "@/lib/dal/repos/change";
+import { listBookmarks } from "@/lib/dal/repos/change";
 import { getRepositoryBySlug } from "@/lib/dal/repos/repository";
 
 interface PageProps {
@@ -30,7 +24,7 @@ export async function generateMetadata({
   };
 }
 
-async function ChangePageContent({ params }: PageProps) {
+async function ChangeRedirect({ params }: PageProps) {
   await connection();
   const { username, repo, changeId } = await params;
 
@@ -45,67 +39,19 @@ async function ChangePageContent({ params }: PageProps) {
     ),
   );
 
-  const user = await Effect.runPromise(
-    getCurrentUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
+  const bookmarks = await Effect.runPromise(
+    listBookmarks(repository.id ?? "").pipe(
+      Effect.catchAll(() => Effect.succeed([])),
+    ),
   );
 
-  const [change, bookmarks, diffContents] = await Promise.all([
-    Effect.runPromise(
-      getChange(repository.id ?? "", changeId).pipe(
-        Effect.catchTag("ApiError", (e) => {
-          if (e.status === 404) {
-            notFound();
-          }
-          return Effect.fail(e);
-        }),
-      ),
-    ),
-    Effect.runPromise(
-      listBookmarks(repository.id ?? "").pipe(
-        Effect.catchAll(() => Effect.succeed([])),
-      ),
-    ),
-    Effect.runPromise(
-      getChangeDiff(repository.id ?? "", changeId).pipe(
-        Effect.catchAll(() => Effect.succeed({})),
-      ),
-    ),
-  ]);
+  const defaultBookmark = bookmarks[0];
+  if (!defaultBookmark) {
+    notFound();
+  }
 
-  const owner = {
-    username,
-    avatarUrl: undefined,
-  };
-
-  const userData = user
-    ? {
-        id: user.id ?? "",
-        username: user.username ?? "",
-        avatarUrl: undefined,
-      }
-    : null;
-
-  const currentBookmark = bookmarks.length > 0 ? bookmarks[0]?.id : undefined;
-
-  return (
-    <ChangePageClient
-      owner={owner}
-      repoName={repo}
-      change={change}
-      bookmarks={bookmarks}
-      currentBookmark={currentBookmark}
-      user={userData}
-      diffContents={diffContents}
-    />
-  );
-}
-
-export default function ChangePage({ params }: PageProps) {
-  return (
-    <Suspense fallback={<ChangePageSkeleton />}>
-      <ChangePageContent params={params} />
-    </Suspense>
-  );
+  const slug = encodeURIComponent(defaultBookmark.name.replace(/\s+/g, "-"));
+  redirect(`/${username}/${repo}/${slug}/change/${changeId}`);
 }
 
 function ChangePageSkeleton() {
@@ -114,5 +60,14 @@ function ChangePageSkeleton() {
       <div className="w-52 animate-pulse border-r bg-muted/20" />
       <div className="flex-1 animate-pulse bg-muted/10" />
     </div>
+  );
+}
+
+export default function ChangePage({ params }: PageProps) {
+  return (
+    <Suspense fallback={<ChangePageSkeleton />}>
+      {/* @ts-expect-error Async Server Component */}
+      <ChangeRedirect params={params} />
+    </Suspense>
   );
 }

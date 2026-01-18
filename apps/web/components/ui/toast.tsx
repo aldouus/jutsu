@@ -46,7 +46,7 @@ function ToastProvider({
   );
 }
 
-function ToastList({ position = "bottom-right" }: { position: ToastPosition }) {
+function ToastList({ position = "top-center" }: { position: ToastPosition }) {
   const { toasts } = Toast.useToastManager();
   const isTop = position.startsWith("top");
 

@@ -2,33 +2,29 @@
 
 import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { registerAction } from "../actions";
 import { type RegisterFormData, RegisterSchema } from "../schemas";
 
 export function RegisterForm() {
-  const [serverError, setServerError] = useState<string | null>(null);
-
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: effectTsResolver(RegisterSchema),
   });
 
   const onSubmit = async (data: RegisterFormData) => {
-    setServerError(null);
-
     const result = await registerAction(data);
 
     if (!result.success && result.error) {
-      setServerError(result.error);
+      toastManager.add({ title: result.error, type: "error" });
     }
   };
 
@@ -37,12 +33,6 @@ export function RegisterForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-sm space-y-4"
     >
-      {serverError && (
-        <Alert variant="error">
-          <AlertDescription>{serverError}</AlertDescription>
-        </Alert>
-      )}
-
       <Field>
         <FieldLabel>Username</FieldLabel>
         <Input
@@ -55,11 +45,6 @@ export function RegisterForm() {
         <FieldDescription>
           This will be your unique identifier on the platform.
         </FieldDescription>
-        {errors.username && (
-          <span className="text-destructive-foreground text-xs">
-            {errors.username.message}
-          </span>
-        )}
       </Field>
 
       <Field>
@@ -72,11 +57,6 @@ export function RegisterForm() {
           {...register("name")}
         />
         <FieldDescription>Optional. Your display name.</FieldDescription>
-        {errors.name && (
-          <span className="text-destructive-foreground text-xs">
-            {errors.name.message}
-          </span>
-        )}
       </Field>
 
       <Field>
@@ -88,27 +68,17 @@ export function RegisterForm() {
           disabled={isSubmitting}
           {...register("email")}
         />
-        {errors.email && (
-          <span className="text-destructive-foreground text-xs">
-            {errors.email.message}
-          </span>
-        )}
       </Field>
 
       <Field>
         <FieldLabel>Password</FieldLabel>
-        <Input
-          type="password"
+        <PasswordInput
           placeholder="Create a password"
           autoComplete="new-password"
           disabled={isSubmitting}
+          showStrength
           {...register("password")}
         />
-        {errors.password && (
-          <span className="text-destructive-foreground text-xs">
-            {errors.password.message}
-          </span>
-        )}
       </Field>
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>

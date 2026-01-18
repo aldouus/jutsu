@@ -4,5882 +4,6963 @@
  */
 
 export interface paths {
-  "/api/auth/2fa/disable": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Disable two-factor authentication */
-    post: operations["disable_2fa"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/2fa/enable": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Enable two-factor authentication */
-    post: operations["enable_2fa"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/2fa/setup": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Setup two-factor authentication */
-    post: operations["setup_2fa"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/2fa/verify": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Verify two-factor authentication code */
-    post: operations["verify_2fa_code"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/email/verify/request": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Request email verification (resend) */
-    post: operations["request_email_verification"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/email/verify/{token}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Verify email address */
-    get: operations["verify_email"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/login": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** User login */
-    post: operations["login_user"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/logout": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Logout and revoke tokens */
-    post: operations["logout"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get current authenticated user */
-    get: operations["get_current_user"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/password/reset": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reset password with token */
-    post: operations["reset_password"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/password/reset/request": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Request password reset */
-    post: operations["request_password_reset"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/refresh": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Refresh access token */
-    post: operations["refresh_access_token"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/register": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** User registration */
-    post: operations["register_user"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/revoke": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Revoke refresh token */
-    post: operations["revoke_refresh_token"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/blobs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List blobs */
-    get: operations["list_blobs"];
-    put?: never;
-    /** Create blob */
-    post: operations["create_blob"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/blobs/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get blob */
-    get: operations["get_blob"];
-    put?: never;
-    post?: never;
-    /** Delete blob */
-    delete: operations["delete_blob"];
-    options?: never;
-    head?: never;
-    /** Update blob */
-    patch: operations["update_blob"];
-    trace?: never;
-  };
-  "/api/branches": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List branches */
-    get: operations["list_branches"];
-    put?: never;
-    /** Create branch */
-    post: operations["create_branch"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/branches/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get branch */
-    get: operations["get_branch"];
-    put?: never;
-    post?: never;
-    /** Delete branch */
-    delete: operations["delete_branch"];
-    options?: never;
-    head?: never;
-    /** Update branch */
-    patch: operations["update_branch"];
-    trace?: never;
-  };
-  "/api/commit_files": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List commit files */
-    get: operations["list_commit_files"];
-    put?: never;
-    /** Create commit file */
-    post: operations["create_commit_file"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/commit_files/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get commit file */
-    get: operations["get_commit_file"];
-    put?: never;
-    post?: never;
-    /** Delete commit file */
-    delete: operations["delete_commit_file"];
-    options?: never;
-    head?: never;
-    /** Update commit file */
-    patch: operations["update_commit_file"];
-    trace?: never;
-  };
-  "/api/commit_parents": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List commit parents */
-    get: operations["list_commit_parents"];
-    put?: never;
-    /** Create commit parent */
-    post: operations["create_commit_parent"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/commit_parents/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get commit parent */
-    get: operations["get_commit_parent"];
-    put?: never;
-    post?: never;
-    /** Delete commit parent */
-    delete: operations["delete_commit_parent"];
-    options?: never;
-    head?: never;
-    /** Update commit parent */
-    patch: operations["update_commit_parent"];
-    trace?: never;
-  };
-  "/api/commits": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List commits */
-    get: operations["list_commits"];
-    put?: never;
-    /** Create commit */
-    post: operations["create_commit"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/commits/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get commit */
-    get: operations["get_commit"];
-    put?: never;
-    post?: never;
-    /** Delete commit */
-    delete: operations["delete_commit"];
-    options?: never;
-    head?: never;
-    /** Update commit */
-    patch: operations["update_commit"];
-    trace?: never;
-  };
-  "/api/commits/{id}/diff": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get diff content for a commit */
-    get: operations["get_commit_diff"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/files": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List files */
-    get: operations["list_files"];
-    put?: never;
-    /** Create file */
-    post: operations["create_file"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/files/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get file */
-    get: operations["get_file"];
-    put?: never;
-    post?: never;
-    /** Delete file */
-    delete: operations["delete_file"];
-    options?: never;
-    head?: never;
-    /** Update file */
-    patch: operations["update_file"];
-    trace?: never;
-  };
-  "/api/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Health Check */
-    get: operations["health"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/health/ping": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Ping */
-    get: operations["ping"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/issue_assignees": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List issue assignees */
-    get: operations["list_issue_assignees"];
-    put?: never;
-    /** Create issue assignee */
-    post: operations["create_issue_assignee"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/issue_assignees/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get issue assignee */
-    get: operations["get_issue_assignee"];
-    put?: never;
-    post?: never;
-    /** Delete issue assignee */
-    delete: operations["delete_issue_assignee"];
-    options?: never;
-    head?: never;
-    /** Update issue assignee */
-    patch: operations["update_issue_assignee"];
-    trace?: never;
-  };
-  "/api/issues": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List issues */
-    get: operations["list_issues"];
-    put?: never;
-    /** Create issue */
-    post: operations["create_issue"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/issues/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get issue */
-    get: operations["get_issue"];
-    put?: never;
-    post?: never;
-    /** Delete issue */
-    delete: operations["delete_issue"];
-    options?: never;
-    head?: never;
-    /** Update issue */
-    patch: operations["update_issue"];
-    trace?: never;
-  };
-  "/api/permissions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List permissions */
-    get: operations["list_permissions"];
-    put?: never;
-    /** Create permission */
-    post: operations["create_permission"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/permissions/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get permission */
-    get: operations["get_permission"];
-    put?: never;
-    post?: never;
-    /** Delete permission */
-    delete: operations["delete_permission"];
-    options?: never;
-    head?: never;
-    /** Update permission */
-    patch: operations["update_permission"];
-    trace?: never;
-  };
-  "/api/pull_request_assignees": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List pull request assignees */
-    get: operations["list_pull_request_assignees"];
-    put?: never;
-    /** Create pull request assignee */
-    post: operations["create_pull_request_assignee"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/pull_request_assignees/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get pull request assignee */
-    get: operations["get_pull_request_assignee"];
-    put?: never;
-    post?: never;
-    /** Delete pull request assignee */
-    delete: operations["delete_pull_request_assignee"];
-    options?: never;
-    head?: never;
-    /** Update pull request assignee */
-    patch: operations["update_pull_request_assignee"];
-    trace?: never;
-  };
-  "/api/pull_request_reviews": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List pull request reviews */
-    get: operations["list_pull_request_reviews"];
-    put?: never;
-    /** Create pull request review */
-    post: operations["create_pull_request_review"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/pull_request_reviews/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get pull request review */
-    get: operations["get_pull_request_review"];
-    put?: never;
-    post?: never;
-    /** Delete pull request review */
-    delete: operations["delete_pull_request_review"];
-    options?: never;
-    head?: never;
-    /** Update pull request review */
-    patch: operations["update_pull_request_review"];
-    trace?: never;
-  };
-  "/api/pull_requests": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List pull requests */
-    get: operations["list_pull_requests"];
-    put?: never;
-    /** Create pull request */
-    post: operations["create_pull_request"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/pull_requests/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get pull request */
-    get: operations["get_pull_request"];
-    put?: never;
-    post?: never;
-    /** Delete pull request */
-    delete: operations["delete_pull_request"];
-    options?: never;
-    head?: never;
-    /** Update pull request */
-    patch: operations["update_pull_request"];
-    trace?: never;
-  };
-  "/api/repositories": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List repositories */
-    get: operations["list_repositories"];
-    put?: never;
-    /** Create repository */
-    post: operations["create_repository"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/repositories/id/{repository_id}/commits": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List commits for a public repository */
-    get: operations["list_commits_for_public_repository"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/repositories/id/{repository_id}/commits/{change_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get a commit by jj change_id for a public repository */
-    get: operations["get_commit_by_change_id"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/repositories/id/{repository_id}/commits/{change_id}/diff": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get diff content for a commit in a public repository */
-    get: operations["get_public_commit_diff"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/repositories/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get repository */
-    get: operations["get_repository"];
-    put?: never;
-    post?: never;
-    /** Delete repository */
-    delete: operations["delete_repository"];
-    options?: never;
-    head?: never;
-    /** Update repository */
-    patch: operations["update_repository"];
-    trace?: never;
-  };
-  "/api/repositories/{owner}/{name}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get public repository by owner and name */
-    get: operations["get_repository_by_url"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/repository_collaborators": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List repository collaborators */
-    get: operations["list_repository_collaborators"];
-    put?: never;
-    /** Create repository collaborator */
-    post: operations["create_repository_collaborator"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/repository_collaborators/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get repository collaborator */
-    get: operations["get_repository_collaborator"];
-    put?: never;
-    post?: never;
-    /** Delete repository collaborator */
-    delete: operations["delete_repository_collaborator"];
-    options?: never;
-    head?: never;
-    /** Update repository collaborator */
-    patch: operations["update_repository_collaborator"];
-    trace?: never;
-  };
-  "/api/role_permissions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List role_permission */
-    get: operations["list_role_permissions"];
-    put?: never;
-    /** Create role permission */
-    post: operations["create_role_permission"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/role_permissions/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get role permission */
-    get: operations["get_role_permission"];
-    put?: never;
-    post?: never;
-    /** Delete role permission */
-    delete: operations["delete_role_permission"];
-    options?: never;
-    head?: never;
-    /** Update role permission */
-    patch: operations["update_role_permission"];
-    trace?: never;
-  };
-  "/api/roles": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List role */
-    get: operations["list_roles"];
-    put?: never;
-    /** Create role */
-    post: operations["create_role"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/roles/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get role */
-    get: operations["get_role"];
-    put?: never;
-    post?: never;
-    /** Delete role */
-    delete: operations["delete_role"];
-    options?: never;
-    head?: never;
-    /** Update role */
-    patch: operations["update_role"];
-    trace?: never;
-  };
-  "/api/team_members": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List team members */
-    get: operations["list_team_members"];
-    put?: never;
-    /** Create team member */
-    post: operations["create_team_member"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/team_members/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get team member */
-    get: operations["get_team_member"];
-    put?: never;
-    post?: never;
-    /** Delete team member */
-    delete: operations["delete_team_member"];
-    options?: never;
-    head?: never;
-    /** Update team member */
-    patch: operations["update_team_member"];
-    trace?: never;
-  };
-  "/api/teams": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List teams */
-    get: operations["list_teams"];
-    put?: never;
-    /** Create team */
-    post: operations["create_team"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/teams/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get team */
-    get: operations["get_team"];
-    put?: never;
-    post?: never;
-    /** Delete team */
-    delete: operations["delete_team"];
-    options?: never;
-    head?: never;
-    /** Update team */
-    patch: operations["update_team"];
-    trace?: never;
-  };
-  "/api/teams/{id}/avatar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Upload team avatar */
-    post: operations["upload_team_avatar"];
-    /** Delete team avatar */
-    delete: operations["delete_team_avatar"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/user_roles": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List user_role */
-    get: operations["list_user_roles"];
-    put?: never;
-    /** Create user role */
-    post: operations["create_user_role"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/user_roles/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get user role */
-    get: operations["get_user_role"];
-    put?: never;
-    post?: never;
-    /** Delete user role */
-    delete: operations["delete_user_role"];
-    options?: never;
-    head?: never;
-    /** Update user role */
-    patch: operations["update_user_role"];
-    trace?: never;
-  };
-  "/api/users": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List users */
-    get: operations["list_users"];
-    put?: never;
-    /** Create user */
-    post: operations["create_user"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/users/username/{username}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get public user profile by username */
-    get: operations["get_user_by_username"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/users/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get user */
-    get: operations["get_user"];
-    put?: never;
-    post?: never;
-    /** Delete user */
-    delete: operations["delete_user"];
-    options?: never;
-    head?: never;
-    /** Update user */
-    patch: operations["update_user"];
-    trace?: never;
-  };
-  "/api/users/{id}/avatar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Upload user avatar */
-    post: operations["upload_user_avatar"];
-    /** Delete user avatar */
-    delete: operations["delete_user_avatar"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/users/{owner}/repositories": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List public repositories by owner username */
-    get: operations["list_public_repositories_by_owner"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
+    "/api/auth/2fa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable two-factor authentication */
+        post: operations["disable_2fa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/2fa/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable two-factor authentication */
+        post: operations["enable_2fa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/2fa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Setup two-factor authentication */
+        post: operations["setup_2fa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/2fa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify two-factor authentication code */
+        post: operations["verify_2fa_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/email/verify/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request email verification (resend) */
+        post: operations["request_email_verification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/email/verify/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify email address */
+        get: operations["verify_email"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** User login */
+        post: operations["login_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout and revoke tokens */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get current authenticated user */
+        get: operations["get_current_user"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset password with token */
+        post: operations["reset_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password/reset/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request password reset */
+        post: operations["request_password_reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh access token */
+        post: operations["refresh_access_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** User registration */
+        post: operations["register_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke refresh token */
+        post: operations["revoke_refresh_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/blobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List blobs */
+        get: operations["list_blobs"];
+        put?: never;
+        /** Create blob */
+        post: operations["create_blob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/blobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get blob */
+        get: operations["get_blob"];
+        put?: never;
+        post?: never;
+        /** Delete blob */
+        delete: operations["delete_blob"];
+        options?: never;
+        head?: never;
+        /** Update blob */
+        patch: operations["update_blob"];
+        trace?: never;
+    };
+    "/api/blobs/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get blob content */
+        get: operations["get_blob_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List bookmarks
+         * @description List bookmarks (JJ terminology for git branches) for a repository
+         */
+        get: operations["list_bookmarks"];
+        put?: never;
+        /**
+         * Create bookmark
+         * @description Create a bookmark (JJ terminology for git branch)
+         */
+        post: operations["create_bookmark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookmarks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get bookmark */
+        get: operations["get_bookmark"];
+        put?: never;
+        post?: never;
+        /** Delete bookmark */
+        delete: operations["delete_bookmark"];
+        options?: never;
+        head?: never;
+        /** Update bookmark */
+        patch: operations["update_bookmark"];
+        trace?: never;
+    };
+    "/api/commit_files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List commit files */
+        get: operations["list_commit_files"];
+        put?: never;
+        /** Create commit file */
+        post: operations["create_commit_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commit_files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get commit file */
+        get: operations["get_commit_file"];
+        put?: never;
+        post?: never;
+        /** Delete commit file */
+        delete: operations["delete_commit_file"];
+        options?: never;
+        head?: never;
+        /** Update commit file */
+        patch: operations["update_commit_file"];
+        trace?: never;
+    };
+    "/api/commit_parents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List commit parents */
+        get: operations["list_commit_parents"];
+        put?: never;
+        /** Create commit parent */
+        post: operations["create_commit_parent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commit_parents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get commit parent */
+        get: operations["get_commit_parent"];
+        put?: never;
+        post?: never;
+        /** Delete commit parent */
+        delete: operations["delete_commit_parent"];
+        options?: never;
+        head?: never;
+        /** Update commit parent */
+        patch: operations["update_commit_parent"];
+        trace?: never;
+    };
+    "/api/commits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List commits */
+        get: operations["list_commits"];
+        put?: never;
+        /** Create commit */
+        post: operations["create_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get commit */
+        get: operations["get_commit"];
+        put?: never;
+        post?: never;
+        /** Delete commit */
+        delete: operations["delete_commit"];
+        options?: never;
+        head?: never;
+        /** Update commit */
+        patch: operations["update_commit"];
+        trace?: never;
+    };
+    "/api/commits/{id}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get diff content for a commit */
+        get: operations["get_commit_diff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List files */
+        get: operations["list_files"];
+        put?: never;
+        /** Create file */
+        post: operations["create_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get file content at a bookmark */
+        get: operations["get_file_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get file */
+        get: operations["get_file"];
+        put?: never;
+        post?: never;
+        /** Delete file */
+        delete: operations["delete_file"];
+        options?: never;
+        head?: never;
+        /** Update file */
+        patch: operations["update_file"];
+        trace?: never;
+    };
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health Check */
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/ping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ping */
+        get: operations["ping"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/issue_assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List issue assignees */
+        get: operations["list_issue_assignees"];
+        put?: never;
+        /** Create issue assignee */
+        post: operations["create_issue_assignee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/issue_assignees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get issue assignee */
+        get: operations["get_issue_assignee"];
+        put?: never;
+        post?: never;
+        /** Delete issue assignee */
+        delete: operations["delete_issue_assignee"];
+        options?: never;
+        head?: never;
+        /** Update issue assignee */
+        patch: operations["update_issue_assignee"];
+        trace?: never;
+    };
+    "/api/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List issues */
+        get: operations["list_issues"];
+        put?: never;
+        /** Create issue */
+        post: operations["create_issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/issues/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get issue */
+        get: operations["get_issue"];
+        put?: never;
+        post?: never;
+        /** Delete issue */
+        delete: operations["delete_issue"];
+        options?: never;
+        head?: never;
+        /** Update issue */
+        patch: operations["update_issue"];
+        trace?: never;
+    };
+    "/api/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List permissions */
+        get: operations["list_permissions"];
+        put?: never;
+        /** Create permission */
+        post: operations["create_permission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/permissions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get permission */
+        get: operations["get_permission"];
+        put?: never;
+        post?: never;
+        /** Delete permission */
+        delete: operations["delete_permission"];
+        options?: never;
+        head?: never;
+        /** Update permission */
+        patch: operations["update_permission"];
+        trace?: never;
+    };
+    "/api/pull_request_assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List pull request assignees */
+        get: operations["list_pull_request_assignees"];
+        put?: never;
+        /** Create pull request assignee */
+        post: operations["create_pull_request_assignee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pull_request_assignees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get pull request assignee */
+        get: operations["get_pull_request_assignee"];
+        put?: never;
+        post?: never;
+        /** Delete pull request assignee */
+        delete: operations["delete_pull_request_assignee"];
+        options?: never;
+        head?: never;
+        /** Update pull request assignee */
+        patch: operations["update_pull_request_assignee"];
+        trace?: never;
+    };
+    "/api/pull_request_reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List pull request reviews */
+        get: operations["list_pull_request_reviews"];
+        put?: never;
+        /** Create pull request review */
+        post: operations["create_pull_request_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pull_request_reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get pull request review */
+        get: operations["get_pull_request_review"];
+        put?: never;
+        post?: never;
+        /** Delete pull request review */
+        delete: operations["delete_pull_request_review"];
+        options?: never;
+        head?: never;
+        /** Update pull request review */
+        patch: operations["update_pull_request_review"];
+        trace?: never;
+    };
+    "/api/pull_requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List pull requests */
+        get: operations["list_pull_requests"];
+        put?: never;
+        /** Create pull request */
+        post: operations["create_pull_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pull_requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get pull request */
+        get: operations["get_pull_request"];
+        put?: never;
+        post?: never;
+        /** Delete pull request */
+        delete: operations["delete_pull_request"];
+        options?: never;
+        head?: never;
+        /** Update pull request */
+        patch: operations["update_pull_request"];
+        trace?: never;
+    };
+    "/api/pull_requests/{id}/commits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List commits in a pull request
+         * @description Returns commits between the target and source branches. Each commit includes both the git SHA (commit_id/revision) and the JJ change_id if available. The change_id is a stable identifier that persists across commit amendments, while the SHA changes with every edit.
+         */
+        get: operations["list_pull_request_commits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pull_requests/{id}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get diff for a specific file in a pull request */
+        get: operations["get_pull_request_file_diff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pull_requests/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List changed files in a pull request */
+        get: operations["list_pull_request_files"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pull_requests/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge a pull request */
+        post: operations["merge_pull_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List reactions for a review comment */
+        get: operations["list_reactions"];
+        put?: never;
+        /** Add a reaction to a review comment */
+        post: operations["create_reaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reactions/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Toggle a reaction (add if not exists, remove if exists) */
+        post: operations["toggle_reaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reactions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a reaction */
+        delete: operations["delete_reaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repositories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List repositories */
+        get: operations["list_repositories"];
+        put?: never;
+        /** Create repository */
+        post: operations["create_repository"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repositories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get repository */
+        get: operations["get_repository"];
+        put?: never;
+        post?: never;
+        /** Delete repository */
+        delete: operations["delete_repository"];
+        options?: never;
+        head?: never;
+        /** Update repository */
+        patch: operations["update_repository"];
+        trace?: never;
+    };
+    "/api/repositories/{owner}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public repository by owner and name */
+        get: operations["get_repository_by_url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repository_collaborators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List repository collaborators */
+        get: operations["list_repository_collaborators"];
+        put?: never;
+        /** Create repository collaborator */
+        post: operations["create_repository_collaborator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repository_collaborators/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get repository collaborator */
+        get: operations["get_repository_collaborator"];
+        put?: never;
+        post?: never;
+        /** Delete repository collaborator */
+        delete: operations["delete_repository_collaborator"];
+        options?: never;
+        head?: never;
+        /** Update repository collaborator */
+        patch: operations["update_repository_collaborator"];
+        trace?: never;
+    };
+    "/api/repository_stars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List repository stars */
+        get: operations["list_repository_stars"];
+        put?: never;
+        /** Star a repository */
+        post: operations["star_repository"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repository_stars/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List repositories starred by the current user */
+        get: operations["list_my_starred_repositories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repository_stars/repo/{repository_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unstar a repository by repository ID */
+        delete: operations["unstar_repository_by_repo_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/repository_stars/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get repository star */
+        get: operations["get_repository_star"];
+        put?: never;
+        post?: never;
+        /** Unstar a repository */
+        delete: operations["unstar_repository"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review_comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List review comments for a pull request */
+        get: operations["list_review_comments"];
+        put?: never;
+        /**
+         * Create a review comment
+         * @description Create a line-level comment on a pull request. You can reference the commit by either commit_sha (git revision, changes with amendments) or change_id (JJ stable ID, persists across amendments).
+         */
+        post: operations["create_review_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review_comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a review comment */
+        get: operations["get_review_comment"];
+        put?: never;
+        post?: never;
+        /** Delete a review comment */
+        delete: operations["delete_review_comment"];
+        options?: never;
+        head?: never;
+        /** Update a review comment */
+        patch: operations["update_review_comment"];
+        trace?: never;
+    };
+    "/api/role_permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List role_permission */
+        get: operations["list_role_permissions"];
+        put?: never;
+        /** Create role permission */
+        post: operations["create_role_permission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/role_permissions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get role permission */
+        get: operations["get_role_permission"];
+        put?: never;
+        post?: never;
+        /** Delete role permission */
+        delete: operations["delete_role_permission"];
+        options?: never;
+        head?: never;
+        /** Update role permission */
+        patch: operations["update_role_permission"];
+        trace?: never;
+    };
+    "/api/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List role */
+        get: operations["list_roles"];
+        put?: never;
+        /** Create role */
+        post: operations["create_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get role */
+        get: operations["get_role"];
+        put?: never;
+        post?: never;
+        /** Delete role */
+        delete: operations["delete_role"];
+        options?: never;
+        head?: never;
+        /** Update role */
+        patch: operations["update_role"];
+        trace?: never;
+    };
+    "/api/team_members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List team members */
+        get: operations["list_team_members"];
+        put?: never;
+        /** Create team member */
+        post: operations["create_team_member"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/team_members/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get team member */
+        get: operations["get_team_member"];
+        put?: never;
+        post?: never;
+        /** Delete team member */
+        delete: operations["delete_team_member"];
+        options?: never;
+        head?: never;
+        /** Update team member */
+        patch: operations["update_team_member"];
+        trace?: never;
+    };
+    "/api/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List teams */
+        get: operations["list_teams"];
+        put?: never;
+        /** Create team */
+        post: operations["create_team"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get team */
+        get: operations["get_team"];
+        put?: never;
+        post?: never;
+        /** Delete team */
+        delete: operations["delete_team"];
+        options?: never;
+        head?: never;
+        /** Update team */
+        patch: operations["update_team"];
+        trace?: never;
+    };
+    "/api/user_roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List user_role */
+        get: operations["list_user_roles"];
+        put?: never;
+        /** Create user role */
+        post: operations["create_user_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/user_roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get user role */
+        get: operations["get_user_role"];
+        put?: never;
+        post?: never;
+        /** Delete user role */
+        delete: operations["delete_user_role"];
+        options?: never;
+        head?: never;
+        /** Update user role */
+        patch: operations["update_user_role"];
+        trace?: never;
+    };
+    "/api/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List users */
+        get: operations["list_users"];
+        put?: never;
+        /** Create user */
+        post: operations["create_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/username/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public user profile by username */
+        get: operations["get_user_by_username"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public user profile by ID */
+        get: operations["get_user_public"];
+        put?: never;
+        post?: never;
+        /** Delete user */
+        delete: operations["delete_user"];
+        options?: never;
+        head?: never;
+        /** Update user */
+        patch: operations["update_user"];
+        trace?: never;
+    };
+    "/api/users/{id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload user avatar */
+        post: operations["upload_user_avatar"];
+        /** Delete user avatar */
+        delete: operations["delete_user_avatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    "JutsuWeb.Schemas.Accounts.PublicUserSchema": {
-      avatar_urls?: {
-        [key: string]: string;
-      } | null;
-      first_name?: string;
-      /** Format: uuid */
-      id?: string;
-      /** Format: date-time */
-      inserted_at?: string;
-      last_name?: string;
-      /** Format: date-time */
-      updated_at?: string;
-      username?: string;
-    };
-    "JutsuWeb.Schemas.Accounts.UserSchema": {
-      avatar_urls?: {
-        [key: string]: string;
-      } | null;
-      /** Format: email */
-      email?: string;
-      email_verified?: boolean;
-      first_name?: string;
-      /** Format: uuid */
-      id?: string;
-      /** Format: date-time */
-      inserted_at?: string;
-      last_name?: string;
-      totp_enabled?: boolean;
-      /** Format: date-time */
-      updated_at?: string;
-      username?: string;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    schemas: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  disable_2fa: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          backup_code?: string;
-          code?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description 2FA disabled */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description Invalid code */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  enable_2fa: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          code: string;
-        };
-      };
-    };
-    responses: {
-      /** @description 2FA enabled */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description Invalid code */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  setup_2fa: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description 2FA setup initiated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            backup_codes?: string[];
-            provisioning_uri?: string;
-            qr_code_url?: string;
-            secret?: string;
-          };
-        };
-      };
-    };
-  };
-  verify_2fa_code: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          backup_code?: string;
-          code?: string;
-          email: string;
-          password: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Authenticated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            access_token?: string;
-            expires_in?: number;
-            token_type?: string;
-            user_id?: string;
-          };
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  request_email_verification: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          email: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Verification email sent */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description User not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  verify_email: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        token: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Email verified */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description Invalid or expired token */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  login_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          email: string;
-          password: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Authenticated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            access_token?: string;
-            expires_in?: number;
-            message?: string;
-            requires_2fa?: boolean;
-            token_type?: string;
-            user_id?: string;
-          };
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  logout: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Logged out */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  get_current_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Current user */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            email?: string;
-            first_name?: string;
-            id?: string;
-            last_name?: string;
-            username?: string;
-          };
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  reset_password: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          password: string;
-          token: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Password reset */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description Invalid or expired token */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  request_password_reset: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          email: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Reset email sent */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-    };
-  };
-  refresh_access_token: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        "application/json": {
-          refresh_token?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Token refreshed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            access_token?: string;
-            expires_in?: number;
-            token_type?: string;
-          };
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  register_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          email: string;
-          first_name: string;
-          last_name: string;
-          password: string;
-          username: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            access_token?: string;
-            expires_in?: number;
-            token_type?: string;
-            user_id?: string;
-          };
-        };
-      };
-      /** @description Unprocessable Entity */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  revoke_refresh_token: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        "application/json": {
-          refresh_token?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Token revoked */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  list_blobs: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Blobs */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            r2_key?: string;
-            sha?: string;
-            size?: number;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_blob: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          r2_key: string;
-          sha: string;
-          size: number;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            r2_key?: string;
-            sha?: string;
-            size?: number;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_blob: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Blob */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            r2_key?: string;
-            sha?: string;
-            size?: number;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_blob: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_blob: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          r2_key?: string;
-          sha?: string;
-          size?: number;
-        };
-      };
-    };
-    responses: {
-      /** @description Blob */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            r2_key?: string;
-            sha?: string;
-            size?: number;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_branches: {
-    parameters: {
-      query: {
-        repository_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Branches */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            head_commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  create_branch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          head_commit_id?: string;
-          name: string;
-          /** Format: uuid */
-          repository_id: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            head_commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_branch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Branch */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            head_commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_branch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_branch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          head_commit_id?: string;
-          name?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Branch */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            head_commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_commit_files: {
-    parameters: {
-      query?: {
-        commit_id?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description CommitFiles */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            blob_id?: string;
-            /** @enum {string} */
-            change_type?: "added" | "modified" | "deleted" | "renamed";
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            lines_added?: number;
-            lines_deleted?: number;
-            /** Format: uuid */
-            old_blob_id?: string;
-            path?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_commit_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          blob_id?: string;
-          /** @enum {string} */
-          change_type?: "added" | "modified" | "deleted" | "renamed";
-          /** Format: uuid */
-          commit_id: string;
-          /** Format: uuid */
-          file_id: string;
-          lines_added?: number;
-          lines_deleted?: number;
-          /** Format: uuid */
-          old_blob_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            blob_id?: string;
-            /** @enum {string} */
-            change_type?: "added" | "modified" | "deleted" | "renamed";
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            lines_added?: number;
-            lines_deleted?: number;
-            /** Format: uuid */
-            old_blob_id?: string;
-            path?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_commit_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description CommitFile */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            blob_id?: string;
-            /** @enum {string} */
-            change_type?: "added" | "modified" | "deleted" | "renamed";
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            lines_added?: number;
-            lines_deleted?: number;
-            /** Format: uuid */
-            old_blob_id?: string;
-            path?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_commit_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_commit_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          blob_id?: string;
-          /** @enum {string} */
-          change_type?: "added" | "modified" | "deleted" | "renamed";
-          /** Format: uuid */
-          commit_id?: string;
-          /** Format: uuid */
-          file_id?: string;
-          lines_added?: number;
-          lines_deleted?: number;
-          /** Format: uuid */
-          old_blob_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description CommitFile */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            blob_id?: string;
-            /** @enum {string} */
-            change_type?: "added" | "modified" | "deleted" | "renamed";
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            lines_added?: number;
-            lines_deleted?: number;
-            /** Format: uuid */
-            old_blob_id?: string;
-            path?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_commit_parents: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description CommitParents */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            parent_commit_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_commit_parent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          commit_id?: string;
-          /** Format: uuid */
-          parent_commit_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            parent_commit_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_commit_parent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description CommitParent */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            parent_commit_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_commit_parent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_commit_parent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          commit_id?: string;
-          /** Format: uuid */
-          parent_commit_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description CommitParent */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            commit_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            parent_commit_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_commits: {
-    parameters: {
-      query: {
-        repository_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Commits */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            author_id?: string;
-            change_id?: string;
-            /** Format: date-time */
-            committed_at?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            message?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            sha?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  create_commit: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: date-time */
-          committed_at: string;
-          message: string;
-          /** Format: uuid */
-          repository_id: string;
-          sha: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            author_id?: string;
-            change_id?: string;
-            /** Format: date-time */
-            committed_at?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            message?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            sha?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_commit: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Commit */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            author_id?: string;
-            change_id?: string;
-            /** Format: date-time */
-            committed_at?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            message?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            sha?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_commit: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_commit: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: date-time */
-          committed_at?: string;
-          message?: string;
-          sha?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Commit */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            author_id?: string;
-            change_id?: string;
-            /** Format: date-time */
-            committed_at?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            message?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            sha?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_commit_diff: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Diff content */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            files?: {
-              new_content?: string;
-              old_content?: string;
-              path?: string;
-              status?: string;
-            }[];
-          };
-        };
-      };
-      /** @description Commit not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_files: {
-    parameters: {
-      query: {
-        repository_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Files */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            path?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  create_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          path: string;
-          /** Format: uuid */
-          repository_id: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            path?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description File */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            path?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_file: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          path?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description File */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            path?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  health: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Jutsu API is LIVE */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-    };
-  };
-  ping: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Pong */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            message?: string;
-          };
-        };
-      };
-    };
-  };
-  list_issue_assignees: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description IssueAssignees */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            issue_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_issue_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          issue_id?: string;
-          /** Format: uuid */
-          user_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            issue_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  get_issue_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description IssueAssignee */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            issue_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_issue_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_issue_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          issue_id?: string;
-          /** Format: uuid */
-          user_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description IssueAssignee */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            issue_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  list_issues: {
-    parameters: {
-      query: {
-        repository_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Issues */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            status?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  create_issue: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          title: string;
-          /** Format: date-time */
-          closed_at: string;
-          /** Format: uuid */
-          repository_id: string;
-          status: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            status?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_issue: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Issue */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            status?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_issue: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_issue: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          title?: string;
-          /** Format: date-time */
-          closed_at?: string;
-          status?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Issue */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            status?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_permissions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Permissions */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data?: {
-              description?: string;
-              /** Format: uuid */
-              id?: string;
-              /** Format: date-time */
-              inserted_at?: string;
-              name?: string;
-              /** Format: date-time */
-              updated_at?: string;
-            }[];
-          };
-        };
-      };
-    };
-  };
-  create_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          description: string;
-          name: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Permission */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          description?: string;
-          name?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_pull_request_assignees: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description PullRequestAssignees */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_pull_request_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          pull_request_id?: string;
-          /** Format: uuid */
-          user_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  get_pull_request_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description PullRequestAssignee */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_pull_request_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_pull_request_assignee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          pull_request_id?: string;
-          /** Format: uuid */
-          user_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description PullRequestAssignee */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  list_pull_request_reviews: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description PullRequestReviews */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            comment_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: uuid */
-            reviewer_id?: string;
-            state?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_pull_request_review: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          pull_request_id: string;
-          state: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            comment_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: uuid */
-            reviewer_id?: string;
-            state?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_pull_request_review: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description PullRequestReview */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            comment_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: uuid */
-            reviewer_id?: string;
-            state?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_pull_request_review: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_pull_request_review: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          state?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description PullRequestReview */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            comment_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            pull_request_id?: string;
-            /** Format: uuid */
-            reviewer_id?: string;
-            state?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_pull_requests: {
-    parameters: {
-      query: {
-        repository_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description PullRequests */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: date-time */
-            merged_at?: string;
-            /** Format: uuid */
-            merged_by?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            source_branch_id?: string;
-            status?: string;
-            /** Format: uuid */
-            target_branch_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  create_pull_request: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          title: string;
-          /** Format: date-time */
-          closed_at: string;
-          /** Format: date-time */
-          merged_at: string;
-          /** Format: uuid */
-          repository_id: string;
-          status: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: date-time */
-            merged_at?: string;
-            /** Format: uuid */
-            merged_by?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            source_branch_id?: string;
-            status?: string;
-            /** Format: uuid */
-            target_branch_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_pull_request: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description PullRequest */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: date-time */
-            merged_at?: string;
-            /** Format: uuid */
-            merged_by?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            source_branch_id?: string;
-            status?: string;
-            /** Format: uuid */
-            target_branch_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_pull_request: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_pull_request: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          title?: string;
-          /** Format: date-time */
-          closed_at?: string;
-          /** Format: date-time */
-          merged_at?: string;
-          status?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description PullRequest */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            title?: string;
-            /** Format: uuid */
-            author_id?: string;
-            /** Format: date-time */
-            closed_at?: string;
-            /** Format: uuid */
-            description_file_id?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: date-time */
-            merged_at?: string;
-            /** Format: uuid */
-            merged_by?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            source_branch_id?: string;
-            status?: string;
-            /** Format: uuid */
-            target_branch_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_repositories: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Repositories */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            default_branch_id?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            owner_team_id?: string;
-            /** Format: uuid */
-            owner_user_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            url?: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
-          }[];
-        };
-      };
-    };
-  };
-  create_repository: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          description?: string;
-          name: string;
-          /** Format: uuid */
-          owner_team_id?: string;
-          /** Format: uuid */
-          owner_user_id?: string;
-          url: string;
-          /** @enum {string} */
-          visibility: "public" | "private";
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            default_branch_id?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            owner_team_id?: string;
-            /** Format: uuid */
-            owner_user_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            url?: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
-          };
-        };
-      };
-    };
-  };
-  list_commits_for_public_repository: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        repository_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Commits */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            author_id?: string;
-            change_id?: string;
-            /** Format: date-time */
-            committed_at?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            message?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            sha?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  get_commit_by_change_id: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        repository_id: string;
-        change_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Commit */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            author_id?: string;
-            change_id?: string;
-            /** Format: date-time */
-            committed_at?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            message?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            sha?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-      /** @description Commit not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  get_public_commit_diff: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        repository_id: string;
-        change_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Diff content */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            files?: {
-              new_content?: string;
-              old_content?: string;
-              path?: string;
-              status?: string;
-            }[];
-          };
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  get_repository: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Repository */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            default_branch_id?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            owner_team_id?: string;
-            /** Format: uuid */
-            owner_user_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            url?: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
-          };
-        };
-      };
-    };
-  };
-  delete_repository: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_repository: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          description?: string;
-          name?: string;
-          /** Format: uuid */
-          owner_team_id?: string;
-          /** Format: uuid */
-          owner_user_id?: string;
-          url?: string;
-          /** @enum {string} */
-          visibility?: "public" | "private";
-        };
-      };
-    };
-    responses: {
-      /** @description Repository */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            default_branch_id?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            owner_team_id?: string;
-            /** Format: uuid */
-            owner_user_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            url?: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
-          };
-        };
-      };
-    };
-  };
-  get_repository_by_url: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Public repository */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            default_branch_id?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            owner_team_id?: string;
-            /** Format: uuid */
-            owner_user_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            url?: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
-          };
-        };
-      };
-      /** @description Repository not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_repository_collaborators: {
-    parameters: {
-      query: {
-        repository_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Repository collaborators */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            items?: {
-              /** Format: date-time */
-              granted_at?: string;
-              /** Format: uuid */
-              granted_by?: string | null;
-              /** Format: uuid */
-              id?: string;
-              /** Format: date-time */
-              inserted_at?: string;
-              /** Format: uuid */
-              repository_id?: string;
-              /** Format: uuid */
-              role_id?: string;
-              /** Format: uuid */
-              subject_id?: string;
-              subject_type?: string;
-              /** Format: date-time */
-              updated_at?: string;
+    disable_2fa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    backup_code?: string;
+                    code?: string;
+                };
             };
-            next_cursor: string | null;
-          };
         };
-      };
-      /** @description Bad request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            error?: string;
-          };
-        };
-      };
-    };
-  };
-  create_repository_collaborator: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: date-time */
-          granted_at: string;
-          /** Format: uuid */
-          granted_by?: string;
-          /** Format: uuid */
-          repository_id?: string;
-          /** Format: uuid */
-          role_id?: string;
-          /** Format: uuid */
-          subject_id: string;
-          subject_type: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string | null;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            subject_id?: string;
-            subject_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_repository_collaborator: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Repository collaborator */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string | null;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            subject_id?: string;
-            subject_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_repository_collaborator: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_repository_collaborator: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: date-time */
-          granted_at?: string;
-          /** Format: uuid */
-          granted_by?: string;
-          /** Format: uuid */
-          repository_id?: string;
-          /** Format: uuid */
-          role_id?: string;
-          /** Format: uuid */
-          subject_id?: string;
-          subject_type?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string | null;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            repository_id?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            subject_id?: string;
-            subject_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_role_permissions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Role_permission */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            permission_id?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_role_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          permission_id: string;
-          /** Format: uuid */
-          role_id: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            permission_id?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_role_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Role_permission */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            permission_id?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_role_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_role_permission: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          permission_id?: string;
-          /** Format: uuid */
-          role_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": Record<string, never>;
-        };
-      };
-    };
-  };
-  list_roles: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Role */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            scope?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          description: string;
-          name: string;
-          scope: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            scope?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Role */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            scope?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          description?: string;
-          name?: string;
-          scope?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            scope?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  list_team_members: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description TeamMembers */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data: {
-              /** Format: uuid */
-              id?: string;
-              /** Format: date-time */
-              inserted_at?: string;
-              /** Format: uuid */
-              invited_by?: string | null;
-              /** Format: date-time */
-              joined_at?: string | null;
-              /** Format: uuid */
-              team_id?: string;
-              /** Format: date-time */
-              updated_at?: string;
-              /** Format: uuid */
-              user_id?: string;
-            }[];
-            next_cursor: string | null;
-          };
-        };
-      };
-    };
-  };
-  create_team_member: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          invited_by?: string | null;
-          /** Format: date-time */
-          joined_at?: string | null;
-          /** Format: uuid */
-          team_id: string;
-          /** Format: uuid */
-          user_id: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            invited_by?: string | null;
-            /** Format: date-time */
-            joined_at?: string | null;
-            /** Format: uuid */
-            team_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  get_team_member: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description TeamMember */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            invited_by?: string | null;
-            /** Format: date-time */
-            joined_at?: string | null;
-            /** Format: uuid */
-            team_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_team_member: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_team_member: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: uuid */
-          invited_by?: string | null;
-          /** Format: date-time */
-          joined_at?: string | null;
-          /** Format: uuid */
-          team_id?: string;
-          /** Format: uuid */
-          user_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description TeamMember */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            invited_by?: string | null;
-            /** Format: date-time */
-            joined_at?: string | null;
-            /** Format: uuid */
-            team_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  list_teams: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Teams */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data: {
-              avatar_urls?: {
-                [key: string]: string;
-              } | null;
-              /** Format: email */
-              email?: string;
-              /** Format: uuid */
-              id?: string;
-              /** Format: date-time */
-              inserted_at?: string;
-              name?: string;
-              slug?: string;
-              /** Format: date-time */
-              updated_at?: string;
-            }[];
-            next_cursor: string | null;
-          };
-        };
-      };
-    };
-  };
-  create_team: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: email */
-          email: string;
-          name: string;
-          slug: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            avatar_urls?: {
-              [key: string]: string;
-            } | null;
-            /** Format: email */
-            email?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            slug?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  get_team: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Team */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            avatar_urls?: {
-              [key: string]: string;
-            } | null;
-            /** Format: email */
-            email?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            slug?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_team: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_team: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: email */
-          email?: string;
-          name?: string;
-          slug?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Team */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            avatar_urls?: {
-              [key: string]: string;
-            } | null;
-            /** Format: email */
-            email?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            slug?: string;
-            /** Format: date-time */
-            updated_at?: string;
-          };
-        };
-      };
-    };
-  };
-  upload_team_avatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": {
-          /** Format: binary */
-          avatar: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Avatar uploaded successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            avatar_urls?: {
-              [key: string]: string;
+        responses: {
+            /** @description 2FA disabled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
             };
-          };
-        };
-      };
-      /** @description Invalid file */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  delete_team_avatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Avatar deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_user_roles: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description User_role */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            scope_id?: string;
-            scope_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          }[];
-        };
-      };
-    };
-  };
-  create_user_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: date-time */
-          granted_at: string;
-          /** Format: uuid */
-          granted_by?: string;
-          /** Format: uuid */
-          role_id: string;
-          /** Format: uuid */
-          scope_id?: string;
-          scope_type: string;
-          /** Format: uuid */
-          user_id: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            scope_id?: string;
-            scope_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  get_user_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description User_role */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            scope_id?: string;
-            scope_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  delete_user_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_user_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: date-time */
-          granted_at?: string;
-          /** Format: uuid */
-          granted_by?: string;
-          /** Format: uuid */
-          role_id?: string;
-          /** Format: uuid */
-          scope_id?: string;
-          scope_type?: string;
-          /** Format: uuid */
-          user_id?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** Format: date-time */
-            granted_at?: string;
-            /** Format: uuid */
-            granted_by?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            /** Format: uuid */
-            role_id?: string;
-            /** Format: uuid */
-            scope_id?: string;
-            scope_type?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            /** Format: uuid */
-            user_id?: string;
-          };
-        };
-      };
-    };
-  };
-  list_users: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Users */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data: {
-              avatar_urls?: {
-                [key: string]: string;
-              } | null;
-              /** Format: email */
-              email?: string;
-              email_verified?: boolean;
-              first_name?: string;
-              /** Format: uuid */
-              id?: string;
-              /** Format: date-time */
-              inserted_at?: string;
-              last_name?: string;
-              totp_enabled?: boolean;
-              /** Format: date-time */
-              updated_at?: string;
-              username?: string;
-            }[];
-            next_cursor: string | null;
-          };
-        };
-      };
-    };
-  };
-  create_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: email */
-          email: string;
-          first_name: string;
-          last_name: string;
-          password: string;
-          username: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["JutsuWeb.Schemas.Accounts.UserSchema"];
-        };
-      };
-    };
-  };
-  get_user_by_username: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        username: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Public user profile */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["JutsuWeb.Schemas.Accounts.PublicUserSchema"];
-        };
-      };
-      /** @description User not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  get_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description User */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["JutsuWeb.Schemas.Accounts.UserSchema"];
-        };
-      };
-    };
-  };
-  delete_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: email */
-          email?: string;
-          first_name?: string;
-          last_name?: string;
-          password?: string;
-          username?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description User */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["JutsuWeb.Schemas.Accounts.UserSchema"];
-        };
-      };
-    };
-  };
-  upload_user_avatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": {
-          /** Format: binary */
-          avatar: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Avatar uploaded successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            avatar_urls?: {
-              [key: string]: string;
+            /** @description Invalid code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
             };
-          };
         };
-      };
-      /** @description Invalid file */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  delete_user_avatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Avatar deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
+    enable_2fa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
         };
-        content?: never;
-      };
-    };
-  };
-  list_public_repositories_by_owner: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Public repositories */
-      200: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description 2FA enabled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Invalid code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
         };
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            default_branch_id?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            inserted_at?: string;
-            name?: string;
-            /** Format: uuid */
-            owner_team_id?: string;
-            /** Format: uuid */
-            owner_user_id?: string;
-            /** Format: date-time */
-            updated_at?: string;
-            url?: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
-          }[];
-        };
-      };
     };
-  };
+    setup_2fa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 2FA setup initiated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        backup_codes?: string[];
+                        provisioning_uri?: string;
+                        qr_code_url?: string;
+                        secret?: string;
+                    };
+                };
+            };
+        };
+    };
+    verify_2fa_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    backup_code?: string;
+                    code?: string;
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Authenticated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        access_token?: string;
+                        expires_in?: number;
+                        token_type?: string;
+                        user_id?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    request_email_verification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Verification email sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    verify_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Email verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Invalid or expired token */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    login_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Authenticated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        access_token?: string;
+                        expires_in?: number;
+                        message?: string;
+                        requires_2fa?: boolean;
+                        token_type?: string;
+                        user_id?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Logged out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_current_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        email?: string;
+                        first_name?: string;
+                        id?: string;
+                        last_name?: string;
+                        username?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    reset_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Password reset */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Invalid or expired token */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    request_password_reset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Reset email sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+        };
+    };
+    refresh_access_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    refresh_token?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Token refreshed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        access_token?: string;
+                        expires_in?: number;
+                        token_type?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    register_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    first_name: string;
+                    last_name: string;
+                    password: string;
+                    username: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        access_token?: string;
+                        expires_in?: number;
+                        token_type?: string;
+                        user_id?: string;
+                    };
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    revoke_refresh_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    refresh_token?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Token revoked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_blobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_blob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    r2_key: string;
+                    sha: string;
+                    size: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_blob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blob */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_blob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_blob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    r2_key?: string;
+                    sha?: string;
+                    size?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Blob */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        r2_key?: string;
+                        sha?: string;
+                        size?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_blob_content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Raw blob content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_bookmarks: {
+        parameters: {
+            query: {
+                repository_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bookmarks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** @description Bookmark name */
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    create_bookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    head_commit_id?: string;
+                    name: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** @description Bookmark name */
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_bookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bookmark */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** @description Bookmark name */
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_bookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_bookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    head_commit_id?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Bookmark */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        head_commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** @description Bookmark name */
+                        name?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_commit_files: {
+        parameters: {
+            query?: {
+                commit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CommitFiles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** @enum {string} */
+                        change_type?: "added" | "modified" | "deleted" | "renamed";
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        lines_added?: number;
+                        lines_deleted?: number;
+                        /** Format: uuid */
+                        old_blob_id?: string;
+                        path?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_commit_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    blob_id?: string;
+                    /** @enum {string} */
+                    change_type?: "added" | "modified" | "deleted" | "renamed";
+                    /** Format: uuid */
+                    commit_id: string;
+                    /** Format: uuid */
+                    file_id: string;
+                    lines_added?: number;
+                    lines_deleted?: number;
+                    /** Format: uuid */
+                    old_blob_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** @enum {string} */
+                        change_type?: "added" | "modified" | "deleted" | "renamed";
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        lines_added?: number;
+                        lines_deleted?: number;
+                        /** Format: uuid */
+                        old_blob_id?: string;
+                        path?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_commit_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CommitFile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** @enum {string} */
+                        change_type?: "added" | "modified" | "deleted" | "renamed";
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        lines_added?: number;
+                        lines_deleted?: number;
+                        /** Format: uuid */
+                        old_blob_id?: string;
+                        path?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_commit_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_commit_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    blob_id?: string;
+                    /** @enum {string} */
+                    change_type?: "added" | "modified" | "deleted" | "renamed";
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    file_id?: string;
+                    lines_added?: number;
+                    lines_deleted?: number;
+                    /** Format: uuid */
+                    old_blob_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description CommitFile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** @enum {string} */
+                        change_type?: "added" | "modified" | "deleted" | "renamed";
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        lines_added?: number;
+                        lines_deleted?: number;
+                        /** Format: uuid */
+                        old_blob_id?: string;
+                        path?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_commit_parents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CommitParents */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_commit_parent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    parent_commit_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_commit_parent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CommitParent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_commit_parent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_commit_parent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    commit_id?: string;
+                    /** Format: uuid */
+                    parent_commit_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description CommitParent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        commit_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        parent_commit_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_commits: {
+        parameters: {
+            query: {
+                repository_id: string;
+                bookmark_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Commits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
+                        author?: {
+                            /** Format: email */
+                            email?: string;
+                            /**
+                             * Format: uuid
+                             * @description User ID (when linked)
+                             */
+                            id?: string;
+                            /** @description Git author name (when not linked to a user) */
+                            name?: string;
+                            /** @description Username (when linked) */
+                            username?: string;
+                        } | null;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        message?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        sha?: string;
+                    }[];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    create_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    committed_at: string;
+                    message: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                    sha: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
+                        author?: {
+                            /** Format: email */
+                            email?: string;
+                            /**
+                             * Format: uuid
+                             * @description User ID (when linked)
+                             */
+                            id?: string;
+                            /** @description Git author name (when not linked to a user) */
+                            name?: string;
+                            /** @description Username (when linked) */
+                            username?: string;
+                        } | null;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        message?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        sha?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Commit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
+                        author?: {
+                            /** Format: email */
+                            email?: string;
+                            /**
+                             * Format: uuid
+                             * @description User ID (when linked)
+                             */
+                            id?: string;
+                            /** @description Git author name (when not linked to a user) */
+                            name?: string;
+                            /** @description Username (when linked) */
+                            username?: string;
+                        } | null;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        message?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        sha?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    committed_at?: string;
+                    message?: string;
+                    sha?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Commit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
+                        author?: {
+                            /** Format: email */
+                            email?: string;
+                            /**
+                             * Format: uuid
+                             * @description User ID (when linked)
+                             */
+                            id?: string;
+                            /** @description Git author name (when not linked to a user) */
+                            name?: string;
+                            /** @description Username (when linked) */
+                            username?: string;
+                        } | null;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** Format: date-time */
+                        committed_at?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        message?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        sha?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_commit_diff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Diff content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        files?: {
+                            new_content?: string;
+                            old_content?: string;
+                            path?: string;
+                            status?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Commit not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_files: {
+        parameters: {
+            query: {
+                repository_id: string;
+                bookmark_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Files */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    create_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    path: string;
+                    /** Format: uuid */
+                    repository_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_file_content: {
+        parameters: {
+            query: {
+                repository_id: string;
+                bookmark_id: string;
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    get_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    path?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description File */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        blob_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        path?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Jutsu API is LIVE */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+        };
+    };
+    ping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pong */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_issue_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description IssueAssignees */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_issue_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    issue_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_issue_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description IssueAssignee */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_issue_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_issue_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    issue_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description IssueAssignee */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        issue_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_issues: {
+        parameters: {
+            query: {
+                repository_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Issues */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this issue */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this issue */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can delete this issue */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this issue */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can reopen this issue */
+                            can_reopen?: boolean;
+                        };
+                    }[];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    create_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    /** Format: date-time */
+                    closed_at?: string | null;
+                    /** Format: uuid */
+                    repository_id: string;
+                    status: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this issue */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this issue */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can delete this issue */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this issue */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can reopen this issue */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    get_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Issue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this issue */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this issue */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can delete this issue */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this issue */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can reopen this issue */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    delete_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    /** Format: date-time */
+                    closed_at?: string | null;
+                    status?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Issue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        status?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this issue */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this issue */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can delete this issue */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this issue */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can reopen this issue */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    list_permissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Permissions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            description?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            name?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    create_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Permission */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_pull_request_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PullRequestAssignees */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_pull_request_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pull_request_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_pull_request_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PullRequestAssignee */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_pull_request_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_pull_request_assignee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pull_request_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description PullRequestAssignee */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_pull_request_reviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PullRequestReviews */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_pull_request_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pull_request_id: string;
+                    state: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_pull_request_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PullRequestReview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_pull_request_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_pull_request_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    state?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description PullRequestReview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        comment_file_id?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        reviewer_id?: string;
+                        state?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_pull_requests: {
+        parameters: {
+            query: {
+                repository_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PullRequests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string | null;
+                        /** Format: uuid */
+                        merged_by?: string | null;
+                        /** @description Sequential PR number within the repository (#1, #2, etc.) */
+                        number?: number;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_bookmark_id?: string | null;
+                        status?: string;
+                        /** Format: uuid */
+                        target_bookmark_id?: string | null;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this pull request */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this PR */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can edit this PR */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can merge this PR */
+                            can_merge?: boolean;
+                            /** @description Whether the viewer can reopen this PR */
+                            can_reopen?: boolean;
+                        };
+                    }[];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    create_pull_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    /** Format: date-time */
+                    closed_at?: string | null;
+                    /** Format: date-time */
+                    merged_at?: string | null;
+                    /** Format: uuid */
+                    repository_id: string;
+                    status: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string | null;
+                        /** Format: uuid */
+                        merged_by?: string | null;
+                        /** @description Sequential PR number within the repository (#1, #2, etc.) */
+                        number?: number;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_bookmark_id?: string | null;
+                        status?: string;
+                        /** Format: uuid */
+                        target_bookmark_id?: string | null;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this pull request */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this PR */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can edit this PR */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can merge this PR */
+                            can_merge?: boolean;
+                            /** @description Whether the viewer can reopen this PR */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    get_pull_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PullRequest */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string | null;
+                        /** Format: uuid */
+                        merged_by?: string | null;
+                        /** @description Sequential PR number within the repository (#1, #2, etc.) */
+                        number?: number;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_bookmark_id?: string | null;
+                        status?: string;
+                        /** Format: uuid */
+                        target_bookmark_id?: string | null;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this pull request */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this PR */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can edit this PR */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can merge this PR */
+                            can_merge?: boolean;
+                            /** @description Whether the viewer can reopen this PR */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    delete_pull_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_pull_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    /** Format: date-time */
+                    closed_at?: string | null;
+                    /** Format: date-time */
+                    merged_at?: string | null;
+                    status?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description PullRequest */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string | null;
+                        /** Format: uuid */
+                        merged_by?: string | null;
+                        /** @description Sequential PR number within the repository (#1, #2, etc.) */
+                        number?: number;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_bookmark_id?: string | null;
+                        status?: string;
+                        /** Format: uuid */
+                        target_bookmark_id?: string | null;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this pull request */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this PR */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can edit this PR */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can merge this PR */
+                            can_merge?: boolean;
+                            /** @description Whether the viewer can reopen this PR */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    list_pull_request_commits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of commits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        commits?: {
+                            author_email?: string;
+                            author_name?: string;
+                            /** Format: date-time */
+                            authored_at?: string;
+                            /** @description JJ change ID (stable) - persists across amendments */
+                            change_id?: string | null;
+                            message?: string;
+                            /** @description Git commit hash (revision) - changes when commit is amended */
+                            sha?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    get_pull_request_file_diff: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File diff */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        new_content?: string;
+                        old_content?: string;
+                        path?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_pull_request_files: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of changed files */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        files?: {
+                            path?: string;
+                            /** @enum {string} */
+                            status?: "added" | "modified" | "deleted" | "renamed";
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    merge_pull_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Merge strategy: 'merge' creates a merge commit, 'rebase' replays commits linearly, 'squash' combines all changes into one commit
+                     * @default merge
+                     * @enum {string}
+                     */
+                    strategy?: "merge" | "rebase" | "squash";
+                };
+            };
+        };
+        responses: {
+            /** @description Pull request merged */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title?: string;
+                        /** Format: uuid */
+                        author_id?: string | null;
+                        /** Format: date-time */
+                        closed_at?: string | null;
+                        /** Format: uuid */
+                        description_file_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: date-time */
+                        merged_at?: string | null;
+                        /** Format: uuid */
+                        merged_by?: string | null;
+                        /** @description Sequential PR number within the repository (#1, #2, etc.) */
+                        number?: number;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        source_bookmark_id?: string | null;
+                        status?: string;
+                        /** Format: uuid */
+                        target_bookmark_id?: string | null;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this pull request */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can close this PR */
+                            can_close?: boolean;
+                            /** @description Whether the viewer can edit this PR */
+                            can_edit?: boolean;
+                            /** @description Whether the viewer can merge this PR */
+                            can_merge?: boolean;
+                            /** @description Whether the viewer can reopen this PR */
+                            can_reopen?: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Already merged */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+            /** @description Cannot merge (not open or merge conflict) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_reactions: {
+        parameters: {
+            query: {
+                review_comment_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reactions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            emoji?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            user?: {
+                                /** Format: uuid */
+                                id?: string;
+                                username?: string;
+                            };
+                            /** Format: uuid */
+                            user_id?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    create_reaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    emoji: "+1" | "-1" | "laugh" | "confused" | "heart" | "hooray" | "rocket" | "eyes";
+                    /** Format: uuid */
+                    review_comment_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        emoji?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    toggle_reaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    emoji: "+1" | "-1" | "laugh" | "confused" | "heart" | "hooray" | "rocket" | "eyes";
+                    /** Format: uuid */
+                    review_comment_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Toggle result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        action?: "created" | "deleted";
+                        reaction?: {
+                            emoji?: string;
+                            /** Format: uuid */
+                            id?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    delete_reaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_repositories: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated list of repositories */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            default_bookmark_id?: string;
+                            description?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            name?: string;
+                            /** Format: uuid */
+                            owner_team_id?: string;
+                            /** Format: uuid */
+                            owner_user_id?: string;
+                            stars_count?: number;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            url?: string;
+                            /** @description Permissions for the current viewer (authenticated user) on this repository */
+                            viewer_permissions?: {
+                                /** @description Whether the viewer can administer this repository */
+                                can_admin?: boolean;
+                                /** @description Whether the viewer can delete this repository */
+                                can_delete?: boolean;
+                                /** @description Whether the viewer can push to this repository */
+                                can_push?: boolean;
+                            };
+                            /** @enum {string} */
+                            visibility?: "public" | "private";
+                        }[];
+                        /** @description Cursor for next page, null if no more results */
+                        next_cursor?: string | null;
+                    };
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                        /** @description Seconds until rate limit resets */
+                        retry_after?: number;
+                    };
+                };
+            };
+        };
+    };
+    create_repository: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string;
+                    name: string;
+                    /** Format: uuid */
+                    owner_team_id?: string;
+                    /** Format: uuid */
+                    owner_user_id?: string;
+                    url: string;
+                    /** @enum {string} */
+                    visibility: "public" | "private";
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        default_bookmark_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        stars_count?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this repository */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can administer this repository */
+                            can_admin?: boolean;
+                            /** @description Whether the viewer can delete this repository */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can push to this repository */
+                            can_push?: boolean;
+                        };
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
+                };
+            };
+        };
+    };
+    get_repository: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        default_bookmark_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        stars_count?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this repository */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can administer this repository */
+                            can_admin?: boolean;
+                            /** @description Whether the viewer can delete this repository */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can push to this repository */
+                            can_push?: boolean;
+                        };
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
+                };
+            };
+        };
+    };
+    delete_repository: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_repository: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string;
+                    name?: string;
+                    /** Format: uuid */
+                    owner_team_id?: string;
+                    /** Format: uuid */
+                    owner_user_id?: string;
+                    url?: string;
+                    /** @enum {string} */
+                    visibility?: "public" | "private";
+                };
+            };
+        };
+        responses: {
+            /** @description Repository */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        default_bookmark_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        stars_count?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this repository */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can administer this repository */
+                            can_admin?: boolean;
+                            /** @description Whether the viewer can delete this repository */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can push to this repository */
+                            can_push?: boolean;
+                        };
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
+                };
+            };
+        };
+    };
+    get_repository_by_url: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public repository */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        default_bookmark_id?: string;
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        /** Format: uuid */
+                        owner_team_id?: string;
+                        /** Format: uuid */
+                        owner_user_id?: string;
+                        stars_count?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        url?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this repository */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can administer this repository */
+                            can_admin?: boolean;
+                            /** @description Whether the viewer can delete this repository */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can push to this repository */
+                            can_push?: boolean;
+                        };
+                        /** @enum {string} */
+                        visibility?: "public" | "private";
+                    };
+                };
+            };
+            /** @description Repository not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_repository_collaborators: {
+        parameters: {
+            query: {
+                repository_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository collaborators */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items?: {
+                            /** Format: date-time */
+                            granted_at?: string;
+                            /** Format: uuid */
+                            granted_by?: string | null;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: uuid */
+                            repository_id?: string;
+                            /** Format: uuid */
+                            role_id?: string;
+                            /** Format: uuid */
+                            subject_id?: string;
+                            subject_type?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                        };
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    create_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    repository_id?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                    /** Format: uuid */
+                    subject_id: string;
+                    subject_type: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        subject_id?: string;
+                        subject_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository collaborator */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        subject_id?: string;
+                        subject_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_repository_collaborator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at?: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    repository_id?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                    /** Format: uuid */
+                    subject_id?: string;
+                    subject_type?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        subject_id?: string;
+                        subject_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_repository_stars: {
+        parameters: {
+            query: {
+                repository_id: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository stars */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: uuid */
+                            repository_id?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** Format: uuid */
+                            user_id?: string;
+                        }[];
+                        next_cursor?: string | null;
+                    };
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    star_repository: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    repository_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+            /** @description Already starred */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_my_starred_repositories: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Starred repositories */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: uuid */
+                            repository_id?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** Format: uuid */
+                            user_id?: string;
+                        }[];
+                        next_cursor?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    unstar_repository_by_repo_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found (not starred) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_repository_star: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository star */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        repository_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    unstar_repository: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_review_comments: {
+        parameters: {
+            query: {
+                pull_request_id: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ReviewComments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entries?: {
+                            /** Format: uuid */
+                            author_id?: string;
+                            body?: string;
+                            /** @description JJ change ID (stable) - persists across amendments */
+                            change_id?: string;
+                            /** @description Git commit hash (revision) - changes when commit is amended */
+                            commit_sha?: string;
+                            file_path?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            line_number?: number;
+                            /** Format: uuid */
+                            pull_request_id?: string;
+                            /** Format: uuid */
+                            review_id?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** @description Permissions for the current viewer (authenticated user) on this review comment */
+                            viewer_permissions?: {
+                                /** @description Whether the viewer can delete this comment */
+                                can_delete?: boolean;
+                                /** @description Whether the viewer can edit this comment */
+                                can_edit?: boolean;
+                            };
+                        }[];
+                        next_cursor?: string;
+                    };
+                };
+            };
+        };
+    };
+    create_review_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    /** @description JJ change ID (stable) - persists across amendments */
+                    change_id?: string;
+                    /** @description Git commit hash (revision) - changes when commit is amended */
+                    commit_sha?: string;
+                    file_path?: string;
+                    line_number?: number;
+                    /** Format: uuid */
+                    pull_request_id: string;
+                    /** Format: uuid */
+                    review_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        body?: string;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        commit_sha?: string;
+                        file_path?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        line_number?: number;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        review_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this review comment */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can delete this comment */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this comment */
+                            can_edit?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    get_review_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ReviewComment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        body?: string;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        commit_sha?: string;
+                        file_path?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        line_number?: number;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        review_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this review comment */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can delete this comment */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this comment */
+                            can_edit?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    delete_review_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_review_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description ReviewComment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        author_id?: string;
+                        body?: string;
+                        /** @description JJ change ID (stable) - persists across amendments */
+                        change_id?: string;
+                        /** @description Git commit hash (revision) - changes when commit is amended */
+                        commit_sha?: string;
+                        file_path?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        line_number?: number;
+                        /** Format: uuid */
+                        pull_request_id?: string;
+                        /** Format: uuid */
+                        review_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** @description Permissions for the current viewer (authenticated user) on this review comment */
+                        viewer_permissions?: {
+                            /** @description Whether the viewer can delete this comment */
+                            can_delete?: boolean;
+                            /** @description Whether the viewer can edit this comment */
+                            can_edit?: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_role_permissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Role_permission */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        permission_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_role_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    permission_id: string;
+                    /** Format: uuid */
+                    role_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        permission_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_role_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Role_permission */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        permission_id?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_role_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_role_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    permission_id?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    list_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        scope?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                    scope: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        scope?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        scope?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string;
+                    name?: string;
+                    scope?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        scope?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_team_members: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description TeamMembers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: uuid */
+                            invited_by?: string | null;
+                            /** Format: date-time */
+                            joined_at?: string | null;
+                            /** Format: uuid */
+                            team_id?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** Format: uuid */
+                            user_id?: string;
+                        }[];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    create_team_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    invited_by?: string | null;
+                    /** Format: date-time */
+                    joined_at?: string | null;
+                    /** Format: uuid */
+                    team_id: string;
+                    /** Format: uuid */
+                    user_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        invited_by?: string | null;
+                        /** Format: date-time */
+                        joined_at?: string | null;
+                        /** Format: uuid */
+                        team_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_team_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description TeamMember */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        invited_by?: string | null;
+                        /** Format: date-time */
+                        joined_at?: string | null;
+                        /** Format: uuid */
+                        team_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_team_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_team_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    invited_by?: string | null;
+                    /** Format: date-time */
+                    joined_at?: string | null;
+                    /** Format: uuid */
+                    team_id?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description TeamMember */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        invited_by?: string | null;
+                        /** Format: date-time */
+                        joined_at?: string | null;
+                        /** Format: uuid */
+                        team_id?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_teams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Teams */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
+                            /** Format: email */
+                            email?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            name?: string;
+                            slug?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                        }[];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    create_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name: string;
+                    slug: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        avatar_urls?: {
+                            [key: string]: string;
+                        } | null;
+                        /** Format: email */
+                        email?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        slug?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        avatar_urls?: {
+                            [key: string]: string;
+                        } | null;
+                        /** Format: email */
+                        email?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        slug?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email?: string;
+                    name?: string;
+                    slug?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        avatar_urls?: {
+                            [key: string]: string;
+                        } | null;
+                        /** Format: email */
+                        email?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        name?: string;
+                        slug?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_user_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User_role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    }[];
+                };
+            };
+        };
+    };
+    create_user_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    role_id: string;
+                    /** Format: uuid */
+                    scope_id?: string;
+                    scope_type: string;
+                    /** Format: uuid */
+                    user_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_user_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User_role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_user_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_user_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    granted_at?: string;
+                    /** Format: uuid */
+                    granted_by?: string;
+                    /** Format: uuid */
+                    role_id?: string;
+                    /** Format: uuid */
+                    scope_id?: string;
+                    scope_type?: string;
+                    /** Format: uuid */
+                    user_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        granted_at?: string;
+                        /** Format: uuid */
+                        granted_by?: string;
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: date-time */
+                        inserted_at?: string;
+                        /** Format: uuid */
+                        role_id?: string;
+                        /** Format: uuid */
+                        scope_id?: string;
+                        scope_type?: string;
+                        /** Format: date-time */
+                        updated_at?: string;
+                        /** Format: uuid */
+                        user_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    list_users: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Users */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
+                            /** Format: email */
+                            email?: string;
+                            email_verified?: boolean;
+                            first_name?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            last_name?: string;
+                            totp_enabled?: boolean;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            username?: string;
+                        }[];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    create_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    first_name: string;
+                    last_name: string;
+                    password: string;
+                    username: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
+                            /** Format: email */
+                            email?: string;
+                            email_verified?: boolean;
+                            first_name?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            last_name?: string;
+                            totp_enabled?: boolean;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            username?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    get_user_by_username: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public user profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
+                            first_name?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            last_name?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            username?: string;
+                        };
+                    };
+                };
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_user_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public user profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
+                            first_name?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            last_name?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            username?: string;
+                        };
+                    };
+                };
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email?: string;
+                    first_name?: string;
+                    last_name?: string;
+                    password?: string;
+                    username?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description User */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
+                            /** Format: email */
+                            email?: string;
+                            email_verified?: boolean;
+                            first_name?: string;
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            last_name?: string;
+                            totp_enabled?: boolean;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            username?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    upload_user_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    avatar: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Avatar uploaded successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        avatar_urls?: {
+                            [key: string]: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_user_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Avatar deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
 }

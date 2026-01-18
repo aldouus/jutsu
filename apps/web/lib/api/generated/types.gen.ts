@@ -4,33 +4,6 @@ export type ClientOptions = {
   baseUrl: "https://localhost/" | (string & {});
 };
 
-export type JutsuWebSchemasAccountsPublicUserSchema = {
-  avatar_urls?: {
-    [key: string]: string;
-  };
-  first_name?: string;
-  id?: string;
-  inserted_at?: string;
-  last_name?: string;
-  updated_at?: string;
-  username?: string;
-};
-
-export type JutsuWebSchemasAccountsUserSchema = {
-  avatar_urls?: {
-    [key: string]: string;
-  };
-  email?: string;
-  email_verified?: boolean;
-  first_name?: string;
-  id?: string;
-  inserted_at?: string;
-  last_name?: string;
-  totp_enabled?: boolean;
-  updated_at?: string;
-  username?: string;
-};
-
 export type Disable2FaData = {
   body: {
     backup_code?: string;
@@ -602,16 +575,42 @@ export type UpdateBlobResponses = {
 
 export type UpdateBlobResponse = UpdateBlobResponses[keyof UpdateBlobResponses];
 
-export type ListBranchesData = {
+export type GetBlobContentData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/blobs/{id}/content";
+};
+
+export type GetBlobContentErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type GetBlobContentResponses = {
+  /**
+   * Raw blob content
+   */
+  200: string;
+};
+
+export type GetBlobContentResponse =
+  GetBlobContentResponses[keyof GetBlobContentResponses];
+
+export type ListBookmarksData = {
   body?: never;
   path?: never;
   query: {
     repository_id: string;
   };
-  url: "/api/branches";
+  url: "/api/bookmarks";
 };
 
-export type ListBranchesErrors = {
+export type ListBookmarksErrors = {
   /**
    * Bad Request
    */
@@ -620,26 +619,29 @@ export type ListBranchesErrors = {
   };
 };
 
-export type ListBranchesError = ListBranchesErrors[keyof ListBranchesErrors];
+export type ListBookmarksError = ListBookmarksErrors[keyof ListBookmarksErrors];
 
-export type ListBranchesResponses = {
+export type ListBookmarksResponses = {
   /**
-   * Branches
+   * Bookmarks
    */
   200: Array<{
     head_commit_id?: string;
     id?: string;
     inserted_at?: string;
+    /**
+     * Bookmark name
+     */
     name?: string;
     repository_id?: string;
     updated_at?: string;
   }>;
 };
 
-export type ListBranchesResponse =
-  ListBranchesResponses[keyof ListBranchesResponses];
+export type ListBookmarksResponse =
+  ListBookmarksResponses[keyof ListBookmarksResponses];
 
-export type CreateBranchData = {
+export type CreateBookmarkData = {
   body: {
     head_commit_id?: string;
     name: string;
@@ -647,71 +649,78 @@ export type CreateBranchData = {
   };
   path?: never;
   query?: never;
-  url: "/api/branches";
+  url: "/api/bookmarks";
 };
 
-export type CreateBranchResponses = {
+export type CreateBookmarkResponses = {
   /**
-   * Created
+   * A bookmark (JJ terminology for git branch)
    */
   201: {
     head_commit_id?: string;
     id?: string;
     inserted_at?: string;
+    /**
+     * Bookmark name
+     */
     name?: string;
     repository_id?: string;
     updated_at?: string;
   };
 };
 
-export type CreateBranchResponse =
-  CreateBranchResponses[keyof CreateBranchResponses];
+export type CreateBookmarkResponse =
+  CreateBookmarkResponses[keyof CreateBookmarkResponses];
 
-export type DeleteBranchData = {
+export type DeleteBookmarkData = {
   body?: never;
   path: {
     id: string;
   };
   query?: never;
-  url: "/api/branches/{id}";
+  url: "/api/bookmarks/{id}";
 };
 
-export type DeleteBranchResponses = {
+export type DeleteBookmarkResponses = {
   /**
    * No Content
    */
   204: void;
 };
 
-export type DeleteBranchResponse =
-  DeleteBranchResponses[keyof DeleteBranchResponses];
+export type DeleteBookmarkResponse =
+  DeleteBookmarkResponses[keyof DeleteBookmarkResponses];
 
-export type GetBranchData = {
+export type GetBookmarkData = {
   body?: never;
   path: {
     id: string;
   };
   query?: never;
-  url: "/api/branches/{id}";
+  url: "/api/bookmarks/{id}";
 };
 
-export type GetBranchResponses = {
+export type GetBookmarkResponses = {
   /**
-   * Branch
+   * A bookmark (JJ terminology for git branch)
    */
   200: {
     head_commit_id?: string;
     id?: string;
     inserted_at?: string;
+    /**
+     * Bookmark name
+     */
     name?: string;
     repository_id?: string;
     updated_at?: string;
   };
 };
 
-export type GetBranchResponse = GetBranchResponses[keyof GetBranchResponses];
+export type GetBookmarkResponse =
+  GetBookmarkResponses[keyof GetBookmarkResponses];
 
-export type UpdateBranchData = {
+export type UpdateBookmarkData = {
   body: {
     head_commit_id?: string;
     name?: string;
@@ -720,25 +729,28 @@ export type UpdateBranchData = {
     id: string;
   };
   query?: never;
-  url: "/api/branches/{id}";
+  url: "/api/bookmarks/{id}";
 };
 
-export type UpdateBranchResponses = {
+export type UpdateBookmarkResponses = {
   /**
-   * Branch
+   * A bookmark (JJ terminology for git branch)
    */
   200: {
     head_commit_id?: string;
     id?: string;
     inserted_at?: string;
+    /**
+     * Bookmark name
+     */
     name?: string;
     repository_id?: string;
     updated_at?: string;
   };
 };
 
-export type UpdateBranchResponse =
-  UpdateBranchResponses[keyof UpdateBranchResponses];
+export type UpdateBookmarkResponse =
+  UpdateBookmarkResponses[keyof UpdateBookmarkResponses];
 
 export type ListCommitFilesData = {
   body?: never;
@@ -1023,6 +1035,7 @@ export type ListCommitsData = {
   path?: never;
   query: {
     repository_id: string;
+    bookmark_id?: string;
   };
   url: "/api/commits";
 };
@@ -1043,15 +1056,35 @@ export type ListCommitsResponses = {
    * Commits
    */
   200: Array<{
-    author_id?: string;
+    /**
+     * Author info - includes id/username when linked to a user, or name/email from git signature
+     */
+    author?: {
+      email?: string;
+      /**
+       * User ID (when linked)
+       */
+      id?: string;
+      /**
+       * Git author name (when not linked to a user)
+       */
+      name?: string;
+      /**
+       * Username (when linked)
+       */
+      username?: string;
+    };
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
     change_id?: string;
     committed_at?: string;
     id?: string;
-    inserted_at?: string;
     message?: string;
-    repository_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
     sha?: string;
-    updated_at?: string;
   }>;
 };
 
@@ -1075,15 +1108,35 @@ export type CreateCommitResponses = {
    * Created
    */
   201: {
-    author_id?: string;
+    /**
+     * Author info - includes id/username when linked to a user, or name/email from git signature
+     */
+    author?: {
+      email?: string;
+      /**
+       * User ID (when linked)
+       */
+      id?: string;
+      /**
+       * Git author name (when not linked to a user)
+       */
+      name?: string;
+      /**
+       * Username (when linked)
+       */
+      username?: string;
+    };
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
     change_id?: string;
     committed_at?: string;
     id?: string;
-    inserted_at?: string;
     message?: string;
-    repository_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
     sha?: string;
-    updated_at?: string;
   };
 };
 
@@ -1123,15 +1176,35 @@ export type GetCommitResponses = {
    * Commit
    */
   200: {
-    author_id?: string;
+    /**
+     * Author info - includes id/username when linked to a user, or name/email from git signature
+     */
+    author?: {
+      email?: string;
+      /**
+       * User ID (when linked)
+       */
+      id?: string;
+      /**
+       * Git author name (when not linked to a user)
+       */
+      name?: string;
+      /**
+       * Username (when linked)
+       */
+      username?: string;
+    };
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
     change_id?: string;
     committed_at?: string;
     id?: string;
-    inserted_at?: string;
     message?: string;
-    repository_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
     sha?: string;
-    updated_at?: string;
   };
 };
 
@@ -1155,15 +1228,35 @@ export type UpdateCommitResponses = {
    * Commit
    */
   200: {
-    author_id?: string;
+    /**
+     * Author info - includes id/username when linked to a user, or name/email from git signature
+     */
+    author?: {
+      email?: string;
+      /**
+       * User ID (when linked)
+       */
+      id?: string;
+      /**
+       * Git author name (when not linked to a user)
+       */
+      name?: string;
+      /**
+       * Username (when linked)
+       */
+      username?: string;
+    };
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
     change_id?: string;
     committed_at?: string;
     id?: string;
-    inserted_at?: string;
     message?: string;
-    repository_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
     sha?: string;
-    updated_at?: string;
   };
 };
 
@@ -1208,6 +1301,7 @@ export type ListFilesData = {
   path?: never;
   query: {
     repository_id: string;
+    bookmark_id?: string;
   };
   url: "/api/files";
 };
@@ -1228,6 +1322,7 @@ export type ListFilesResponses = {
    * Files
    */
   200: Array<{
+    blob_id?: string;
     id?: string;
     inserted_at?: string;
     path?: string;
@@ -1253,6 +1348,7 @@ export type CreateFileResponses = {
    * Created
    */
   201: {
+    blob_id?: string;
     id?: string;
     inserted_at?: string;
     path?: string;
@@ -1262,6 +1358,39 @@ export type CreateFileResponses = {
 };
 
 export type CreateFileResponse = CreateFileResponses[keyof CreateFileResponses];
+
+export type GetFileContentData = {
+  body?: never;
+  path?: never;
+  query: {
+    repository_id: string;
+    bookmark_id: string;
+    path: string;
+  };
+  url: "/api/files/content";
+};
+
+export type GetFileContentErrors = {
+  /**
+   * Not Found
+   */
+  404: {
+    [key: string]: unknown;
+  };
+};
+
+export type GetFileContentError =
+  GetFileContentErrors[keyof GetFileContentErrors];
+
+export type GetFileContentResponses = {
+  /**
+   * File content
+   */
+  200: string;
+};
+
+export type GetFileContentResponse =
+  GetFileContentResponses[keyof GetFileContentResponses];
 
 export type DeleteFileData = {
   body?: never;
@@ -1295,6 +1424,7 @@ export type GetFileResponses = {
    * File
    */
   200: {
+    blob_id?: string;
     id?: string;
     inserted_at?: string;
     path?: string;
@@ -1321,6 +1451,7 @@ export type UpdateFileResponses = {
    * File
    */
   200: {
+    blob_id?: string;
     id?: string;
     inserted_at?: string;
     path?: string;
@@ -1522,6 +1653,27 @@ export type ListIssuesResponses = {
     repository_id?: string;
     status?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this issue
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this issue
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can delete this issue
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this issue
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can reopen this issue
+       */
+      can_reopen?: boolean;
+    };
   }>;
 };
 
@@ -1530,7 +1682,7 @@ export type ListIssuesResponse = ListIssuesResponses[keyof ListIssuesResponses];
 export type CreateIssueData = {
   body: {
     title: string;
-    closed_at: string;
+    closed_at?: string;
     repository_id: string;
     status: string;
   };
@@ -1553,6 +1705,27 @@ export type CreateIssueResponses = {
     repository_id?: string;
     status?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this issue
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this issue
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can delete this issue
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this issue
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can reopen this issue
+       */
+      can_reopen?: boolean;
+    };
   };
 };
 
@@ -1601,6 +1774,27 @@ export type GetIssueResponses = {
     repository_id?: string;
     status?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this issue
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this issue
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can delete this issue
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this issue
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can reopen this issue
+       */
+      can_reopen?: boolean;
+    };
   };
 };
 
@@ -1633,6 +1827,27 @@ export type UpdateIssueResponses = {
     repository_id?: string;
     status?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this issue
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this issue
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can delete this issue
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this issue
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can reopen this issue
+       */
+      can_reopen?: boolean;
+    };
   };
 };
 
@@ -2045,11 +2260,36 @@ export type ListPullRequestsResponses = {
     inserted_at?: string;
     merged_at?: string;
     merged_by?: string;
+    /**
+     * Sequential PR number within the repository (#1, #2, etc.)
+     */
+    number?: number;
     repository_id?: string;
-    source_branch_id?: string;
+    source_bookmark_id?: string;
     status?: string;
-    target_branch_id?: string;
+    target_bookmark_id?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this pull request
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this PR
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can edit this PR
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can merge this PR
+       */
+      can_merge?: boolean;
+      /**
+       * Whether the viewer can reopen this PR
+       */
+      can_reopen?: boolean;
+    };
   }>;
 };
 
@@ -2059,8 +2299,8 @@ export type ListPullRequestsResponse =
 export type CreatePullRequestData = {
   body: {
     title: string;
-    closed_at: string;
-    merged_at: string;
+    closed_at?: string;
+    merged_at?: string;
     repository_id: string;
     status: string;
   };
@@ -2082,11 +2322,36 @@ export type CreatePullRequestResponses = {
     inserted_at?: string;
     merged_at?: string;
     merged_by?: string;
+    /**
+     * Sequential PR number within the repository (#1, #2, etc.)
+     */
+    number?: number;
     repository_id?: string;
-    source_branch_id?: string;
+    source_bookmark_id?: string;
     status?: string;
-    target_branch_id?: string;
+    target_bookmark_id?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this pull request
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this PR
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can edit this PR
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can merge this PR
+       */
+      can_merge?: boolean;
+      /**
+       * Whether the viewer can reopen this PR
+       */
+      can_reopen?: boolean;
+    };
   };
 };
 
@@ -2134,11 +2399,36 @@ export type GetPullRequestResponses = {
     inserted_at?: string;
     merged_at?: string;
     merged_by?: string;
+    /**
+     * Sequential PR number within the repository (#1, #2, etc.)
+     */
+    number?: number;
     repository_id?: string;
-    source_branch_id?: string;
+    source_bookmark_id?: string;
     status?: string;
-    target_branch_id?: string;
+    target_bookmark_id?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this pull request
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this PR
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can edit this PR
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can merge this PR
+       */
+      can_merge?: boolean;
+      /**
+       * Whether the viewer can reopen this PR
+       */
+      can_reopen?: boolean;
+    };
   };
 };
 
@@ -2172,40 +2462,402 @@ export type UpdatePullRequestResponses = {
     inserted_at?: string;
     merged_at?: string;
     merged_by?: string;
+    /**
+     * Sequential PR number within the repository (#1, #2, etc.)
+     */
+    number?: number;
     repository_id?: string;
-    source_branch_id?: string;
+    source_bookmark_id?: string;
     status?: string;
-    target_branch_id?: string;
+    target_bookmark_id?: string;
     updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this pull request
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this PR
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can edit this PR
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can merge this PR
+       */
+      can_merge?: boolean;
+      /**
+       * Whether the viewer can reopen this PR
+       */
+      can_reopen?: boolean;
+    };
   };
 };
 
 export type UpdatePullRequestResponse =
   UpdatePullRequestResponses[keyof UpdatePullRequestResponses];
 
+export type ListPullRequestCommitsData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/pull_requests/{id}/commits";
+};
+
+export type ListPullRequestCommitsResponses = {
+  /**
+   * List of commits
+   */
+  200: {
+    commits?: Array<{
+      author_email?: string;
+      author_name?: string;
+      authored_at?: string;
+      /**
+       * JJ change ID (stable) - persists across amendments
+       */
+      change_id?: string;
+      message?: string;
+      /**
+       * Git commit hash (revision) - changes when commit is amended
+       */
+      sha?: string;
+    }>;
+  };
+};
+
+export type ListPullRequestCommitsResponse =
+  ListPullRequestCommitsResponses[keyof ListPullRequestCommitsResponses];
+
+export type GetPullRequestFileDiffData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query: {
+    path: string;
+  };
+  url: "/api/pull_requests/{id}/diff";
+};
+
+export type GetPullRequestFileDiffResponses = {
+  /**
+   * File diff
+   */
+  200: {
+    new_content?: string;
+    old_content?: string;
+    path?: string;
+  };
+};
+
+export type GetPullRequestFileDiffResponse =
+  GetPullRequestFileDiffResponses[keyof GetPullRequestFileDiffResponses];
+
+export type ListPullRequestFilesData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/pull_requests/{id}/files";
+};
+
+export type ListPullRequestFilesResponses = {
+  /**
+   * List of changed files
+   */
+  200: {
+    files?: Array<{
+      path?: string;
+      status?: "added" | "modified" | "deleted" | "renamed";
+    }>;
+  };
+};
+
+export type ListPullRequestFilesResponse =
+  ListPullRequestFilesResponses[keyof ListPullRequestFilesResponses];
+
+export type MergePullRequestData = {
+  body?: {
+    /**
+     * Merge strategy: 'merge' creates a merge commit, 'rebase' replays commits linearly, 'squash' combines all changes into one commit
+     */
+    strategy?: "merge" | "rebase" | "squash";
+  };
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/pull_requests/{id}/merge";
+};
+
+export type MergePullRequestErrors = {
+  /**
+   * Already merged
+   */
+  409: {
+    error?: string;
+  };
+  /**
+   * Cannot merge (not open or merge conflict)
+   */
+  422: {
+    error?: string;
+  };
+};
+
+export type MergePullRequestError =
+  MergePullRequestErrors[keyof MergePullRequestErrors];
+
+export type MergePullRequestResponses = {
+  /**
+   * Pull request merged
+   */
+  200: {
+    title?: string;
+    author_id?: string;
+    closed_at?: string;
+    description_file_id?: string;
+    id?: string;
+    inserted_at?: string;
+    merged_at?: string;
+    merged_by?: string;
+    /**
+     * Sequential PR number within the repository (#1, #2, etc.)
+     */
+    number?: number;
+    repository_id?: string;
+    source_bookmark_id?: string;
+    status?: string;
+    target_bookmark_id?: string;
+    updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this pull request
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can close this PR
+       */
+      can_close?: boolean;
+      /**
+       * Whether the viewer can edit this PR
+       */
+      can_edit?: boolean;
+      /**
+       * Whether the viewer can merge this PR
+       */
+      can_merge?: boolean;
+      /**
+       * Whether the viewer can reopen this PR
+       */
+      can_reopen?: boolean;
+    };
+  };
+};
+
+export type MergePullRequestResponse =
+  MergePullRequestResponses[keyof MergePullRequestResponses];
+
+export type ListReactionsData = {
+  body?: never;
+  path?: never;
+  query: {
+    review_comment_id: string;
+  };
+  url: "/api/reactions";
+};
+
+export type ListReactionsResponses = {
+  /**
+   * Reactions
+   */
+  200: {
+    data?: Array<{
+      emoji?: string;
+      id?: string;
+      inserted_at?: string;
+      user?: {
+        id?: string;
+        username?: string;
+      };
+      user_id?: string;
+    }>;
+  };
+};
+
+export type ListReactionsResponse =
+  ListReactionsResponses[keyof ListReactionsResponses];
+
+export type CreateReactionData = {
+  body: {
+    emoji:
+      | "+1"
+      | "-1"
+      | "laugh"
+      | "confused"
+      | "heart"
+      | "hooray"
+      | "rocket"
+      | "eyes";
+    review_comment_id: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/reactions";
+};
+
+export type CreateReactionErrors = {
+  /**
+   * Validation Error
+   */
+  422: unknown;
+};
+
+export type CreateReactionResponses = {
+  /**
+   * Created
+   */
+  201: {
+    emoji?: string;
+    id?: string;
+    inserted_at?: string;
+    user_id?: string;
+  };
+};
+
+export type CreateReactionResponse =
+  CreateReactionResponses[keyof CreateReactionResponses];
+
+export type ToggleReactionData = {
+  body: {
+    emoji:
+      | "+1"
+      | "-1"
+      | "laugh"
+      | "confused"
+      | "heart"
+      | "hooray"
+      | "rocket"
+      | "eyes";
+    review_comment_id: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/reactions/toggle";
+};
+
+export type ToggleReactionResponses = {
+  /**
+   * Toggle result
+   */
+  200: {
+    action?: "created" | "deleted";
+    reaction?: {
+      emoji?: string;
+      id?: string;
+    };
+  };
+};
+
+export type ToggleReactionResponse =
+  ToggleReactionResponses[keyof ToggleReactionResponses];
+
+export type DeleteReactionData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/reactions/{id}";
+};
+
+export type DeleteReactionErrors = {
+  /**
+   * Forbidden
+   */
+  403: unknown;
+};
+
+export type DeleteReactionResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type DeleteReactionResponse =
+  DeleteReactionResponses[keyof DeleteReactionResponses];
+
 export type ListRepositoriesData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    limit?: number;
+    cursor?: string;
+  };
   url: "/api/repositories";
 };
 
+export type ListRepositoriesErrors = {
+  /**
+   * Rate limit exceeded
+   */
+  429: {
+    error?: string;
+    /**
+     * Seconds until rate limit resets
+     */
+    retry_after?: number;
+  };
+};
+
+export type ListRepositoriesError =
+  ListRepositoriesErrors[keyof ListRepositoriesErrors];
+
 export type ListRepositoriesResponses = {
   /**
-   * Repositories
+   * Paginated list of repositories
    */
-  200: Array<{
-    default_branch_id?: string;
-    description?: string;
-    id?: string;
-    inserted_at?: string;
-    name?: string;
-    owner_team_id?: string;
-    owner_user_id?: string;
-    updated_at?: string;
-    url?: string;
-    visibility?: "public" | "private";
-  }>;
+  200: {
+    data: Array<{
+      default_bookmark_id?: string;
+      description?: string;
+      id?: string;
+      inserted_at?: string;
+      name?: string;
+      owner_team_id?: string;
+      owner_user_id?: string;
+      stars_count?: number;
+      updated_at?: string;
+      url?: string;
+      /**
+       * Permissions for the current viewer (authenticated user) on this repository
+       */
+      viewer_permissions?: {
+        /**
+         * Whether the viewer can administer this repository
+         */
+        can_admin?: boolean;
+        /**
+         * Whether the viewer can delete this repository
+         */
+        can_delete?: boolean;
+        /**
+         * Whether the viewer can push to this repository
+         */
+        can_push?: boolean;
+      };
+      visibility?: "public" | "private";
+    }>;
+    /**
+     * Cursor for next page, null if no more results
+     */
+    next_cursor?: string;
+  };
 };
 
 export type ListRepositoriesResponse =
@@ -2230,121 +2882,39 @@ export type CreateRepositoryResponses = {
    * Created
    */
   201: {
-    default_branch_id?: string;
+    default_bookmark_id?: string;
     description?: string;
     id?: string;
     inserted_at?: string;
     name?: string;
     owner_team_id?: string;
     owner_user_id?: string;
+    stars_count?: number;
     updated_at?: string;
     url?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this repository
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can administer this repository
+       */
+      can_admin?: boolean;
+      /**
+       * Whether the viewer can delete this repository
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can push to this repository
+       */
+      can_push?: boolean;
+    };
     visibility?: "public" | "private";
   };
 };
 
 export type CreateRepositoryResponse =
   CreateRepositoryResponses[keyof CreateRepositoryResponses];
-
-export type ListCommitsForPublicRepositoryData = {
-  body?: never;
-  path: {
-    repository_id: string;
-  };
-  query?: never;
-  url: "/api/repositories/id/{repository_id}/commits";
-};
-
-export type ListCommitsForPublicRepositoryResponses = {
-  /**
-   * Commits
-   */
-  200: Array<{
-    author_id?: string;
-    change_id?: string;
-    committed_at?: string;
-    id?: string;
-    inserted_at?: string;
-    message?: string;
-    repository_id?: string;
-    sha?: string;
-    updated_at?: string;
-  }>;
-};
-
-export type ListCommitsForPublicRepositoryResponse =
-  ListCommitsForPublicRepositoryResponses[keyof ListCommitsForPublicRepositoryResponses];
-
-export type GetCommitByChangeIdData = {
-  body?: never;
-  path: {
-    repository_id: string;
-    change_id: string;
-  };
-  query?: never;
-  url: "/api/repositories/id/{repository_id}/commits/{change_id}";
-};
-
-export type GetCommitByChangeIdErrors = {
-  /**
-   * Commit not found
-   */
-  404: unknown;
-};
-
-export type GetCommitByChangeIdResponses = {
-  /**
-   * Commit
-   */
-  200: {
-    author_id?: string;
-    change_id?: string;
-    committed_at?: string;
-    id?: string;
-    inserted_at?: string;
-    message?: string;
-    repository_id?: string;
-    sha?: string;
-    updated_at?: string;
-  };
-};
-
-export type GetCommitByChangeIdResponse =
-  GetCommitByChangeIdResponses[keyof GetCommitByChangeIdResponses];
-
-export type GetPublicCommitDiffData = {
-  body?: never;
-  path: {
-    repository_id: string;
-    change_id: string;
-  };
-  query?: never;
-  url: "/api/repositories/id/{repository_id}/commits/{change_id}/diff";
-};
-
-export type GetPublicCommitDiffErrors = {
-  /**
-   * Not found
-   */
-  404: unknown;
-};
-
-export type GetPublicCommitDiffResponses = {
-  /**
-   * Diff content
-   */
-  200: {
-    files?: Array<{
-      new_content?: string;
-      old_content?: string;
-      path?: string;
-      status?: string;
-    }>;
-  };
-};
-
-export type GetPublicCommitDiffResponse =
-  GetPublicCommitDiffResponses[keyof GetPublicCommitDiffResponses];
 
 export type DeleteRepositoryData = {
   body?: never;
@@ -2379,15 +2949,33 @@ export type GetRepositoryResponses = {
    * Repository
    */
   200: {
-    default_branch_id?: string;
+    default_bookmark_id?: string;
     description?: string;
     id?: string;
     inserted_at?: string;
     name?: string;
     owner_team_id?: string;
     owner_user_id?: string;
+    stars_count?: number;
     updated_at?: string;
     url?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this repository
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can administer this repository
+       */
+      can_admin?: boolean;
+      /**
+       * Whether the viewer can delete this repository
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can push to this repository
+       */
+      can_push?: boolean;
+    };
     visibility?: "public" | "private";
   };
 };
@@ -2416,15 +3004,33 @@ export type UpdateRepositoryResponses = {
    * Repository
    */
   200: {
-    default_branch_id?: string;
+    default_bookmark_id?: string;
     description?: string;
     id?: string;
     inserted_at?: string;
     name?: string;
     owner_team_id?: string;
     owner_user_id?: string;
+    stars_count?: number;
     updated_at?: string;
     url?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this repository
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can administer this repository
+       */
+      can_admin?: boolean;
+      /**
+       * Whether the viewer can delete this repository
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can push to this repository
+       */
+      can_push?: boolean;
+    };
     visibility?: "public" | "private";
   };
 };
@@ -2454,15 +3060,33 @@ export type GetRepositoryByUrlResponses = {
    * Public repository
    */
   200: {
-    default_branch_id?: string;
+    default_bookmark_id?: string;
     description?: string;
     id?: string;
     inserted_at?: string;
     name?: string;
     owner_team_id?: string;
     owner_user_id?: string;
+    stars_count?: number;
     updated_at?: string;
     url?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this repository
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can administer this repository
+       */
+      can_admin?: boolean;
+      /**
+       * Whether the viewer can delete this repository
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can push to this repository
+       */
+      can_push?: boolean;
+    };
     visibility?: "public" | "private";
   };
 };
@@ -2631,6 +3255,453 @@ export type UpdateRepositoryCollaboratorResponses = {
 
 export type UpdateRepositoryCollaboratorResponse =
   UpdateRepositoryCollaboratorResponses[keyof UpdateRepositoryCollaboratorResponses];
+
+export type ListRepositoryStarsData = {
+  body?: never;
+  path?: never;
+  query: {
+    repository_id: string;
+    limit?: number;
+    cursor?: string;
+  };
+  url: "/api/repository_stars";
+};
+
+export type ListRepositoryStarsErrors = {
+  /**
+   * Bad request
+   */
+  400: {
+    error?: string;
+  };
+};
+
+export type ListRepositoryStarsError =
+  ListRepositoryStarsErrors[keyof ListRepositoryStarsErrors];
+
+export type ListRepositoryStarsResponses = {
+  /**
+   * Repository stars
+   */
+  200: {
+    data: Array<{
+      id?: string;
+      inserted_at?: string;
+      repository_id?: string;
+      updated_at?: string;
+      user_id?: string;
+    }>;
+    next_cursor?: string | null;
+  };
+};
+
+export type ListRepositoryStarsResponse =
+  ListRepositoryStarsResponses[keyof ListRepositoryStarsResponses];
+
+export type StarRepositoryData = {
+  body: {
+    repository_id: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/repository_stars";
+};
+
+export type StarRepositoryErrors = {
+  /**
+   * Already starred
+   */
+  409: {
+    error?: string;
+  };
+};
+
+export type StarRepositoryError =
+  StarRepositoryErrors[keyof StarRepositoryErrors];
+
+export type StarRepositoryResponses = {
+  /**
+   * Created
+   */
+  201: {
+    id?: string;
+    inserted_at?: string;
+    repository_id?: string;
+    updated_at?: string;
+    user_id?: string;
+  };
+};
+
+export type StarRepositoryResponse =
+  StarRepositoryResponses[keyof StarRepositoryResponses];
+
+export type ListMyStarredRepositoriesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number;
+    cursor?: string;
+  };
+  url: "/api/repository_stars/me";
+};
+
+export type ListMyStarredRepositoriesResponses = {
+  /**
+   * Starred repositories
+   */
+  200: {
+    data: Array<{
+      id?: string;
+      inserted_at?: string;
+      repository_id?: string;
+      updated_at?: string;
+      user_id?: string;
+    }>;
+    next_cursor?: string | null;
+  };
+};
+
+export type ListMyStarredRepositoriesResponse =
+  ListMyStarredRepositoriesResponses[keyof ListMyStarredRepositoriesResponses];
+
+export type UnstarRepositoryByRepoIdData = {
+  body?: never;
+  path: {
+    repository_id: string;
+  };
+  query?: never;
+  url: "/api/repository_stars/repo/{repository_id}";
+};
+
+export type UnstarRepositoryByRepoIdErrors = {
+  /**
+   * Not found (not starred)
+   */
+  404: {
+    error?: string;
+  };
+};
+
+export type UnstarRepositoryByRepoIdError =
+  UnstarRepositoryByRepoIdErrors[keyof UnstarRepositoryByRepoIdErrors];
+
+export type UnstarRepositoryByRepoIdResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type UnstarRepositoryByRepoIdResponse =
+  UnstarRepositoryByRepoIdResponses[keyof UnstarRepositoryByRepoIdResponses];
+
+export type UnstarRepositoryData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/repository_stars/{id}";
+};
+
+export type UnstarRepositoryErrors = {
+  /**
+   * Forbidden
+   */
+  403: {
+    error?: string;
+  };
+};
+
+export type UnstarRepositoryError =
+  UnstarRepositoryErrors[keyof UnstarRepositoryErrors];
+
+export type UnstarRepositoryResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type UnstarRepositoryResponse =
+  UnstarRepositoryResponses[keyof UnstarRepositoryResponses];
+
+export type GetRepositoryStarData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/repository_stars/{id}";
+};
+
+export type GetRepositoryStarResponses = {
+  /**
+   * Repository star
+   */
+  200: {
+    id?: string;
+    inserted_at?: string;
+    repository_id?: string;
+    updated_at?: string;
+    user_id?: string;
+  };
+};
+
+export type GetRepositoryStarResponse =
+  GetRepositoryStarResponses[keyof GetRepositoryStarResponses];
+
+export type ListReviewCommentsData = {
+  body?: never;
+  path?: never;
+  query: {
+    pull_request_id: string;
+    limit?: number;
+    cursor?: string;
+  };
+  url: "/api/review_comments";
+};
+
+export type ListReviewCommentsResponses = {
+  /**
+   * ReviewComments
+   */
+  200: {
+    entries?: Array<{
+      author_id?: string;
+      body?: string;
+      /**
+       * JJ change ID (stable) - persists across amendments
+       */
+      change_id?: string;
+      /**
+       * Git commit hash (revision) - changes when commit is amended
+       */
+      commit_sha?: string;
+      file_path?: string;
+      id?: string;
+      inserted_at?: string;
+      line_number?: number;
+      pull_request_id?: string;
+      review_id?: string;
+      updated_at?: string;
+      /**
+       * Permissions for the current viewer (authenticated user) on this review comment
+       */
+      viewer_permissions?: {
+        /**
+         * Whether the viewer can delete this comment
+         */
+        can_delete?: boolean;
+        /**
+         * Whether the viewer can edit this comment
+         */
+        can_edit?: boolean;
+      };
+    }>;
+    next_cursor?: string;
+  };
+};
+
+export type ListReviewCommentsResponse =
+  ListReviewCommentsResponses[keyof ListReviewCommentsResponses];
+
+export type CreateReviewCommentData = {
+  body: {
+    body: string;
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
+    change_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
+    commit_sha?: string;
+    file_path?: string;
+    line_number?: number;
+    pull_request_id: string;
+    review_id?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/review_comments";
+};
+
+export type CreateReviewCommentResponses = {
+  /**
+   * Created
+   */
+  201: {
+    author_id?: string;
+    body?: string;
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
+    change_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
+    commit_sha?: string;
+    file_path?: string;
+    id?: string;
+    inserted_at?: string;
+    line_number?: number;
+    pull_request_id?: string;
+    review_id?: string;
+    updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this review comment
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can delete this comment
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this comment
+       */
+      can_edit?: boolean;
+    };
+  };
+};
+
+export type CreateReviewCommentResponse =
+  CreateReviewCommentResponses[keyof CreateReviewCommentResponses];
+
+export type DeleteReviewCommentData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/review_comments/{id}";
+};
+
+export type DeleteReviewCommentErrors = {
+  /**
+   * Forbidden
+   */
+  403: unknown;
+};
+
+export type DeleteReviewCommentResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type DeleteReviewCommentResponse =
+  DeleteReviewCommentResponses[keyof DeleteReviewCommentResponses];
+
+export type GetReviewCommentData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/review_comments/{id}";
+};
+
+export type GetReviewCommentResponses = {
+  /**
+   * ReviewComment
+   */
+  200: {
+    author_id?: string;
+    body?: string;
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
+    change_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
+    commit_sha?: string;
+    file_path?: string;
+    id?: string;
+    inserted_at?: string;
+    line_number?: number;
+    pull_request_id?: string;
+    review_id?: string;
+    updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this review comment
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can delete this comment
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this comment
+       */
+      can_edit?: boolean;
+    };
+  };
+};
+
+export type GetReviewCommentResponse =
+  GetReviewCommentResponses[keyof GetReviewCommentResponses];
+
+export type UpdateReviewCommentData = {
+  body: {
+    body?: string;
+  };
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/review_comments/{id}";
+};
+
+export type UpdateReviewCommentErrors = {
+  /**
+   * Forbidden
+   */
+  403: unknown;
+};
+
+export type UpdateReviewCommentResponses = {
+  /**
+   * ReviewComment
+   */
+  200: {
+    author_id?: string;
+    body?: string;
+    /**
+     * JJ change ID (stable) - persists across amendments
+     */
+    change_id?: string;
+    /**
+     * Git commit hash (revision) - changes when commit is amended
+     */
+    commit_sha?: string;
+    file_path?: string;
+    id?: string;
+    inserted_at?: string;
+    line_number?: number;
+    pull_request_id?: string;
+    review_id?: string;
+    updated_at?: string;
+    /**
+     * Permissions for the current viewer (authenticated user) on this review comment
+     */
+    viewer_permissions?: {
+      /**
+       * Whether the viewer can delete this comment
+       */
+      can_delete?: boolean;
+      /**
+       * Whether the viewer can edit this comment
+       */
+      can_edit?: boolean;
+    };
+  };
+};
+
+export type UpdateReviewCommentResponse =
+  UpdateReviewCommentResponses[keyof UpdateReviewCommentResponses];
 
 export type ListRolePermissionsData = {
   body?: never;
@@ -3144,68 +4215,6 @@ export type UpdateTeamResponses = {
 
 export type UpdateTeamResponse = UpdateTeamResponses[keyof UpdateTeamResponses];
 
-export type DeleteTeamAvatarData = {
-  body?: never;
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: "/api/teams/{id}/avatar";
-};
-
-export type DeleteTeamAvatarErrors = {
-  /**
-   * Unauthorized
-   */
-  401: unknown;
-};
-
-export type DeleteTeamAvatarResponses = {
-  /**
-   * Avatar deleted
-   */
-  204: void;
-};
-
-export type DeleteTeamAvatarResponse =
-  DeleteTeamAvatarResponses[keyof DeleteTeamAvatarResponses];
-
-export type UploadTeamAvatarData = {
-  body: {
-    avatar: Blob | File;
-  };
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: "/api/teams/{id}/avatar";
-};
-
-export type UploadTeamAvatarErrors = {
-  /**
-   * Invalid file
-   */
-  400: unknown;
-  /**
-   * Unauthorized
-   */
-  401: unknown;
-};
-
-export type UploadTeamAvatarResponses = {
-  /**
-   * Avatar uploaded successfully
-   */
-  200: {
-    avatar_urls?: {
-      [key: string]: string;
-    };
-  };
-};
-
-export type UploadTeamAvatarResponse =
-  UploadTeamAvatarResponses[keyof UploadTeamAvatarResponses];
-
 export type ListUserRolesData = {
   body?: never;
   path?: never;
@@ -3400,7 +4409,22 @@ export type CreateUserResponses = {
   /**
    * Created
    */
-  201: JutsuWebSchemasAccountsUserSchema;
+  201: {
+    data: {
+      avatar_urls?: {
+        [key: string]: string;
+      };
+      email?: string;
+      email_verified?: boolean;
+      first_name?: string;
+      id?: string;
+      inserted_at?: string;
+      last_name?: string;
+      totp_enabled?: boolean;
+      updated_at?: string;
+      username?: string;
+    };
+  };
 };
 
 export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
@@ -3425,7 +4449,19 @@ export type GetUserByUsernameResponses = {
   /**
    * Public user profile
    */
-  200: JutsuWebSchemasAccountsPublicUserSchema;
+  200: {
+    data: {
+      avatar_urls?: {
+        [key: string]: string;
+      };
+      first_name?: string;
+      id?: string;
+      inserted_at?: string;
+      last_name?: string;
+      updated_at?: string;
+      username?: string;
+    };
+  };
 };
 
 export type GetUserByUsernameResponse =
@@ -3449,7 +4485,7 @@ export type DeleteUserResponses = {
 
 export type DeleteUserResponse = DeleteUserResponses[keyof DeleteUserResponses];
 
-export type GetUserData = {
+export type GetUserPublicData = {
   body?: never;
   path: {
     id: string;
@@ -3458,14 +4494,34 @@ export type GetUserData = {
   url: "/api/users/{id}";
 };
 
-export type GetUserResponses = {
+export type GetUserPublicErrors = {
   /**
-   * User
+   * User not found
    */
-  200: JutsuWebSchemasAccountsUserSchema;
+  404: unknown;
 };
 
-export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
+export type GetUserPublicResponses = {
+  /**
+   * Public user profile
+   */
+  200: {
+    data: {
+      avatar_urls?: {
+        [key: string]: string;
+      };
+      first_name?: string;
+      id?: string;
+      inserted_at?: string;
+      last_name?: string;
+      updated_at?: string;
+      username?: string;
+    };
+  };
+};
+
+export type GetUserPublicResponse =
+  GetUserPublicResponses[keyof GetUserPublicResponses];
 
 export type UpdateUserData = {
   body: {
@@ -3486,7 +4542,22 @@ export type UpdateUserResponses = {
   /**
    * User
    */
-  200: JutsuWebSchemasAccountsUserSchema;
+  200: {
+    data: {
+      avatar_urls?: {
+        [key: string]: string;
+      };
+      email?: string;
+      email_verified?: boolean;
+      first_name?: string;
+      id?: string;
+      inserted_at?: string;
+      last_name?: string;
+      totp_enabled?: boolean;
+      updated_at?: string;
+      username?: string;
+    };
+  };
 };
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
@@ -3552,33 +4623,3 @@ export type UploadUserAvatarResponses = {
 
 export type UploadUserAvatarResponse =
   UploadUserAvatarResponses[keyof UploadUserAvatarResponses];
-
-export type ListPublicRepositoriesByOwnerData = {
-  body?: never;
-  path: {
-    owner: string;
-  };
-  query?: never;
-  url: "/api/users/{owner}/repositories";
-};
-
-export type ListPublicRepositoriesByOwnerResponses = {
-  /**
-   * Public repositories
-   */
-  200: Array<{
-    default_branch_id?: string;
-    description?: string;
-    id?: string;
-    inserted_at?: string;
-    name?: string;
-    owner_team_id?: string;
-    owner_user_id?: string;
-    updated_at?: string;
-    url?: string;
-    visibility?: "public" | "private";
-  }>;
-};
-
-export type ListPublicRepositoriesByOwnerResponse =
-  ListPublicRepositoriesByOwnerResponses[keyof ListPublicRepositoriesByOwnerResponses];

@@ -1,11 +1,18 @@
 "use client";
 
+import { ColumnsIcon, RowsIcon } from "lucide-react";
+import { Toggle } from "@/components/ui/toggle";
 import type { FileStatus } from "@/lib/types/change";
 import { cn } from "@/lib/utils";
+
+export type DiffStyle = "split" | "unified";
 
 interface DiffFileHeaderProps {
   path: string;
   status: FileStatus;
+  diffStyle?: DiffStyle;
+  onDiffStyleChange?: (style: DiffStyle) => void;
+  leadingContent?: React.ReactNode;
 }
 
 function getStatusBadgeStyles(status: FileStatus): string {
@@ -40,14 +47,21 @@ function splitPath(path: string): { directories: string[]; filename: string } {
   return { directories: parts, filename };
 }
 
-export function DiffFileHeader({ path, status }: DiffFileHeaderProps) {
+export function DiffFileHeader({
+  path,
+  status,
+  diffStyle,
+  onDiffStyleChange,
+  leadingContent,
+}: DiffFileHeaderProps) {
   const { directories, filename } = splitPath(path);
 
   return (
     <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-2">
+      {leadingContent}
       <span
         className={cn(
-          "flex size-5 shrink-0 items-center justify-center rounded border font-mono text-[10px] font-medium",
+          "flex size-5 shrink-0 items-center justify-center rounded border font-medium font-mono text-[10px]",
           getStatusBadgeStyles(status),
         )}
       >
@@ -61,6 +75,28 @@ export function DiffFileHeader({ path, status }: DiffFileHeaderProps) {
         )}
         <span className="font-medium">{filename}</span>
       </span>
+      {diffStyle && onDiffStyleChange && (
+        <div className="ml-auto flex items-center gap-0.5">
+          <Toggle
+            pressed={diffStyle === "split"}
+            onPressedChange={() => onDiffStyleChange("split")}
+            size="sm"
+            aria-label="Split view"
+            title="Split view"
+          >
+            <ColumnsIcon className="size-3.5" />
+          </Toggle>
+          <Toggle
+            pressed={diffStyle === "unified"}
+            onPressedChange={() => onDiffStyleChange("unified")}
+            size="sm"
+            aria-label="Unified view"
+            title="Unified view"
+          >
+            <RowsIcon className="size-3.5" />
+          </Toggle>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,11 @@
 "use client";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarRail,
+} from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import type { Change } from "@/lib/types/change";
 import { AuthorInfo } from "./author-info";
@@ -28,27 +33,29 @@ export function ChangeSidebar({
   onSelectFile,
 }: ChangeSidebarProps) {
   return (
-    <div className="flex h-full w-52 flex-col border-r bg-background">
-      <RepositoryHeader owner={owner} repoName={repoName} />
+    <Sidebar collapsible="offcanvas" className="border-r">
+      <SidebarHeader className="border-b p-0">
+        <RepositoryHeader owner={owner} repoName={repoName} />
+      </SidebarHeader>
 
-      <Tabs defaultValue="change" className="flex flex-1 flex-col">
-        <TabsList variant="underline" className="shrink-0 px-3">
-          <TabsTab value="change" className="px-2 text-xs">
-            Change
-            <code className="ml-1 font-mono text-[10px] text-muted-foreground">
-              {change.changeId.slice(0, 8)}
-            </code>
-          </TabsTab>
-          <TabsTab value="revisions" className="px-2 text-xs">
-            Revisions
-          </TabsTab>
-        </TabsList>
+      <SidebarContent className="overflow-hidden">
+        <Tabs defaultValue="change" className="flex h-full flex-col">
+          <TabsList variant="underline" className="shrink-0 px-3">
+            <TabsTab value="change" className="px-2 text-xs">
+              Change
+              <code className="ml-1 font-mono text-[10px] text-muted-foreground">
+                {change.changeId.slice(0, 8)}
+              </code>
+            </TabsTab>
+            <TabsTab value="revisions" className="px-2 text-xs">
+              Revisions
+            </TabsTab>
+          </TabsList>
 
-        <TabsPanel
-          value="change"
-          className="flex flex-1 flex-col overflow-hidden"
-        >
-          <ScrollArea orientation="vertical" className="flex-1">
+          <TabsPanel
+            value="change"
+            className="flex flex-1 flex-col overflow-y-auto"
+          >
             <AuthorInfo authors={change.authors} timestamp={change.timestamp} />
             <ChangeDescription description={change.description} />
             <IdDisplay label="Commit ID" value={change.commitId} />
@@ -58,17 +65,16 @@ export function ChangeSidebar({
               selectedFile={selectedFile}
               onSelectFile={onSelectFile}
             />
-          </ScrollArea>
-        </TabsPanel>
+          </TabsPanel>
 
-        <TabsPanel value="revisions" className="flex-1 overflow-hidden">
-          <ScrollArea orientation="vertical" className="h-full">
+          <TabsPanel value="revisions" className="flex-1 overflow-y-auto">
             <div className="p-3 text-muted-foreground text-sm">
               Revision history will be displayed here.
             </div>
-          </ScrollArea>
-        </TabsPanel>
-      </Tabs>
-    </div>
+          </TabsPanel>
+        </Tabs>
+      </SidebarContent>
+      <SidebarRail />
+    </Sidebar>
   );
 }

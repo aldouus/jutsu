@@ -6,30 +6,20 @@ import { query } from "@/lib/api/runner";
 ///////////////////////////////////////////////////////////////////////////
 // List commits
 ///////////////////////////////////////////////////////////////////////////
-export const listCommits = cache((repositoryId: string) => {
-  return query((client) =>
-    client.GET("/commits", {
-      params: {
-        query: {
-          repository_id: repositoryId,
+export const listCommits = cache(
+  (repositoryId: string, bookmarkId?: string) => {
+    return query((client) =>
+      client.GET("/commits", {
+        params: {
+          query: {
+            repository_id: repositoryId,
+            bookmark_id: bookmarkId,
+          },
         },
-      },
-    }),
-  );
-});
-
-///////////////////////////////////////////////////////////////////////////
-// List commits for public repository
-///////////////////////////////////////////////////////////////////////////
-export const listCommitsForPublicRepository = cache((repositoryId: string) => {
-  return query((client) =>
-    client.GET("/repositories/id/{repository_id}/commits", {
-      params: {
-        path: { repository_id: repositoryId },
-      },
-    }),
-  );
-});
+      }),
+    );
+  },
+);
 
 ///////////////////////////////////////////////////////////////////////////
 // Create commit
@@ -54,21 +44,6 @@ export const getCommit = cache((id: string) => {
     }),
   );
 });
-
-///////////////////////////////////////////////////////////////////////////
-// Get commit by change_id for public repository
-///////////////////////////////////////////////////////////////////////////
-export const getCommitByChangeId = cache(
-  (repositoryId: string, changeId: string) => {
-    return query((client) =>
-      client.GET("/repositories/id/{repository_id}/commits/{change_id}", {
-        params: {
-          path: { repository_id: repositoryId, change_id: changeId },
-        },
-      }),
-    );
-  },
-);
 
 ///////////////////////////////////////////////////////////////////////////
 // Update commit

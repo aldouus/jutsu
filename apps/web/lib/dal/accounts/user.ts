@@ -1,7 +1,25 @@
 import "server-only";
+import { Effect } from "effect";
 import { cache } from "react";
 import type { UpdateUserData } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
+
+interface UserWithAvatar {
+  avatar_urls?: { [key: string]: string };
+  first_name?: string;
+  last_name?: string;
+  username?: string;
+  id?: string;
+}
+
+function unwrapUserResponse(response: unknown): UserWithAvatar | null {
+  if (!response) return null;
+  const data = response as { data?: UserWithAvatar } | UserWithAvatar;
+  if ("data" in data && data.data) {
+    return data.data;
+  }
+  return data as UserWithAvatar;
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Get user
@@ -13,7 +31,7 @@ export const getUser = cache((id: string) => {
         path: { id },
       },
     }),
-  );
+  ).pipe(Effect.map(unwrapUserResponse));
 });
 
 ///////////////////////////////////////////////////////////////////////////
@@ -26,7 +44,7 @@ export const getUserByUsername = cache((username: string) => {
         path: { username },
       },
     }),
-  );
+  ).pipe(Effect.map(unwrapUserResponse));
 });
 
 ///////////////////////////////////////////////////////////////////////////

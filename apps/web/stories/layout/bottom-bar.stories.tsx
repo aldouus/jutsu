@@ -37,7 +37,6 @@ function PlaceholderLayout() {
       <>
         <Button variant="ghost" size="sm">
           <Home />
-          <span>Home</span>
         </Button>
       </>
     ),
@@ -47,13 +46,13 @@ function PlaceholderLayout() {
   const centerContent = useMemo(
     () => (
       <>
-        <Button variant="ghost" size="sm">
+        <Button variant="default" size="sm">
           <ChevronLeft />
-          <span>Previous File</span>
+          <span>Previous</span>
         </Button>
 
-        <Button variant="ghost" size="sm">
-          <span>Next File</span>
+        <Button variant="default" size="sm">
+          <span>Next</span>
           <ChevronRight />
         </Button>
       </>

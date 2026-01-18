@@ -1,14 +1,17 @@
 import "server-only";
 import { cache } from "react";
-import type { CreateBranchData, UpdateBranchData } from "@/lib/api/generated";
+import type {
+  CreateBookmarkData,
+  UpdateBookmarkData,
+} from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
-// List branches
+// List bookmarks
 ///////////////////////////////////////////////////////////////////////////
-export const listBranches = cache((repositoryId: string) => {
+export const listBookmarksRaw = cache((repositoryId: string) => {
   return query((client) =>
-    client.GET("/branches", {
+    client.GET("/bookmarks", {
       params: {
         query: {
           repository_id: repositoryId,
@@ -19,22 +22,22 @@ export const listBranches = cache((repositoryId: string) => {
 });
 
 ///////////////////////////////////////////////////////////////////////////
-// Create branch
+// Create bookmark
 ///////////////////////////////////////////////////////////////////////////
-export const createBranch = (body: CreateBranchData["body"]) => {
+export const createBookmark = (body: CreateBookmarkData["body"]) => {
   return query((client) =>
-    client.POST("/branches", {
+    client.POST("/bookmarks", {
       body,
     }),
   );
 };
 
 ///////////////////////////////////////////////////////////////////////////
-// Get branch
+// Get bookmark
 ///////////////////////////////////////////////////////////////////////////
-export const getBranch = cache((id: string) => {
+export const getBookmark = cache((id: string) => {
   return query((client) =>
-    client.GET("/branches/{id}", {
+    client.GET("/bookmarks/{id}", {
       params: {
         path: { id },
       },
@@ -43,11 +46,14 @@ export const getBranch = cache((id: string) => {
 });
 
 ///////////////////////////////////////////////////////////////////////////
-// Update branch
+// Update bookmark
 ///////////////////////////////////////////////////////////////////////////
-export const updateBranch = (id: string, body: UpdateBranchData["body"]) => {
+export const updateBookmark = (
+  id: string,
+  body: UpdateBookmarkData["body"],
+) => {
   return query((client) =>
-    client.PATCH("/branches/{id}", {
+    client.PATCH("/bookmarks/{id}", {
       params: {
         path: { id },
       },
@@ -57,11 +63,11 @@ export const updateBranch = (id: string, body: UpdateBranchData["body"]) => {
 };
 
 ///////////////////////////////////////////////////////////////////////////
-// Delete branch
+// Delete bookmark
 ///////////////////////////////////////////////////////////////////////////
-export const deleteBranch = (id: string) => {
+export const deleteBookmark = (id: string) => {
   return query((client) =>
-    client.DELETE("/branches/{id}", {
+    client.DELETE("/bookmarks/{id}", {
       params: {
         path: { id },
       },

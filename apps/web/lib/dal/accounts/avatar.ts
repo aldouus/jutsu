@@ -10,8 +10,8 @@ export const uploadUserAvatar = async (userId: string, file: File) => {
       params: {
         path: { id: userId },
       },
-      body: formData,
-      bodySerializer: (body) => body,
+      body: formData as unknown as { avatar: string },
+      bodySerializer: (body) => body as unknown as FormData,
     }),
   );
 };
@@ -31,18 +31,20 @@ export const uploadTeamAvatar = async (teamId: string, file: File) => {
   formData.append("avatar", file);
 
   return query((client) =>
+    // @ts-expect-error - Teams avatar endpoint not yet implemented
     client.POST("/teams/{id}/avatar", {
       params: {
         path: { id: teamId },
       },
-      body: formData,
-      bodySerializer: (body) => body,
+      body: formData as unknown as { avatar: string },
+      bodySerializer: (body) => body as unknown as FormData,
     }),
   );
 };
 
 export const deleteTeamAvatar = async (teamId: string) => {
   return query((client) =>
+    // @ts-expect-error - Teams avatar endpoint not yet implemented
     client.DELETE("/teams/{id}/avatar", {
       params: {
         path: { id: teamId },
