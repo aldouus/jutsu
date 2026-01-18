@@ -1,67 +1,70 @@
 import { Effect } from "effect";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
-import { SessionError } from "./errors";
-import { BUFFER_TIME_MS, type SessionData, sessionOptions } from "./session";
+import { cookies, headers } from "next/headers";
 
-export const getSession = Effect.tryPromise({
-  try: async () => getIronSession<SessionData>(await cookies(), sessionOptions),
-  catch: (error) =>
-    new SessionError({
-      message: error instanceof Error ? error.message : "Failed to get session",
-    }),
-});
+const ACCESS_TOKEN_COOKIE = "jutsu-access-token";
+const USER_INFO_COOKIE = "jutsu-user";
+const ACCESS_TOKEN_MAX_AGE = 15 * 60; // 15 minutes
+const USER_INFO_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-export interface SetSessionOptions {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn?: number;
+export interface CachedUserInfo {
+  id: string;
+  username: string;
+  avatarUrl?: string;
 }
 
-export const setSession = ({
-  accessToken,
-  refreshToken,
-  expiresIn = 900,
-}: SetSessionOptions) =>
+export const getAccessToken = Effect.gen(function* () {
+  const headersList = yield* Effect.promise(() => headers());
+  const headerToken = headersList.get("x-access-token");
+  if (headerToken) {
+    return headerToken;
+  }
+
+  const cookieStore = yield* Effect.promise(() => cookies());
+  return cookieStore.get(ACCESS_TOKEN_COOKIE)?.value ?? null;
+});
+
+export const setAccessToken = (token: string) =>
   Effect.gen(function* () {
-    const session = yield* getSession;
-
-    session.accessToken = accessToken;
-    session.refreshToken = refreshToken;
-    session.tokenExpiry = Date.now() + expiresIn * 1000;
-
-    yield* Effect.tryPromise({
-      try: () => session.save(),
-      catch: (error) =>
-        new SessionError({
-          message:
-            error instanceof Error ? error.message : "Failed to save session",
-        }),
+    const cookieStore = yield* Effect.promise(() => cookies());
+    cookieStore.set(ACCESS_TOKEN_COOKIE, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: ACCESS_TOKEN_MAX_AGE,
+      path: "/",
     });
   });
 
-export const clearSession = Effect.gen(function* () {
-  const session = yield* getSession;
-  session.destroy();
+export const clearAccessToken = Effect.gen(function* () {
+  const cookieStore = yield* Effect.promise(() => cookies());
+  cookieStore.delete(ACCESS_TOKEN_COOKIE);
 });
 
-export const getAccessToken = Effect.gen(function* () {
-  const session = yield* getSession;
-  return session.accessToken;
+export const getCachedUser = Effect.gen(function* () {
+  const cookieStore = yield* Effect.promise(() => cookies());
+  const value = cookieStore.get(USER_INFO_COOKIE)?.value;
+  if (!value) return null;
+
+  try {
+    return JSON.parse(value) as CachedUserInfo;
+  } catch {
+    return null;
+  }
 });
 
-export const getRefreshToken = Effect.gen(function* () {
-  const session = yield* getSession;
-  return session.refreshToken;
-});
+export const setCachedUser = (user: CachedUserInfo) =>
+  Effect.gen(function* () {
+    const cookieStore = yield* Effect.promise(() => cookies());
+    cookieStore.set(USER_INFO_COOKIE, JSON.stringify(user), {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: USER_INFO_MAX_AGE,
+      path: "/",
+    });
+  });
 
-export const getTokenExpiry = Effect.gen(function* () {
-  const session = yield* getSession;
-  return session.tokenExpiry;
-});
-
-export const isTokenExpiringSoon = Effect.gen(function* () {
-  const tokenExpiry = yield* getTokenExpiry;
-  if (!tokenExpiry) return true;
-  return Date.now() > tokenExpiry - BUFFER_TIME_MS;
+export const clearCachedUser = Effect.gen(function* () {
+  const cookieStore = yield* Effect.promise(() => cookies());
+  cookieStore.delete(USER_INFO_COOKIE);
 });

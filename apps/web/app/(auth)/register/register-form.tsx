@@ -1,94 +1,118 @@
 "use client";
 
+import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { type AuthActionState, registerAction } from "../actions";
-
-const initialState: AuthActionState = {
-  success: false,
-};
+import { registerAction } from "../actions";
+import { type RegisterFormData, RegisterSchema } from "../schemas";
 
 export function RegisterForm() {
-  const [state, formAction, isPending] = useActionState(
-    registerAction,
-    initialState,
-  );
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormData>({
+    resolver: effectTsResolver(RegisterSchema),
+  });
+
+  const onSubmit = async (data: RegisterFormData) => {
+    setServerError(null);
+
+    const result = await registerAction(data);
+
+    if (!result.success && result.error) {
+      setServerError(result.error);
+    }
+  };
 
   return (
-    <Form action={formAction} className="w-full max-w-sm space-y-4">
-      {state.error && (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="w-full max-w-sm space-y-4"
+    >
+      {serverError && (
         <Alert variant="error">
-          <AlertDescription>{state.error}</AlertDescription>
+          <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
 
-      <Field name="username">
+      <Field>
         <FieldLabel>Username</FieldLabel>
         <Input
           type="text"
-          name="username"
           placeholder="johndoe"
           autoComplete="username"
-          required
-          disabled={isPending}
+          disabled={isSubmitting}
+          {...register("username")}
         />
         <FieldDescription>
           This will be your unique identifier on the platform.
         </FieldDescription>
-        <FieldError />
+        {errors.username && (
+          <span className="text-destructive-foreground text-xs">
+            {errors.username.message}
+          </span>
+        )}
       </Field>
 
-      <Field name="name">
+      <Field>
         <FieldLabel>Name</FieldLabel>
         <Input
           type="text"
-          name="name"
           placeholder="John Doe"
           autoComplete="name"
-          disabled={isPending}
+          disabled={isSubmitting}
+          {...register("name")}
         />
         <FieldDescription>Optional. Your display name.</FieldDescription>
-        <FieldError />
+        {errors.name && (
+          <span className="text-destructive-foreground text-xs">
+            {errors.name.message}
+          </span>
+        )}
       </Field>
 
-      <Field name="email">
+      <Field>
         <FieldLabel>Email</FieldLabel>
         <Input
           type="email"
-          name="email"
           placeholder="you@example.com"
           autoComplete="email"
-          required
-          disabled={isPending}
+          disabled={isSubmitting}
+          {...register("email")}
         />
-        <FieldError />
+        {errors.email && (
+          <span className="text-destructive-foreground text-xs">
+            {errors.email.message}
+          </span>
+        )}
       </Field>
 
-      <Field name="password">
+      <Field>
         <FieldLabel>Password</FieldLabel>
         <Input
           type="password"
-          name="password"
           placeholder="Create a password"
           autoComplete="new-password"
-          required
-          disabled={isPending}
+          disabled={isSubmitting}
+          {...register("password")}
         />
-        <FieldError />
+        {errors.password && (
+          <span className="text-destructive-foreground text-xs">
+            {errors.password.message}
+          </span>
+        )}
       </Field>
 
-      <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? "Creating account..." : "Create account"}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Creating account..." : "Create account"}
       </Button>
 
       <p className="text-center text-muted-foreground text-sm">
@@ -100,6 +124,6 @@ export function RegisterForm() {
           Sign in
         </Link>
       </p>
-    </Form>
+    </form>
   );
 }

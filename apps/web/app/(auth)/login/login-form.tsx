@@ -1,60 +1,82 @@
 "use client";
 
+import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { type AuthActionState, loginAction } from "../actions";
-
-const initialState: AuthActionState = {
-  success: false,
-};
+import { loginAction } from "../actions";
+import { type LoginFormData, LoginSchema } from "../schemas";
 
 export function LoginForm() {
-  const [state, formAction, isPending] = useActionState(
-    loginAction,
-    initialState,
-  );
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: effectTsResolver(LoginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
+    setServerError(null);
+
+    const result = await loginAction(data);
+
+    if (!result.success && result.error) {
+      setServerError(result.error);
+    }
+  };
 
   return (
-    <Form action={formAction} className="w-full max-w-sm space-y-4">
-      {state.error && (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="w-full max-w-sm space-y-4"
+    >
+      {serverError && (
         <Alert variant="error">
-          <AlertDescription>{state.error}</AlertDescription>
+          <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
 
-      <Field name="email">
+      <Field>
         <FieldLabel>Email</FieldLabel>
         <Input
           type="email"
-          name="email"
           placeholder="you@example.com"
           autoComplete="email"
-          required
-          disabled={isPending}
+          disabled={isSubmitting}
+          {...register("email")}
         />
-        <FieldError />
+        {errors.email && (
+          <span className="text-destructive-foreground text-xs">
+            {errors.email.message}
+          </span>
+        )}
       </Field>
 
-      <Field name="password">
+      <Field>
         <FieldLabel>Password</FieldLabel>
         <Input
           type="password"
-          name="password"
           placeholder="Enter your password"
           autoComplete="current-password"
-          required
-          disabled={isPending}
+          disabled={isSubmitting}
+          {...register("password")}
         />
-        <FieldError />
+        {errors.password && (
+          <span className="text-destructive-foreground text-xs">
+            {errors.password.message}
+          </span>
+        )}
       </Field>
 
-      <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? "Signing in..." : "Sign in"}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
 
       <p className="text-center text-muted-foreground text-sm">
@@ -66,6 +88,6 @@ export function LoginForm() {
           Sign up
         </Link>
       </p>
-    </Form>
+    </form>
   );
 }

@@ -1,13 +1,17 @@
 "use server";
 
 import { Effect, Match } from "effect";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  getCurrentUser,
   loginApi,
   RegistrationError,
   registerApi,
-  setSession,
+  setAccessToken,
+  setCachedUser,
 } from "@/lib/auth";
+import type { LoginFormData, RegisterFormData } from "./schemas";
 
 export interface AuthActionState {
   success: boolean;
@@ -15,15 +19,9 @@ export interface AuthActionState {
 }
 
 export async function loginAction(
-  _prevState: AuthActionState,
-  formData: FormData,
+  data: LoginFormData,
 ): Promise<AuthActionState> {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-
-  if (!email || !password) {
-    return { success: false, error: "Email and password are required" };
-  }
+  const { email, password } = data;
 
   const result = await Effect.runPromiseExit(
     Effect.gen(function* () {
@@ -33,11 +31,18 @@ export async function loginAction(
         return yield* Effect.fail({ _tag: "MissingTokenError" as const });
       }
 
-      yield* setSession({
-        accessToken: data.access_token,
-        refreshToken: data.access_token,
-        expiresIn: data.expires_in,
-      });
+      yield* setAccessToken(data.access_token);
+
+      const user = yield* getCurrentUser.pipe(
+        Effect.catchAll(() => Effect.succeed(null)),
+      );
+
+      if (user) {
+        yield* setCachedUser({
+          id: user.id as string,
+          username: user.username as string,
+        });
+      }
 
       return data;
     }),
@@ -45,6 +50,7 @@ export async function loginAction(
 
   return Match.value(result).pipe(
     Match.tag("Success", () => {
+      revalidatePath("/", "layout");
       redirect("/");
     }),
     Match.tag("Failure", ({ cause }) => {
@@ -70,20 +76,9 @@ export async function loginAction(
 }
 
 export async function registerAction(
-  _prevState: AuthActionState,
-  formData: FormData,
+  data: RegisterFormData,
 ): Promise<AuthActionState> {
-  const username = formData.get("username") as string;
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-  const name = formData.get("name") as string | null;
-
-  if (!username || !email || !password) {
-    return {
-      success: false,
-      error: "Username, email, and password are required",
-    };
-  }
+  const { username, email, password, name } = data;
 
   const nameParts = name?.trim().split(/\s+/) ?? [];
   const firstName = nameParts[0] ?? username;
@@ -105,11 +100,19 @@ export async function registerAction(
         );
       }
 
-      yield* setSession({
-        accessToken: data.access_token,
-        refreshToken: data.access_token,
-        expiresIn: data.expires_in,
-      });
+      yield* setAccessToken(data.access_token);
+
+      const user = yield* getCurrentUser.pipe(
+        Effect.catchAll(() => Effect.succeed(null)),
+      );
+
+      if (user) {
+        yield* setCachedUser({
+          id: user.id,
+          username: user.username,
+          avatarUrl: user.avatar_url ?? undefined,
+        });
+      }
 
       return data;
     }),
@@ -117,6 +120,7 @@ export async function registerAction(
 
   return Match.value(result).pipe(
     Match.tag("Success", () => {
+      revalidatePath("/", "layout");
       redirect("/");
     }),
     Match.tag("Failure", ({ cause }) => {

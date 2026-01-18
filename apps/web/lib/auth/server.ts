@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { headers } from "next/headers";
 import type { GetCurrentUserResponse } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
-import { getAccessToken, getSession as getIronSession } from "./cookies";
+import { getAccessToken } from "./cookies";
 import { NoSessionError, UnauthorizedError } from "./errors";
 import { getCfAccessHeaders } from "./headers";
 import { verifyAccessToken } from "./jwt";
@@ -10,8 +10,7 @@ import { verifyAccessToken } from "./jwt";
 export type User = GetCurrentUserResponse;
 
 export const getSession = Effect.gen(function* () {
-  const session = yield* getIronSession;
-  const token = session.accessToken;
+  const token = yield* getAccessToken;
 
   if (!token) {
     return null;
@@ -29,9 +28,9 @@ export const getSession = Effect.gen(function* () {
 });
 
 export const getCurrentUser = Effect.gen(function* () {
-  const session = yield* getSession;
+  const token = yield* getAccessToken;
 
-  if (!session) {
+  if (!token) {
     return null;
   }
 

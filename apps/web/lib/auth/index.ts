@@ -1,13 +1,12 @@
 export { loginApi, registerApi } from "./api";
-export type { SetSessionOptions } from "./cookies";
+export type { CachedUserInfo } from "./cookies";
 export {
-  clearSession,
+  clearAccessToken,
+  clearCachedUser,
   getAccessToken,
-  getRefreshToken,
-  getSession as getIronSession,
-  getTokenExpiry,
-  isTokenExpiringSoon,
-  setSession,
+  getCachedUser,
+  setAccessToken,
+  setCachedUser,
 } from "./cookies";
 export type { AuthError } from "./errors";
 export {
@@ -32,5 +31,3 @@ export {
   requireSession,
   requireUser,
 } from "./server";
-export type { SessionData } from "./session";
-export { BUFFER_TIME_MS, sessionOptions } from "./session";
