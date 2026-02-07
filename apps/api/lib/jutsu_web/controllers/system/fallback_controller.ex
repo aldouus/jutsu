@@ -22,6 +22,13 @@ defmodule JutsuWeb.FallbackController do
     |> render(:"404")
   end
 
+  def call(conn, {:error, :forbidden}) do
+    conn
+    |> put_status(:forbidden)
+    |> put_view(json: JutsuWeb.ErrorJSON)
+    |> render(:"403")
+  end
+
   # Generic error fallback
   def call(conn, {:error, reason}) do
     conn

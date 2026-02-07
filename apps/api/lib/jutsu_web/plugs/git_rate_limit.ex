@@ -16,24 +16,28 @@ defmodule JutsuWeb.Plugs.GitRateLimit do
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    service = get_service(conn)
-    user = conn.assigns[:current_user]
+    if rate_limiting_disabled?() do
+      conn
+    else
+      service = get_service(conn)
+      user = conn.assigns[:current_user]
 
-    {key, limit} = get_rate_limit_params(service, user, conn)
+      {key, limit} = get_rate_limit_params(service, user, conn)
 
-    case Jutsu.RateLimit.hit(key, @scale, limit) do
-      {:allow, _count} ->
-        conn
+      case Jutsu.RateLimit.hit(key, @scale, limit) do
+        {:allow, _count} ->
+          conn
 
-      {:deny, retry_after} ->
-        retry_after_seconds = div(retry_after, 1000)
+        {:deny, retry_after} ->
+          retry_after_seconds = div(retry_after, 1000)
 
-        conn
-        |> put_resp_header("retry-after", Integer.to_string(retry_after_seconds))
-        |> put_resp_header("x-ratelimit-limit", Integer.to_string(limit))
-        |> put_resp_header("x-ratelimit-reset", Integer.to_string(retry_after_seconds))
-        |> send_resp(429, "Rate limit exceeded. Try again in #{retry_after_seconds} seconds.")
-        |> halt()
+          conn
+          |> put_resp_header("retry-after", Integer.to_string(retry_after_seconds))
+          |> put_resp_header("x-ratelimit-limit", Integer.to_string(limit))
+          |> put_resp_header("x-ratelimit-reset", Integer.to_string(retry_after_seconds))
+          |> send_resp(429, "Rate limit exceeded. Try again in #{retry_after_seconds} seconds.")
+          |> halt()
+      end
     end
   end
 
@@ -89,5 +93,9 @@ defmodule JutsuWeb.Plugs.GitRateLimit do
         |> :inet.ntoa()
         |> to_string()
     end
+  end
+
+  defp rate_limiting_disabled? do
+    Application.get_env(:jutsu, :rate_limit, []) |> Keyword.get(:disabled, false)
   end
 end

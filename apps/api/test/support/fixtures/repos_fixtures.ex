@@ -38,23 +38,25 @@ defmodule Jutsu.ReposFixtures do
   end
 
   @doc """
-  Generate a branch.
+  Generate a bookmark.
   """
-  def branch_fixture(attrs \\ %{}) do
-    {:ok, branch} =
+  def bookmark_fixture(attrs \\ %{}) do
+    {:ok, bookmark} =
       attrs
       |> Enum.into(%{
         name: "some name"
       })
-      |> Jutsu.Repos.Branches.create()
+      |> Jutsu.Repos.Bookmarks.create()
 
-    branch
+    bookmark
   end
 
   @doc """
   Generate a file.
   """
   def file_fixture(attrs \\ %{}) do
+    attrs = ensure_repository_id(attrs)
+
     {:ok, file} =
       attrs
       |> Enum.into(%{
@@ -90,6 +92,8 @@ defmodule Jutsu.ReposFixtures do
   Generate a commit.
   """
   def commit_fixture(attrs \\ %{}) do
+    attrs = ensure_repository_id(attrs)
+
     {:ok, commit} =
       attrs
       |> Enum.into(%{
@@ -203,5 +207,14 @@ defmodule Jutsu.ReposFixtures do
       |> Jutsu.Repos.Issues.create_assignee()
 
     issue_assignee
+  end
+
+  defp ensure_repository_id(attrs) do
+    if Map.has_key?(attrs, :repository_id) or Map.has_key?(attrs, "repository_id") do
+      attrs
+    else
+      repo = repository_fixture()
+      Map.put(attrs, :repository_id, repo.id)
+    end
   end
 end

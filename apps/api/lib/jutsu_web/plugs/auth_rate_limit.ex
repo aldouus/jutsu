@@ -8,8 +8,12 @@ defmodule JutsuWeb.Plugs.AuthRateLimit do
   def init(opts), do: opts
 
   def call(conn, opts) do
-    action = Keyword.get(opts, :action, :default)
-    rate_limit(conn, action)
+    if rate_limiting_disabled?() do
+      conn
+    else
+      action = Keyword.get(opts, :action, :default)
+      rate_limit(conn, action)
+    end
   end
 
   defp rate_limit(conn, :login) do
@@ -101,5 +105,9 @@ defmodule JutsuWeb.Plugs.AuthRateLimit do
       %{id: id} -> id
       _ -> nil
     end
+  end
+
+  defp rate_limiting_disabled? do
+    Application.get_env(:jutsu, :rate_limit, []) |> Keyword.get(:disabled, false)
   end
 end

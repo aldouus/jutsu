@@ -57,12 +57,16 @@ defmodule JutsuWeb.Plugs.Authorize do
     Ecto.NoResultsError -> {:error, :not_found}
   end
 
+  @doc """
+  Authorizes access to a repository and assigns it to conn.assigns[:authorized_repo].
+  This allows callers to reuse the loaded repository without additional DB queries.
+  """
   def authorize_repo(conn, action, repo_id) do
     actor = Guardian.Plug.current_resource(conn)
 
     with repo when not is_nil(repo) <- Jutsu.Repos.get_repository!(repo_id),
          :ok <- Bodyguard.permit(JutsuWeb.Policies.RepoPolicy, action, actor, repo) do
-      conn
+      assign(conn, :authorized_repo, repo)
     else
       _ ->
         conn

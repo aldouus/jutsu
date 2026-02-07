@@ -23,6 +23,16 @@ defmodule JutsuWeb.Router do
     plug :put_current_user
   end
 
+  pipeline :api_auth_optional do
+    plug Guardian.Plug.Pipeline,
+      module: JutsuWeb.Auth.Guardian,
+      error_handler: JutsuWeb.AuthErrorHandler
+
+    plug Guardian.Plug.VerifyHeader, scheme: "Bearer", allow_blank: true
+    plug Guardian.Plug.LoadResource, allow_blank: true
+    plug :put_current_user
+  end
+
   pipeline :auth_login_rate_limit do
     plug JutsuWeb.Plugs.AuthRateLimit, action: :login
   end
@@ -70,12 +80,38 @@ defmodule JutsuWeb.Router do
     post "/auth/refresh", AuthController, :refresh
 
     get "/users/username/:username", UserController, :show_by_username
+    get "/users/:id", UserController, :show_public_by_id
     get "/repositories/:owner/:name", RepositoryController, :show_by_url
     get "/commits/:id/diff", CommitDiffController, :show
 
     scope "/repositories" do
-      pipe_through [:api_list_rate_limit]
+      pipe_through [:api_auth_optional, :api_list_rate_limit]
       get "/", RepositoryController, :index
+    end
+
+    scope "/bookmarks" do
+      pipe_through [:api_auth_optional, :api_list_rate_limit]
+      get "/", BookmarkController, :index
+      get "/:id", BookmarkController, :show
+    end
+
+    scope "/commits" do
+      pipe_through [:api_auth_optional, :api_list_rate_limit]
+      get "/", CommitController, :index
+      get "/:id", CommitController, :show
+    end
+
+    scope "/files" do
+      pipe_through [:api_auth_optional, :api_list_rate_limit]
+      get "/", FileController, :index
+      get "/content", FileController, :content
+      get "/:id", FileController, :show
+    end
+
+    scope "/commit_files" do
+      pipe_through [:api_auth_optional, :api_list_rate_limit]
+      get "/", CommitFileController, :index
+      get "/:id", CommitFileController, :show
     end
 
     scope "/auth/email" do
@@ -102,6 +138,15 @@ defmodule JutsuWeb.Router do
       get "/openapi.json", OpenApiController, :show
     end
 
+    scope "/pull_requests" do
+      pipe_through [:api_auth_optional, :api_list_rate_limit]
+      get "/", PullRequestController, :index
+      get "/:id", PullRequestController, :show
+      get "/:id/commits", PullRequestController, :commits
+      get "/:id/files", PullRequestController, :files
+      get "/:id/diff", PullRequestController, :file_diff
+    end
+
     # Protected auth endpoints
     pipe_through [:api_auth]
     get "/auth/me", AuthController, :me
@@ -117,9 +162,10 @@ defmodule JutsuWeb.Router do
     scope "/users" do
       get "/", UserController, :index
       post "/", UserController, :create
-      get "/:id", UserController, :show
       patch "/:id", UserController, :update
       delete "/:id", UserController, :delete
+      post "/:id/avatar", UserAvatarController, :upload
+      delete "/:id/avatar", UserAvatarController, :delete
     end
 
     scope "/teams" do
@@ -185,18 +231,14 @@ defmodule JutsuWeb.Router do
       delete "/:id", RepositoryCollaboratorController, :delete
     end
 
-    scope "/branches" do
-      get "/", BranchController, :index
-      post "/", BranchController, :create
-      get "/:id", BranchController, :show
-      patch "/:id", BranchController, :update
-      delete "/:id", BranchController, :delete
+    scope "/bookmarks" do
+      post "/", BookmarkController, :create
+      patch "/:id", BookmarkController, :update
+      delete "/:id", BookmarkController, :delete
     end
 
     scope "/files" do
-      get "/", FileController, :index
       post "/", FileController, :create
-      get "/:id", FileController, :show
       patch "/:id", FileController, :update
       delete "/:id", FileController, :delete
     end
@@ -204,15 +246,14 @@ defmodule JutsuWeb.Router do
     scope "/blobs" do
       get "/", BlobController, :index
       post "/", BlobController, :create
+      get "/:id/content", BlobController, :content
       get "/:id", BlobController, :show
       patch "/:id", BlobController, :update
       delete "/:id", BlobController, :delete
     end
 
     scope "/commits" do
-      get "/", CommitController, :index
       post "/", CommitController, :create
-      get "/:id", CommitController, :show
       patch "/:id", CommitController, :update
       delete "/:id", CommitController, :delete
     end
@@ -226,19 +267,16 @@ defmodule JutsuWeb.Router do
     end
 
     scope "/commit_files" do
-      get "/", CommitFileController, :index
       post "/", CommitFileController, :create
-      get "/:id", CommitFileController, :show
       patch "/:id", CommitFileController, :update
       delete "/:id", CommitFileController, :delete
     end
 
     scope "/pull_requests" do
-      get "/", PullRequestController, :index
       post "/", PullRequestController, :create
-      get "/:id", PullRequestController, :show
       patch "/:id", PullRequestController, :update
       delete "/:id", PullRequestController, :delete
+      post "/:id/merge", PullRequestController, :merge
     end
 
     scope "/pull_request_assignees" do
@@ -255,6 +293,21 @@ defmodule JutsuWeb.Router do
       get "/:id", PullRequestReviewController, :show
       patch "/:id", PullRequestReviewController, :update
       delete "/:id", PullRequestReviewController, :delete
+    end
+
+    scope "/review_comments" do
+      get "/", ReviewCommentController, :index
+      post "/", ReviewCommentController, :create
+      get "/:id", ReviewCommentController, :show
+      patch "/:id", ReviewCommentController, :update
+      delete "/:id", ReviewCommentController, :delete
+    end
+
+    scope "/reactions" do
+      get "/", ReactionController, :index
+      post "/", ReactionController, :create
+      post "/toggle", ReactionController, :toggle
+      delete "/:id", ReactionController, :delete
     end
 
     scope "/issues" do
@@ -279,6 +332,7 @@ defmodule JutsuWeb.Router do
       post "/", RepositoryStarController, :create
       get "/:id", RepositoryStarController, :show
       delete "/:id", RepositoryStarController, :delete
+      delete "/repo/:repository_id", RepositoryStarController, :unstar_by_repo
     end
   end
 

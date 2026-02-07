@@ -8,6 +8,7 @@ defmodule JutsuWeb.GitHTTPController do
 
   alias Jutsu.Repos
   alias Jutsu.Git.Storage
+  alias Jutsu.Git.Sync
 
   require Logger
 
@@ -20,7 +21,8 @@ defmodule JutsuWeb.GitHTTPController do
          url <- normalize_url(owner, repo_path),
          repository <- get_repo_by_url!(url),
          :ok <- authorize_request(conn, repository) do
-      serve_git_http_backend(conn, repository, path_info)
+      operation = determine_operation(conn)
+      serve_git_http_backend(conn, repository, path_info, operation)
     else
       {:error, :unauthorized} ->
         conn
@@ -35,7 +37,7 @@ defmodule JutsuWeb.GitHTTPController do
     end
   end
 
-  defp serve_git_http_backend(conn, repository, path_info) do
+  defp serve_git_http_backend(conn, repository, path_info, operation) do
     _repo_path = Storage.repo_path(repository.url)
 
     # Read request body if present
@@ -84,11 +86,12 @@ defmodule JutsuWeb.GitHTTPController do
       )
 
     # Receive output from git-http-backend
-    result =
+    {response_conn, success} =
       case receive_cgi_response(port) do
         {headers, response_body} when headers != [] ->
           # Parse CGI headers and send response
-          send_cgi_response(conn, headers, response_body)
+          status = extract_status(headers)
+          {send_cgi_response(conn, headers, response_body), status >= 200 and status < 300}
 
         {[], response_body} ->
           # No CGI headers found, git-http-backend might have written directly to stdout
@@ -100,19 +103,40 @@ defmodule JutsuWeb.GitHTTPController do
 
           # For git-http-backend, if no headers, it's likely an error or direct output
           # Try to parse as if it has Status header
-          conn
-          |> put_resp_header("content-type", "text/plain")
-          |> send_resp(500, response_body)
+          result =
+            conn
+            |> put_resp_header("content-type", "text/plain")
+            |> send_resp(500, response_body)
+
+          {result, false}
 
         {:error, reason} ->
           Logger.error("Git HTTP backend error: #{inspect(reason)}")
-          send_resp(conn, 500, "Internal Server Error")
+          {send_resp(conn, 500, "Internal Server Error"), false}
       end
+
+    # Sync database after successful push
+    if success and operation == :push do
+      Task.start(fn ->
+        Sync.sync_repository(repository)
+      end)
+    end
 
     # Clean up temporary file
     File.rm(temp_file)
 
-    result
+    response_conn
+  end
+
+  defp extract_status(headers) do
+    case List.keyfind(headers, "Status", 0) do
+      {"Status", status_line} ->
+        [code | _] = String.split(status_line, " ")
+        String.to_integer(code)
+
+      nil ->
+        200
+    end
   end
 
   defp build_cgi_env(conn, repository, path_info) do

@@ -121,57 +121,57 @@ defmodule Jutsu.ReposTest do
     end
   end
 
-  describe "branches" do
-    alias Jutsu.Repos.Branch
+  describe "bookmarks" do
+    alias Jutsu.Repos.Bookmark
 
     import Jutsu.ReposFixtures
 
     @invalid_attrs %{name: nil}
 
-    test "list_branches/0 returns all branches" do
-      branch = branch_fixture()
-      assert Repos.list_branches() == [branch]
+    test "list_bookmarks/0 returns all bookmarks" do
+      bookmark = bookmark_fixture()
+      assert Repos.list_bookmarks() == [bookmark]
     end
 
-    test "get_branch!/1 returns the branch with given id" do
-      branch = branch_fixture()
-      assert Jutsu.Repos.Branches.get!(branch.id) == branch
+    test "get_bookmark!/1 returns the bookmark with given id" do
+      bookmark = bookmark_fixture()
+      assert Jutsu.Repos.Bookmarks.get!(bookmark.id) == bookmark
     end
 
-    test "create_branch/1 with valid data creates a branch" do
+    test "create_bookmark/1 with valid data creates a bookmark" do
       valid_attrs = %{name: "some name"}
 
-      assert {:ok, %Branch{} = branch} = Jutsu.Repos.Branches.create(valid_attrs)
-      assert branch.name == "some name"
+      assert {:ok, %Bookmark{} = bookmark} = Jutsu.Repos.Bookmarks.create(valid_attrs)
+      assert bookmark.name == "some name"
     end
 
-    test "create_branch/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Branches.create(@invalid_attrs)
+    test "create_bookmark/1 with invalid data returns error changeset" do
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Bookmarks.create(@invalid_attrs)
     end
 
-    test "update_branch/2 with valid data updates the branch" do
-      branch = branch_fixture()
+    test "update_bookmark/2 with valid data updates the bookmark" do
+      bookmark = bookmark_fixture()
       update_attrs = %{name: "some updated name"}
 
-      assert {:ok, %Branch{} = branch} = Jutsu.Repos.Branches.update(branch, update_attrs)
-      assert branch.name == "some updated name"
+      assert {:ok, %Bookmark{} = bookmark} = Jutsu.Repos.Bookmarks.update(bookmark, update_attrs)
+      assert bookmark.name == "some updated name"
     end
 
-    test "update_branch/2 with invalid data returns error changeset" do
-      branch = branch_fixture()
-      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Branches.update(branch, @invalid_attrs)
-      assert branch == Jutsu.Repos.Branches.get!(branch.id)
+    test "update_bookmark/2 with invalid data returns error changeset" do
+      bookmark = bookmark_fixture()
+      assert {:error, %Ecto.Changeset{}} = Jutsu.Repos.Bookmarks.update(bookmark, @invalid_attrs)
+      assert bookmark == Jutsu.Repos.Bookmarks.get!(bookmark.id)
     end
 
-    test "delete_branch/1 deletes the branch" do
-      branch = branch_fixture()
-      assert {:ok, %Branch{}} = Jutsu.Repos.Branches.delete(branch)
-      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Branches.get!(branch.id) end
+    test "delete_bookmark/1 deletes the bookmark" do
+      bookmark = bookmark_fixture()
+      assert {:ok, %Bookmark{}} = Jutsu.Repos.Bookmarks.delete(bookmark)
+      assert_raise Ecto.NoResultsError, fn -> Jutsu.Repos.Bookmarks.get!(bookmark.id) end
     end
 
-    test "change_branch/1 returns a branch changeset" do
-      branch = branch_fixture()
-      assert %Ecto.Changeset{} = Jutsu.Repos.Branches.change(branch)
+    test "change_bookmark/1 returns a bookmark changeset" do
+      bookmark = bookmark_fixture()
+      assert %Ecto.Changeset{} = Jutsu.Repos.Bookmarks.change(bookmark)
     end
   end
 

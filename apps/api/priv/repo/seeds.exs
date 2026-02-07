@@ -201,7 +201,7 @@ if System.get_env("SEED_ADMIN") == "true" do
   username = System.fetch_env!("SEED_ADMIN_USERNAME")
 
   {:ok, user} =
-    case Accounts.get_user_by_email(email) do
+    case Accounts.get_user_by_email(email) || Accounts.get_user_by_username(username) do
       nil ->
         Accounts.create_user(%{
           first_name: first_name,
