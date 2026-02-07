@@ -182,3 +182,58 @@ export async function registerAction(
     Match.exhaustive,
   );
 }
+
+interface Verify2faInput {
+  email: string;
+  password: string;
+  code: string;
+}
+
+export async function verify2faAction(
+  input: Verify2faInput,
+): Promise<AuthActionState> {
+  const result = await Effect.runPromiseExit(
+    Effect.gen(function* () {
+      const data = yield* query((client) =>
+        client.POST("/auth/2fa/verify", {
+          body: {
+            email: input.email,
+            password: input.password,
+            code: input.code,
+          },
+        }),
+      );
+
+      if (!data.access_token) {
+        return yield* Effect.fail({ _tag: "MissingTokenError" as const });
+      }
+
+      yield* setAccessToken(data.access_token);
+
+      const user = yield* getCurrentUser.pipe(
+        Effect.catchAll(() => Effect.succeed(null)),
+      );
+
+      if (user?.id && user.username) {
+        const fullUser = yield* fetchUserWithAvatar(user.id);
+        const avatarUrl =
+          fullUser?.avatar_urls?.["512"] ?? fullUser?.avatar_urls?.["64"];
+
+        yield* setCachedUser({
+          id: user.id,
+          username: user.username,
+          avatarUrl,
+        });
+      }
+
+      return data;
+    }),
+  );
+
+  if (result._tag === "Success") {
+    revalidatePath("/", "layout");
+    redirect("/");
+  }
+
+  return { success: false, error: "Invalid authentication code" };
+}
