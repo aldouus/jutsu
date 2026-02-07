@@ -23,6 +23,7 @@ interface UserWithAvatar {
   last_name?: string;
   username?: string;
   id?: string;
+  totp_enabled?: boolean;
 }
 
 function unwrapUserResponse(response: unknown): UserWithAvatar | null {
@@ -78,6 +79,7 @@ async function ProfileContent() {
           firstName: user.first_name ?? "",
           lastName: user.last_name ?? "",
           avatarUrl,
+          totpEnabled: fullUser?.totp_enabled ?? false,
         }}
       />
     </>

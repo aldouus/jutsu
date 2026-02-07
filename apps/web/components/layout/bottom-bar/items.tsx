@@ -3,6 +3,7 @@
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  CircleDotIcon,
   CodeIcon,
   HomeIcon,
   SettingsIcon,
@@ -29,7 +30,7 @@ export function HomeButton() {
   return (
     <Button key="home" variant="ghost" size="sm" render={<Link href="/" />}>
       <HomeIcon className="size-4" />
-      <span>Home</span>
+      <span className="hidden sm:inline">Home</span>
     </Button>
   );
 }
@@ -64,7 +65,7 @@ export function FileNavigation({
         }
       >
         <ChevronLeftIcon className="size-4" />
-        <span>Previous File</span>
+        <span className="hidden sm:inline">Previous File</span>
       </Button>
 
       <Button
@@ -75,7 +76,7 @@ export function FileNavigation({
         disabled={!hasNext}
         render={nextHref && hasNext ? <Link href={nextHref} /> : undefined}
       >
-        <span>Next File</span>
+        <span className="hidden sm:inline">Next File</span>
         <ChevronRightIcon className="size-4" />
       </Button>
     </>
@@ -96,7 +97,17 @@ export function RepoButtons({ repoPath }: RepoButtonsProps) {
         render={<Link href={`/${repoPath}`} />}
       >
         <CodeIcon className="size-4" />
-        <span>Code</span>
+        <span className="hidden sm:inline">Code</span>
+      </Button>
+
+      <Button
+        key="issues"
+        variant="ghost"
+        size="sm"
+        render={<Link href={`/${repoPath}/issues`} />}
+      >
+        <CircleDotIcon className="size-4" />
+        <span className="hidden sm:inline">Issues</span>
       </Button>
 
       <Button
@@ -106,7 +117,7 @@ export function RepoButtons({ repoPath }: RepoButtonsProps) {
         render={<Link href={`/${repoPath}/settings`} />}
       >
         <SettingsIcon className="size-4" />
-        <span>Settings</span>
+        <span className="hidden sm:inline">Settings</span>
       </Button>
     </>
   );
@@ -160,10 +171,12 @@ function AuthButtonsLoggedOut() {
   return (
     <>
       <Button key="signin" variant="ghost" size="sm" onClick={openLogin}>
-        Sign in
+        <span className="sm:hidden">In</span>
+        <span className="hidden sm:inline">Sign in</span>
       </Button>
       <Button key="signup" size="sm" onClick={openRegister}>
-        Sign up
+        <span className="sm:hidden">Up</span>
+        <span className="hidden sm:inline">Sign up</span>
       </Button>
     </>
   );
@@ -213,7 +226,7 @@ export function StarButton({
       <Star
         className={`size-4 ${optimisticStarred ? "fill-yellow-400 text-yellow-400" : ""}`}
       />
-      <span>{optimisticStarred ? "Starred" : "Star"}</span>
+      <span className="hidden sm:inline">{optimisticStarred ? "Starred" : "Star"}</span>
     </Button>
   );
 }

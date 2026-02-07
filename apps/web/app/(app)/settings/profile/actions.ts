@@ -2,9 +2,16 @@
 
 import { Effect } from "effect";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { query } from "@/lib/api/runner";
-import { getCachedUser, setCachedUser } from "@/lib/auth";
+import {
+  clearAccessToken,
+  clearCachedUser,
+  getCachedUser,
+  setCachedUser,
+} from "@/lib/auth";
 import { getAuthHeaders } from "@/lib/auth/server";
+import { logoutUser } from "@/lib/dal/auth";
 
 interface UpdateProfileData {
   first_name?: string;
@@ -156,4 +163,71 @@ export async function deleteAvatarAction(
       error: error instanceof Error ? error.message : "Delete failed",
     };
   }
+}
+
+export async function setup2faAction(): Promise<{
+  success: boolean;
+  secret?: string;
+  provisioningUri?: string;
+  backupCodes?: string[];
+  error?: string;
+}> {
+  const result = await Effect.runPromiseExit(
+    query((client) => client.POST("/auth/2fa/setup", {})),
+  );
+
+  if (result._tag === "Success") {
+    const data = result.value;
+    return {
+      success: true,
+      secret: data.secret,
+      provisioningUri: data.provisioning_uri,
+      backupCodes: data.backup_codes,
+    };
+  }
+
+  return { success: false, error: "Failed to set up 2FA" };
+}
+
+export async function enable2faAction(
+  code: string,
+): Promise<{ success: boolean; error?: string }> {
+  const result = await Effect.runPromiseExit(
+    query((client) =>
+      client.POST("/auth/2fa/enable", { body: { code } }),
+    ),
+  );
+
+  if (result._tag === "Success") {
+    revalidatePath("/settings/profile");
+    return { success: true };
+  }
+
+  return { success: false, error: "Invalid code. Please try again." };
+}
+
+export async function disable2faAction(
+  code: string,
+): Promise<{ success: boolean; error?: string }> {
+  const result = await Effect.runPromiseExit(
+    query((client) =>
+      client.POST("/auth/2fa/disable", { body: { code } }),
+    ),
+  );
+
+  if (result._tag === "Success") {
+    revalidatePath("/settings/profile");
+    return { success: true };
+  }
+
+  return { success: false, error: "Invalid code. Please try again." };
+}
+
+export async function logoutAction(): Promise<void> {
+  await Effect.runPromise(
+    logoutUser().pipe(Effect.catchAll(() => Effect.succeed(undefined))),
+  );
+  await Effect.runPromise(clearAccessToken);
+  await Effect.runPromise(clearCachedUser);
+  redirect("/");
 }
