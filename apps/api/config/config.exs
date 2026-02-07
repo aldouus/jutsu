@@ -74,8 +74,7 @@ config :ex_aws,
   access_key_id: System.get_env("R2_ACCESS_KEY_ID"),
   secret_access_key: System.get_env("R2_SECRET_ACCESS_KEY"),
   region: "auto",
-  json_codec: Jason,
-  http_client: ExAws.Request.Finch
+  json_codec: Jason
 
 config :ex_aws, :s3,
   scheme: "https://",

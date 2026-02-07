@@ -60,6 +60,7 @@ defmodule Jutsu.MixProject do
       {:nimble_totp, "~> 1.0"},
       {:ex_aws, "~> 2.6"},
       {:ex_aws_s3, "~> 2.5"},
+      {:hackney, "~> 1.20"},
       {:sweet_xml, "~> 0.7.5"},
       {:image, "~> 0.62.1"}
     ]
@@ -76,7 +77,7 @@ defmodule Jutsu.MixProject do
       setup: ["deps.get", "ecto.setup"],
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
+      test: ["ecto.create --quiet", "ecto.migrate --quiet", "run priv/repo/seeds.exs", "test"],
       oas: ["openapi.dump JutsuWeb.ApiSpec -o priv/static/openapi.json"]
     ]
   end

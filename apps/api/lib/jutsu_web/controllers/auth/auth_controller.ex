@@ -3,6 +3,7 @@ defmodule JutsuWeb.AuthController do
 
   alias Jutsu.Accounts
   alias Jutsu.Accounts.Auth
+  alias Jutsu.Emails.AuthEmail
   alias JutsuWeb.Auth.Guardian
 
   tags ["auth"]
@@ -439,13 +440,8 @@ defmodule JutsuWeb.AuthController do
           json(conn, %{message: "Email already verified"})
         else
           {:ok, _user, token} = Auth.generate_email_verification_token(user)
-          # TODO: Send email with verification link
-          # For now, return token in response (development only)
-          json(conn, %{
-            message: "Verification email sent",
-            # Remove this in production:
-            verification_token: token
-          })
+          AuthEmail.email_verification(user, token) |> Jutsu.Mailer.deliver()
+          json(conn, %{message: "Verification email sent"})
         end
     end
   end
@@ -542,13 +538,8 @@ defmodule JutsuWeb.AuthController do
 
       user ->
         {:ok, _user, token} = Auth.generate_password_reset_token(user)
-        # TODO: Send email with reset link
-        # For now, return token in response (development only)
-        json(conn, %{
-          message: "Password reset email sent",
-          # Remove this in production:
-          reset_token: token
-        })
+        AuthEmail.password_reset(user, token) |> Jutsu.Mailer.deliver()
+        json(conn, %{message: "Password reset email sent"})
     end
   end
 

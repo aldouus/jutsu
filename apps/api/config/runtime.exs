@@ -124,23 +124,30 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
-  # ## Configuring the mailer
-  #
-  # In production you need to configure the mailer to use a different adapter.
-  # Also, you may need to configure the Swoosh API client of your choice if you
-  # are not using SMTP. Here is an example of the configuration:
-  #
-  #     config :jutsu, Jutsu.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # For this example you need include a HTTP client required by Swoosh API client.
-  # Swoosh supports Hackney and Finch out of the box:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Hackney
-  #
-  # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+  if System.get_env("MAILGUN_API_KEY") && System.get_env("MAILGUN_DOMAIN") do
+    config :jutsu, Jutsu.Mailer,
+      adapter: Swoosh.Adapters.Mailgun,
+      api_key: System.get_env("MAILGUN_API_KEY"),
+      domain: System.get_env("MAILGUN_DOMAIN")
+  end
+end
+
+if config_env() == :dev do
+  # R2/MinIO configuration for development
+  if System.get_env("R2_ACCESS_KEY_ID") && System.get_env("R2_SECRET_ACCESS_KEY") do
+    config :ex_aws,
+      access_key_id: System.get_env("R2_ACCESS_KEY_ID"),
+      secret_access_key: System.get_env("R2_SECRET_ACCESS_KEY")
+
+    config :ex_aws, :s3,
+      scheme: "http://",
+      host: System.get_env("R2_ENDPOINT") || "localhost:9000",
+      region: "auto"
+
+    config :jutsu, :avatars,
+      bucket_name: System.get_env("R2_BUCKET_NAME") || "jutsu-uploads",
+      public_url_base: System.get_env("R2_PUBLIC_URL") || "http://localhost:9000/jutsu-uploads"
+  end
 end
 
 # Configure Redis/Valkey for rate limiting (all environments)

@@ -76,7 +76,22 @@ config :jutsu, Jutsu.Repo,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
 
+# MinIO/R2 configuration for development
+config :ex_aws,
+  access_key_id: "minioadmin",
+  secret_access_key: "minioadmin",
+  region: "auto",
+  json_codec: Jason
+
 config :ex_aws, :s3,
   scheme: "http://",
-  host: System.get_env("R2_ENDPOINT") || "localhost:9000",
+  host: "localhost",
+  port: 9000,
   region: "auto"
+
+config :jutsu, :avatars,
+  bucket_name: "jutsu-uploads",
+  public_url_base: "http://localhost:9000/jutsu-uploads"
+
+# Disable rate limiting in development
+config :jutsu, :rate_limit, disabled: true
