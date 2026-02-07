@@ -11,6 +11,49 @@ defmodule JutsuWeb.BlobController do
 
   tags ["blobs"]
 
+  operation :content,
+    operation_id: "get_blob_content",
+    summary: "Get blob content",
+    parameters: [
+      id: [in: :path, description: "Blob ID", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Raw blob content",
+        content: %{"text/plain" => [schema: %{type: :string}]}
+      ],
+      not_found: [description: "Not Found"]
+    ]
+
+  def content(conn, %{"id" => id}) do
+    case Blobs.get_content(id) do
+      {:ok, content} ->
+        conn
+        |> put_resp_content_type("text/plain")
+        |> send_resp(200, content)
+
+      {:error, :not_found} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: "Blob not found"})
+
+      {:error, :repository_not_found} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: "Repository not found for blob"})
+
+      {:error, {:blob_not_found, _}} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: "Blob content not found in repository"})
+
+      {:error, _reason} ->
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{error: "Failed to fetch blob content"})
+    end
+  end
+
   operation :index,
     operation_id: "list_blobs",
     summary: "List blobs",

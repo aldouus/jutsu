@@ -8,6 +8,9 @@ defmodule Jutsu.Repos do
 
   alias Jutsu.Repos.{Repository, RepositoryCollaborator, RepositoryStar}
 
+  # Bookmark delegates
+  defdelegate list_bookmarks(), to: Jutsu.Repos.Bookmarks, as: :list
+
   # Repository operations
 
   @doc """
@@ -230,9 +233,90 @@ defmodule Jutsu.Repos do
   Updates a repository.
   """
   def update_repository(%Repository{} = repository, attrs) do
-    repository
-    |> Repository.changeset(attrs)
-    |> Repo.update()
+    alias Ecto.Multi
+    alias Jutsu.Git.Storage
+    import Ecto.Changeset
+
+    # If only the name changed (and not url), derive new url as "<owner>/<new_name>"
+    # so filesystem move happens even when the client doesn't explicitly send url.
+    changeset0 = Repository.changeset(repository, attrs)
+
+    changeset =
+      case {get_change(changeset0, :url), get_change(changeset0, :name)} do
+        {nil, new_name} when is_binary(new_name) and new_name != "" ->
+          owner =
+            case String.split(repository.url || "", "/", parts: 2) do
+              [own, _] -> own
+              _ -> nil
+            end
+
+          if owner do
+            put_change(changeset0, :url, owner <> "/" <> new_name)
+          else
+            changeset0
+          end
+
+        _ ->
+          changeset0
+      end
+
+    case get_change(changeset, :url) do
+      nil ->
+        Repo.update(changeset)
+
+      new_url when is_binary(new_url) ->
+        old_url = repository.url
+        old_path = Storage.repo_path(old_url)
+        new_path = Storage.repo_path(new_url)
+
+        if new_url == old_url do
+          Repo.update(changeset)
+        else
+          Multi.new()
+          |> Multi.run(:ensure_owner_dir, fn _repo, _changes ->
+            Storage.ensure_owner_dir(new_url)
+          end)
+          |> Multi.run(:rename_fs, fn _repo, _changes ->
+            cond do
+              old_path == new_path ->
+                {:ok, :noop}
+
+              not File.dir?(old_path) ->
+                {:error, {:old_repo_missing, old_path}}
+
+              File.dir?(new_path) ->
+                {:error, {:destination_exists, new_path}}
+
+              true ->
+                case File.rename(old_path, new_path) do
+                  :ok -> {:ok, :renamed}
+                  {:error, reason} -> {:error, {:rename_failed, reason}}
+                end
+            end
+          end)
+          |> Multi.run(:repo_update, fn _repo, _changes ->
+            case Repo.update(changeset) do
+              {:ok, repo} ->
+                {:ok, repo}
+
+              {:error, changeset} ->
+                _ =
+                  if File.dir?(new_path) and not File.dir?(old_path) do
+                    File.rename(new_path, old_path)
+                  else
+                    :ok
+                  end
+
+                {:error, changeset}
+            end
+          end)
+          |> Repo.transaction()
+          |> case do
+            {:ok, %{repo_update: repo}} -> {:ok, repo}
+            {:error, _step, reason, _changes} -> {:error, reason}
+          end
+        end
+    end
   end
 
   @doc """

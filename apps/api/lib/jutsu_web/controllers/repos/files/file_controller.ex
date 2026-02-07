@@ -9,11 +9,75 @@ defmodule JutsuWeb.FileController do
 
   tags ["files"]
 
+  operation :content,
+    operation_id: "get_file_content",
+    summary: "Get file content at a bookmark",
+    parameters: [
+      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true],
+      bookmark_id: [in: :query, description: "Bookmark ID", schema: %{type: :string}, required: true],
+      path: [in: :query, description: "File path", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "File content",
+        content: %{
+          "text/plain" => [schema: %{type: :string}]
+        }
+      ],
+      not_found: [
+        description: "Not Found",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ]
+    ]
+
+  def content(conn, params) do
+    repo_id = Map.get(params, "repository_id")
+    bookmark_id = Map.get(params, "bookmark_id")
+    path = Map.get(params, "path")
+
+    if is_binary(repo_id) and is_binary(bookmark_id) and is_binary(path) do
+      conn =
+        JutsuWeb.Plugs.Authorize.authorize_repo(
+          conn,
+          :read_repository,
+          repo_id
+        )
+
+      case Files.get_content_at_bookmark(repo_id, bookmark_id, path) do
+        {:ok, content} ->
+          conn
+          |> put_resp_content_type("text/plain")
+          |> send_resp(200, content)
+
+        {:error, :repository_not_found} ->
+          conn |> put_status(:not_found) |> json(%{error: "Repository not found"})
+
+        {:error, :bookmark_not_found} ->
+          conn |> put_status(:not_found) |> json(%{error: "Bookmark not found"})
+
+        {:error, :commit_not_found} ->
+          conn |> put_status(:not_found) |> json(%{error: "Commit not found"})
+
+        {:error, :no_head_commit} ->
+          conn |> put_status(:not_found) |> json(%{error: "Bookmark has no head commit"})
+
+        {:error, :file_not_found} ->
+          conn |> put_status(:not_found) |> json(%{error: "File not found"})
+
+        {:error, _} ->
+          conn |> put_status(:not_found) |> json(%{error: "Failed to get file content"})
+      end
+    else
+      conn |> put_status(:bad_request) |> json(%{error: "repository_id, bookmark_id, and path are required"})
+    end
+  end
+
   operation :index,
     operation_id: "list_files",
     summary: "List files",
     parameters: [
-      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true]
+      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true],
+      bookmark_id: [in: :query, description: "Filter to files at this bookmark's head commit", schema: %{type: :string}, required: false]
     ],
     responses: [
       ok: [
@@ -39,10 +103,10 @@ defmodule JutsuWeb.FileController do
 
       current_user = conn.assigns[:current_user]
 
-      %{entries: files, next_cursor: next} =
+      %{entries: files, blob_map: blob_map, next_cursor: next} =
         Files.list_visible_to_user(current_user, repo_id, params)
 
-      render(conn, :index, files: files, next_cursor: next)
+      render(conn, :index, files: files, blob_map: blob_map, next_cursor: next)
     else
       _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
     end

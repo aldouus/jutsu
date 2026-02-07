@@ -11,7 +11,7 @@ defmodule Jutsu.Repos.Repository do
     field :visibility, Ecto.Enum, values: [:public, :private]
     field :owner_user_id, :binary_id
     field :owner_team_id, :binary_id
-    field :default_branch_id, :binary_id
+    field :default_bookmark_id, :binary_id
     field :stars_count, :integer, default: 0
 
     timestamps(type: :utc_datetime)

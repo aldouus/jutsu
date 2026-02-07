@@ -59,10 +59,12 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def index(conn, params) do
+    current_user = conn.assigns[:current_user]
+
     %{entries: repositories, next_cursor: next} =
       Repos.list_public_repositories_paginated(params)
 
-    render(conn, :index, repositories: repositories, next_cursor: next)
+    render(conn, :index, repositories: repositories, next_cursor: next, current_user: current_user)
   end
 
   operation :create,
@@ -122,7 +124,7 @@ defmodule JutsuWeb.RepositoryController do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/repositories/#{repository}")
-      |> render(:show, repository: repository)
+      |> render(:show, repository: repository, current_user: current_user)
     end
   end
 
@@ -146,7 +148,8 @@ defmodule JutsuWeb.RepositoryController do
         load: :repo_by_id_param
       )
 
-    render(conn, :show, repository: conn.assigns[:auth_target])
+    current_user = conn.assigns[:current_user]
+    render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
   end
 
   operation :show_by_url,
@@ -168,10 +171,11 @@ defmodule JutsuWeb.RepositoryController do
 
   def show_by_url(conn, %{"owner" => owner, "name" => name}) do
     url = "#{owner}/#{name}"
+    current_user = conn.assigns[:current_user]
 
     case Repos.get_public_repository_by_url(url) do
       nil -> {:error, :not_found}
-      repository -> render(conn, :show, repository: repository)
+      repository -> render(conn, :show, repository: repository, current_user: current_user)
     end
   end
 
@@ -219,9 +223,11 @@ defmodule JutsuWeb.RepositoryController do
 
     repository_params = params |> Map.get("repository", params) |> Map.delete("id")
 
+    current_user = conn.assigns[:current_user]
+
     with {:ok, %Repository{} = repository} <-
            Repos.update_repository(conn.assigns[:auth_target], repository_params) do
-      render(conn, :show, repository: repository)
+      render(conn, :show, repository: repository, current_user: current_user)
     end
   end
 

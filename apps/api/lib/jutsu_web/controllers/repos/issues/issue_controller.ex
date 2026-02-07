@@ -38,11 +38,12 @@ defmodule JutsuWeb.IssueController do
         )
 
       current_user = conn.assigns[:current_user]
+      repo = conn.assigns[:authorized_repo]
 
       %{entries: issues, next_cursor: next} =
         Issues.list_visible_to_user(current_user, repo_id, params)
 
-      render(conn, :index, issues: issues, next_cursor: next)
+      render(conn, :index, issues: issues, next_cursor: next, current_user: current_user, repository: repo)
     else
       _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
     end
@@ -61,9 +62,9 @@ defmodule JutsuWeb.IssueController do
               repository_id: %{type: :string, format: :uuid},
               title: %{type: :string},
               status: %{type: :string},
-              closed_at: %{type: :string, format: :"date-time"}
+              closed_at: %{type: :string, format: :"date-time", nullable: true}
             },
-            required: [:repository_id, :title, :status, :closed_at]
+            required: [:repository_id, :title, :status]
           }
         ]
       }
@@ -78,26 +79,27 @@ defmodule JutsuWeb.IssueController do
   def create(conn, params) do
     issue_params = Map.get(params, "issue", params)
 
-    case Map.get(issue_params, "repository_id") || Map.get(issue_params, :repository_id) do
-      repo_id when is_binary(repo_id) ->
-        conn =
+    conn =
+      case Map.get(issue_params, "repository_id") || Map.get(issue_params, :repository_id) do
+        repo_id when is_binary(repo_id) ->
           JutsuWeb.Plugs.Authorize.authorize_repo(
             conn,
             :write_repository,
             repo_id
           )
 
-        conn
+        _ ->
+          conn
+      end
 
-      _ ->
-        :ok
-    end
+    current_user = conn.assigns[:current_user]
+    repo = conn.assigns[:authorized_repo]
 
     with {:ok, %Issue{} = issue} <- Issues.create(issue_params) do
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/issues/#{issue}")
-      |> render(:show, issue: issue)
+      |> render(:show, issue: issue, current_user: current_user, repository: repo)
     end
   end
 
@@ -124,7 +126,9 @@ defmodule JutsuWeb.IssueController do
         conn
       end
 
-    render(conn, :show, issue: issue)
+    current_user = conn.assigns[:current_user]
+    repo = conn.assigns[:authorized_repo]
+    render(conn, :show, issue: issue, current_user: current_user, repository: repo)
   end
 
   operation :update,
@@ -142,7 +146,7 @@ defmodule JutsuWeb.IssueController do
             properties: %{
               title: %{type: :string},
               status: %{type: :string},
-              closed_at: %{type: :string, format: :"date-time"}
+              closed_at: %{type: :string, format: :"date-time", nullable: true}
             }
           }
         ]
@@ -167,8 +171,11 @@ defmodule JutsuWeb.IssueController do
 
     issue_params = params |> Map.get("issue", params) |> Map.delete("id")
 
+    current_user = conn.assigns[:current_user]
+    repo = conn.assigns[:authorized_repo]
+
     with {:ok, %Issue{} = issue} <- Issues.update(issue, issue_params) do
-      render(conn, :show, issue: issue)
+      render(conn, :show, issue: issue, current_user: current_user, repository: repo)
     end
   end
 
