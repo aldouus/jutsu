@@ -18,6 +18,12 @@ defmodule JutsuWeb.CommitController do
         description: "Repository ID",
         schema: %{type: :string},
         required: true
+      ],
+      bookmark_id: [
+        in: :query,
+        description: "Filter to commits at this bookmark's head",
+        schema: %{type: :string},
+        required: false
       ]
     ],
     responses: [

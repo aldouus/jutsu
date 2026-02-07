@@ -6,7 +6,15 @@ defmodule Jutsu.Repos.Commits do
   import Ecto.Query, warn: false
   alias Jutsu.Repo
 
-  alias Jutsu.Repos.{Repository, Commit, CommitParent, CommitFile}
+  alias Jutsu.Repos.{Bookmark, Commit, CommitParent, CommitFile, RepoAccess}
+
+  @doc """
+  Returns all commits for a repository (no pagination).
+  """
+  def list_by_repository(repository_id) do
+    from(c in Commit, where: c.repository_id == ^repository_id)
+    |> Repo.all()
+  end
 
   @doc """
   Returns the list of commits for a repository with pagination.
@@ -58,20 +66,32 @@ defmodule Jutsu.Repos.Commits do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
     cursor = decode_cursor(Map.get(opts, "cursor"))
+    bookmark_id = Map.get(opts, "bookmark_id")
 
-    repo_scope_q = repo_accessible_query(user, repository_id)
+    repo_scope_q = RepoAccess.accessible_query(user, repository_id)
 
     base =
-      if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
+      if RepoAccess.is_admin?(user) do
         from c in Commit,
           where: c.repository_id == ^repository_id,
+          preload: [:author],
           order_by: [asc: c.inserted_at, asc: c.id],
           limit: ^(limit + 1)
       else
         from c in Commit,
           where: c.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
+          preload: [:author],
           order_by: [asc: c.inserted_at, asc: c.id],
           limit: ^(limit + 1)
+      end
+
+    base =
+      if bookmark_id do
+        from c in base,
+          join: b in Bookmark,
+          on: b.id == ^bookmark_id and b.head_commit_id == c.id
+      else
+        base
       end
 
     q =
@@ -93,7 +113,26 @@ defmodule Jutsu.Repos.Commits do
 
   Raises `Ecto.NoResultsError` if the Commit does not exist.
   """
-  def get!(id), do: Repo.get!(Commit, id)
+  def get!(id), do: Repo.get!(Commit, id) |> Repo.preload(:author)
+
+  @doc """
+  Gets a commit by either its database ID (UUID) or change_id.
+  Tries UUID first, falls back to change_id lookup.
+
+  Raises `Ecto.NoResultsError` if not found by either method.
+  """
+  def get_by_id_or_change_id!(id_or_change_id) do
+    case Ecto.UUID.cast(id_or_change_id) do
+      {:ok, uuid} ->
+        case Repo.get(Commit, uuid) do
+          nil -> Repo.get_by!(Commit, change_id: id_or_change_id) |> Repo.preload(:author)
+          commit -> commit |> Repo.preload(:author)
+        end
+
+      :error ->
+        Repo.get_by!(Commit, change_id: id_or_change_id) |> Repo.preload(:author)
+    end
+  end
 
   @doc """
   Gets a commit by its Jujutsu change ID.
@@ -220,16 +259,17 @@ defmodule Jutsu.Repos.Commits do
   @doc """
   Returns commit files visible to a user for a specific commit.
   Checks that the user has access to the repository containing the commit.
+  Accepts either the commit's database ID (UUID) or change_id.
   """
-  def list_files_visible_to_user(user, commit_id) do
-    commit = get!(commit_id)
-    repo_scope_q = repo_accessible_query(user, commit.repository_id)
+  def list_files_visible_to_user(user, id_or_change_id) do
+    commit = get_by_id_or_change_id!(id_or_change_id)
+    repo_scope_q = RepoAccess.accessible_query(user, commit.repository_id)
 
-    if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
-      list_files_by_commit(commit_id)
+    if RepoAccess.is_admin?(user) do
+      list_files_by_commit(commit.id)
     else
       if Repo.exists?(repo_scope_q) do
-        list_files_by_commit(commit_id)
+        list_files_by_commit(commit.id)
       else
         []
       end
@@ -302,27 +342,5 @@ defmodule Jutsu.Repos.Commits do
     else
       %{entries: entries, next_cursor: nil}
     end
-  end
-
-  defp repo_accessible_query(user, repository_id) do
-    ur_exists =
-      from ur in Jutsu.RBAC.UserRole,
-        where:
-          ur.user_id == ^user.id and ur.scope_type == "repo" and ur.scope_id == ^repository_id,
-        select: 1
-
-    rc_exists =
-      from rc in Jutsu.Repos.RepositoryCollaborator,
-        where:
-          rc.subject_type == "user" and rc.subject_id == ^user.id and
-            rc.repository_id == ^repository_id,
-        select: 1
-
-    from r in Repository,
-      as: :repo,
-      where:
-        r.id == ^repository_id and
-          (r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
-      select: 1
   end
 end

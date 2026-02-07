@@ -17,8 +17,8 @@ defmodule JutsuWeb.CommitFileController do
     parameters: [
       commit_id: [
         in: :query,
-        description: "Filter by commit ID",
-        schema: %{type: :string, format: :uuid},
+        description: "Filter by commit ID (accepts database UUID or change_id)",
+        schema: %{type: :string},
         required: false
       ]
     ],
@@ -38,11 +38,11 @@ defmodule JutsuWeb.CommitFileController do
       if current_user do
         Commits.list_files_visible_to_user(current_user, commit_id)
       else
-        commit = Commits.get!(commit_id)
+        commit = Commits.get_by_id_or_change_id!(commit_id)
         repo = Jutsu.Repos.get_repository!(commit.repository_id)
 
         if repo.visibility == :public do
-          Commits.list_files_by_commit(commit_id)
+          Commits.list_files_by_commit(commit.id)
         else
           []
         end

@@ -15,7 +15,7 @@ defmodule Jutsu.Repos.CommitParent do
   @doc false
   def changeset(commit_parent, attrs) do
     commit_parent
-    |> cast(attrs, [])
-    |> validate_required([])
+    |> cast(attrs, [:commit_id, :parent_commit_id])
+    |> validate_required([:commit_id, :parent_commit_id])
   end
 end

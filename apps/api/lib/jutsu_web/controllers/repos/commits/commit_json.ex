@@ -21,7 +21,26 @@ defmodule JutsuWeb.CommitJSON do
       sha: commit.sha,
       change_id: commit.change_id,
       message: commit.message,
-      committed_at: commit.committed_at
+      committed_at: commit.committed_at,
+      author: author_data(commit)
     }
   end
+
+  defp author_data(%Commit{author: %{id: id, username: username, email: email}}) do
+    %{
+      id: id,
+      username: username,
+      email: email
+    }
+  end
+
+  defp author_data(%Commit{author_name: name, author_email: email})
+       when not is_nil(name) or not is_nil(email) do
+    %{
+      name: name,
+      email: email
+    }
+  end
+
+  defp author_data(_), do: nil
 end
