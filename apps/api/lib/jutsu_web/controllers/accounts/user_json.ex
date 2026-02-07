@@ -41,6 +41,7 @@ defmodule JutsuWeb.UserJSON do
       first_name: user.first_name,
       last_name: user.last_name,
       username: user.username,
+      avatar_urls: User.avatar_urls(user),
       inserted_at: user.inserted_at,
       updated_at: user.updated_at
     }

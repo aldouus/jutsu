@@ -22,8 +22,9 @@ defmodule Jutsu.AccountsFixtures do
       attrs
       |> Enum.into(%{
         email: unique_user_email(),
-        hashed_password: "some hashed_password",
-        role: "some role",
+        password: "password123456",
+        first_name: "Test",
+        last_name: "User",
         username: unique_user_username()
       })
       |> Jutsu.Accounts.create_user()

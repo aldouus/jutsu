@@ -9,7 +9,6 @@ defmodule JutsuWeb.UserController do
   action_fallback JutsuWeb.FallbackController
   plug :authorize_list_users when action in [:index]
   plug :authorize_create_user when action in [:create]
-  plug :authorize_read_user when action in [:show]
   plug :authorize_update_user when action in [:update]
 
   defp authorize_list_users(conn, _opts),
@@ -24,14 +23,6 @@ defmodule JutsuWeb.UserController do
       JutsuWeb.Plugs.Authorize.call(conn,
         action: :create_user,
         policy: JutsuWeb.Policies.UserPolicy
-      )
-
-  defp authorize_read_user(conn, _opts),
-    do:
-      JutsuWeb.Plugs.Authorize.call(conn,
-        action: :read_user,
-        policy: JutsuWeb.Policies.UserPolicy,
-        load: :user_by_id_param
       )
 
   defp authorize_update_user(conn, _opts),
@@ -101,7 +92,17 @@ defmodule JutsuWeb.UserController do
     responses: [
       created: [
         description: "Created",
-        content: %{"application/json" => [schema: UserSchema]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: UserSchema.json_schema()
+              },
+              required: [:data]
+            }
+          ]
+        }
       ]
     ]
 
@@ -115,23 +116,37 @@ defmodule JutsuWeb.UserController do
     end
   end
 
-  operation :show,
-    operation_id: "get_user",
-    summary: "Get user",
-    security: [%{"bearer" => []}],
+  operation :show_public_by_id,
+    operation_id: "get_user_public",
+    summary: "Get public user profile by ID",
     parameters: [
       id: [in: :path, description: "User ID", schema: %{type: :string}, required: true]
     ],
     responses: [
       ok: [
-        description: "User",
-        content: %{"application/json" => [schema: UserSchema]}
+        description: "Public user profile",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: PublicUserSchema.json_schema()
+              },
+              required: [:data]
+            }
+          ]
+        }
+      ],
+      not_found: [
+        description: "User not found"
       ]
     ]
 
-  def show(conn, %{"id" => id}) do
-    user = Accounts.get_user!(id)
-    render(conn, :show, user: user)
+  def show_public_by_id(conn, %{"id" => id}) do
+    case Accounts.get_user(id) do
+      nil -> {:error, :not_found}
+      user -> render(conn, :show_public, user: user)
+    end
   end
 
   operation :show_by_username,
@@ -143,7 +158,17 @@ defmodule JutsuWeb.UserController do
     responses: [
       ok: [
         description: "Public user profile",
-        content: %{"application/json" => [schema: PublicUserSchema]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: PublicUserSchema.json_schema()
+              },
+              required: [:data]
+            }
+          ]
+        }
       ],
       not_found: [
         description: "User not found"
@@ -184,7 +209,17 @@ defmodule JutsuWeb.UserController do
     responses: [
       ok: [
         description: "User",
-        content: %{"application/json" => [schema: UserSchema]}
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: UserSchema.json_schema()
+              },
+              required: [:data]
+            }
+          ]
+        }
       ]
     ]
 

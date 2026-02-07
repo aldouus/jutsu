@@ -38,7 +38,7 @@ defmodule Jutsu.Avatars.Processor do
   defp process_size(image, size) do
     with {:ok, thumbnail} <- Image.thumbnail(image, size, height: size, crop: :center),
          temp_path <- generate_temp_path(size),
-         :ok <- Image.write(thumbnail, temp_path, quality: 85) do
+         {:ok, _} <- Image.write(thumbnail, temp_path, quality: 85) do
       {:ok, {size, temp_path}}
     else
       {:error, reason} ->

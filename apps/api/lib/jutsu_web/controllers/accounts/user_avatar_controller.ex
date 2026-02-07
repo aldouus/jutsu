@@ -1,5 +1,13 @@
 defmodule JutsuWeb.UserAvatarController do
-  use JutsuWeb, :controller
+  use Phoenix.Controller, formats: [:json]
+  use Oaskit.Controller
+  use Gettext, backend: JutsuWeb.Gettext
+
+  import Plug.Conn
+  use Phoenix.VerifiedRoutes,
+    endpoint: JutsuWeb.Endpoint,
+    router: JutsuWeb.Router,
+    statics: JutsuWeb.static_paths()
 
   alias Jutsu.Accounts
   alias Jutsu.Avatars
@@ -74,7 +82,7 @@ defmodule JutsuWeb.UserAvatarController do
 
     with {:ok, avatar_urls} <- Avatars.upload_avatar(:user, id, upload),
          {:ok, _updated_user} <-
-           Accounts.update_user(user, %{avatar_uploaded_at: DateTime.utc_now()}) do
+           Accounts.update_user_avatar(user, %{avatar_uploaded_at: DateTime.utc_now()}) do
       conn
       |> put_status(:ok)
       |> json(%{avatar_urls: avatar_urls})
@@ -97,7 +105,7 @@ defmodule JutsuWeb.UserAvatarController do
     user = Accounts.get_user!(id)
 
     with :ok <- Avatars.delete_avatar(:user, id),
-         {:ok, _updated_user} <- Accounts.update_user(user, %{avatar_uploaded_at: nil}) do
+         {:ok, _updated_user} <- Accounts.update_user_avatar(user, %{avatar_uploaded_at: nil}) do
       send_resp(conn, :no_content, "")
     end
   end

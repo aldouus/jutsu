@@ -38,7 +38,7 @@ defmodule Jutsu.Accounts.User do
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
-    |> validate_required([:first_name, :last_name, :username, :email, :password])
+    |> validate_required([:username, :email, :password])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
     |> hash_password()
@@ -47,7 +47,7 @@ defmodule Jutsu.Accounts.User do
   def registration_changeset(user, attrs) do
     user
     |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
-    |> validate_required([:first_name, :last_name, :username, :email, :password])
+    |> validate_required([:username, :email, :password])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
     |> hash_password()
@@ -56,7 +56,7 @@ defmodule Jutsu.Accounts.User do
   def update_changeset(user, attrs) do
     user
     |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
-    |> validate_required([:first_name, :last_name, :username, :email])
+    |> validate_required([:username, :email])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
     |> hash_password()

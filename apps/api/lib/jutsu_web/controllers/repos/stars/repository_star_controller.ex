@@ -116,31 +116,28 @@ defmodule JutsuWeb.RepositoryStarController do
       ]
     ]
 
-  def create(conn, %{"repository_star" => repository_star_params}) do
+  def create(conn, %{"repository_id" => repo_id}) do
     current_user = conn.assigns[:current_user]
 
-    repo_id =
-      Map.get(repository_star_params, "repository_id") ||
-        Map.get(repository_star_params, :repository_id)
+    Authorize.authorize_repo(conn, :read_repository, repo_id)
 
-    case repo_id do
-      id when is_binary(id) ->
-        Authorize.authorize_repo(conn, :read_repository, id)
+    params = %{"repository_id" => repo_id, "user_id" => current_user.id}
 
-      _ ->
-        conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
-    end
+    case Repos.create_repository_star(params) do
+      {:ok, %RepositoryStar{} = repository_star} ->
+        conn
+        |> put_status(:created)
+        |> put_resp_header("location", ~p"/api/repository_stars/#{repository_star}")
+        |> render(:show, repository_star: repository_star)
 
-    params =
-      repository_star_params
-      |> Map.put("user_id", current_user.id)
-
-    with {:ok, %RepositoryStar{} = repository_star} <-
-           Repos.create_repository_star(params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/repository_stars/#{repository_star}")
-      |> render(:show, repository_star: repository_star)
+      {:error, %Ecto.Changeset{errors: errors}} ->
+        if Keyword.has_key?(errors, :repository_id) do
+          conn
+          |> put_status(:conflict)
+          |> json(%{error: "already starred"})
+        else
+          {:error, Ecto.Changeset.change(%RepositoryStar{}, errors)}
+        end
     end
   end
 
@@ -259,5 +256,50 @@ defmodule JutsuWeb.RepositoryStarController do
       Repos.list_starred_repositories_by_user_paginated(current_user.id, params)
 
     render(conn, :index, repository_stars: repository_stars, next_cursor: next)
+  end
+
+  operation :unstar_by_repo,
+    operation_id: "unstar_repository_by_repo_id",
+    summary: "Unstar a repository by repository ID",
+    security: [%{"bearer" => []}],
+    parameters: [
+      repository_id: [
+        in: :path,
+        description: "Repository ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
+    ],
+    responses: [
+      no_content: [description: "No Content"],
+      not_found: [
+        description: "Not found (not starred)",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                error: %{type: :string}
+              }
+            }
+          ]
+        }
+      ]
+    ]
+
+  def unstar_by_repo(conn, %{"repository_id" => repository_id}) do
+    current_user = conn.assigns[:current_user]
+
+    case Repos.get_repository_star_by_user_and_repo(current_user.id, repository_id) do
+      nil ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: "not starred"})
+
+      repository_star ->
+        with {:ok, %RepositoryStar{}} <- Repos.delete_repository_star(repository_star) do
+          send_resp(conn, :no_content, "")
+        end
+    end
   end
 end
