@@ -2,6 +2,8 @@ import { BookDashed, Star } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
+import { SetBottomBar } from '@/components/layout';
+import { NewRepoButton } from '@/components/layout/bottom-bar/new-repo-button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Empty,
@@ -152,6 +154,7 @@ function RepositoryListSkeleton() {
 export default function Home() {
   return (
     <main className='flex h-full flex-col px-6 py-8'>
+      <SetBottomBar left={<NewRepoButton />} />
       <header className='mx-auto mb-6 w-full max-w-4xl shrink-0'>
         <h1 className='font-semibold text-2xl'>Public Repositories</h1>
         <p className='mt-1 text-muted-foreground'>
