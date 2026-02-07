@@ -7,6 +7,12 @@ import {
   mergePullRequest,
 } from "@/lib/dal/repos/pull-request";
 import {
+  type EmojiType,
+  type Reaction,
+  listReactions,
+  toggleReaction,
+} from "@/lib/dal/repos/reaction";
+import {
   createReviewComment,
   deleteReviewComment,
   updateReviewComment,
@@ -115,6 +121,53 @@ export async function deleteReviewCommentAction(
           error: e.message || "Failed to delete comment",
         }),
       ),
+      Effect.catchAll((e) =>
+        Effect.succeed({
+          success: false as const,
+          error: String(e),
+        }),
+      ),
+    ),
+  );
+
+  return result;
+}
+
+export async function listReactionsAction(
+  reviewCommentId: string,
+): Promise<{ success: boolean; reactions?: Reaction[]; error?: string }> {
+  const result = await Effect.runPromise(
+    listReactions(reviewCommentId).pipe(
+      Effect.map((r) => ({
+        success: true as const,
+        reactions: r.data,
+      })),
+      Effect.catchAll((e) =>
+        Effect.succeed({
+          success: false as const,
+          error: String(e),
+        }),
+      ),
+    ),
+  );
+
+  return result;
+}
+
+export async function toggleReactionAction(
+  reviewCommentId: string,
+  emoji: EmojiType,
+): Promise<{
+  success: boolean;
+  action?: "created" | "deleted";
+  error?: string;
+}> {
+  const result = await Effect.runPromise(
+    toggleReaction(reviewCommentId, emoji).pipe(
+      Effect.map((r) => ({
+        success: true as const,
+        action: r.action,
+      })),
       Effect.catchAll((e) =>
         Effect.succeed({
           success: false as const,

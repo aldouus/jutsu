@@ -6,8 +6,14 @@ import type {
   SelectedLineRange,
 } from "@pierre/diffs";
 import { MultiFileDiff } from "@pierre/diffs/react";
-import { PencilIcon, TrashIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PencilIcon, SmilePlusIcon, TrashIcon } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   DiffFileHeader,
   type DiffStyle,
@@ -25,15 +31,21 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Textarea } from "@/components/ui/textarea";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { registerThemes } from "@/lib/diff-registry";
 import type { FileStatus } from "@/lib/types/change";
 import type {
   CreateReviewCommentInput,
   DeleteReviewCommentInput,
+  Reaction,
   ReviewComment,
   UpdateReviewCommentInput,
 } from "@/lib/types/pull-request";
 import { getInitials } from "@/lib/utils";
+import {
+  listReactionsAction,
+  toggleReactionAction,
+} from "./actions";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 
@@ -87,10 +99,12 @@ export function PullRequestDiffViewer({
   user,
 }: PullRequestDiffViewerProps) {
   const { setPanelContent } = useBottomBar();
-  const [diffStyle, setDiffStyle] = useLocalStorage<DiffStyle>(
+  const isMobile = useIsMobile();
+  const [storedDiffStyle, setDiffStyle] = useLocalStorage<DiffStyle>(
     "diff-style",
     "split",
   );
+  const diffStyle = isMobile ? "unified" : storedDiffStyle;
   const [activeSelection, setActiveSelection] = useState<LineSelection | null>(
     null,
   );
@@ -325,10 +339,11 @@ export function PullRequestDiffViewer({
           onEdit={() => handleStartEdit(comment)}
           onDelete={() => handleDeleteComment(comment.id)}
           isSubmitting={isSubmitting}
+          userId={user?.id}
         />
       );
     },
-    [editingCommentId, handleStartEdit, handleDeleteComment, isSubmitting],
+    [editingCommentId, handleStartEdit, handleDeleteComment, isSubmitting, user?.id],
   );
 
   const hasUnsavedContentRef = useRef(hasUnsavedContent);
@@ -519,12 +534,172 @@ function CommentPanel({
   );
 }
 
+const EMOJI_LABELS: Record<string, string> = {
+  "+1": "\ud83d\udc4d",
+  "-1": "\ud83d\udc4e",
+  laugh: "\ud83d\ude04",
+  confused: "\ud83d\ude15",
+  heart: "\u2764\ufe0f",
+  hooray: "\ud83c\udf89",
+  rocket: "\ud83d\ude80",
+  eyes: "\ud83d\udc40",
+};
+
+const EMOJI_KEYS = Object.keys(EMOJI_LABELS);
+
+interface GroupedReaction {
+  emoji: string;
+  count: number;
+  userReacted: boolean;
+}
+
+function groupReactions(reactions: Reaction[], userId?: string): GroupedReaction[] {
+  const groups = new Map<string, { count: number; userReacted: boolean }>();
+  for (const r of reactions) {
+    const existing = groups.get(r.emoji);
+    if (existing) {
+      existing.count++;
+      if (r.userId === userId) existing.userReacted = true;
+    } else {
+      groups.set(r.emoji, { count: 1, userReacted: r.userId === userId });
+    }
+  }
+  const result: GroupedReaction[] = [];
+  for (const [emoji, data] of groups) {
+    result.push({ emoji, ...data });
+  }
+  return result;
+}
+
+interface ReactionBarProps {
+  commentId: string;
+  userId?: string;
+}
+
+function ReactionBar({ commentId, userId }: ReactionBarProps) {
+  const [reactions, setReactions] = useState<Reaction[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [toggling, setToggling] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    listReactionsAction(commentId).then((result) => {
+      if (!cancelled && result.success && result.reactions) {
+        setReactions(result.reactions);
+      }
+      if (!cancelled) setLoaded(true);
+    });
+    return () => { cancelled = true; };
+  }, [commentId]);
+
+  const handleToggle = useCallback(
+    (emoji: string) => {
+      if (toggling) return;
+      setToggling(emoji);
+
+      const grouped = groupReactions(reactions, userId);
+      const existing = grouped.find((g) => g.emoji === emoji);
+      const wasReacted = existing?.userReacted ?? false;
+
+      setReactions((curr) => {
+        if (wasReacted) {
+          return curr.filter((r) => !(r.emoji === emoji && r.userId === userId));
+        }
+        return [
+          ...curr,
+          { id: `optimistic-${Date.now()}`, emoji, userId: userId ?? "", user: undefined },
+        ];
+      });
+
+      toggleReactionAction(commentId, emoji as never).then((result) => {
+        if (!result.success) {
+          setReactions((curr) => {
+            if (wasReacted) {
+              return [
+                ...curr,
+                { id: `rollback-${Date.now()}`, emoji, userId: userId ?? "", user: undefined },
+              ];
+            }
+            return curr.filter((r) => !r.id.startsWith("optimistic-"));
+          });
+        }
+        setToggling(null);
+      });
+    },
+    [commentId, userId, reactions, toggling],
+  );
+
+  if (!loaded) return null;
+
+  const grouped = groupReactions(reactions, userId);
+
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+      {grouped.map((g) => (
+        <button
+          key={g.emoji}
+          type="button"
+          onClick={() => handleToggle(g.emoji)}
+          disabled={!userId || toggling !== null}
+          className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs transition-colors ${
+            g.userReacted
+              ? "border-primary/50 bg-primary/10"
+              : "border-border bg-muted/50 hover:bg-muted"
+          } ${!userId ? "cursor-default opacity-60" : "cursor-pointer"}`}
+        >
+          <span>{EMOJI_LABELS[g.emoji] ?? g.emoji}</span>
+          <span className="text-muted-foreground">{g.count}</span>
+        </button>
+      ))}
+      {userId && (
+        <Popover>
+          <PopoverTrigger
+            render={
+              <button
+                type="button"
+                className="inline-flex items-center justify-center rounded-full border border-border bg-muted/50 p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              />
+            }
+          >
+            <SmilePlusIcon className="size-3" />
+          </PopoverTrigger>
+          <PopoverPopup
+            side="block-end"
+            align="start"
+            className="rounded-xl"
+            style={{ padding: 0 }}
+          >
+            <div className="flex gap-0.5 p-1">
+              {EMOJI_KEYS.map((emoji) => (
+                <PopoverClose
+                  key={emoji}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => handleToggle(emoji)}
+                      className="rounded p-1 text-base transition-colors hover:bg-muted"
+                      title={emoji}
+                    />
+                  }
+                >
+                  {EMOJI_LABELS[emoji]}
+                </PopoverClose>
+              ))}
+            </div>
+          </PopoverPopup>
+        </Popover>
+      )}
+    </div>
+  );
+}
+
 interface CommentDisplayProps {
   comment: ReviewComment;
   isEditing: boolean;
   onEdit: () => void;
   onDelete: () => void;
   isSubmitting: boolean;
+  userId?: string;
 }
 
 function CommentDisplay({
@@ -533,6 +708,7 @@ function CommentDisplay({
   onEdit,
   onDelete,
   isSubmitting,
+  userId,
 }: CommentDisplayProps) {
   const canEdit = comment.viewerPermissions?.canEdit ?? false;
   const canDelete = comment.viewerPermissions?.canDelete ?? false;
@@ -622,6 +798,7 @@ function CommentDisplay({
       <div className="mt-2 text-sm">
         <Markdown>{comment.body}</Markdown>
       </div>
+      <ReactionBar commentId={comment.id} userId={userId} />
     </div>
   );
 }
