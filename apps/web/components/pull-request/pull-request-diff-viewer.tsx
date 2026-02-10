@@ -6,19 +6,15 @@ import type {
   SelectedLineRange,
 } from "@pierre/diffs";
 import { MultiFileDiff } from "@pierre/diffs/react";
-import { PencilIcon, SmilePlusIcon, TrashIcon } from "lucide-react";
 import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  DiffFileHeader,
-  type DiffStyle,
-} from "@/components/change/diff-file-header";
-import { useBottomBar } from "@/components/layout/bottom-bar/context";
+  ColumnsIcon,
+  PencilIcon,
+  RowsIcon,
+  SmilePlusIcon,
+  TrashIcon,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DiffStyle } from "@/components/change/diff-file-header";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
 import {
@@ -27,13 +23,12 @@ import {
   PopoverPopup,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { registerThemes } from "@/lib/diff-registry";
-import type { FileStatus } from "@/lib/types/change";
 import type {
   CreateReviewCommentInput,
   DeleteReviewCommentInput,
@@ -42,16 +37,12 @@ import type {
   UpdateReviewCommentInput,
 } from "@/lib/types/pull-request";
 import { getInitials } from "@/lib/utils";
-import {
-  listReactionsAction,
-  toggleReactionAction,
-} from "./actions";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
+import { listReactionsAction, toggleReactionAction } from "./actions";
 
 interface PullRequestDiffViewerProps {
   filePath: string;
-  fileStatus: FileStatus;
   oldContent?: string;
   newContent?: string;
   comments: ReviewComment[];
@@ -67,6 +58,7 @@ interface PullRequestDiffViewerProps {
   onSubmitDeleteComment: (
     input: DeleteReviewCommentInput,
   ) => Promise<{ success: boolean; error?: string }>;
+  onCommentPanelChange?: (panel: React.ReactNode) => void;
   user?: {
     id: string;
     username: string;
@@ -86,7 +78,6 @@ type AnnotationMetadata = { type: "comment"; comment: ReviewComment };
 
 export function PullRequestDiffViewer({
   filePath,
-  fileStatus,
   oldContent,
   newContent,
   comments,
@@ -96,9 +87,9 @@ export function PullRequestDiffViewer({
   onSubmitComment,
   onSubmitEditComment,
   onSubmitDeleteComment,
+  onCommentPanelChange,
   user,
 }: PullRequestDiffViewerProps) {
-  const { setPanelContent } = useBottomBar();
   const isMobile = useIsMobile();
   const [storedDiffStyle, setDiffStyle] = useLocalStorage<DiffStyle>(
     "diff-style",
@@ -272,8 +263,17 @@ export function PullRequestDiffViewer({
   );
 
   useEffect(() => {
+    if (activeSelection || editingComment) {
+      textareaRef.current?.focus();
+    }
+  }, [activeSelection, editingComment]);
+
+  // Send comment panel content to parent for bottom bar rendering
+  useEffect(() => {
+    if (!onCommentPanelChange) return;
+
     if (activeSelection) {
-      setPanelContent(
+      onCommentPanelChange(
         <CommentPanel
           mode="create"
           fileName={fileName}
@@ -287,7 +287,7 @@ export function PullRequestDiffViewer({
         />,
       );
     } else if (editingComment) {
-      setPanelContent(
+      onCommentPanelChange(
         <CommentPanel
           mode="edit"
           fileName={fileName}
@@ -301,12 +301,10 @@ export function PullRequestDiffViewer({
         />,
       );
     } else {
-      setPanelContent(null);
+      onCommentPanelChange(null);
     }
 
-    return () => {
-      setPanelContent(null);
-    };
+    return () => onCommentPanelChange(null);
   }, [
     activeSelection,
     editingComment,
@@ -318,14 +316,8 @@ export function PullRequestDiffViewer({
     handleCloseCommentForm,
     handleCancelEdit,
     isSubmitting,
-    setPanelContent,
+    onCommentPanelChange,
   ]);
-
-  useEffect(() => {
-    if (activeSelection || editingComment) {
-      textareaRef.current?.focus();
-    }
-  }, [activeSelection, editingComment]);
 
   const renderAnnotation = useCallback(
     (annotation: DiffLineAnnotation<AnnotationMetadata>) => {
@@ -343,7 +335,13 @@ export function PullRequestDiffViewer({
         />
       );
     },
-    [editingCommentId, handleStartEdit, handleDeleteComment, isSubmitting, user?.id],
+    [
+      editingCommentId,
+      handleStartEdit,
+      handleDeleteComment,
+      isSubmitting,
+      user?.id,
+    ],
   );
 
   const hasUnsavedContentRef = useRef(hasUnsavedContent);
@@ -390,37 +388,43 @@ export function PullRequestDiffViewer({
 
   if (!hasContent) {
     return (
-      <div className="flex h-full flex-col">
-        <DiffFileHeader
-          path={filePath}
-          status={fileStatus}
-          diffStyle={diffStyle}
-          onDiffStyleChange={setDiffStyle}
-          leadingContent={<SidebarTrigger />}
-        />
-        <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
-          <span>No diff content available</span>
-        </div>
+      <div className="flex h-full items-center justify-center p-8 text-muted-foreground">
+        <span>No diff content available</span>
       </div>
     );
   }
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <DiffFileHeader
-        path={filePath}
-        status={fileStatus}
-        diffStyle={diffStyle}
-        onDiffStyleChange={setDiffStyle}
-        leadingContent={<SidebarTrigger />}
-      />
-      <div className="relative flex-1 overflow-auto pb-[35vh]">
+      <div className="relative flex-1 overflow-auto pb-16">
         <MultiFileDiff
           oldFile={{ name: fileName, contents: oldContent ?? "" }}
           newFile={{ name: fileName, contents: newContent ?? "" }}
           lineAnnotations={lineAnnotations}
           selectedLines={displaySelection}
           renderAnnotation={renderAnnotation}
+          renderHeaderMetadata={() => (
+            <div className="flex items-center gap-0.5">
+              <Toggle
+                pressed={diffStyle === "split"}
+                onPressedChange={() => setDiffStyle("split")}
+                size="sm"
+                aria-label="Split view"
+                title="Split view"
+              >
+                <ColumnsIcon className="size-3.5" />
+              </Toggle>
+              <Toggle
+                pressed={diffStyle === "unified"}
+                onPressedChange={() => setDiffStyle("unified")}
+                size="sm"
+                aria-label="Unified view"
+                title="Unified view"
+              >
+                <RowsIcon className="size-3.5" />
+              </Toggle>
+            </div>
+          )}
           options={{
             diffStyle,
             theme: {
@@ -553,7 +557,10 @@ interface GroupedReaction {
   userReacted: boolean;
 }
 
-function groupReactions(reactions: Reaction[], userId?: string): GroupedReaction[] {
+function groupReactions(
+  reactions: Reaction[],
+  userId?: string,
+): GroupedReaction[] {
   const groups = new Map<string, { count: number; userReacted: boolean }>();
   for (const r of reactions) {
     const existing = groups.get(r.emoji);
@@ -589,7 +596,9 @@ function ReactionBar({ commentId, userId }: ReactionBarProps) {
       }
       if (!cancelled) setLoaded(true);
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [commentId]);
 
   const handleToggle = useCallback(
@@ -603,11 +612,18 @@ function ReactionBar({ commentId, userId }: ReactionBarProps) {
 
       setReactions((curr) => {
         if (wasReacted) {
-          return curr.filter((r) => !(r.emoji === emoji && r.userId === userId));
+          return curr.filter(
+            (r) => !(r.emoji === emoji && r.userId === userId),
+          );
         }
         return [
           ...curr,
-          { id: `optimistic-${Date.now()}`, emoji, userId: userId ?? "", user: undefined },
+          {
+            id: `optimistic-${Date.now()}`,
+            emoji,
+            userId: userId ?? "",
+            user: undefined,
+          },
         ];
       });
 
@@ -617,7 +633,12 @@ function ReactionBar({ commentId, userId }: ReactionBarProps) {
             if (wasReacted) {
               return [
                 ...curr,
-                { id: `rollback-${Date.now()}`, emoji, userId: userId ?? "", user: undefined },
+                {
+                  id: `rollback-${Date.now()}`,
+                  emoji,
+                  userId: userId ?? "",
+                  user: undefined,
+                },
               ];
             }
             return curr.filter((r) => !r.id.startsWith("optimistic-"));
@@ -664,7 +685,7 @@ function ReactionBar({ commentId, userId }: ReactionBarProps) {
             <SmilePlusIcon className="size-3" />
           </PopoverTrigger>
           <PopoverPopup
-            side="block-end"
+            side="inline-end"
             align="start"
             className="rounded-xl"
             style={{ padding: 0 }}

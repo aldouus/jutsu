@@ -54,7 +54,10 @@ export async function mergePullRequestAction(
   );
 
   if (result.success && context) {
-    revalidatePath(`/${context.username}/${context.repo}/pulls/${context.prNumber}`, "page");
+    revalidatePath(
+      `/${context.username}/${context.repo}/pulls/${context.prNumber}`,
+      "page",
+    );
     revalidatePath(`/${context.username}/${context.repo}/pulls`, "page");
   }
 

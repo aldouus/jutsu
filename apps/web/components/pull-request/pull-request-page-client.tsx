@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AuthButtons,
+  BackButton,
   FileNavigation,
   HomeButton,
   RepoButtons,
@@ -186,6 +187,7 @@ export function PullRequestPageClient({
     left: (
       <>
         <HomeButton />
+        <BackButton />
         <FileNavigation
           onPrevious={handlePreviousFile}
           onNext={handleNextFile}

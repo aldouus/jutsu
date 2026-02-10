@@ -76,7 +76,10 @@ export function NewPullRequestPanel({
     }
 
     if (sourceBookmarkId === targetBookmarkId) {
-      toastManager.add({ title: "Source and target bookmarks must be different", type: "error" });
+      toastManager.add({
+        title: "Source and target bookmarks must be different",
+        type: "error",
+      });
       return;
     }
 
