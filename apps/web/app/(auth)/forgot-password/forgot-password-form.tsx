@@ -61,7 +61,11 @@ export function ForgotPasswordForm() {
         />
       </Field>
 
-      <Button type="submit" className="w-full" disabled={isPending || !email.trim()}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={isPending || !email.trim()}
+      >
         {isPending ? "Sending..." : "Send reset link"}
       </Button>
 

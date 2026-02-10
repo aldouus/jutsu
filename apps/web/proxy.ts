@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { decodeJwt } from "jose";
 import { isProtectedRoute } from "@/lib/auth/protected-routes";
 
 const ACCESS_TOKEN_COOKIE = "jutsu-access-token";
@@ -13,12 +14,13 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
-    const [, payloadB64] = accessToken.split(".");
-    if (!payloadB64) {
+    const payload = decodeJwt(accessToken);
+    const exp = payload.exp as number | undefined;
+
+    if (!exp) {
       return attemptRefresh(request);
     }
-    const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString());
-    const exp = payload.exp as number;
+
     const now = Math.floor(Date.now() / 1000);
 
     if (exp - now < REFRESH_BUFFER_SECONDS) {
@@ -36,7 +38,7 @@ async function attemptRefresh(request: NextRequest): Promise<NextResponse> {
   const cookieHeader = request.headers.get("cookie") || "";
 
   if (!cookieHeader.includes(REFRESH_TOKEN_COOKIE)) {
-    return NextResponse.next();
+    return handleNoRefreshToken(request);
   }
 
   try {
@@ -97,7 +99,7 @@ async function attemptRefresh(request: NextRequest): Promise<NextResponse> {
 
     return response;
   } catch {
-    return NextResponse.next();
+    return handleNoRefreshToken(request);
   }
 }
 
@@ -116,11 +118,20 @@ function handleFailedRefresh(request: NextRequest): NextResponse {
   return NextResponse.next();
 }
 
+function handleNoRefreshToken(request: NextRequest): NextResponse {
+  const pathname = request.nextUrl.pathname;
+
+  if (isProtectedRoute(pathname)) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
 export const config = {
   matcher: [
     "/((?!_next/static|_next/image|favicon.ico|api|login|register|.*\\..*$).*)",
   ],
 };
-
-
-

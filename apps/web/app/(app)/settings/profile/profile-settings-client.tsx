@@ -5,8 +5,6 @@ import {
   HomeIcon,
   Loader2Icon,
   LogOutIcon,
-  ShieldCheckIcon,
-  ShieldOffIcon,
   TrashIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,12 +16,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SecuritySettingsSection } from "@/components/security/security-settings-section";
 import {
   deleteAvatarAction,
-  disable2faAction,
-  enable2faAction,
   logoutAction,
-  setup2faAction,
   updateProfileAction,
   uploadAvatarAction,
 } from "./actions";
@@ -49,15 +45,6 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
-
-  const [totpEnabled, setTotpEnabled] = useState(user.totpEnabled);
-  const [setupData, setSetupData] = useState<{
-    secret: string;
-    provisioningUri: string;
-    backupCodes: string[];
-  } | null>(null);
-  const [totpCode, setTotpCode] = useState("");
-  const [is2faPending, start2faTransition] = useTransition();
 
   useBottomBarLayout({
     left: (
@@ -94,7 +81,10 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toastManager.add({ title: "File size must be less than 5MB", type: "error" });
+      toastManager.add({
+        title: "File size must be less than 5MB",
+        type: "error",
+      });
       return;
     }
 
@@ -107,10 +97,16 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
 
     if (result.success && result.avatarUrls) {
       setAvatarUrl(result.avatarUrls["512"] ?? result.avatarUrls["64"]);
-      toastManager.add({ title: "Avatar uploaded successfully", type: "success" });
+      toastManager.add({
+        title: "Avatar uploaded successfully",
+        type: "success",
+      });
       router.refresh();
     } else {
-      toastManager.add({ title: result.error ?? "Failed to upload avatar", type: "error" });
+      toastManager.add({
+        title: result.error ?? "Failed to upload avatar",
+        type: "error",
+      });
     }
 
     setIsUploading(false);
@@ -126,10 +122,16 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
 
     if (result.success) {
       setAvatarUrl(undefined);
-      toastManager.add({ title: "Avatar removed successfully", type: "success" });
+      toastManager.add({
+        title: "Avatar removed successfully",
+        type: "success",
+      });
       router.refresh();
     } else {
-      toastManager.add({ title: result.error ?? "Failed to delete avatar", type: "error" });
+      toastManager.add({
+        title: result.error ?? "Failed to delete avatar",
+        type: "error",
+      });
     }
 
     setIsUploading(false);
@@ -145,10 +147,16 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
       });
 
       if (result.success) {
-        toastManager.add({ title: "Profile updated successfully", type: "success" });
+        toastManager.add({
+          title: "Profile updated successfully",
+          type: "success",
+        });
         router.refresh();
       } else {
-        toastManager.add({ title: result.error ?? "Failed to update profile", type: "error" });
+        toastManager.add({
+          title: result.error ?? "Failed to update profile",
+          type: "error",
+        });
       }
     });
   };
@@ -250,143 +258,7 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
           </Button>
         </form>
 
-        <section>
-          <h2 className="mb-4 font-medium text-lg">Two-Factor Authentication</h2>
-          {totpEnabled ? (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm">
-                <ShieldCheckIcon className="size-4 text-green-600" />
-                <span>Two-factor authentication is enabled</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  placeholder="Enter code to disable"
-                  maxLength={6}
-                  value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value)}
-                  className="w-48"
-                  disabled={is2faPending}
-                />
-                <Button
-                  variant="destructive-outline"
-                  size="sm"
-                  disabled={is2faPending || totpCode.length < 6}
-                  onClick={() => {
-                    start2faTransition(async () => {
-                      const result = await disable2faAction(totpCode);
-                      if (result.success) {
-                        setTotpEnabled(false);
-                        setTotpCode("");
-                        toastManager.add({ title: "2FA disabled", type: "success" });
-                      } else {
-                        toastManager.add({ title: result.error ?? "Failed", type: "error" });
-                      }
-                    });
-                  }}
-                >
-                  <ShieldOffIcon className="size-4" />
-                  Disable 2FA
-                </Button>
-              </div>
-            </div>
-          ) : setupData ? (
-            <div className="space-y-4">
-              <p className="text-muted-foreground text-sm">
-                Scan the QR code with your authenticator app, or enter the
-                secret manually:
-              </p>
-              <code className="block rounded-md bg-muted px-3 py-2 font-mono text-sm">
-                {setupData.secret}
-              </code>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  placeholder="Enter 6-digit code"
-                  maxLength={6}
-                  value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value)}
-                  className="w-48"
-                  disabled={is2faPending}
-                  autoFocus
-                />
-                <Button
-                  size="sm"
-                  disabled={is2faPending || totpCode.length < 6}
-                  onClick={() => {
-                    start2faTransition(async () => {
-                      const result = await enable2faAction(totpCode);
-                      if (result.success) {
-                        setTotpEnabled(true);
-                        setTotpCode("");
-                        toastManager.add({ title: "2FA enabled", type: "success" });
-                      } else {
-                        toastManager.add({ title: result.error ?? "Failed", type: "error" });
-                      }
-                    });
-                  }}
-                >
-                  Verify and enable
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setSetupData(null);
-                    setTotpCode("");
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-              {setupData.backupCodes.length > 0 && (
-                <div>
-                  <p className="mb-2 font-medium text-sm">
-                    Save these backup codes in a safe place:
-                  </p>
-                  <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-3 font-mono text-sm">
-                    {setupData.backupCodes.map((code) => (
-                      <span key={code}>{code}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-muted-foreground text-sm">
-                Add an extra layer of security to your account with a
-                time-based one-time password.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={is2faPending}
-                onClick={() => {
-                  start2faTransition(async () => {
-                    const result = await setup2faAction();
-                    if (result.success && result.secret && result.provisioningUri) {
-                      setSetupData({
-                        secret: result.secret,
-                        provisioningUri: result.provisioningUri,
-                        backupCodes: result.backupCodes ?? [],
-                      });
-                    } else {
-                      toastManager.add({ title: result.error ?? "Failed", type: "error" });
-                    }
-                  });
-                }}
-              >
-                <ShieldCheckIcon className="size-4" />
-                Set up 2FA
-              </Button>
-            </div>
-          )}
-        </section>
+        <SecuritySettingsSection totpEnabled={user.totpEnabled} />
 
         <section>
           <h2 className="mb-4 font-medium text-lg">Session</h2>

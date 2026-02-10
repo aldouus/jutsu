@@ -75,7 +75,7 @@ function main() {
     process.cwd(),
     "lib",
     "auth",
-    "protected-routes.ts"
+    "protected-routes.ts",
   );
 
   if (!fs.existsSync(specPath)) {

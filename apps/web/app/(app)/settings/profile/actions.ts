@@ -1,7 +1,8 @@
 "use server";
 
-import { Effect } from "effect";
+import { Effect, Match } from "effect";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { query } from "@/lib/api/runner";
 import {
@@ -40,129 +41,148 @@ export async function updateProfileAction(
     ),
   );
 
-  if (result._tag === "Success") {
-    revalidatePath("/settings/profile");
-    revalidateTag("api-cache", "default");
-    return { success: true };
-  }
-
-  return { success: false, error: "Failed to update profile" };
+  return Match.value(result).pipe(
+    Match.tag("Success", () => {
+      revalidatePath("/settings/profile");
+      revalidateTag("api-cache", "default");
+      return { success: true };
+    }),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Failed to update profile",
+    })),
+    Match.exhaustive,
+  );
 }
 
 export async function uploadAvatarAction(
   userId: string,
   formData: FormData,
 ): Promise<UploadAvatarResult> {
-  try {
-    const headers = await Effect.runPromise(getAuthHeaders);
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+  const result = await Effect.runPromiseExit(
+    Effect.gen(function* () {
+      const headers = yield* getAuthHeaders;
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
 
-    const response = await fetch(`${apiUrl}/users/${userId}/avatar`, {
-      method: "POST",
-      headers: {
-        Authorization: headers.Authorization ?? "",
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMessage =
-        typeof errorData.error === "string"
-          ? errorData.error
-          : typeof errorData.message === "string"
-            ? errorData.message
-            : `Upload failed: ${response.statusText}`;
-      return {
-        success: false,
-        error: errorMessage,
-      };
-    }
-
-    const responseData = await response.json();
-    // Handle backend response that may be wrapped in "data"
-    const avatarUrls = responseData.data?.avatar_urls ?? responseData.avatar_urls;
-
-    // Update cached user with new avatar URL
-    const avatarUrl = avatarUrls?.["512"] ?? avatarUrls?.["64"];
-    if (avatarUrl) {
-      const cachedUser = await Effect.runPromise(
-        getCachedUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
+      const response = yield* Effect.tryPromise(() =>
+        fetch(`${apiUrl}/users/${userId}/avatar`, {
+          method: "POST",
+          headers: {
+            Authorization: headers.Authorization ?? "",
+          },
+          body: formData,
+        }),
       );
-      if (cachedUser) {
-        await Effect.runPromise(
-          setCachedUser({ ...cachedUser, avatarUrl }).pipe(
-            Effect.catchAll(() => Effect.succeed(undefined)),
-          ),
+
+      if (!response.ok) {
+        const errorData = yield* Effect.tryPromise(() => response.json()).pipe(
+          Effect.catchAll(() => Effect.succeed({} as Record<string, unknown>)),
         );
+        const errorMessage =
+          typeof errorData.error === "string"
+            ? errorData.error
+            : typeof errorData.message === "string"
+              ? errorData.message
+              : `Upload failed: ${response.statusText}`;
+        return yield* Effect.fail(errorMessage);
       }
-    }
 
-    revalidatePath("/settings/profile");
-    revalidateTag("api-cache", "default");
+      const responseData = yield* Effect.tryPromise(() => response.json());
+      const avatarUrls =
+        responseData.data?.avatar_urls ?? responseData.avatar_urls;
 
-    return {
+      const avatarUrl = avatarUrls?.["512"] ?? avatarUrls?.["64"];
+      if (avatarUrl) {
+        const cachedUser = yield* getCachedUser.pipe(
+          Effect.catchAll(() => Effect.succeed(null)),
+        );
+        if (cachedUser) {
+          yield* setCachedUser({ ...cachedUser, avatarUrl }).pipe(
+            Effect.catchAll(() => Effect.succeed(undefined)),
+          );
+        }
+      }
+
+      revalidatePath("/settings/profile");
+      revalidateTag("api-cache", "default");
+
+      return avatarUrls as Record<string, string>;
+    }),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", ({ value }) => ({
       success: true,
-      avatarUrls,
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Upload failed",
-    };
-  }
+      avatarUrls: value,
+    })),
+    Match.tag("Failure", ({ cause }) => {
+      const error =
+        cause._tag === "Fail" && typeof cause.error === "string"
+          ? cause.error
+          : "Upload failed";
+      return { success: false, error };
+    }),
+    Match.exhaustive,
+  );
 }
 
 export async function deleteAvatarAction(
   userId: string,
 ): Promise<ActionResult> {
-  try {
-    const headers = await Effect.runPromise(getAuthHeaders);
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+  const result = await Effect.runPromiseExit(
+    Effect.gen(function* () {
+      const headers = yield* getAuthHeaders;
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
 
-    const response = await fetch(`${apiUrl}/users/${userId}/avatar`, {
-      method: "DELETE",
-      headers: {
-        Authorization: headers.Authorization ?? "",
-      },
-    });
-
-    if (!response.ok && response.status !== 204) {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMessage =
-        typeof errorData.error === "string"
-          ? errorData.error
-          : typeof errorData.message === "string"
-            ? errorData.message
-            : `Delete failed: ${response.statusText}`;
-      return {
-        success: false,
-        error: errorMessage,
-      };
-    }
-
-    // Update cached user to remove avatar URL
-    const cachedUser = await Effect.runPromise(
-      getCachedUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
-    );
-    if (cachedUser) {
-      await Effect.runPromise(
-        setCachedUser({ ...cachedUser, avatarUrl: undefined }).pipe(
-          Effect.catchAll(() => Effect.succeed(undefined)),
-        ),
+      const response = yield* Effect.tryPromise(() =>
+        fetch(`${apiUrl}/users/${userId}/avatar`, {
+          method: "DELETE",
+          headers: {
+            Authorization: headers.Authorization ?? "",
+          },
+        }),
       );
-    }
 
-    revalidatePath("/settings/profile");
-    revalidateTag("api-cache", "default");
+      if (!response.ok && response.status !== 204) {
+        const errorData = yield* Effect.tryPromise(() => response.json()).pipe(
+          Effect.catchAll(() => Effect.succeed({} as Record<string, unknown>)),
+        );
+        const errorMessage =
+          typeof errorData.error === "string"
+            ? errorData.error
+            : typeof errorData.message === "string"
+              ? errorData.message
+              : `Delete failed: ${response.statusText}`;
+        return yield* Effect.fail(errorMessage);
+      }
 
-    return { success: true };
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Delete failed",
-    };
-  }
+      const cachedUser = yield* getCachedUser.pipe(
+        Effect.catchAll(() => Effect.succeed(null)),
+      );
+      if (cachedUser) {
+        yield* setCachedUser({ ...cachedUser, avatarUrl: undefined }).pipe(
+          Effect.catchAll(() => Effect.succeed(undefined)),
+        );
+      }
+
+      revalidatePath("/settings/profile");
+      revalidateTag("api-cache", "default");
+    }),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", () => ({ success: true })),
+    Match.tag("Failure", ({ cause }) => {
+      const error =
+        cause._tag === "Fail" && typeof cause.error === "string"
+          ? cause.error
+          : "Delete failed";
+      return { success: false, error };
+    }),
+    Match.exhaustive,
+  );
 }
 
 export async function setup2faAction(): Promise<{
@@ -176,58 +196,68 @@ export async function setup2faAction(): Promise<{
     query((client) => client.POST("/auth/2fa/setup", {})),
   );
 
-  if (result._tag === "Success") {
-    const data = result.value;
-    return {
+  return Match.value(result).pipe(
+    Match.tag("Success", ({ value }) => ({
       success: true,
-      secret: data.secret,
-      provisioningUri: data.provisioning_uri,
-      backupCodes: data.backup_codes,
-    };
-  }
-
-  return { success: false, error: "Failed to set up 2FA" };
+      secret: value.secret,
+      provisioningUri: value.provisioning_uri,
+      backupCodes: value.backup_codes,
+    })),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Failed to set up 2FA",
+    })),
+    Match.exhaustive,
+  );
 }
 
 export async function enable2faAction(
   code: string,
 ): Promise<{ success: boolean; error?: string }> {
   const result = await Effect.runPromiseExit(
-    query((client) =>
-      client.POST("/auth/2fa/enable", { body: { code } }),
-    ),
+    query((client) => client.POST("/auth/2fa/enable", { body: { code } })),
   );
 
-  if (result._tag === "Success") {
-    revalidatePath("/settings/profile");
-    return { success: true };
-  }
-
-  return { success: false, error: "Invalid code. Please try again." };
+  return Match.value(result).pipe(
+    Match.tag("Success", () => {
+      revalidatePath("/settings/profile");
+      return { success: true };
+    }),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Invalid code. Please try again.",
+    })),
+    Match.exhaustive,
+  );
 }
 
 export async function disable2faAction(
   code: string,
 ): Promise<{ success: boolean; error?: string }> {
   const result = await Effect.runPromiseExit(
-    query((client) =>
-      client.POST("/auth/2fa/disable", { body: { code } }),
-    ),
+    query((client) => client.POST("/auth/2fa/disable", { body: { code } })),
   );
 
-  if (result._tag === "Success") {
-    revalidatePath("/settings/profile");
-    return { success: true };
-  }
-
-  return { success: false, error: "Invalid code. Please try again." };
+  return Match.value(result).pipe(
+    Match.tag("Success", () => {
+      revalidatePath("/settings/profile");
+      return { success: true };
+    }),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Invalid code. Please try again.",
+    })),
+    Match.exhaustive,
+  );
 }
 
 export async function logoutAction(): Promise<void> {
   await Effect.runPromise(
     logoutUser().pipe(Effect.catchAll(() => Effect.succeed(undefined))),
   );
-  await Effect.runPromise(clearAccessToken);
-  await Effect.runPromise(clearCachedUser);
+  const cookieStore = await cookies();
+  cookieStore.delete("jutsu-access-token");
+  cookieStore.delete("jutsu-user");
+  cookieStore.delete("refresh_token");
   redirect("/");
 }

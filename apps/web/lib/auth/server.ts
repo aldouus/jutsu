@@ -1,8 +1,9 @@
+import "server-only";
+
 import { Effect } from "effect";
-import { headers } from "next/headers";
 import type { GetCurrentUserResponse } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
-import { getAccessToken, getCachedUser } from "./cookies";
+import { getAccessToken } from "./cookies";
 import { NoSessionError, UnauthorizedError } from "./errors";
 import { getCfAccessHeaders } from "./headers";
 import { verifyAccessToken } from "./jwt";
@@ -46,20 +47,8 @@ export const getCurrentUser = Effect.gen(function* () {
 });
 
 export const getUserId = Effect.gen(function* () {
-  const headersList = yield* Effect.promise(() => headers());
-  const userId = headersList.get("x-user-id");
-
-  if (userId) {
-    return userId;
-  }
-
   const session = yield* getSession;
-  if (session?.sub) {
-    return session.sub;
-  }
-
-  const cachedUser = yield* getCachedUser;
-  return cachedUser?.id ?? null;
+  return session?.sub ?? null;
 });
 
 export const requireSession = Effect.gen(function* () {

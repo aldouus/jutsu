@@ -1,6 +1,6 @@
 "use server";
 
-import { Effect } from "effect";
+import { Effect, Match } from "effect";
 import { query } from "@/lib/api/runner";
 
 interface ActionResult {
@@ -19,10 +19,10 @@ export async function requestPasswordResetAction(
     ),
   );
 
-  if (result._tag === "Success") {
-    return { success: true };
-  }
-
-  // Always return success to not reveal whether email exists
-  return { success: true };
+  return Match.value(result).pipe(
+    Match.tag("Success", () => ({ success: true })),
+    // Always return success to not reveal whether email exists
+    Match.tag("Failure", () => ({ success: true })),
+    Match.exhaustive,
+  );
 }

@@ -55,7 +55,11 @@ export const loginApi = (email: string, password: string) =>
     });
 
     if (data.requires_2fa) {
-      return yield* Effect.fail(new TwoFactorRequiredError());
+      return yield* Effect.fail(
+        new TwoFactorRequiredError({
+          challengeToken: (data as unknown as { challenge_token: string }).challenge_token,
+        }),
+      );
     }
 
     yield* forwardRefreshTokenCookie(response);

@@ -1,6 +1,6 @@
 "use server";
 
-import { Effect } from "effect";
+import { Effect, Match } from "effect";
 import { query } from "@/lib/api/runner";
 
 interface ActionResult {
@@ -8,20 +8,21 @@ interface ActionResult {
   error?: string;
 }
 
-export async function verifyEmailAction(
-  token: string,
-): Promise<ActionResult> {
+export async function verifyEmailAction(token: string): Promise<ActionResult> {
   const result = await Effect.runPromiseExit(
     query((client) =>
-      client.POST("/auth/email/verify/{token}", {
+      client.GET("/auth/email/verify/{token}", {
         params: { path: { token } },
       }),
     ),
   );
 
-  if (result._tag === "Success") {
-    return { success: true };
-  }
-
-  return { success: false, error: "Invalid or expired verification token" };
+  return Match.value(result).pipe(
+    Match.tag("Success", () => ({ success: true })),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Invalid or expired verification token",
+    })),
+    Match.exhaustive,
+  );
 }

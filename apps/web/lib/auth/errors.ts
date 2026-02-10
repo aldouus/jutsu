@@ -33,6 +33,16 @@ export class UnauthorizedError extends Data.TaggedError("UnauthorizedError")<{
 
 export class TwoFactorRequiredError extends Data.TaggedError(
   "TwoFactorRequiredError",
+)<{
+  challengeToken: string;
+}> {}
+
+export class PasskeyError extends Data.TaggedError("PasskeyError")<{
+  message: string;
+}> {}
+
+export class PasskeyCancelledError extends Data.TaggedError(
+  "PasskeyCancelledError",
 ) {}
 
 export type AuthError =
@@ -43,4 +53,6 @@ export type AuthError =
   | InvalidCredentialsError
   | RegistrationError
   | UnauthorizedError
-  | TwoFactorRequiredError;
+  | TwoFactorRequiredError
+  | PasskeyError
+  | PasskeyCancelledError;

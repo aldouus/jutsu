@@ -1,6 +1,6 @@
 "use server";
 
-import { Effect } from "effect";
+import { Effect, Match } from "effect";
 import { query } from "@/lib/api/runner";
 
 interface ActionResult {
@@ -20,9 +20,12 @@ export async function resetPasswordAction(
     ),
   );
 
-  if (result._tag === "Success") {
-    return { success: true };
-  }
-
-  return { success: false, error: "Invalid or expired token" };
+  return Match.value(result).pipe(
+    Match.tag("Success", () => ({ success: true })),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Invalid or expired token",
+    })),
+    Match.exhaustive,
+  );
 }

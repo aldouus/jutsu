@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
+import { toastManager } from "@/components/ui/toast";
 import { resetPasswordAction } from "./actions";
 
 export function ResetPasswordForm() {
@@ -64,9 +64,7 @@ export function ResetPasswordForm() {
   if (done) {
     return (
       <div className="w-full max-w-sm space-y-4 text-center">
-        <p className="text-sm">
-          Your password has been reset successfully.
-        </p>
+        <p className="text-sm">Your password has been reset successfully.</p>
         <Link
           href="/login"
           className="text-primary text-sm underline-offset-4 hover:underline"

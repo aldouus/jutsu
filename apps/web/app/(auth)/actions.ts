@@ -1,6 +1,6 @@
 "use server";
 
-import { Effect, Match } from "effect";
+import { Effect } from "effect";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { query } from "@/lib/api/runner";
@@ -42,6 +42,7 @@ const fetchUserWithAvatar = (userId: string) =>
 export interface AuthActionState {
   success: boolean;
   error?: string;
+  challengeToken?: string;
 }
 
 export async function loginAction(
@@ -79,31 +80,29 @@ export async function loginAction(
     }),
   );
 
-  return Match.value(result).pipe(
-    Match.tag("Success", () => {
-      revalidatePath("/", "layout");
-      redirect("/");
-    }),
-    Match.tag("Failure", ({ cause }) => {
-      const error = cause._tag === "Fail" ? cause.error : null;
+  if (result._tag === "Success") {
+    revalidatePath("/", "layout");
+    redirect("/");
+  }
 
-      if (error && typeof error === "object" && "_tag" in error) {
-        if (error._tag === "TwoFactorRequiredError") {
-          return {
-            success: false,
-            error: "Two-factor authentication required",
-          };
-        }
+  const cause = result.cause;
+  const error = cause._tag === "Fail" ? cause.error : null;
 
-        if (error._tag === "InvalidCredentialsError") {
-          return { success: false, error: "Invalid email or password" };
-        }
-      }
+  if (error && typeof error === "object" && "_tag" in error) {
+    if (error._tag === "TwoFactorRequiredError") {
+      return {
+        success: false,
+        error: "Two-factor authentication required",
+        challengeToken: (error as { challengeToken: string }).challengeToken,
+      };
+    }
 
-      return { success: false, error: "An unexpected error occurred" };
-    }),
-    Match.exhaustive,
-  );
+    if (error._tag === "InvalidCredentialsError") {
+      return { success: false, error: "Invalid email or password" };
+    }
+  }
+
+  return { success: false, error: "An unexpected error occurred" };
 }
 
 export async function registerAction(
@@ -153,40 +152,37 @@ export async function registerAction(
     }),
   );
 
-  return Match.value(result).pipe(
-    Match.tag("Success", () => {
-      revalidatePath("/", "layout");
-      redirect("/");
-    }),
-    Match.tag("Failure", ({ cause }) => {
-      const error = cause._tag === "Fail" ? cause.error : null;
+  if (result._tag === "Success") {
+    revalidatePath("/", "layout");
+    redirect("/");
+  }
 
-      if (error instanceof RegistrationError) {
-        const errorMessages: Record<string, string> = {
-          email_exists: "An account with this email already exists",
-          username_exists: "This username is already taken",
-          invalid_email: "Please enter a valid email address",
-          weak_password: "Password is too weak",
-          network_error: "Network error. Please try again",
-          missing_token: "Registration failed. Please try again",
-        };
+  const cause = result.cause;
+  const error = cause._tag === "Fail" ? cause.error : null;
 
-        return {
-          success: false,
-          error: errorMessages[error.code] || "Registration failed",
-        };
-      }
+  if (error instanceof RegistrationError) {
+    const errorMessages: Record<string, string> = {
+      email_exists: "An account with this email already exists",
+      username_exists: "This username is already taken",
+      invalid_email: "Please enter a valid email address",
+      weak_password: "Password is too weak",
+      network_error: "Network error. Please try again",
+      missing_token: "Registration failed. Please try again",
+    };
 
-      return { success: false, error: "An unexpected error occurred" };
-    }),
-    Match.exhaustive,
-  );
+    return {
+      success: false,
+      error: errorMessages[error.code] || "Registration failed",
+    };
+  }
+
+  return { success: false, error: "An unexpected error occurred" };
 }
 
 interface Verify2faInput {
-  email: string;
-  password: string;
-  code: string;
+  challengeToken: string;
+  code?: string;
+  backupCode?: string;
 }
 
 export async function verify2faAction(
@@ -194,14 +190,15 @@ export async function verify2faAction(
 ): Promise<AuthActionState> {
   const result = await Effect.runPromiseExit(
     Effect.gen(function* () {
+      const body: Record<string, string> = {
+        challenge_token: input.challengeToken,
+      };
+      if (input.code) body.code = input.code;
+      if (input.backupCode) body.backup_code = input.backupCode;
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const data = yield* query((client) =>
-        client.POST("/auth/2fa/verify", {
-          body: {
-            email: input.email,
-            password: input.password,
-            code: input.code,
-          },
-        }),
+        client.POST("/auth/2fa/verify", { body: body as any }),
       );
 
       if (!data.access_token) {
