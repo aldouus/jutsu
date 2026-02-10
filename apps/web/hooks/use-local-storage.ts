@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 
 function dispatchStorageEvent(key: string, newValue: string | null) {
   window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
@@ -47,39 +47,25 @@ export function useLocalStorage<T>(
 ): [T, (value: T | ((prev: T) => T)) => void] {
   const storedValue = useStorageSubscription(key);
 
-  const [value, setValueState] = useState<T>(() => {
-    if (storedValue !== null) {
-      try {
-        return JSON.parse(storedValue) as T;
-      } catch {
-        return initialValue;
-      }
+  let value = initialValue;
+  if (storedValue !== null) {
+    try {
+      value = JSON.parse(storedValue) as T;
+    } catch {
+      // keep initialValue
     }
-    return initialValue;
-  });
+  }
 
-  useEffect(() => {
-    if (storedValue !== null) {
-      try {
-        setValueState(JSON.parse(storedValue) as T);
-      } catch {
-        setValueState(initialValue);
-      }
-    } else {
-      setValueState(initialValue);
-    }
-  }, [storedValue, initialValue]);
+  const valueRef = useRef(value);
+  valueRef.current = value;
 
   const setValue = useCallback(
     (newValue: T | ((prev: T) => T)) => {
-      setValueState((prev) => {
-        const resolvedValue =
-          typeof newValue === "function"
-            ? (newValue as (prev: T) => T)(prev)
-            : newValue;
-        setStorageItem(key, JSON.stringify(resolvedValue));
-        return resolvedValue;
-      });
+      const resolvedValue =
+        typeof newValue === "function"
+          ? (newValue as (prev: T) => T)(valueRef.current)
+          : newValue;
+      setStorageItem(key, JSON.stringify(resolvedValue));
     },
     [key],
   );

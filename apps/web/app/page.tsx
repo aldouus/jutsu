@@ -1,24 +1,26 @@
-import { BookDashed, Star } from 'lucide-react';
-import Link from 'next/link';
-import { connection } from 'next/server';
-import { Suspense } from 'react';
-import { SetBottomBar } from '@/components/layout';
-import { NewRepoButton } from '@/components/layout/bottom-bar/new-repo-button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Effect } from "effect";
+import { BookDashed, Star } from "lucide-react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { SetBottomBar } from "@/components/layout";
+import { NewRepoButton } from "@/components/layout/bottom-bar/new-repo-button";
+import { ScrollForwarder } from "@/components/scroll-forwarder";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/components/ui/empty';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
+} from "@/components/ui/empty";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   getCachedRepositories,
   getCachedUserByUsername,
-} from '@/lib/dal/cached';
-import { formatRelativeTime, getInitials } from '@/lib/utils';
+} from "@/lib/dal/cached";
+import { formatRelativeTime, getInitials } from "@/lib/utils";
 
 async function RepositoryList() {
   await connection();
@@ -27,7 +29,7 @@ async function RepositoryList() {
 
   if (error) {
     return (
-      <Empty className='border'>
+      <Empty className="border">
         <EmptyHeader>
           <EmptyTitle>Unable to load repositories</EmptyTitle>
           <EmptyDescription>{error}</EmptyDescription>
@@ -38,8 +40,8 @@ async function RepositoryList() {
 
   if (repos.length === 0) {
     return (
-      <Empty className='border'>
-        <EmptyMedia variant='icon'>
+      <Empty className="border">
+        <EmptyMedia variant="icon">
           <BookDashed />
         </EmptyMedia>
         <EmptyHeader>
@@ -55,64 +57,70 @@ async function RepositoryList() {
   const ownerUsernames = [
     ...new Set(
       repos
-        .map((r) => (r.url?.includes('/') ? r.url.split('/')[0] : null))
-        .filter((u): u is string => Boolean(u))
+        .map((r) => (r.url?.includes("/") ? r.url.split("/")[0] : null))
+        .filter((u): u is string => Boolean(u)),
     ),
   ];
-  const owners = await Promise.all(
-    ownerUsernames.map(async (username) => {
-      const { data: user } = await getCachedUserByUsername(username);
-      return { username, user };
-    })
+  const owners = await Effect.runPromise(
+    Effect.forEach(
+      ownerUsernames,
+      (username) =>
+        Effect.promise(async () => {
+          const { data: user } = await getCachedUserByUsername(username);
+          return { username, user };
+        }),
+      { concurrency: "unbounded" },
+    ),
   );
   const ownerMap = new Map(
-    owners.map(({ username, user }) => [username, user])
+    owners.map(({ username, user }) => [username, user]),
   );
 
   return (
-    <ul className='space-y-3'>
+    <ul className="space-y-3">
       {repos.map((repo) => {
-        const ownerUsername = repo.url?.includes('/')
-          ? repo.url.split('/')[0]
+        const ownerUsername = repo.url?.includes("/")
+          ? repo.url.split("/")[0]
           : null;
         const owner = ownerUsername ? ownerMap.get(ownerUsername) : null;
         return (
           <li key={repo.id}>
-            <div className='rounded-lg border p-4 transition-colors hover:bg-muted/50'>
-              <div className='flex items-start gap-3'>
-                <Link href={ownerUsername ? `/${ownerUsername}` : '#'}>
-                  <Avatar className='size-8'>
+            <div className="rounded-lg border p-4 transition-colors hover:bg-muted/50">
+              <div className="flex items-start gap-3">
+                <Link href={ownerUsername ? `/${ownerUsername}` : "#"}>
+                  <Avatar className="size-8">
                     <AvatarImage
                       src={
-                        owner?.avatar_urls?.['512'] ??
-                        owner?.avatar_urls?.['64']
+                        owner?.avatar_urls?.["512"] ??
+                        owner?.avatar_urls?.["64"]
                       }
-                      alt={owner?.username ?? ''}
+                      alt={owner?.username ?? ""}
                     />
-                    <AvatarFallback className='text-xs'>
+                    <AvatarFallback className="text-xs">
                       {getInitials(owner?.first_name, owner?.last_name)}
                     </AvatarFallback>
                   </Avatar>
                 </Link>
-                <div className='min-w-0 flex-1'>
+                <div className="min-w-0 flex-1">
                   <Link
                     href={`/${repo.url}`}
-                    className='font-medium text-primary hover:underline'>
+                    className="font-medium text-primary hover:underline"
+                  >
                     {ownerUsername && (
-                      <span className='text-muted-foreground'>
+                      <span className="text-muted-foreground">
                         {ownerUsername}/
                       </span>
                     )}
                     {repo.name}
                   </Link>
                   {repo.description && (
-                    <p className='mt-1 line-clamp-2 text-muted-foreground text-sm'>
+                    <p className="mt-1 line-clamp-2 text-muted-foreground text-sm">
                       {repo.description}
                     </p>
                   )}
-                  <div className='mt-2 flex items-center gap-4 text-muted-foreground text-xs'>
-                    <span className='flex items-center gap-1'>
-                      <Star className='size-3' />
+                  <div className="mt-2 flex items-center gap-4 text-muted-foreground text-xs">
+                    <span className="flex items-center gap-1">
+                      <Star className="size-3" />
                       {repo.stars_count ?? 0}
                     </span>
                     {repo.updated_at && (
@@ -131,17 +139,17 @@ async function RepositoryList() {
 
 function RepositoryListSkeleton() {
   return (
-    <div className='space-y-3'>
+    <div className="space-y-3">
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className='rounded-lg border p-4'>
-          <div className='flex items-start gap-3'>
-            <Skeleton className='size-8 rounded-full' />
-            <div className='flex-1 space-y-2'>
-              <Skeleton className='h-5 w-40' />
-              <Skeleton className='h-4 w-64' />
-              <div className='flex gap-4'>
-                <Skeleton className='h-3 w-12' />
-                <Skeleton className='h-3 w-24' />
+        <div key={i} className="rounded-lg border p-4">
+          <div className="flex items-start gap-3">
+            <Skeleton className="size-8 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-64" />
+              <div className="flex gap-4">
+                <Skeleton className="h-3 w-12" />
+                <Skeleton className="h-3 w-24" />
               </div>
             </div>
           </div>
@@ -153,20 +161,20 @@ function RepositoryListSkeleton() {
 
 export default function Home() {
   return (
-    <main className='flex h-full flex-col px-6 py-8'>
+    <ScrollForwarder className="flex h-full flex-col px-6 py-8">
       <SetBottomBar left={<NewRepoButton />} />
-      <header className='mx-auto mb-6 w-full max-w-4xl shrink-0'>
-        <h1 className='font-semibold text-2xl'>Public Repositories</h1>
-        <p className='mt-1 text-muted-foreground'>
+      <header className="mx-auto mb-6 w-full max-w-4xl shrink-0">
+        <h1 className="font-semibold text-2xl">Public Repositories</h1>
+        <p className="mt-1 text-muted-foreground">
           Browse all public repositories
         </p>
       </header>
 
-      <ScrollArea className='mx-auto max-h-[calc(100vh-12rem)] w-full max-w-4xl'>
+      <ScrollArea className="mx-auto max-h-[calc(100vh-12rem)] w-full max-w-4xl">
         <Suspense fallback={<RepositoryListSkeleton />}>
           <RepositoryList />
         </Suspense>
       </ScrollArea>
-    </main>
+    </ScrollForwarder>
   );
 }
