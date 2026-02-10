@@ -2,7 +2,12 @@
 
 import { type ReactNode, useEffect } from "react";
 import { useBottomBar } from "./context";
-import { AuthButtons, type AuthButtonsProps, HomeButton } from "./items";
+import {
+  AuthButtons,
+  type AuthButtonsProps,
+  BackButton,
+  HomeButton,
+} from "./items";
 
 interface UseBottomBarLayoutOptions {
   left?: ReactNode;
@@ -38,6 +43,7 @@ export function useDefaultBottomBar(
     left: (
       <>
         <HomeButton />
+        <BackButton />
         {additionalLeft}
       </>
     ),

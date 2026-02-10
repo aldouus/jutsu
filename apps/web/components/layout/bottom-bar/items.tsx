@@ -1,10 +1,13 @@
 "use client";
 
 import {
+  ArrowLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CircleDotIcon,
   CodeIcon,
+  GitCommitHorizontalIcon,
+  GitPullRequestIcon,
   HomeIcon,
   SettingsIcon,
   Star,
@@ -28,9 +31,30 @@ declare global {
 
 export function HomeButton() {
   return (
-    <Button key="home" variant="ghost" size="sm" render={<Link href="/" />}>
-      <HomeIcon className="size-4" />
-      <span className="hidden sm:inline">Home</span>
+    <Button
+      key="home"
+      variant="ghost"
+      size="icon-sm"
+      title="Home"
+      render={
+        <Link href="/">
+          <HomeIcon className="size-4" />
+        </Link>
+      }
+    />
+  );
+}
+
+export function BackButton() {
+  return (
+    <Button
+      key="back"
+      variant="ghost"
+      size="icon-sm"
+      title="Go back"
+      onClick={() => window.history.back()}
+    >
+      <ArrowLeftIcon className="size-4" />
     </Button>
   );
 }
@@ -101,6 +125,16 @@ export function RepoButtons({ repoPath }: RepoButtonsProps) {
       </Button>
 
       <Button
+        key="pulls"
+        variant="ghost"
+        size="sm"
+        render={<Link href={`/${repoPath}/pulls`} />}
+      >
+        <GitPullRequestIcon className="size-4" />
+        <span className="hidden sm:inline">PRs</span>
+      </Button>
+
+      <Button
         key="issues"
         variant="ghost"
         size="sm"
@@ -108,6 +142,16 @@ export function RepoButtons({ repoPath }: RepoButtonsProps) {
       >
         <CircleDotIcon className="size-4" />
         <span className="hidden sm:inline">Issues</span>
+      </Button>
+
+      <Button
+        key="changes"
+        variant="ghost"
+        size="sm"
+        render={<Link href={`/${repoPath}/changes`} />}
+      >
+        <GitCommitHorizontalIcon className="size-4" />
+        <span className="hidden sm:inline">Changes</span>
       </Button>
 
       <Button
@@ -226,8 +270,9 @@ export function StarButton({
       <Star
         className={`size-4 ${optimisticStarred ? "fill-yellow-400 text-yellow-400" : ""}`}
       />
-      <span className="hidden sm:inline">{optimisticStarred ? "Starred" : "Star"}</span>
+      <span className="hidden sm:inline">
+        {optimisticStarred ? "Starred" : "Star"}
+      </span>
     </Button>
   );
 }
-

@@ -23,6 +23,8 @@ interface BottomBarContextValue {
   setCenterItems: (items: ReactNode) => void;
   setRightItems: (items: ReactNode) => void;
   setPanelContent: (content: ReactNode) => void;
+  panelOpen: boolean;
+  setPanelOpen: (open: boolean) => void;
 }
 
 const BottomBarContext = createContext<BottomBarContextValue | undefined>(
@@ -39,6 +41,7 @@ export function BottomBarProvider({
   defaultOptions,
 }: BottomBarProviderProps) {
   const [overrides, setOverrides] = useState<BottomBarSlots>({});
+  const [panelOpen, setPanelOpen] = useState(false);
 
   // Batch rapid sequential updates (cleanup → setup) into a single state change
   // to prevent double animations during page navigation
@@ -111,6 +114,8 @@ export function BottomBarProvider({
         setCenterItems,
         setRightItems,
         setPanelContent,
+        panelOpen,
+        setPanelOpen,
       }}
     >
       {children}
@@ -124,6 +129,8 @@ const noopContext: BottomBarContextValue = {
   setCenterItems: () => {},
   setRightItems: () => {},
   setPanelContent: () => {},
+  panelOpen: false,
+  setPanelOpen: () => {},
 };
 
 export function useBottomBar() {

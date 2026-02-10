@@ -7,9 +7,13 @@ import {
   forwardRef,
   isValidElement,
   type ReactNode,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Separator } from "@/components/ui/separator";
-import { popInOut, springInFromBottom } from "@/lib/animations/animations";
+import { springInFromBottom } from "@/lib/animations/animations";
 import { easeOut } from "@/lib/animations/easings";
 import { useBottomBar } from "./context";
 
@@ -100,7 +104,20 @@ function hasContent(slot: ReactNode): boolean {
 }
 
 export function BottomBar() {
-  const { slots } = useBottomBar();
+  const { slots, panelOpen, setPanelOpen } = useBottomBar();
+  const barRef = useRef<HTMLDivElement>(null);
+  const [barWidth, setBarWidth] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    setBarWidth(el.offsetWidth);
+    const observer = new ResizeObserver(() => {
+      setBarWidth(el.offsetWidth);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const hasLeft = hasContent(slots.left);
   const hasCenter = hasContent(slots.center);
@@ -121,71 +138,81 @@ export function BottomBar() {
   };
 
   return (
-    <m.div
-      {...springInFromBottom}
-      className="fixed inset-x-0 bottom-0 z-9999 mx-auto mb-8 flex w-fit flex-col items-stretch gap-2"
-    >
-      <AnimatePresence mode="popLayout" initial={false}>
-        {hasPanel && (
-          <m.div
-            key="panel"
-            {...popInOut}
-            className="w-full rounded-[14px] border bg-background shadow-lg"
-          >
-            {slots.panel}
-          </m.div>
-        )}
-      </AnimatePresence>
-      <LayoutGroup>
-        <m.div
-          layout
-          transition={layoutTransition}
-          style={{ position: "relative" }}
-          className="flex items-center justify-center rounded-[14px] border bg-background p-1 shadow-lg"
+    <>
+      <Drawer
+        open={panelOpen && hasPanel}
+        onOpenChange={(open) => {
+          if (!open) setPanelOpen(false);
+        }}
+        modal={false}
+        direction="bottom"
+      >
+        <DrawerContent
+          className="mx-auto mb-20 rounded-xl border shadow-lg"
+          style={{
+            maxHeight: "60vh",
+            width: barWidth ? `${barWidth}px` : undefined,
+          }}
         >
-          <div className="relative flex items-center gap-1 text-muted-foreground *:min-h-8 [&>*:focus-visible]:text-foreground [&>*:focus-visible]:transition-colors [&>*:hover]:text-foreground [&>*:hover]:transition-colors">
-            <AnimatedSlot slotId="left">{slots.left}</AnimatedSlot>
-          </div>
+          <div className="overflow-auto">{slots.panel}</div>
+        </DrawerContent>
+      </Drawer>
+      <m.div
+        {...springInFromBottom}
+        className="fixed inset-x-0 bottom-0 z-9999 mx-auto mb-8 flex w-fit flex-col items-stretch gap-2"
+      >
+        <LayoutGroup>
+          <m.div
+            ref={barRef}
+            layout
+            transition={layoutTransition}
+            style={{ position: "relative" }}
+            className="flex items-center justify-center rounded-[14px] border bg-background p-1 shadow-lg"
+          >
+            <div className="relative flex items-center gap-1 text-muted-foreground *:min-h-8 [&>*:focus-visible]:text-foreground [&>*:focus-visible]:transition-colors [&>*:hover]:text-foreground [&>*:hover]:transition-colors">
+              <AnimatedSlot slotId="left">{slots.left}</AnimatedSlot>
+            </div>
 
-          <AnimatePresence mode="popLayout" initial={false}>
-            {showLeftSeparator && (
-              <m.div
-                key="left-separator"
-                layout
-                initial={{ opacity: 0, scaleX: 0 }}
-                animate={{ opacity: 1, scaleX: 1 }}
-                exit={{ opacity: 0, scaleX: 0 }}
-                transition={separatorTransition}
-              >
-                <Separator orientation="vertical" className="mx-1 my-2" />
-              </m.div>
-            )}
-          </AnimatePresence>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {showLeftSeparator && (
+                <m.div
+                  key="left-separator"
+                  layout
+                  initial={{ opacity: 0, scaleX: 0 }}
+                  animate={{ opacity: 1, scaleX: 1 }}
+                  exit={{ opacity: 0, scaleX: 0 }}
+                  transition={separatorTransition}
+                >
+                  <Separator orientation="vertical" className="mx-1 my-2" />
+                </m.div>
+              )}
+            </AnimatePresence>
 
-          <div className="relative flex items-center gap-1 *:min-h-8">
-            <AnimatedSlot slotId="center">{slots.center}</AnimatedSlot>
-          </div>
+            <div className="relative flex items-center gap-1 *:min-h-8">
+              <AnimatedSlot slotId="center">{slots.center}</AnimatedSlot>
+            </div>
 
-          <AnimatePresence mode="popLayout" initial={false}>
-            {showCenterSeparator && (
-              <m.div
-                key="center-separator"
-                layout
-                initial={{ opacity: 0, scaleX: 0 }}
-                animate={{ opacity: 1, scaleX: 1 }}
-                exit={{ opacity: 0, scaleX: 0 }}
-                transition={separatorTransition}
-              >
-                <Separator orientation="vertical" className="mx-1 my-2" />
-              </m.div>
-            )}
-          </AnimatePresence>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {showCenterSeparator && (
+                <m.div
+                  key="center-separator"
+                  layout
+                  initial={{ opacity: 0, scaleX: 0 }}
+                  animate={{ opacity: 1, scaleX: 1 }}
+                  exit={{ opacity: 0, scaleX: 0 }}
+                  transition={separatorTransition}
+                >
+                  <Separator orientation="vertical" className="mx-1 my-2" />
+                </m.div>
+              )}
+            </AnimatePresence>
 
-          <div className="relative flex items-center gap-1 text-muted-foreground *:min-h-8 [&>*:focus-visible]:text-foreground [&>*:focus-visible]:transition-colors [&>*:hover]:text-foreground [&>*:hover]:transition-colors">
-            <AnimatedSlot slotId="right">{slots.right}</AnimatedSlot>
-          </div>
-        </m.div>
-      </LayoutGroup>
-    </m.div>
+            <div className="relative flex items-center gap-1 text-muted-foreground *:min-h-8 [&>*:focus-visible]:text-foreground [&>*:focus-visible]:transition-colors [&>*:hover]:text-foreground [&>*:hover]:transition-colors">
+              <AnimatedSlot slotId="right">{slots.right}</AnimatedSlot>
+            </div>
+          </m.div>
+        </LayoutGroup>
+      </m.div>
+    </>
   );
 }

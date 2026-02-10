@@ -1,10 +1,12 @@
 "use client";
 
-import { GitPullRequestIcon, HomeIcon, SettingsIcon } from "lucide-react";
-import Link from "next/link";
-import { AuthButtons } from "@/components/layout/bottom-bar/items";
+import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
-import { Button } from "@/components/ui/button";
 import { CloneDropdown } from "./clone-dropdown";
 import { RepoStarButton } from "./star-button";
 
@@ -40,30 +42,9 @@ export function RepoBottomBar({
   useBottomBarLayout({
     left: (
       <>
-        <Button key="home" variant="ghost" size="sm" render={<Link href="/" />}>
-          <HomeIcon className="size-4" />
-          <span>Home</span>
-        </Button>
-        {isLoggedIn && (
-          <Button
-            key="new-pr"
-            variant="ghost"
-            size="sm"
-            render={<Link href={`/${repoPath}/pulls`} />}
-          >
-            <GitPullRequestIcon className="size-4" />
-            <span>Pull Requests</span>
-          </Button>
-        )}
-        <Button
-          key="settings"
-          variant="ghost"
-          size="sm"
-          render={<Link href={`/${repoPath}/settings`} />}
-        >
-          <SettingsIcon className="size-4" />
-          <span>Settings</span>
-        </Button>
+        <HomeButton />
+        <BackButton />
+        <RepoButtons repoPath={repoPath} />
       </>
     ),
     center: (

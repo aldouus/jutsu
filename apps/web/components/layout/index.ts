@@ -7,6 +7,7 @@ export {
 } from "./bottom-bar/context";
 export {
   AuthButtons,
+  BackButton,
   FileNavigation,
   HomeButton,
   RepoButtons,
