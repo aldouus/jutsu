@@ -4,6 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
 import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
+import {
   BookmarkSelector,
   CloneDropdown,
   FileContentViewer,
@@ -11,7 +17,7 @@ import {
   RepoHeader,
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
@@ -76,9 +82,19 @@ async function FilesContent({ params }: PageProps) {
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <RateLimitToast error={rateLimitError} />
-      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
+      <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
+        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        right={<AuthButtons />}
+      />
       <header className="shrink-0 border-b px-6 py-4">
-        <div className="mx-auto flex max-w-7xl items-start justify-between gap-4">
+        <div className="mx-auto flex max-w-[1400px] items-start justify-between gap-4">
           <RepoHeader
             owner={username}
             name={repo}
@@ -124,7 +140,7 @@ function FilesSkeleton() {
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <header className="shrink-0 border-b px-6 py-4">
-        <div className="mx-auto flex max-w-7xl items-start justify-between gap-4">
+        <div className="mx-auto flex max-w-[1400px] items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="h-7 w-48 animate-pulse rounded bg-muted" />
             <div className="h-4 w-64 animate-pulse rounded bg-muted" />

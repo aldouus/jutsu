@@ -3,9 +3,15 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
+import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
 import { CloneDropdown, PullRequestList, RepoHeader } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -95,17 +101,26 @@ async function PullsContent({ params }: PageProps) {
   const isLoggedIn = !!currentUser;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
-      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
-      <header className="mb-6 flex items-start justify-between gap-4">
+      <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
+        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        right={<AuthButtons />}
+      />
+      <header className="mb-6">
         <RepoHeader
           owner={username}
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
         />
-        <CloneDropdown cloneUrl={cloneUrl} />
       </header>
 
       <PullRequestList
@@ -123,7 +138,7 @@ async function PullsContent({ params }: PageProps) {
 
 function PullsSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="h-7 w-48 animate-pulse rounded bg-muted" />

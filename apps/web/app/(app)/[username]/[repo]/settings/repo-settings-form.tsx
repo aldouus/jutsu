@@ -206,7 +206,10 @@ export function RepoSettingsForm({
                   <AlertDialogTitle>Delete repository</AlertDialogTitle>
                   <AlertDialogDescription>
                     This action cannot be undone. This will permanently delete
-                    the <strong>{ownerUsername}/{repository.name}</strong>{" "}
+                    the{" "}
+                    <strong>
+                      {ownerUsername}/{repository.name}
+                    </strong>{" "}
                     repository, including all commits, issues, and pull
                     requests.
                   </AlertDialogDescription>

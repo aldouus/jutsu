@@ -5,10 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PullRequestFilesClient } from "@/components/pull-request/pull-request-files-client";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import {
-  type RateLimitError,
-  extractRateLimitError,
-} from "@/lib/api/client";
+import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
 import { getCurrentUser } from "@/lib/auth";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
@@ -102,50 +99,51 @@ async function PullRequestFilesContent({ params }: PageProps) {
     getCurrentUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
   );
 
-  const [commitsResult, filesResult, commentsResult] = await Promise.all([
-    Effect.runPromise(
-      getPullRequestCommits(prId).pipe(
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({
-            commits: [] as Array<{
-              sha: string;
-              message: string;
-              author_name: string;
-              author_email: string;
-              authored_at: string;
-            }>,
-          });
-        }),
-      ),
+  const [commitsResult, filesResult, commentsResult] = await Effect.runPromise(
+    Effect.all(
+      [
+        getPullRequestCommits(prId).pipe(
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({
+              commits: [] as Array<{
+                sha: string;
+                message: string;
+                author_name: string;
+                author_email: string;
+                authored_at: string;
+              }>,
+            });
+          }),
+        ),
+        getPullRequestFiles(prId).pipe(
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({
+              files: [] as Array<{
+                path: string;
+                status: "added" | "modified" | "deleted";
+              }>,
+            });
+          }),
+        ),
+        listReviewComments(prId).pipe(
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({
+              data: [] as Array<
+                import("@/lib/types/pull-request").ReviewComment
+              >,
+            });
+          }),
+        ),
+      ] as const,
+      { concurrency: "unbounded" },
     ),
-    Effect.runPromise(
-      getPullRequestFiles(prId).pipe(
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({
-            files: [] as Array<{
-              path: string;
-              status: "added" | "modified" | "deleted";
-            }>,
-          });
-        }),
-      ),
-    ),
-    Effect.runPromise(
-      listReviewComments(prId).pipe(
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({
-            data: [] as Array<import("@/lib/types/pull-request").ReviewComment>,
-          });
-        }),
-      ),
-    ),
-  ]);
+  );
 
   const files = filesResult.files.map((f) => ({
     path: f.path,
@@ -157,33 +155,37 @@ async function PullRequestFilesContent({ params }: PageProps) {
     notFound();
   }
 
+  const diffEntries = await Effect.runPromise(
+    Effect.forEach(
+      files,
+      (file) =>
+        getPullRequestFileDiff(prId, file.path).pipe(
+          Effect.map((diff) => ({
+            path: file.path,
+            oldContent: diff.old_content,
+            newContent: diff.new_content,
+          })),
+          Effect.catchAll(() =>
+            Effect.succeed({
+              path: file.path,
+              oldContent: "",
+              newContent: "",
+            }),
+          ),
+        ),
+      { concurrency: "unbounded" },
+    ),
+  );
   const diffContents: Record<
     string,
     { oldContent?: string; newContent?: string }
   > = {};
-  await Promise.all(
-    files.map(async (file) => {
-      try {
-        const diff = await Effect.runPromise(
-          getPullRequestFileDiff(prId, file.path).pipe(
-            Effect.catchAll(() =>
-              Effect.succeed({
-                path: file.path,
-                old_content: "",
-                new_content: "",
-              }),
-            ),
-          ),
-        );
-        diffContents[file.path] = {
-          oldContent: diff.old_content,
-          newContent: diff.new_content,
-        };
-      } catch {
-        diffContents[file.path] = { oldContent: "", newContent: "" };
-      }
-    }),
-  );
+  for (const entry of diffEntries) {
+    diffContents[entry.path] = {
+      oldContent: entry.oldContent,
+      newContent: entry.newContent,
+    };
+  }
 
   const ownerUser = await Effect.runPromise(
     fetchUserWithAvatar(repository.owner_user_id ?? "").pipe(
@@ -235,25 +237,26 @@ async function PullRequestFilesContent({ params }: PageProps) {
         owner={owner}
         repoName={repo}
         pullRequest={{
-        id: prId,
-        number: pullRequest.number,
-        title: pullRequest.title ?? "",
-        status: (pullRequest.status as "open" | "closed" | "merged") ?? "open",
-        authorId: pullRequest.author_id ?? "",
-        repositoryId: pullRequest.repository_id ?? "",
-        sourceBookmarkId: pullRequest.source_bookmark_id ?? "",
-        targetBookmarkId: pullRequest.target_bookmark_id ?? "",
-        mergedAt: pullRequest.merged_at ?? undefined,
-        mergedBy: pullRequest.merged_by ?? undefined,
-        closedAt: pullRequest.closed_at ?? undefined,
-        insertedAt: pullRequest.inserted_at ?? "",
-        updatedAt: pullRequest.updated_at ?? "",
-      }}
-      files={files}
-      commits={commits}
-      comments={comments}
-      diffContents={diffContents}
-      user={userData}
+          id: prId,
+          number: pullRequest.number,
+          title: pullRequest.title ?? "",
+          status:
+            (pullRequest.status as "open" | "closed" | "merged") ?? "open",
+          authorId: pullRequest.author_id ?? "",
+          repositoryId: pullRequest.repository_id ?? "",
+          sourceBookmarkId: pullRequest.source_bookmark_id ?? "",
+          targetBookmarkId: pullRequest.target_bookmark_id ?? "",
+          mergedAt: pullRequest.merged_at ?? undefined,
+          mergedBy: pullRequest.merged_by ?? undefined,
+          closedAt: pullRequest.closed_at ?? undefined,
+          insertedAt: pullRequest.inserted_at ?? "",
+          updatedAt: pullRequest.updated_at ?? "",
+        }}
+        files={files}
+        commits={commits}
+        comments={comments}
+        diffContents={diffContents}
+        user={userData}
         canMerge={canMerge}
         selectedFilePath={selectedFilePath}
       />
@@ -263,9 +266,12 @@ async function PullRequestFilesContent({ params }: PageProps) {
 
 function PullRequestFilesSkeleton() {
   return (
-    <div className="flex h-screen">
-      <div className="w-52 animate-pulse border-r bg-muted/20" />
-      <div className="flex-1 animate-pulse bg-muted/10" />
+    <div className="mx-auto max-w-[1400px]">
+      <div className="h-10 animate-pulse border-b bg-muted/30" />
+      <div
+        className="flex-1 animate-pulse bg-muted/10"
+        style={{ height: "80vh" }}
+      />
     </div>
   );
 }

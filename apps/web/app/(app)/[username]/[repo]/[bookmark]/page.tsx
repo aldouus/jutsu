@@ -4,6 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
 import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
+import {
   BookmarkSelector,
   CloneDropdown,
   FileBrowser,
@@ -13,7 +19,7 @@ import {
   RepoHeader,
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -142,9 +148,16 @@ async function RepoContent({
     files.find((f) => /^readme$/i.test(getFileName(f.path ?? "")));
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
       <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
         center={
           <>
             <CloneDropdown cloneUrl={cloneUrl} />
@@ -156,15 +169,15 @@ async function RepoContent({
             />
           </>
         }
+        right={<AuthButtons />}
       />
-      <header className="mb-6 flex items-start justify-between gap-4">
+      <header className="mb-6">
         <RepoHeader
           owner={username}
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
         />
-        <CloneDropdown cloneUrl={cloneUrl} />
       </header>
 
       <div className="mb-4 flex items-center gap-2">
@@ -229,7 +242,7 @@ async function RepoContent({
 
 function RepoSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="h-7 w-48 animate-pulse rounded bg-muted" />

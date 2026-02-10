@@ -4,14 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   BookmarkSelector,
-  CloneDropdown,
   FileBrowser,
   LatestChange,
   PullRequestList,
   ReadmeViewer,
   RepoBottomBar,
   RepoHeader,
-  RepoStarButton,
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
@@ -69,50 +67,47 @@ async function RepoContent({
     pullRequestsResult,
     currentUser,
     starsResult,
-  ] = await Promise.all([
-    Effect.runPromise(
-      listChanges(repositoryId, currentBookmarkId).pipe(
-        Effect.map((data) => ({ data, error: null })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({ data: [], error: String(e) });
-        }),
-      ),
-    ),
-    Effect.runPromise(
-      listFiles(repositoryId, currentBookmarkId).pipe(
-        Effect.map((data) => ({ data, error: null })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({ data: [], error: String(e) });
-        }),
-      ),
-    ),
-    Effect.runPromise(
-      listPullRequests(repositoryId).pipe(
-        Effect.map((data) => ({ data, error: null })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({ data: [], error: String(e) });
-        }),
-      ),
-    ),
-    getCachedCurrentUserWithAvatar(),
-    Effect.runPromise(
-      listMyStarredRepositories().pipe(
-        Effect.map((data) => ({ data: data.data ?? [], error: null })),
-        Effect.catchAll(() =>
-          Effect.succeed({
-            data: [] as Array<{ repository_id?: string }>,
-            error: null,
+  ] = await Effect.runPromise(
+    Effect.all(
+      [
+        listChanges(repositoryId, currentBookmarkId).pipe(
+          Effect.map((data) => ({ data, error: null })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({ data: [], error: String(e) });
           }),
         ),
-      ),
+        listFiles(repositoryId, currentBookmarkId).pipe(
+          Effect.map((data) => ({ data, error: null })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({ data: [], error: String(e) });
+          }),
+        ),
+        listPullRequests(repositoryId).pipe(
+          Effect.map((data) => ({ data, error: null })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({ data: [], error: String(e) });
+          }),
+        ),
+        Effect.promise(() => getCachedCurrentUserWithAvatar()),
+        listMyStarredRepositories().pipe(
+          Effect.map((data) => ({ data: data.data ?? [], error: null })),
+          Effect.catchAll(() =>
+            Effect.succeed({
+              data: [] as Array<{ repository_id?: string }>,
+              error: null,
+            }),
+          ),
+        ),
+      ] as const,
+      { concurrency: "unbounded" },
     ),
-  ]);
+  );
 
   const changes = changesResult.data;
   const files = filesResult.data;
@@ -161,7 +156,7 @@ async function RepoContent({
     files.find((f) => /^readme$/i.test(getFileName(f.path ?? "")));
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
       <RepoBottomBar
         owner={username}
@@ -174,24 +169,13 @@ async function RepoContent({
         onStar={starRepositoryAction}
         onUnstar={unstarRepositoryAction}
       />
-      <header className="mb-6 flex items-start justify-between gap-4">
+      <header className="mb-6">
         <RepoHeader
           owner={username}
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
         />
-        <div className="flex items-center gap-2">
-          {isLoggedIn && (
-            <RepoStarButton
-              repositoryId={repositoryId}
-              isStarred={isStarred}
-              onStar={starRepositoryAction}
-              onUnstar={unstarRepositoryAction}
-            />
-          )}
-          <CloneDropdown cloneUrl={cloneUrl} />
-        </div>
       </header>
 
       <div className="mb-4 flex items-center gap-2">
@@ -256,7 +240,7 @@ async function RepoContent({
 
 function RepoSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="h-7 w-48 animate-pulse rounded bg-muted" />

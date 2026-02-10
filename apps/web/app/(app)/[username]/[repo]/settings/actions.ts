@@ -3,10 +3,7 @@
 import { Effect } from "effect";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import {
-  deleteRepository,
-  updateRepository,
-} from "@/lib/dal/repos/repository";
+import { deleteRepository, updateRepository } from "@/lib/dal/repos/repository";
 
 interface UpdateRepoData {
   name?: string;

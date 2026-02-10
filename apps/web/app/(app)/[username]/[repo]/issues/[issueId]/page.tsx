@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
+import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
 import { CloneDropdown } from "@/components/repo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCachedCurrentUserWithAvatar } from "@/lib/dal/cached";
@@ -38,8 +44,18 @@ async function IssueContent({ params }: PageProps) {
   const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
-      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
+        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        right={<AuthButtons />}
+      />
       <IssueDetailClient
         owner={username}
         repo={repo}
@@ -61,7 +77,7 @@ async function IssueContent({ params }: PageProps) {
 
 function IssueSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <Skeleton className="mb-2 h-8 w-96" />
       <Skeleton className="mb-6 h-5 w-32" />
       <Skeleton className="h-24 w-full rounded-lg" />

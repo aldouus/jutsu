@@ -61,12 +61,9 @@ export function IssuesListClient({
     if (!newTitle.trim()) return;
 
     startTransition(async () => {
-      const result = await createIssueAction(
-        repositoryId,
-        owner,
-        repo,
-        { title: newTitle.trim() },
-      );
+      const result = await createIssueAction(repositoryId, owner, repo, {
+        title: newTitle.trim(),
+      });
 
       if (result.success) {
         setNewTitle("");
@@ -112,7 +109,11 @@ export function IssuesListClient({
             disabled={isPending}
             className="flex-1"
           />
-          <Button type="submit" size="sm" disabled={isPending || !newTitle.trim()}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isPending || !newTitle.trim()}
+          >
             {isPending ? "Creating..." : "Create"}
           </Button>
           <Button
@@ -158,9 +159,7 @@ export function IssuesListClient({
         {filteredIssues.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-muted-foreground">
             <AlertCircleIcon className="size-8" />
-            <p className="text-sm">
-              No {filter} issues
-            </p>
+            <p className="text-sm">No {filter} issues</p>
           </div>
         ) : (
           <div className="divide-y">

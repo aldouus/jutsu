@@ -4,6 +4,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
+import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
 import { BookmarkSelector, CloneDropdown, RepoHeader } from "@/components/repo";
 import {
   Breadcrumb,
@@ -14,10 +20,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import {
-  type RateLimitError,
-  extractRateLimitError,
-} from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
@@ -83,9 +86,16 @@ async function BlobContent({ params }: PageProps) {
   const fileName = breadcrumbs[breadcrumbs.length - 1] ?? "";
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
       <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
         center={
           <>
             <CloneDropdown cloneUrl={cloneUrl} />
@@ -97,6 +107,7 @@ async function BlobContent({ params }: PageProps) {
             />
           </>
         }
+        right={<AuthButtons />}
       />
       <header className="mb-6">
         <RepoHeader
@@ -154,7 +165,7 @@ async function BlobContent({ params }: PageProps) {
 
 function BlobSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <div className="mb-6 h-7 w-48 animate-pulse rounded bg-muted" />
       <div className="mb-4 h-8 w-28 animate-pulse rounded bg-muted" />
       <div className="mb-4 h-5 w-64 animate-pulse rounded bg-muted" />

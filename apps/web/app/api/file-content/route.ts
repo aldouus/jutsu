@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   if (!repositoryId || !bookmarkId || !path) {
     return NextResponse.json(
       { error: "repository_id, bookmark_id, and path are required" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
       const errorData = await response.json().catch(() => ({}));
       return NextResponse.json(
         { error: errorData.error || "Failed to fetch file content" },
-        { status: response.status }
+        { status: response.status },
       );
     }
 
@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching file content:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

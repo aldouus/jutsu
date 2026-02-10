@@ -5,13 +5,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SetBottomBar } from "@/components/layout";
+import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import {
-  type RateLimitError,
-  extractRateLimitError,
-} from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
 import {
@@ -85,8 +89,18 @@ async function ChangesContent({ params }: PageProps) {
   const changes = changesResult.data;
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
+      <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
+        right={<AuthButtons />}
+      />
       <header className="mb-6">
         <div className="mb-2 flex items-center gap-2 text-muted-foreground text-sm">
           <Link
@@ -187,7 +201,7 @@ async function ChangesContent({ params }: PageProps) {
 
 function ChangesSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <header className="mb-6">
         <div className="mb-2 h-4 w-32 animate-pulse rounded bg-muted" />
         <div className="h-8 w-40 animate-pulse rounded bg-muted" />

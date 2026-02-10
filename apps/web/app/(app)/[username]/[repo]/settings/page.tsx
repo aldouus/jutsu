@@ -44,7 +44,7 @@ async function SettingsContent({ params }: PageProps) {
   const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
 
   return (
-    <main className="container mx-auto max-w-4xl p-6">
+    <main className="container mx-auto max-w-[1400px] p-6">
       <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
       <h1 className="mb-6 font-semibold text-2xl">Repository Settings</h1>
       <RepoSettingsForm repository={repository} ownerUsername={username} />
@@ -54,7 +54,7 @@ async function SettingsContent({ params }: PageProps) {
 
 function SettingsLoading() {
   return (
-    <main className="container mx-auto max-w-4xl p-6">
+    <main className="container mx-auto max-w-[1400px] p-6">
       <Skeleton className="mb-6 h-8 w-48" />
       <div className="flex flex-col gap-6">
         <Skeleton className="h-80 w-full rounded-2xl" />

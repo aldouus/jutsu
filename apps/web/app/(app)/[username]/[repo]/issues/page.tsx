@@ -10,12 +10,18 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
+import {
+  AuthButtons,
+  BackButton,
+  HomeButton,
+  RepoButtons,
+} from "@/components/layout/bottom-bar/items";
 import { CloneDropdown, RepoHeader } from "@/components/repo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
+import { Skeleton } from "@/components/ui/skeleton";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -45,22 +51,25 @@ async function IssuesContent({ params }: PageProps) {
   const repositoryId = repository.id;
   let rateLimitError: RateLimitError | null = null;
 
-  const [issuesResult, currentUser] = await Promise.all([
-    Effect.runPromise(
-      listIssues(repositoryId).pipe(
-        Effect.map((data) => ({ data, error: null })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({
-            data: [] as unknown[],
-            error: String(e),
-          });
-        }),
-      ),
+  const [issuesResult, currentUser] = await Effect.runPromise(
+    Effect.all(
+      [
+        listIssues(repositoryId).pipe(
+          Effect.map((data) => ({ data, error: null })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({
+              data: [] as unknown[],
+              error: String(e),
+            });
+          }),
+        ),
+        Effect.promise(() => getCachedCurrentUserWithAvatar()),
+      ] as const,
+      { concurrency: "unbounded" },
     ),
-    getCachedCurrentUserWithAvatar(),
-  ]);
+  );
 
   const issuesRaw = issuesResult.data;
   const unwrapped =
@@ -100,9 +109,19 @@ async function IssuesContent({ params }: PageProps) {
   const isLoggedIn = !!currentUser;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
-      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
+      <SetBottomBar
+        left={
+          <>
+            <HomeButton />
+            <BackButton />
+            <RepoButtons repoPath={`${username}/${repo}`} />
+          </>
+        }
+        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        right={<AuthButtons />}
+      />
       <header className="mb-6 flex items-start justify-between gap-4">
         <RepoHeader
           owner={username}
@@ -125,7 +144,7 @@ async function IssuesContent({ params }: PageProps) {
 
 function IssuesSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
       <div className="mb-6 space-y-2">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-4 w-64" />

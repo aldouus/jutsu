@@ -5,7 +5,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ blobId: string }> }
+  { params }: { params: Promise<{ blobId: string }> },
 ) {
   const { blobId } = await params;
 
@@ -25,7 +25,7 @@ export async function GET(
     if (!response.ok) {
       return NextResponse.json(
         { error: "Failed to fetch blob content" },
-        { status: response.status }
+        { status: response.status },
       );
     }
 
@@ -40,7 +40,7 @@ export async function GET(
     console.error("Error fetching blob content:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

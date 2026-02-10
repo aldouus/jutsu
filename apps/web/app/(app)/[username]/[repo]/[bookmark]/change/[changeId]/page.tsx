@@ -5,10 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChangePageClient } from "@/components/change/change-page-client";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import {
-  type RateLimitError,
-  extractRateLimitError,
-} from "@/lib/api/client";
+import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
 import { getCurrentUser } from "@/lib/auth";
 import {
@@ -86,38 +83,37 @@ async function ChangePageContent({ params }: PageProps) {
     getCurrentUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
   );
 
-  const [change, bookmarks, diffContents] = await Promise.all([
-    Effect.runPromise(
-      getChange(repository.id ?? "", changeId).pipe(
-        Effect.catchTag("ApiError", (e) => {
-          if (e.status === 404) {
-            notFound();
-          }
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.fail(e);
-        }),
-      ),
+  const [change, bookmarks, diffContents] = await Effect.runPromise(
+    Effect.all(
+      [
+        getChange(repository.id ?? "", changeId).pipe(
+          Effect.catchTag("ApiError", (e) => {
+            if (e.status === 404) {
+              notFound();
+            }
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.fail(e);
+          }),
+        ),
+        listBookmarks(repository.id ?? "").pipe(
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed([]);
+          }),
+        ),
+        getChangeDiff(repository.id ?? "", changeId).pipe(
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({});
+          }),
+        ),
+      ] as const,
+      { concurrency: "unbounded" },
     ),
-    Effect.runPromise(
-      listBookmarks(repository.id ?? "").pipe(
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed([]);
-        }),
-      ),
-    ),
-    Effect.runPromise(
-      getChangeDiff(repository.id ?? "", changeId).pipe(
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({});
-        }),
-      ),
-    ),
-  ]);
+  );
 
   const ownerUser = await Effect.runPromise(
     fetchUserWithAvatar(repository.owner_user_id ?? "").pipe(

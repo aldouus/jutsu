@@ -3,15 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { HomeButton, SetBottomBar } from "@/components/layout";
+import { BackButton, HomeButton, SetBottomBar } from "@/components/layout";
 import { NewRepoButton } from "@/components/layout/bottom-bar/new-repo-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import {
-  type RateLimitError,
-  extractRateLimitError,
-} from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserByUsername } from "@/lib/dal/accounts/user";
 import { listPublicRepositoriesByOwner } from "@/lib/dal/repos/repository";
@@ -55,25 +52,28 @@ async function ProfileContent({
     visibility?: "public" | "private";
   };
 
-  const [currentUser, reposResult] = await Promise.all([
-    currentUserPromise,
-    Effect.runPromise(
-      listPublicRepositoriesByOwner(username).pipe(
-        Effect.map((repos) => ({
-          repos,
-          error: null as string | null,
-        })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({
-            repos: [] as Repo[],
-            error: String(e),
-          });
-        }),
-      ),
+  const [currentUser, reposResult] = await Effect.runPromise(
+    Effect.all(
+      [
+        Effect.promise(() => currentUserPromise),
+        listPublicRepositoriesByOwner(username).pipe(
+          Effect.map((repos) => ({
+            repos,
+            error: null as string | null,
+          })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({
+              repos: [] as Repo[],
+              error: String(e),
+            });
+          }),
+        ),
+      ] as const,
+      { concurrency: "unbounded" },
     ),
-  ]);
+  );
 
   const { repos, error: reposError } = reposResult;
   const isOwnProfile = currentUser?.username === username;
@@ -92,6 +92,7 @@ async function ProfileContent({
         left={
           <>
             <HomeButton />
+            <BackButton />
             {isOwnProfile ? <NewRepoButton /> : null}
           </>
         }
