@@ -229,7 +229,6 @@ export function PullRequestPageClient({
             <PullRequestDiffViewer
               key={selectedFile}
               filePath={selectedFile}
-              fileStatus={selectedFileData.status}
               oldContent={selectedFileDiff.oldContent}
               newContent={selectedFileDiff.newContent}
               comments={fileComments}
