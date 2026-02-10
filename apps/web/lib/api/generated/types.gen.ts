@@ -91,9 +91,8 @@ export type Setup2FaResponse = Setup2FaResponses[keyof Setup2FaResponses];
 export type Verify2FaCodeData = {
   body: {
     backup_code?: string;
+    challenge_token: string;
     code?: string;
-    email: string;
-    password: string;
   };
   path?: never;
   query?: never;
@@ -291,6 +290,240 @@ export type GetCurrentUserResponses = {
 
 export type GetCurrentUserResponse =
   GetCurrentUserResponses[keyof GetCurrentUserResponses];
+
+export type ListPasskeysData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/auth/passkeys";
+};
+
+export type ListPasskeysResponses = {
+  /**
+   * List of passkeys
+   */
+  200: {
+    passkeys?: Array<{
+      created_at?: string;
+      id?: string;
+      last_used_at?: string;
+      name?: string;
+    }>;
+  };
+};
+
+export type ListPasskeysResponse =
+  ListPasskeysResponses[keyof ListPasskeysResponses];
+
+export type PasskeyAuthenticateOptionsData = {
+  body?: {
+    email?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/auth/passkeys/authenticate/options";
+};
+
+export type PasskeyAuthenticateOptionsResponses = {
+  /**
+   * Authentication options
+   */
+  200: {
+    allowCredentials?: Array<{
+      [key: string]: unknown;
+    }>;
+    challenge?: string;
+    challenge_id?: string;
+    rpId?: string;
+    timeout?: number;
+    userVerification?: string;
+  };
+};
+
+export type PasskeyAuthenticateOptionsResponse =
+  PasskeyAuthenticateOptionsResponses[keyof PasskeyAuthenticateOptionsResponses];
+
+export type PasskeyAuthenticateVerifyData = {
+  body: {
+    assertion_response: {
+      [key: string]: unknown;
+    };
+    challenge_id: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/auth/passkeys/authenticate/verify";
+};
+
+export type PasskeyAuthenticateVerifyErrors = {
+  /**
+   * Authentication failed
+   */
+  401: {
+    error?: string;
+  };
+};
+
+export type PasskeyAuthenticateVerifyError =
+  PasskeyAuthenticateVerifyErrors[keyof PasskeyAuthenticateVerifyErrors];
+
+export type PasskeyAuthenticateVerifyResponses = {
+  /**
+   * Authenticated
+   */
+  200: {
+    access_token?: string;
+    expires_in?: number;
+    token_type?: string;
+    user_id?: string;
+  };
+};
+
+export type PasskeyAuthenticateVerifyResponse =
+  PasskeyAuthenticateVerifyResponses[keyof PasskeyAuthenticateVerifyResponses];
+
+export type PasskeyRegisterOptionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/auth/passkeys/register/options";
+};
+
+export type PasskeyRegisterOptionsResponses = {
+  /**
+   * Registration options
+   */
+  200: {
+    attestation?: string;
+    authenticatorSelection?: {
+      [key: string]: unknown;
+    };
+    challenge?: string;
+    challenge_id?: string;
+    excludeCredentials?: Array<{
+      [key: string]: unknown;
+    }>;
+    pubKeyCredParams?: Array<{
+      [key: string]: unknown;
+    }>;
+    rp?: {
+      [key: string]: unknown;
+    };
+    timeout?: number;
+    user?: {
+      [key: string]: unknown;
+    };
+  };
+};
+
+export type PasskeyRegisterOptionsResponse =
+  PasskeyRegisterOptionsResponses[keyof PasskeyRegisterOptionsResponses];
+
+export type PasskeyRegisterVerifyData = {
+  body: {
+    attestation_response: {
+      [key: string]: unknown;
+    };
+    challenge_id: string;
+    name?: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/auth/passkeys/register/verify";
+};
+
+export type PasskeyRegisterVerifyErrors = {
+  /**
+   * Verification failed
+   */
+  400: {
+    error?: string;
+  };
+};
+
+export type PasskeyRegisterVerifyError =
+  PasskeyRegisterVerifyErrors[keyof PasskeyRegisterVerifyErrors];
+
+export type PasskeyRegisterVerifyResponses = {
+  /**
+   * Passkey registered
+   */
+  201: {
+    created_at?: string;
+    id?: string;
+    name?: string;
+  };
+};
+
+export type PasskeyRegisterVerifyResponse =
+  PasskeyRegisterVerifyResponses[keyof PasskeyRegisterVerifyResponses];
+
+export type DeletePasskeyData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/auth/passkeys/{id}";
+};
+
+export type DeletePasskeyErrors = {
+  /**
+   * Passkey not found
+   */
+  404: {
+    error?: string;
+  };
+};
+
+export type DeletePasskeyError = DeletePasskeyErrors[keyof DeletePasskeyErrors];
+
+export type DeletePasskeyResponses = {
+  /**
+   * Passkey deleted
+   */
+  200: {
+    message?: string;
+  };
+};
+
+export type DeletePasskeyResponse =
+  DeletePasskeyResponses[keyof DeletePasskeyResponses];
+
+export type RenamePasskeyData = {
+  body: {
+    name: string;
+  };
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/auth/passkeys/{id}";
+};
+
+export type RenamePasskeyErrors = {
+  /**
+   * Passkey not found
+   */
+  404: {
+    error?: string;
+  };
+};
+
+export type RenamePasskeyError = RenamePasskeyErrors[keyof RenamePasskeyErrors];
+
+export type RenamePasskeyResponses = {
+  /**
+   * Passkey renamed
+   */
+  200: {
+    id?: string;
+    name?: string;
+  };
+};
+
+export type RenamePasskeyResponse =
+  RenamePasskeyResponses[keyof RenamePasskeyResponses];
 
 export type ResetPasswordData = {
   body: {
