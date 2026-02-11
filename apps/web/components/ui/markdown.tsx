@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { registerThemes } from "@/lib/diff-registry";
 import { cn } from "@/lib/utils";
 import { Badge } from "./badge";
+import { CopyButton } from "./copy-button";
 
 registerThemes();
 
@@ -33,9 +34,12 @@ export function Markdown({ children, className }: MarkdownProps) {
             if (!isInline) {
               const fileName = `code.${language === "text" ? "txt" : language}`;
               return (
-                <div className="my-2 overflow-hidden rounded-md">
+                <div className="my-2 overflow-hidden rounded-xl">
                   <File
                     file={{ name: fileName, contents: code }}
+                    renderHeaderMetadata={({ contents }) => (
+                      <CopyButton className="-mr-2" value={contents} />
+                    )}
                     options={{
                       theme: {
                         dark: "tokyo-night",

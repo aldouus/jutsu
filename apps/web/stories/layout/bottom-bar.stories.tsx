@@ -6,12 +6,12 @@ import {
   Home,
   Settings,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect } from "react";
+import { BottomBar } from "@/components/layout/bottom-bar";
 import {
-  BottomBar,
   BottomBarProvider,
-  useBottomBarLayout,
-} from "@/components/layout";
+  useBottomBar,
+} from "@/components/layout/bottom-bar/context";
 import { Button } from "@/components/ui/button";
 import { ProfileAvatar } from "@/components/users/profile-avatar";
 
@@ -32,67 +32,49 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function PlaceholderLayout() {
-  const leftContent = useMemo(
-    () => (
-      <>
-        <Button variant="ghost" size="sm">
-          <Home />
-        </Button>
-      </>
-    ),
-    [],
-  );
+  const { setLeftItems, setCenterItems, setRightItems } = useBottomBar();
 
-  const centerContent = useMemo(
-    () => (
+  useEffect(() => {
+    setLeftItems(
+      <Button variant="ghost" size="sm">
+        <Home />
+      </Button>,
+    );
+    setCenterItems(
       <>
         <Button variant="default" size="sm">
           <ChevronLeft />
           <span>Previous</span>
         </Button>
-
         <Button variant="default" size="sm">
           <span>Next</span>
           <ChevronRight />
         </Button>
-      </>
-    ),
-    [],
-  );
-
-  const rightContent = useMemo(
-    () => (
+      </>,
+    );
+    setRightItems(
       <>
         <Button variant="ghost" size="sm">
           <ChevronsLeftRight className="size-4" />
           <span>Code</span>
         </Button>
-
         <Button variant="ghost" size="sm">
           <Settings className="size-4" />
           <span>Settings</span>
         </Button>
-
         <ProfileAvatar
           data={{
             username: "aldous",
             avatar_urls: {
-              "0": "https://avatars.githubusercontent.com/u/144833094?v=4",
+              "512": "https://avatars.githubusercontent.com/u/144833094?v=4",
             },
           }}
         />
-      </>
-    ),
-    [],
-  );
+      </>,
+    );
+  }, [setLeftItems, setCenterItems, setRightItems]);
 
-  useBottomBarLayout({
-    left: leftContent,
-    center: centerContent,
-    right: rightContent,
-  });
-
-  return <div className="p-8"></div>;
+  return <div className="p-8" />;
 }
 
 export const WithPlaceholders: Story = {

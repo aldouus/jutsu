@@ -5,13 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ### Development
-- `pnpm dev` - Start development server on http://localhost:3000
-- `pnpm build` - Build production bundle
-- `pnpm start` - Start production server
+- `bun dev` - Start development server on http://localhost:3000
+- `bun build` - Build production bundle
+- `bun start` - Start production server
 
 ### Code Quality
-- `pnpm lint` - Run Biome linter checks
-- `pnpm format` - Format code with Biome
+- `bun lint` - Run Biome linter checks
+- `bun format` - Format code with Biome
 
 ## Architecture
 
