@@ -71,7 +71,7 @@ RUN mix release
 FROM ${RUNNER_IMAGE} AS final
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends libstdc++6 openssl libncurses5 locales ca-certificates git curl \
+  && apt-get install -y --no-install-recommends libstdc++6 openssl openssh-client libncurses5 locales ca-certificates git curl \
   && rm -rf /var/lib/apt/lists/*
 
 # Install jj (jujutsu) for runtime
