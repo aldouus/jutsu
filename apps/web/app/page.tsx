@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/empty";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrentUser } from "@/lib/auth";
 import {
   getCachedRepositories,
   getCachedUserByUsername,
@@ -159,10 +160,23 @@ function RepositoryListSkeleton() {
   );
 }
 
+async function NewRepoButtonIfLoggedIn() {
+  await connection();
+
+  const currentUser = await Effect.runPromise(
+    getCurrentUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
+  );
+
+  if (!currentUser) return null;
+  return <SetBottomBar left={<NewRepoButton />} />;
+}
+
 export default function Home() {
   return (
     <ScrollForwarder className="flex h-full flex-col px-6 py-8">
-      <SetBottomBar left={<NewRepoButton />} />
+      <Suspense>
+        <NewRepoButtonIfLoggedIn />
+      </Suspense>
       <header className="mx-auto mb-6 w-full max-w-4xl shrink-0">
         <h1 className="font-semibold text-2xl">Public Repositories</h1>
         <p className="mt-1 text-muted-foreground">

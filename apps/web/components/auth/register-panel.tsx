@@ -2,7 +2,7 @@
 
 import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { registerAction } from "@/app/(auth)/actions";
 import { type RegisterFormData, RegisterSchema } from "@/app/(auth)/schemas";
@@ -14,17 +14,10 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 
-interface RegisterPanelProps {
-  onClose: () => void;
-  onSwitchToLogin: () => void;
-}
-
-export function RegisterPanel({
-  onClose,
-  onSwitchToLogin,
-}: RegisterPanelProps) {
+export function RegisterPanel() {
   const router = useRouter();
   const usernameInputRef = useRef<HTMLInputElement>(null);
+  const { openPanel, closePanel } = useBottomBar();
 
   const {
     register,
@@ -44,9 +37,15 @@ export function RegisterPanel({
     if (!result.success && result.error) {
       toastManager.add({ title: result.error, type: "error" });
     } else {
-      onClose();
+      closePanel();
       router.refresh();
     }
+  };
+
+  const switchToLogin = () => {
+    import("./login-panel").then(({ LoginPanel }) => {
+      openPanel(<LoginPanel />);
+    });
   };
 
   const { ref: usernameRef, ...usernameRegister } = register("username");
@@ -59,9 +58,8 @@ export function RegisterPanel({
           <Input
             ref={(el) => {
               usernameRef(el);
-              (
-                usernameInputRef as React.MutableRefObject<HTMLInputElement | null>
-              ).current = el;
+              (usernameInputRef as RefObject<HTMLInputElement | null>).current =
+                el;
             }}
             type="text"
             placeholder="Username"
@@ -113,7 +111,7 @@ export function RegisterPanel({
             Already have an account?{" "}
             <button
               type="button"
-              onClick={onSwitchToLogin}
+              onClick={switchToLogin}
               className="text-primary underline-offset-4 hover:underline"
             >
               Sign in
@@ -127,7 +125,7 @@ export function RegisterPanel({
                 variant="ghost"
                 size="sm"
                 type="button"
-                onClick={onClose}
+                onClick={closePanel}
                 disabled={isSubmitting}
               >
                 Cancel
@@ -148,37 +146,9 @@ export function RegisterPanel({
 }
 
 export function useRegisterPanel() {
-  const { setPanelContent } = useBottomBar();
-  const [isOpen, setIsOpen] = useState(false);
+  const { openPanel, closePanel } = useBottomBar();
 
-  const open = () => setIsOpen(true);
-  const close = () => setIsOpen(false);
+  const open = () => openPanel(<RegisterPanel />);
 
-  const switchToLogin = () => {
-    close();
-    // Dispatch custom event to open login panel
-    window.dispatchEvent(new CustomEvent("openLoginPanel"));
-  };
-
-  useEffect(() => {
-    if (isOpen) {
-      setPanelContent(
-        <RegisterPanel onClose={close} onSwitchToLogin={switchToLogin} />,
-      );
-    } else {
-      setPanelContent(null);
-    }
-
-    return () => {
-      setPanelContent(null);
-    };
-  }, [isOpen, setPanelContent, close, switchToLogin]);
-
-  useEffect(() => {
-    const handler = () => open();
-    window.addEventListener("openRegisterPanel", handler);
-    return () => window.removeEventListener("openRegisterPanel", handler);
-  }, [open]);
-
-  return { isOpen, open, close };
+  return { open, close: closePanel };
 }

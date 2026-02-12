@@ -25,6 +25,8 @@ interface BottomBarContextValue {
   setPanelContent: (content: ReactNode) => void;
   panelOpen: boolean;
   setPanelOpen: (open: boolean) => void;
+  openPanel: (content: ReactNode) => void;
+  closePanel: () => void;
 }
 
 const BottomBarContext = createContext<BottomBarContextValue | undefined>(
@@ -106,6 +108,19 @@ export function BottomBarProvider({
     [scheduleFlush],
   );
 
+  const openPanel = useCallback(
+    (content: ReactNode) => {
+      setPanelContent(content);
+      setPanelOpen(true);
+    },
+    [setPanelContent],
+  );
+
+  const closePanel = useCallback(() => {
+    setPanelOpen(false);
+    setPanelContent(null);
+  }, [setPanelContent]);
+
   return (
     <BottomBarContext.Provider
       value={{
@@ -116,6 +131,8 @@ export function BottomBarProvider({
         setPanelContent,
         panelOpen,
         setPanelOpen,
+        openPanel,
+        closePanel,
       }}
     >
       {children}
@@ -131,6 +148,8 @@ const noopContext: BottomBarContextValue = {
   setPanelContent: () => {},
   panelOpen: false,
   setPanelOpen: () => {},
+  openPanel: () => {},
+  closePanel: () => {},
 };
 
 export function useBottomBar() {

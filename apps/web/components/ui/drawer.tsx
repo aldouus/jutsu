@@ -49,9 +49,11 @@ function DrawerContent({
   className,
   children,
   overlay = true,
+  showHandle = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content> & {
   overlay?: boolean;
+  showHandle?: boolean;
 }) {
   return (
     <DrawerPortal data-slot="drawer-portal">
@@ -64,7 +66,9 @@ function DrawerContent({
         )}
         {...props}
       >
-        <div className="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        {showHandle && (
+          <div className="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        )}
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
