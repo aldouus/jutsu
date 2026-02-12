@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
 import { CloneDropdown } from "@/components/repo";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import { getRepositoryBySlug } from "@/lib/dal/repos/repository";
 import { RepoSettingsForm } from "./repo-settings-form";
 
@@ -43,10 +43,11 @@ async function SettingsContent({ params }: PageProps) {
   );
 
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
 
   return (
     <main className="container mx-auto max-w-[1400px] p-6">
-      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} />} />
+      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />} />
       <h1 className="mb-6 font-semibold text-2xl">Repository Settings</h1>
       <RepoSettingsForm repository={repository} ownerUsername={username} />
     </main>

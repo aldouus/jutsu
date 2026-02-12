@@ -12,5 +12,6 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     cloneUrl: "https://jutsu.ch/testuser/testrepo.git",
+    sshUrl: "git@jutsu.ch:testuser/testrepo.git",
   },
 };

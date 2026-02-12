@@ -12,7 +12,7 @@ import {
 import { CloneDropdown, PullRequestList, RepoHeader } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -99,6 +99,7 @@ async function PullsContent({ params }: PageProps) {
   });
 
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
 
   return (
@@ -112,7 +113,7 @@ async function PullsContent({ params }: PageProps) {
             <RepoButtons repoPath={`${username}/${repo}`} />
           </>
         }
-        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
         right={<AuthButtons />}
       />
       <header className="mb-6">

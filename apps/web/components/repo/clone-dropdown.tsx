@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +10,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea } from "../ui/scroll-area";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
+
+type CloneTab = "https" | "ssh";
 
 interface CloneDropdownProps {
   cloneUrl: string;
+  sshUrl: string;
 }
 
-export function CloneDropdown({ cloneUrl }: CloneDropdownProps) {
+export function CloneDropdown({ cloneUrl, sshUrl }: CloneDropdownProps) {
+  const [activeTab, setActiveTab] = useState<CloneTab>("ssh");
+  const url = activeTab === "https" ? cloneUrl : sshUrl;
+
   return (
     <Popover>
       <PopoverTrigger
@@ -28,25 +35,39 @@ export function CloneDropdown({ cloneUrl }: CloneDropdownProps) {
       />
       <PopoverContent align="end" className="rounded-2xl">
         <div className="space-y-3">
-          <div className="space-y-1.5">
-            <p className="-mb-1 font-medium text-md">Clone with HTTPS</p>
-            <p className="text-muted-foreground text-sm">
-              Use jj or git to clone this repository.
-            </p>
-          </div>
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value as CloneTab)}
+          >
+            <TabsList>
+              <TabsTab value="ssh">SSH</TabsTab>
+              <TabsTab value="https">HTTPS</TabsTab>
+            </TabsList>
+            <TabsPanel value="ssh" />
+            <TabsPanel value="https" />
+          </Tabs>
           <div className="flex gap-2">
-            <Input
-              readOnly
-              value={cloneUrl}
-              className="h-7 max-w-[56ch] font-mono text-xs"
-            />
-            <CopyButton value={cloneUrl} />
+            <div className="relative min-w-0 flex-1">
+              <Input
+                readOnly
+                value={url}
+                className="h-7 w-full font-mono text-xs"
+              />
+              <span
+                aria-hidden
+                className="invisible block h-0 overflow-hidden whitespace-pre px-2 font-mono text-xs"
+              >
+                {cloneUrl.length > sshUrl.length ? cloneUrl : sshUrl}
+              </span>
+            </div>
+            <CopyButton value={url} />
           </div>
-          <code className="block max-w-[56ch] rounded bg-muted p-2 font-mono text-xs">
-            <ScrollArea className="max-w-[56ch]">
-              jj git clone {cloneUrl}
-            </ScrollArea>
-          </code>
+
+          <p className="text-muted-foreground text-sm">
+            {activeTab === "https"
+              ? "Use jj or git to clone this repository."
+              : "Use a password-protected SSH key."}
+          </p>
         </div>
       </PopoverContent>
     </Popover>

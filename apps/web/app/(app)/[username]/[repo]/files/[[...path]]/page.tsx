@@ -18,7 +18,7 @@ import {
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
@@ -75,6 +75,7 @@ async function FilesContent({ params }: PageProps) {
 
   const files = filesResult.data;
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
 
   const selectedFile = filePath ? files.find((f) => f.path === filePath) : null;
 
@@ -91,7 +92,7 @@ async function FilesContent({ params }: PageProps) {
             <RepoButtons repoPath={`${username}/${repo}`} />
           </>
         }
-        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
         right={<AuthButtons />}
       />
       <header className="shrink-0 border-b px-6 py-4">

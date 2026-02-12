@@ -14,6 +14,7 @@ interface RepoBottomBarProps {
   owner: string;
   repo: string;
   cloneUrl: string;
+  sshUrl: string;
   repositoryId: string;
   isLoggedIn: boolean;
   isStarred: boolean;
@@ -30,6 +31,7 @@ export function RepoBottomBar({
   owner,
   repo,
   cloneUrl,
+  sshUrl,
   repositoryId,
   isLoggedIn,
   isStarred,
@@ -57,7 +59,7 @@ export function RepoBottomBar({
             onUnstar={onUnstar}
           />
         )}
-        <CloneDropdown cloneUrl={cloneUrl} />
+        <CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />
       </>
     ),
     right: <AuthButtons user={user} />,

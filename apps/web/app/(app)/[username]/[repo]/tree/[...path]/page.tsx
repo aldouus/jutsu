@@ -17,7 +17,7 @@ import {
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
@@ -74,6 +74,7 @@ async function TreeContent({ params }: PageProps) {
 
   const files = filesResult.data;
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
 
   const breadcrumbs = currentPath.split("/").filter(Boolean);
 
@@ -88,7 +89,7 @@ async function TreeContent({ params }: PageProps) {
             <RepoButtons repoPath={`${username}/${repo}`} />
           </>
         }
-        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
         right={<AuthButtons />}
       />
       <header className="mb-6">

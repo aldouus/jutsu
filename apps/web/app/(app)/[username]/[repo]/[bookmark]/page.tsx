@@ -20,7 +20,7 @@ import {
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -139,6 +139,7 @@ async function RepoContent({
 
   const latestChange = changes[0];
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
 
   // Find README file at root level (case-insensitive, prefer .md over .txt)
@@ -161,7 +162,7 @@ async function RepoContent({
         }
         center={
           <>
-            <CloneDropdown cloneUrl={cloneUrl} />
+            <CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />
             <BookmarkSelector
               bookmarks={bookmarks}
               currentBookmark={currentBookmark.name}

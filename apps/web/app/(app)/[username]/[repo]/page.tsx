@@ -11,7 +11,7 @@ import {
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -142,6 +142,7 @@ async function RepoContent({
 
   const latestChange = changes[0];
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
   const isStarred = starsResult.data.some(
     (star) => star.repository_id === repositoryId,
@@ -160,6 +161,7 @@ async function RepoContent({
         owner={username}
         repo={repo}
         cloneUrl={cloneUrl}
+        sshUrl={sshUrl}
         repositoryId={repositoryId}
         isLoggedIn={isLoggedIn}
         isStarred={isStarred}

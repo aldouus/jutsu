@@ -11,7 +11,7 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { CloneDropdown } from "@/components/repo";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import { getCachedCurrentUserWithAvatar } from "@/lib/dal/cached";
 import { getIssue } from "@/lib/dal/repos/issue";
 import { IssueDetailClient } from "./issue-detail-client";
@@ -43,6 +43,7 @@ async function IssueContent({ params }: PageProps) {
   if (!issue) notFound();
 
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8">
@@ -54,7 +55,7 @@ async function IssueContent({ params }: PageProps) {
             <RepoButtons repoPath={`${username}/${repo}`} />
           </>
         }
-        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
         right={<AuthButtons />}
       />
       <IssueDetailClient

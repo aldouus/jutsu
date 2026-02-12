@@ -82,6 +82,7 @@ async function BlobContent({ params }: PageProps) {
   }
 
   const cloneUrl = `${env.NEXT_PUBLIC_APP_URL}/${username}/${repo}.git`;
+  const sshUrl = `git@${new URL(env.NEXT_PUBLIC_APP_URL || "http://jutsu.local").hostname}:${username}/${repo}.git`;
   const breadcrumbs = filePath.split("/").filter(Boolean);
   const fileName = breadcrumbs[breadcrumbs.length - 1] ?? "";
 
@@ -98,7 +99,7 @@ async function BlobContent({ params }: PageProps) {
         }
         center={
           <>
-            <CloneDropdown cloneUrl={cloneUrl} />
+            <CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />
             <BookmarkSelector
               bookmarks={bookmarks}
               currentBookmark={currentBookmarkId}

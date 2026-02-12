@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCloneUrl } from "@/lib/constants";
+import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -107,6 +107,7 @@ async function IssuesContent({ params }: PageProps) {
   }));
 
   const cloneUrl = getCloneUrl(username, repo);
+  const sshUrl = getSshCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
 
   return (
@@ -120,7 +121,7 @@ async function IssuesContent({ params }: PageProps) {
             <RepoButtons repoPath={`${username}/${repo}`} />
           </>
         }
-        center={<CloneDropdown cloneUrl={cloneUrl} />}
+        center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
         right={<AuthButtons />}
       />
       <header className="mb-6 flex items-start justify-between gap-4">
