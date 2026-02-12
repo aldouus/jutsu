@@ -21,7 +21,7 @@ defmodule Jutsu.MixProject do
   def application do
     [
       mod: {Jutsu.Application, []},
-      extra_applications: [:logger, :runtime_tools, :ssl]
+      extra_applications: [:logger, :runtime_tools, :ssl, :ssh, :public_key, :crypto]
     ]
   end
 

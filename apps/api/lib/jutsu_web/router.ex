@@ -184,6 +184,11 @@ defmodule JutsuWeb.Router do
     get "/auth/passkeys", PasskeyController, :index
     patch "/auth/passkeys/:id", PasskeyController, :update
     delete "/auth/passkeys/:id", PasskeyController, :delete
+
+    # SSH key management (protected)
+    get "/auth/ssh-keys", SSHKeyController, :index
+    post "/auth/ssh-keys", SSHKeyController, :create
+    delete "/auth/ssh-keys/:id", SSHKeyController, :delete
     # Use custom resource routes to avoid PATCH/PUT duplication
     # Only PATCH is used for updates (not PUT) to prevent duplicate OpenAPI operation IDs
     scope "/users" do

@@ -82,6 +82,13 @@ config :ex_aws, :s3,
   host: System.get_env("R2_ENDPOINT") || "your-account-id.r2.cloudflarestorage.com",
   region: "auto"
 
+# SSH daemon configuration
+config :jutsu, :ssh,
+  enabled: true,
+  port: 2222,
+  host_key_dir: "priv/ssh/host_keys",
+  max_sessions: 100
+
 # WebAuthn/Passkey configuration
 config :jutsu, :webauthn,
   rp_id: "localhost",

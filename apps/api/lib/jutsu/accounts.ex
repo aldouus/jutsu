@@ -439,6 +439,43 @@ defmodule Jutsu.Accounts do
     TeamMember.changeset(team_member, attrs)
   end
 
+  alias Jutsu.Accounts.SSHKey
+
+  def list_ssh_keys_for_user(user_id) do
+    from(k in SSHKey, where: k.user_id == ^user_id, order_by: [desc: k.inserted_at])
+    |> Repo.all()
+  end
+
+  def get_ssh_key!(id), do: Repo.get!(SSHKey, id)
+
+  def get_ssh_key_by_fingerprint(fingerprint) do
+    Repo.get_by(SSHKey, fingerprint_sha256: fingerprint)
+    |> Repo.preload(:user)
+  end
+
+  def create_ssh_key(attrs) do
+    %SSHKey{}
+    |> SSHKey.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def delete_ssh_key(%SSHKey{} = ssh_key) do
+    Repo.delete(ssh_key)
+  end
+
+  def delete_ssh_key_for_user(id, user_id) do
+    case Repo.get_by(SSHKey, id: id, user_id: user_id) do
+      nil -> {:error, :not_found}
+      key -> Repo.delete(key)
+    end
+  end
+
+  def update_ssh_key_last_used(%SSHKey{} = ssh_key) do
+    ssh_key
+    |> Ecto.Changeset.change(last_used_at: DateTime.truncate(DateTime.utc_now(), :second))
+    |> Repo.update()
+  end
+
   alias Jutsu.Accounts.UserPreference
 
   @doc """

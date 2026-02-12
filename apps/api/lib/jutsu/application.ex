@@ -18,8 +18,8 @@ defmodule Jutsu.Application do
       Jutsu.Redis,
       # Start rate limiter with Redis connection
       {Jutsu.RateLimit, redis_opts()},
-      # Start a worker by calling: Jutsu.Worker.start_link(arg)
-      # {Jutsu.Worker, arg},
+      # Start SSH daemon (returns :ignore when disabled)
+      Jutsu.SSH.Daemon,
       # Start to serve requests, typically the last entry
       JutsuWeb.Endpoint
     ]

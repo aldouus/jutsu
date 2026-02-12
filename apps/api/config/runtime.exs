@@ -124,6 +124,15 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
+  # SSH daemon configuration
+  if System.get_env("SSH_ENABLED") do
+    config :jutsu, :ssh,
+      enabled: System.get_env("SSH_ENABLED") != "false",
+      port: String.to_integer(System.get_env("SSH_PORT") || "2222"),
+      host_key_dir: System.get_env("SSH_HOST_KEY_DIR") || "priv/ssh/host_keys",
+      max_sessions: String.to_integer(System.get_env("SSH_MAX_SESSIONS") || "100")
+  end
+
   # WebAuthn/Passkey configuration
   if System.get_env("WEBAUTHN_RP_ID") do
     config :jutsu, :webauthn,
