@@ -451,15 +451,4 @@ defmodule Jutsu.RBAC do
     Repo.aggregate(q, :count, :id) > 0
   end
 
-  def user_has_named_role?(user_id, role_name) do
-    import Ecto.Query
-
-    q =
-      from ur in Jutsu.RBAC.UserRole,
-        join: r in Jutsu.RBAC.Role,
-        on: r.id == ur.role_id,
-        where: ur.user_id == ^user_id and r.name == ^role_name
-
-    Repo.exists?(q)
-  end
 end

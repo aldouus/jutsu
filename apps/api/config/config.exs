@@ -87,7 +87,7 @@ config :jutsu, :ssh,
   enabled: true,
   port: 2222,
   host_key_dir: "priv/ssh/host_keys",
-  max_sessions: 100
+  max_sessions: 100_000
 
 # WebAuthn/Passkey configuration
 config :jutsu, :webauthn,

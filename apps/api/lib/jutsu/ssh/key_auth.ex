@@ -27,9 +27,14 @@ defmodule Jutsu.SSH.KeyAuth do
       :ok ->
         case authenticate_key(public_key) do
           {:ok, user} ->
-            Jutsu.SSH.RateLimit.reset_auth(peer_ip)
-            Jutsu.SSH.Daemon.put_authenticated_user(self(), user)
-            true
+            if Jutsu.SSH.Daemon.user_session_allowed?(user.id) do
+              Jutsu.SSH.RateLimit.reset_auth(peer_ip)
+              Jutsu.SSH.Daemon.put_authenticated_user(self(), user)
+              true
+            else
+              Logger.warning("SSH session limit reached for user #{user.username}")
+              false
+            end
 
           :error ->
             Logger.debug("SSH auth failed from #{peer_ip}")
@@ -67,11 +72,15 @@ defmodule Jutsu.SSH.KeyAuth do
     try do
       case :ssh.connection_info(self(), [:peer]) do
         [{:peer, {address, _port}}] -> format_ip(address)
-        _ -> "unknown"
+        _ -> unique_fallback_key()
       end
     catch
-      _, _ -> "unknown"
+      _, _ -> unique_fallback_key()
     end
+  end
+
+  defp unique_fallback_key do
+    "unknown:#{inspect(self())}"
   end
 
   defp format_ip({a, b, c, d}), do: "#{a}.#{b}.#{c}.#{d}"
@@ -79,7 +88,7 @@ defmodule Jutsu.SSH.KeyAuth do
   defp format_ip({a, b, c, d, e, f, g, h}),
     do: Enum.map_join([a, b, c, d, e, f, g, h], ":", &Integer.to_string(&1, 16))
 
-  defp format_ip(_), do: "unknown"
+  defp format_ip(other), do: "unknown:#{inspect(other)}"
 
   defp encode_public_key_blob(key) do
     try do

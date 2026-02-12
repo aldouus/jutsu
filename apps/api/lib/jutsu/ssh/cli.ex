@@ -14,7 +14,9 @@ defmodule Jutsu.SSH.Cli do
 
   require Logger
 
-  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository]
+  @git_timeout :timer.minutes(10)
+
+  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref]
 
   @impl true
   def init([]) do
@@ -59,15 +61,12 @@ defmodule Jutsu.SSH.Cli do
     {:ok, state}
   end
 
+  # Don't close the port on EOF — git uses pkt-line framing, not EOF, to
+  # signal completion. Closing early prevents exit_status delivery.
   def handle_msg({:ssh_cm, _connection_ref, {:eof, _channel_id}}, state) do
-    if state.git_port do
-      Port.close(state.git_port)
-    end
-
-    {:ok, %{state | git_port: nil}}
+    {:ok, state}
   end
 
-  # PTY request — reject but don't close (client may follow with exec)
   def handle_msg({:ssh_cm, connection_ref, {:pty, channel_id, want_reply, _term}}, state) do
     if want_reply do
       :ssh_connection.reply_request(connection_ref, want_reply, :failure, channel_id)
@@ -76,7 +75,6 @@ defmodule Jutsu.SSH.Cli do
     {:ok, state}
   end
 
-  # Shell access is always rejected — close the channel so the client doesn't hang
   def handle_msg({:ssh_cm, connection_ref, {:shell, channel_id, want_reply}}, state) do
     if want_reply do
       :ssh_connection.reply_request(connection_ref, want_reply, :failure, channel_id)
@@ -98,7 +96,6 @@ defmodule Jutsu.SSH.Cli do
     {:ok, state}
   end
 
-  # Env requests from client (e.g. LANG) — silently accept
   def handle_msg({:ssh_cm, connection_ref, {:env, channel_id, want_reply, _var, _val}}, state) do
     if want_reply do
       :ssh_connection.reply_request(connection_ref, want_reply, :success, channel_id)
@@ -111,7 +108,6 @@ defmodule Jutsu.SSH.Cli do
     {:ok, state}
   end
 
-  # Data from Git process port -> forward to SSH channel
   def handle_msg({port, {:data, data}}, state) when is_port(port) do
     if state.connection_ref && state.channel_id do
       :ssh_connection.send(state.connection_ref, state.channel_id, data)
@@ -120,8 +116,9 @@ defmodule Jutsu.SSH.Cli do
     {:ok, state}
   end
 
-  # Git process exit -> close SSH channel, sync DB on successful push
   def handle_msg({port, {:exit_status, exit_code}}, state) when is_port(port) do
+    cancel_timeout(state.timeout_ref)
+
     if state.connection_ref && state.channel_id do
       :ssh_connection.send_eof(state.connection_ref, state.channel_id)
       :ssh_connection.exit_status(state.connection_ref, state.channel_id, exit_code)
@@ -133,7 +130,21 @@ defmodule Jutsu.SSH.Cli do
       Task.start(fn -> Jutsu.Git.Sync.sync_repository(repository) end)
     end
 
-    {:ok, %{state | git_port: nil, git_cmd: nil, repository: nil}}
+    {:ok, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
+  end
+
+  def handle_msg(:git_timeout, state) do
+    Logger.warning("SSH git operation timed out for #{inspect(state.user && state.user.username)}")
+
+    if state.git_port && Port.info(state.git_port) do
+      Port.close(state.git_port)
+    end
+
+    if state.connection_ref && state.channel_id do
+      send_error_and_close(state.connection_ref, state.channel_id, "operation timed out\n")
+    end
+
+    {:ok, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
   end
 
   def handle_msg(_msg, state) do
@@ -147,11 +158,12 @@ defmodule Jutsu.SSH.Cli do
 
   @impl true
   def terminate(_reason, state) do
+    cancel_timeout(state.timeout_ref)
+
     if state.git_port && Port.info(state.git_port) do
       Port.close(state.git_port)
     end
 
-    # Clean up ETS entry
     if state.connection_ref do
       Jutsu.SSH.Daemon.clear_authenticated_user(state.connection_ref)
     end
@@ -159,14 +171,12 @@ defmodule Jutsu.SSH.Cli do
     :ok
   end
 
-  # --- Private ---
-
   defp do_handle_exec(connection_ref, channel_id, command_str, user, state) do
     case Jutsu.SSH.GitShell.parse_git_command(command_str) do
       {:ok, git_cmd, repo_url} ->
         case run_git_command(git_cmd, repo_url, user) do
-          {:ok, port, cmd, repository} ->
-            {:ok, %{state | git_port: port, git_cmd: cmd, repository: repository}}
+          {:ok, port, cmd, repository, timeout_ref} ->
+            {:ok, %{state | git_port: port, git_cmd: cmd, repository: repository, timeout_ref: timeout_ref}}
 
           {:error, msg} ->
             send_error_and_close(connection_ref, channel_id, msg)
@@ -209,7 +219,9 @@ defmodule Jutsu.SSH.Cli do
           [:binary, :exit_status, {:args, [repo_path]}]
         )
 
-      {:ok, port, git_cmd, repository}
+      timeout_ref = Process.send_after(self(), :git_timeout, @git_timeout)
+
+      {:ok, port, git_cmd, repository, timeout_ref}
     end
   end
 
@@ -230,7 +242,7 @@ defmodule Jutsu.SSH.Cli do
 
         "git-receive-pack" ->
           Jutsu.RBAC.user_has_permission?(user.id, "repo:write", "repo", repository.id) or
-            Jutsu.RBAC.user_has_named_role?(user.id, "admin")
+            Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil)
       end
 
     if authorized, do: :ok, else: {:error, "permission denied\n"}
@@ -249,6 +261,17 @@ defmodule Jutsu.SSH.Cli do
     case System.find_executable(git_cmd) do
       nil -> {:error, "#{git_cmd} not found on server\n"}
       path -> {:ok, path}
+    end
+  end
+
+  defp cancel_timeout(nil), do: :ok
+
+  defp cancel_timeout(ref) do
+    Process.cancel_timer(ref)
+    receive do
+      :git_timeout -> :ok
+    after
+      0 -> :ok
     end
   end
 end

@@ -9,6 +9,7 @@ defmodule Jutsu.SSH.Daemon do
   require Logger
 
   @auth_table :jutsu_ssh_auth
+  @per_user_limit 100
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -16,7 +17,8 @@ defmodule Jutsu.SSH.Daemon do
 
   @doc """
   Store the authenticated user for a connection handler pid.
-  Called from KeyAuth on successful authentication.
+  `is_auth_key/3` runs in the SSH connection handler process,
+  so `self()` there is the same pid as `connection_ref` in channel callbacks.
   """
   def put_authenticated_user(connection_pid, user) do
     :ets.insert(@auth_table, {connection_pid, user})
@@ -24,7 +26,6 @@ defmodule Jutsu.SSH.Daemon do
 
   @doc """
   Look up the authenticated user for a connection.
-  Called from Cli when handling exec requests.
   """
   def get_authenticated_user(connection_ref) do
     case :ets.lookup(@auth_table, connection_ref) do
@@ -34,10 +35,30 @@ defmodule Jutsu.SSH.Daemon do
   end
 
   @doc """
-  Remove the authenticated user entry (cleanup on disconnect).
+  Remove the authenticated user entry.
   """
   def clear_authenticated_user(connection_ref) do
     :ets.delete(@auth_table, connection_ref)
+  end
+
+  @doc """
+  Count active sessions for a given user ID.
+  """
+  def count_user_sessions(user_id) do
+    :ets.foldl(
+      fn {_pid, user}, acc ->
+        if user.id == user_id, do: acc + 1, else: acc
+      end,
+      0,
+      @auth_table
+    )
+  end
+
+  @doc """
+  Check whether a user has room for another session.
+  """
+  def user_session_allowed?(user_id) do
+    count_user_sessions(user_id) < @per_user_limit
   end
 
   @impl true
@@ -48,11 +69,10 @@ defmodule Jutsu.SSH.Daemon do
       Logger.info("SSH daemon disabled")
       :ignore
     else
-      # ETS table to pass authenticated user from KeyAuth -> Cli
       :ets.new(@auth_table, [:named_table, :public, :set])
 
       port = ssh_config[:port] || 2222
-      max_sessions = ssh_config[:max_sessions] || 100
+      max_sessions = ssh_config[:max_sessions] || 100_000
 
       host_key_dir = Jutsu.SSH.HostKeys.ensure_host_keys()
 
@@ -65,7 +85,8 @@ defmodule Jutsu.SSH.Daemon do
         parallel_login: true,
         idle_time: 120_000,
         negotiation_timeout: 30_000,
-        auth_methods: ~c"publickey"
+        auth_methods: ~c"publickey",
+        id_string: :random
       ]
 
       case :ssh.daemon(port, daemon_opts) do

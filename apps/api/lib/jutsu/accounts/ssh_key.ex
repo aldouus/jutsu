@@ -134,14 +134,13 @@ defmodule Jutsu.Accounts.SSHKey do
     "SHA256:" <> Base.encode64(hash, padding: false)
   end
 
+  # RSA key blob: string "ssh-rsa", mpint e, mpint n
   defp check_rsa_key_strength(key_blob) do
-    # The key blob for RSA is: string "ssh-rsa", mpint e, mpint n
-    # We need to extract n and check its bit length
     try do
       <<type_len::32, _type::binary-size(type_len), e_len::32, _e::binary-size(e_len),
         n_len::32, n::binary-size(n_len), _rest::binary>> = key_blob
 
-      bit_length = (byte_size(n) - count_leading_zeros(n)) * 8
+      bit_length = bit_length_of(n)
 
       if bit_length >= 2048 do
         :ok
@@ -153,6 +152,11 @@ defmodule Jutsu.Accounts.SSHKey do
     end
   end
 
-  defp count_leading_zeros(<<0, rest::binary>>), do: 1 + count_leading_zeros(rest)
-  defp count_leading_zeros(_), do: 0
+  defp bit_length_of(<<>>), do: 0
+  defp bit_length_of(<<0, rest::binary>>), do: bit_length_of(rest)
+
+  defp bit_length_of(<<first_byte, rest::binary>>) do
+    significant_bits = floor(:math.log2(first_byte)) + 1
+    significant_bits + byte_size(rest) * 8
+  end
 end

@@ -404,7 +404,7 @@ defmodule JutsuWeb.GitHTTPController do
 
   defp can_write_repo?(user_id, repo_id) do
     Jutsu.RBAC.user_has_permission?(user_id, "repo:write", "repo", repo_id) or
-      Jutsu.RBAC.user_has_named_role?(user_id, "admin")
+      Jutsu.RBAC.user_has_role?(user_id, "admin", "system", nil)
   end
 
   defp get_git_timeout do

@@ -130,7 +130,7 @@ if config_env() == :prod do
       enabled: System.get_env("SSH_ENABLED") != "false",
       port: String.to_integer(System.get_env("SSH_PORT") || "2222"),
       host_key_dir: System.get_env("SSH_HOST_KEY_DIR") || "priv/ssh/host_keys",
-      max_sessions: String.to_integer(System.get_env("SSH_MAX_SESSIONS") || "100")
+      max_sessions: String.to_integer(System.get_env("SSH_MAX_SESSIONS") || "100000")
   end
 
   # WebAuthn/Passkey configuration

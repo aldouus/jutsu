@@ -50,19 +50,23 @@ defmodule Jutsu.SSH.HostKeys do
     end
   end
 
-  defp generate_key(path, type) do
-    {_, 0} =
-      System.cmd("ssh-keygen", [
-        "-t",
-        type,
-        "-f",
-        path,
-        "-N",
-        "",
-        "-q"
-      ])
+  defp generate_key(path, "ed25519") do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    key = {:ed_pri, :ed25519, pub, priv}
+    encoded = :ssh_file.encode([{key, []}], :openssh_key_v1)
+    File.write!(path, encoded)
+    File.chmod!(path, 0o600)
 
-    # Set restrictive permissions on private key
+    pub_key = {:ed_pub, :ed25519, pub}
+    pub_encoded = :ssh_file.encode([{pub_key, []}], :ssh2_pubkey)
+    File.write!(path <> ".pub", pub_encoded)
+  end
+
+  defp generate_key(path, "rsa") do
+    rsa_key = :public_key.generate_key({:rsa, 4096, 65537})
+    pem_entry = :public_key.pem_entry_encode(:RSAPrivateKey, rsa_key)
+    pem = :public_key.pem_encode([pem_entry])
+    File.write!(path, pem)
     File.chmod!(path, 0o600)
   end
 end
