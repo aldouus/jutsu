@@ -438,4 +438,38 @@ defmodule Jutsu.Accounts do
   def change_team_member(%TeamMember{} = team_member, attrs \\ %{}) do
     TeamMember.changeset(team_member, attrs)
   end
+
+  alias Jutsu.Accounts.UserPreference
+
+  @doc """
+  Gets the preferences for a user, creating defaults if none exist.
+  """
+  def get_user_preferences(user_id) do
+    case Repo.get_by(UserPreference, user_id: user_id) do
+      nil ->
+        %UserPreference{user_id: user_id}
+        |> UserPreference.changeset(%{})
+        |> Repo.insert()
+
+      preference ->
+        {:ok, preference}
+    end
+  end
+
+  @doc """
+  Updates user preferences using an upsert pattern.
+  """
+  def update_user_preferences(user_id, attrs) do
+    case Repo.get_by(UserPreference, user_id: user_id) do
+      nil ->
+        %UserPreference{user_id: user_id}
+        |> UserPreference.changeset(attrs)
+        |> Repo.insert()
+
+      preference ->
+        preference
+        |> UserPreference.changeset(attrs)
+        |> Repo.update()
+    end
+  end
 end

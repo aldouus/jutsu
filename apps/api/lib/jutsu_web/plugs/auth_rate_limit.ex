@@ -57,6 +57,16 @@ defmodule JutsuWeb.Plugs.AuthRateLimit do
     check_rate_limit(conn, "auth:2fa:#{user_id}", 5, 300_000, "Too many 2FA attempts")
   end
 
+  defp rate_limit(conn, :refresh) do
+    ip = get_ip(conn)
+    check_rate_limit(conn, "auth:refresh:#{ip}", 20, 60_000, "Too many refresh attempts")
+  end
+
+  defp rate_limit(conn, :password_reset) do
+    ip = get_ip(conn)
+    check_rate_limit(conn, "auth:reset_exec:#{ip}", 5, 900_000, "Too many password reset attempts")
+  end
+
   defp rate_limit(conn, :openapi_access) do
     ip = get_ip(conn)
     check_rate_limit(conn, "api:openapi:#{ip}", 10, 60_000, "Too many requests")

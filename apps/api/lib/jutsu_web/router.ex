@@ -53,6 +53,14 @@ defmodule JutsuWeb.Router do
     plug JutsuWeb.Plugs.AuthRateLimit, action: :two_factor_verify
   end
 
+  pipeline :auth_refresh_rate_limit do
+    plug JutsuWeb.Plugs.AuthRateLimit, action: :refresh
+  end
+
+  pipeline :auth_password_reset_exec_rate_limit do
+    plug JutsuWeb.Plugs.AuthRateLimit, action: :password_reset
+  end
+
   pipeline :openapi_rate_limit do
     plug JutsuWeb.Plugs.AuthRateLimit, action: :openapi_access
   end
@@ -77,7 +85,10 @@ defmodule JutsuWeb.Router do
       post "/register", AuthController, :register
     end
 
-    post "/auth/refresh", AuthController, :refresh
+    scope "/auth" do
+      pipe_through [:auth_refresh_rate_limit]
+      post "/refresh", AuthController, :refresh
+    end
 
     get "/users/username/:username", UserController, :show_by_username
     get "/users/:id", UserController, :show_public_by_id
@@ -126,11 +137,20 @@ defmodule JutsuWeb.Router do
       post "/reset/request", AuthController, :request_password_reset
     end
 
-    post "/auth/password/reset", AuthController, :reset_password
+    scope "/auth/password" do
+      pipe_through [:auth_password_reset_exec_rate_limit]
+      post "/reset", AuthController, :reset_password
+    end
 
     scope "/auth/2fa" do
       pipe_through [:auth_2fa_rate_limit]
       post "/verify", AuthController, :verify_2fa
+    end
+
+    scope "/auth/passkeys" do
+      pipe_through [:auth_2fa_rate_limit]
+      post "/authenticate/options", PasskeyController, :authenticate_options
+      post "/authenticate/verify", PasskeyController, :authenticate_verify
     end
 
     scope "/" do
@@ -157,6 +177,13 @@ defmodule JutsuWeb.Router do
     post "/auth/2fa/setup", AuthController, :setup_2fa
     post "/auth/2fa/enable", AuthController, :enable_2fa
     post "/auth/2fa/disable", AuthController, :disable_2fa
+
+    # Passkey management (protected)
+    post "/auth/passkeys/register/options", PasskeyController, :register_options
+    post "/auth/passkeys/register/verify", PasskeyController, :register_verify
+    get "/auth/passkeys", PasskeyController, :index
+    patch "/auth/passkeys/:id", PasskeyController, :update
+    delete "/auth/passkeys/:id", PasskeyController, :delete
     # Use custom resource routes to avoid PATCH/PUT duplication
     # Only PATCH is used for updates (not PUT) to prevent duplicate OpenAPI operation IDs
     scope "/users" do
@@ -166,6 +193,8 @@ defmodule JutsuWeb.Router do
       delete "/:id", UserController, :delete
       post "/:id/avatar", UserAvatarController, :upload
       delete "/:id/avatar", UserAvatarController, :delete
+      get "/:user_id/preferences", UserPreferenceController, :show
+      patch "/:user_id/preferences", UserPreferenceController, :update
     end
 
     scope "/teams" do

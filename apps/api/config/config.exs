@@ -8,6 +8,7 @@
 import Config
 
 config :jutsu,
+  env: config_env(),
   ecto_repos: [Jutsu.Repo],
   generators: [timestamp_type: :utc_datetime, binary_id: true]
 
@@ -80,6 +81,15 @@ config :ex_aws, :s3,
   scheme: "https://",
   host: System.get_env("R2_ENDPOINT") || "your-account-id.r2.cloudflarestorage.com",
   region: "auto"
+
+# WebAuthn/Passkey configuration
+config :jutsu, :webauthn,
+  rp_id: "localhost",
+  rp_origin: "http://localhost:3000"
+
+config :wax_,
+  origin: "http://localhost:3000",
+  rp_id: "localhost"
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

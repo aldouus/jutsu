@@ -61,11 +61,13 @@ defmodule JutsuWeb.AuthController do
   def login(conn, %{"email" => email, "password" => password}) do
     case Guardian.authenticate(email, password) do
       {:ok, user, access_token, refresh_token} ->
-        # Check if 2FA is enabled
         if user.totp_enabled do
+          challenge_token = Auth.create_2fa_challenge(user.id)
+
           conn
           |> json(%{
             requires_2fa: true,
+            challenge_token: challenge_token,
             message: "Two-factor authentication required. Use POST /api/auth/2fa/verify"
           })
         else
@@ -136,6 +138,15 @@ defmodule JutsuWeb.AuthController do
     case Jutsu.Accounts.create_user(attrs) do
       {:ok, user} ->
         {:ok, _user, access_token, refresh_token} = Guardian.create_tokens(user)
+
+        # Send email verification asynchronously
+        Task.start(fn ->
+          case Auth.generate_email_verification_token(user) do
+            {:ok, _user, token} ->
+              AuthEmail.email_verification(user, token) |> Jutsu.Mailer.deliver()
+            _ -> :ok
+          end
+        end)
 
         conn
         |> put_status(:created)
@@ -430,20 +441,19 @@ defmodule JutsuWeb.AuthController do
     ]
 
   def request_email_verification(conn, %{"email" => email}) do
+    # Always return the same message to prevent email enumeration
     case Accounts.get_user_by_email(email) do
       nil ->
-        # Don't reveal if email exists - always return success
-        json(conn, %{message: "If the email exists, a verification link has been sent"})
+        :ok
 
       user ->
-        if user.email_verified do
-          json(conn, %{message: "Email already verified"})
-        else
+        unless user.email_verified do
           {:ok, _user, token} = Auth.generate_email_verification_token(user)
           AuthEmail.email_verification(user, token) |> Jutsu.Mailer.deliver()
-          json(conn, %{message: "Verification email sent"})
         end
     end
+
+    json(conn, %{message: "If the email exists, a verification link has been sent"})
   end
 
   operation :verify_email,
@@ -803,12 +813,11 @@ defmodule JutsuWeb.AuthController do
           schema: %{
             type: :object,
             properties: %{
-              email: %{type: :string},
-              password: %{type: :string},
+              challenge_token: %{type: :string},
               code: %{type: :string},
               backup_code: %{type: :string}
             },
-            required: [:email, :password]
+            required: [:challenge_token]
           }
         ]
       }
@@ -843,64 +852,46 @@ defmodule JutsuWeb.AuthController do
       ]
     ]
 
-  def verify_2fa(conn, %{"email" => email, "password" => password} = params) do
-    case Accounts.get_user_by_email(email) do
-      nil ->
+  def verify_2fa(conn, %{"challenge_token" => challenge_token} = params) do
+    with {:ok, user_id} <- Auth.verify_2fa_challenge(challenge_token),
+         user when not is_nil(user) <- Accounts.get_user(user_id),
+         true <- user.totp_enabled do
+      verified =
+        cond do
+          Map.has_key?(params, "code") ->
+            Auth.verify_totp(user, params["code"])
+
+          Map.has_key?(params, "backup_code") ->
+            case Auth.verify_backup_code(user, params["backup_code"]) do
+              {:ok, _updated_user} -> true
+              _ -> false
+            end
+
+          true ->
+            false
+        end
+
+      if verified do
+        {:ok, _user, access_token, refresh_token} = Guardian.create_tokens(user)
+
+        conn
+        |> put_refresh_token_cookie(refresh_token)
+        |> json(%{
+          access_token: access_token,
+          token_type: "Bearer",
+          expires_in: 900,
+          user_id: user.id
+        })
+      else
+        conn
+        |> put_status(:unauthorized)
+        |> json(%{error: "invalid_2fa_code"})
+      end
+    else
+      _ ->
         conn
         |> put_status(:unauthorized)
         |> json(%{error: "invalid_credentials"})
-
-      user ->
-        # First verify password
-        if Argon2.verify_pass(password, user.hashed_password) do
-          # If 2FA is enabled, verify the code
-          if user.totp_enabled do
-            verified =
-              cond do
-                Map.has_key?(params, "code") ->
-                  Auth.verify_totp(user, params["code"])
-
-                Map.has_key?(params, "backup_code") ->
-                  case Auth.verify_backup_code(user, params["backup_code"]) do
-                    {:ok, _updated_user} ->
-                      true
-
-                    _ ->
-                      false
-                  end
-
-                true ->
-                  false
-              end
-
-            if verified do
-              # Generate tokens
-              {:ok, _user, access_token, refresh_token} = Guardian.create_tokens(user)
-
-              conn
-              |> put_refresh_token_cookie(refresh_token)
-              |> json(%{
-                access_token: access_token,
-                token_type: "Bearer",
-                expires_in: 900,
-                user_id: user.id
-              })
-            else
-              conn
-              |> put_status(:unauthorized)
-              |> json(%{error: "invalid_2fa_code"})
-            end
-          else
-            # 2FA not enabled, shouldn't reach here
-            conn
-            |> put_status(:bad_request)
-            |> json(%{error: "2fa_not_enabled"})
-          end
-        else
-          conn
-          |> put_status(:unauthorized)
-          |> json(%{error: "invalid_credentials"})
-        end
     end
   end
 
@@ -909,9 +900,10 @@ defmodule JutsuWeb.AuthController do
   defp put_refresh_token_cookie(conn, refresh_token) do
     put_resp_cookie(conn, "refresh_token", refresh_token,
       http_only: true,
-      secure: true,
+      secure: Application.get_env(:jutsu, :env) == :prod,
       same_site: "Lax",
-      max_age: 7 * 24 * 60 * 60
+      max_age: 7 * 24 * 60 * 60,
+      path: "/"
     )
   end
 

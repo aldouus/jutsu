@@ -25,7 +25,7 @@ defmodule JutsuWeb.Auth.Guardian do
 
   def resource_from_claims(%{"sub" => id} = claims) do
     with {:ok, false} <- check_revocation(claims),
-         user when not is_nil(user) <- Accounts.get_user!(id) do
+         user when not is_nil(user) <- Accounts.get_user(id) do
       {:ok, user}
     else
       {:ok, true} -> {:error, :token_revoked}
@@ -41,6 +41,7 @@ defmodule JutsuWeb.Auth.Guardian do
   def authenticate(email, password) do
     case Accounts.get_user_by_email(email) do
       nil ->
+        Argon2.no_user_verify()
         {:error, :unauthorized}
 
       user ->

@@ -27,6 +27,7 @@ defmodule JutsuWeb.Plugs.Authorize do
 
   defp load_target(_conn, nil), do: {:ok, nil}
   defp load_target(conn, :user_by_id_param), do: {:ok, conn.params["id"]}
+  defp load_target(conn, :user_by_user_id_param), do: {:ok, conn.params["user_id"]}
 
   defp load_target(conn, :user_by_username_param) do
     case conn.params["username"] do

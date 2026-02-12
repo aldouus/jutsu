@@ -14,6 +14,8 @@ defmodule Jutsu.Application do
       {Phoenix.PubSub, name: Jutsu.PubSub},
       # Start the Finch HTTP client for sending emails
       {Finch, name: Jutsu.Finch},
+      # Start shared Redis connection
+      Jutsu.Redis,
       # Start rate limiter with Redis connection
       {Jutsu.RateLimit, redis_opts()},
       # Start a worker by calling: Jutsu.Worker.start_link(arg)

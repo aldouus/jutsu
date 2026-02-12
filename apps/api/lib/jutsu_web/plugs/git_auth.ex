@@ -49,6 +49,7 @@ defmodule JutsuWeb.Plugs.GitAuth do
             conn
 
           nil ->
+            Argon2.no_user_verify()
             require Logger
             Logger.debug("Basic auth failed: user not found")
             conn

@@ -124,6 +124,17 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
+  # WebAuthn/Passkey configuration
+  if System.get_env("WEBAUTHN_RP_ID") do
+    config :jutsu, :webauthn,
+      rp_id: env!("WEBAUTHN_RP_ID", :string),
+      rp_origin: env!("WEBAUTHN_RP_ORIGIN", :string)
+
+    config :wax_,
+      origin: env!("WEBAUTHN_RP_ORIGIN", :string),
+      rp_id: env!("WEBAUTHN_RP_ID", :string)
+  end
+
   if System.get_env("MAILGUN_API_KEY") && System.get_env("MAILGUN_DOMAIN") do
     config :jutsu, Jutsu.Mailer,
       adapter: Swoosh.Adapters.Mailgun,
