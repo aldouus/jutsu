@@ -13,17 +13,8 @@ const getSecret = () => {
 
   const secret = (secretString || "dev_secret_change_me").trim();
 
-  // Check if secret looks like base64 (backend may decode it)
-  const isBase64 = /^[A-Za-z0-9+/]+=*$/.test(secret) && secret.length >= 32;
-  if (isBase64) {
-    try {
-      const decoded = Buffer.from(secret, "base64");
-      return new Uint8Array(decoded);
-    } catch {
-      // Fall through to UTF-8 encoding
-    }
-  }
-
+  // Guardian (Elixir) uses JOSE.JWK.from_oct/1 which treats the secret as
+  // raw bytes (UTF-8 string), so we must match that encoding here.
   return new TextEncoder().encode(secret);
 };
 

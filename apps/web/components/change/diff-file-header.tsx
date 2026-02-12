@@ -61,7 +61,7 @@ export function DiffFileHeader({
       {leadingContent}
       <span
         className={cn(
-          "flex size-5 shrink-0 items-center justify-center rounded border font-medium font-mono text-[10px]",
+          "flex size-5 shrink-0 items-center justify-center rounded border font-medium font-mono text-xs",
           getStatusBadgeStyles(status),
         )}
       >

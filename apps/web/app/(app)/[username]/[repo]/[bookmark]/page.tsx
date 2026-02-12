@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { getCloneUrl } from "@/lib/constants";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -137,7 +138,7 @@ async function RepoContent({
   });
 
   const latestChange = changes[0];
-  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+  const cloneUrl = getCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
 
   // Find README file at root level (case-insensitive, prefer .md over .txt)

@@ -8,8 +8,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import type { FileStatus } from "@/lib/types/change";
 
-interface FileItem {
+export interface FileItem {
   id: string;
   path: string;
   blob_id?: string;
@@ -28,6 +29,22 @@ interface FileTreeProps {
   owner: string;
   repo: string;
   selectedPath?: string;
+  onFileSelect?: (path: string, blobId?: string) => void;
+  onFileHover?: (path: string, blobId?: string) => void;
+  fileStatuses?: Map<string, FileStatus>;
+}
+
+function getStatusDotClass(status: FileStatus): string {
+  switch (status) {
+    case "added":
+      return "bg-emerald-400";
+    case "modified":
+      return "bg-amber-400";
+    case "deleted":
+      return "bg-red-400";
+    default:
+      return "bg-muted-foreground";
+  }
 }
 
 function buildTree(files: FileItem[]): TreeNode[] {
@@ -83,6 +100,14 @@ function sortNodes(nodes: TreeNode[]): TreeNode[] {
     });
 }
 
+function StatusDot({ status }: { status: FileStatus }) {
+  return (
+    <span
+      className={`ml-auto size-2 shrink-0 rounded-full ${getStatusDotClass(status)}`}
+    />
+  );
+}
+
 function TreeNodeItem({
   node,
   owner,
@@ -90,6 +115,9 @@ function TreeNodeItem({
   selectedPath,
   depth = 0,
   defaultExpanded = false,
+  onFileSelect,
+  onFileHover,
+  fileStatuses,
 }: {
   node: TreeNode;
   owner: string;
@@ -97,10 +125,14 @@ function TreeNodeItem({
   selectedPath?: string;
   depth?: number;
   defaultExpanded?: boolean;
+  onFileSelect?: (path: string, blobId?: string) => void;
+  onFileHover?: (path: string, blobId?: string) => void;
+  fileStatuses?: Map<string, FileStatus>;
 }) {
   const isSelected = node.path === selectedPath;
   const isInPath = selectedPath?.startsWith(`${node.path}/`);
   const [isExpanded, setIsExpanded] = useState(defaultExpanded || isInPath);
+  const status = fileStatuses?.get(node.path);
 
   const handleToggle = () => {
     if (node.type === "directory") {
@@ -127,6 +159,26 @@ function TreeNodeItem({
           <FolderIcon className="size-4 shrink-0 text-primary" />
           <span className="truncate">{node.name}</span>
         </button>
+      ) : onFileSelect ? (
+        <button
+          type="button"
+          onClick={() => onFileSelect(node.path, node.blobId)}
+          onMouseEnter={
+            onFileHover
+              ? () => onFileHover(node.path, node.blobId)
+              : undefined
+          }
+          className={`flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 ${
+            isSelected
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+          style={{ paddingLeft: `${depth * 12 + 8 + 18}px` }}
+        >
+          <FileIcon className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{node.name}</span>
+          {status && <StatusDot status={status} />}
+        </button>
       ) : (
         <Link
           href={`/${owner}/${repo}/files/${node.path}`}
@@ -138,7 +190,8 @@ function TreeNodeItem({
           style={{ paddingLeft: `${depth * 12 + 8 + 18}px` }}
         >
           <FileIcon className="size-4 shrink-0" />
-          <span className="truncate">{node.name}</span>
+          <span className="min-w-0 truncate">{node.name}</span>
+          {status && <StatusDot status={status} />}
         </Link>
       )}
       {node.type === "directory" && isExpanded && node.children.length > 0 && (
@@ -152,6 +205,9 @@ function TreeNodeItem({
               selectedPath={selectedPath}
               depth={depth + 1}
               defaultExpanded={isInPath}
+              onFileSelect={onFileSelect}
+              onFileHover={onFileHover}
+              fileStatuses={fileStatuses}
             />
           ))}
         </ul>
@@ -160,7 +216,7 @@ function TreeNodeItem({
   );
 }
 
-export function FileTree({ files, owner, repo, selectedPath }: FileTreeProps) {
+export function FileTree({ files, owner, repo, selectedPath, onFileSelect, onFileHover, fileStatuses }: FileTreeProps) {
   const tree = useMemo(() => buildTree(files), [files]);
 
   if (tree.length === 0) {
@@ -182,6 +238,9 @@ export function FileTree({ files, owner, repo, selectedPath }: FileTreeProps) {
             repo={repo}
             selectedPath={selectedPath}
             defaultExpanded={true}
+            onFileSelect={onFileSelect}
+            onFileHover={onFileHover}
+            fileStatuses={fileStatuses}
           />
         ))}
       </ul>

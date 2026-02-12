@@ -5,12 +5,15 @@ import {
   HomeIcon,
   Loader2Icon,
   LogOutIcon,
+  PaletteIcon,
   TrashIcon,
+  UserIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toastManager } from "@/components/ui/toast";
+import { BarButton } from "@/components/layout/bottom-bar/bar-button";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -48,19 +51,18 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
 
   useBottomBarLayout({
     left: (
-      <Button variant="ghost" size="sm" render={<Link href="/" />}>
-        <HomeIcon className="size-4" />
-        Home
-      </Button>
+      <BarButton
+        label="Home"
+        icon={HomeIcon}
+        render={<Link href="/" />}
+      />
     ),
     center: (
-      <Button
-        variant="ghost"
-        size="sm"
+      <BarButton
+        label="View Profile"
+        icon={UserIcon}
         render={<Link href={`/${user.username}`} />}
-      >
-        View Profile
-      </Button>
+      />
     ),
   });
 
@@ -259,6 +261,18 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
         </form>
 
         <SecuritySettingsSection totpEnabled={user.totpEnabled} />
+
+        <section>
+          <h2 className="mb-4 font-medium text-lg">Appearance</h2>
+          <Button
+            variant="outline"
+            size="sm"
+            render={<Link href="/settings/appearance" />}
+          >
+            <PaletteIcon className="mr-2 size-4" />
+            Customize appearance
+          </Button>
+        </section>
 
         <section>
           <h2 className="mb-4 font-medium text-lg">Session</h2>

@@ -7,5 +7,6 @@ export { LatestChange } from "./latest-change";
 export { PullRequestList } from "./pull-request-list";
 export { ReadmeViewer } from "./readme-viewer";
 export { RepoBottomBar } from "./repo-bottom-bar";
+export { RepoFilePanel } from "./repo-file-panel";
 export { RepoHeader } from "./repo-header";
 export { RepoStarButton } from "./star-button";

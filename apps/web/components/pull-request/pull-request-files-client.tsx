@@ -1,12 +1,18 @@
 "use client";
 
-import { PanelBottomIcon, PanelLeftIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  GitMergeIcon,
+  PanelBottomIcon,
+  PanelLeftIcon,
+} from "lucide-react";
 import {
   type ReactNode,
   useCallback,
   useEffect,
   useMemo,
   useState,
+  useTransition,
 } from "react";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
 import {
@@ -17,6 +23,17 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
 import { Button } from "@/components/ui/button";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/menu";
+import { toastManager } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { registerThemes } from "@/lib/diff-registry";
 import type { ChangedFile } from "@/lib/types/change";
@@ -31,14 +48,27 @@ import type {
 import {
   createReviewCommentAction,
   deleteReviewCommentAction,
+  type MergePullRequestContext,
   mergePullRequestAction,
   updateReviewCommentAction,
 } from "./actions";
-import { PrFileBrowser } from "./pr-file-browser";
+import { PrFileBrowser, StatusBadge } from "./pr-file-browser";
 import { PullRequestDiffViewer } from "./pull-request-diff-viewer";
 import { PullRequestPanel } from "./pull-request-panel";
 
 registerThemes();
+
+type MergeStrategy = "merge" | "rebase" | "squash";
+
+const MERGE_STRATEGIES: {
+  value: MergeStrategy;
+  label: string;
+  description: string;
+}[] = [
+  { value: "rebase", label: "Rebase", description: "Replays commits linearly" },
+  { value: "merge", label: "Merge", description: "Creates a merge commit" },
+  { value: "squash", label: "Squash", description: "Combines into one commit" },
+];
 
 interface PullRequestFilesClientProps {
   owner: {
@@ -78,8 +108,29 @@ export function PullRequestFilesClient({
   const [commentPanel, setCommentPanel] = useState<ReactNode>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { setPanelContent, panelOpen, setPanelOpen } = useBottomBar();
+  const [strategy, setStrategy] = useState<MergeStrategy>("rebase");
+  const [isMergePending, startMergeTransition] = useTransition();
 
   const basePath = `/${owner.username}/${repoName}/pulls/${pullRequest.number}/files`;
+
+  const isMerged = pullRequest.status === "merged";
+  const isClosed = pullRequest.status === "closed";
+  const canPerformMerge = canMerge && !isMerged && !isClosed;
+
+  const handleMerge = useCallback(() => {
+    const prNumber = pullRequest.number;
+    if (prNumber == null) return;
+    startMergeTransition(async () => {
+      const result = await mergePullRequestAction(pullRequest.id, strategy, {
+        username: owner.username,
+        repo: repoName,
+        prNumber,
+      } as MergePullRequestContext);
+      if (result.error) {
+        toastManager.add({ title: result.error, type: "error" });
+      }
+    });
+  }, [pullRequest.id, pullRequest.number, strategy, owner.username, repoName]);
 
   const handleSelectFile = useCallback(
     (path: string) => {
@@ -184,12 +235,10 @@ export function PullRequestFilesClient({
     [localComments, selectedFile],
   );
 
-  // On mobile, use the bottom bar panel for file navigation
   const togglePanel = useCallback(() => {
     setPanelOpen(!panelOpen);
   }, [panelOpen, setPanelOpen]);
 
-  // Comment panel takes priority over file panel; auto-open drawer for comments
   useEffect(() => {
     if (commentPanel) {
       setPanelContent(commentPanel);
@@ -230,6 +279,49 @@ export function PullRequestFilesClient({
     setPanelOpen,
   ]);
 
+  const mergeControls = canPerformMerge ? (
+    <div className="flex items-center gap-1">
+      <Button
+        size="sm"
+        onClick={handleMerge}
+        disabled={isMergePending}
+      >
+        <GitMergeIcon className="size-3.5" />
+        <span>{isMergePending ? "Merging..." : "Merge"}</span>
+      </Button>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button size="icon-sm" variant="outline" disabled={isMergePending}>
+              <ChevronDownIcon className="size-3.5" />
+            </Button>
+          }
+        />
+        <MenuPopup side="top" align="end">
+          <MenuGroup>
+            <MenuGroupLabel>Merge Strategy</MenuGroupLabel>
+            <MenuSeparator />
+            <MenuRadioGroup
+              value={strategy}
+              onValueChange={(v) => setStrategy(v as MergeStrategy)}
+            >
+              {MERGE_STRATEGIES.map((s) => (
+                <MenuRadioItem key={s.value} value={s.value}>
+                  <div className="flex flex-col">
+                    <span>{s.label}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {s.description}
+                    </span>
+                  </div>
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </MenuGroup>
+        </MenuPopup>
+      </Menu>
+    </div>
+  ) : null;
+
   useBottomBarLayout({
     left: (
       <>
@@ -254,15 +346,18 @@ export function PullRequestFilesClient({
         <span className="hidden sm:inline">Files</span>
       </Button>
     ) : (
-      <Button
-        key="sidebar-toggle"
-        variant="ghost"
-        size="sm"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-      >
-        <PanelLeftIcon className="size-4" />
-        <span className="hidden sm:inline">Files</span>
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          key="sidebar-toggle"
+          variant="ghost"
+          size="sm"
+          onClick={() => setSidebarOpen((prev) => !prev)}
+        >
+          <PanelLeftIcon className="size-4" />
+          <span className="hidden sm:inline">Files</span>
+        </Button>
+        {mergeControls}
+      </div>
     ),
     right: <AuthButtons user={user} />,
   });
@@ -301,34 +396,69 @@ export function PullRequestFilesClient({
     </div>
   );
 
-  // Desktop: full screen sidebar + diff viewer
-  if (!isMobile) {
+  if (isMobile) {
     return (
-      <div className="flex h-[calc(100vh-3rem)] overflow-hidden">
-        {sidebarOpen && (
-          <PrFileBrowser
-            pullRequest={pullRequest}
-            files={files}
-            commits={commits}
-            selectedFile={selectedFile}
-            onSelectFile={handleSelectFile}
-            canMerge={canMerge}
-            onMerge={mergePullRequestAction}
-            owner={owner}
-            repoName={repoName}
-          />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="mx-auto max-w-[1400px] px-4 py-4">
+        <div className="mb-3 rounded-lg border">
+          <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
+            <StatusBadge status={pullRequest.status} />
+            {pullRequest.number != null && (
+              <span className="font-mono text-muted-foreground text-xs">
+                #{pullRequest.number}
+              </span>
+            )}
+            <span className="min-w-0 truncate font-medium text-sm">
+              {pullRequest.title}
+            </span>
+          </div>
+        </div>
+        <div
+          className="overflow-hidden rounded-lg border"
+          style={{ height: "min(70vh, 700px)" }}
+        >
           {diffViewer}
         </div>
       </div>
     );
   }
 
-  // Mobile: just the diff viewer, files in bottom bar panel
   return (
-    <div className="flex h-[calc(100vh-3rem)] flex-col overflow-hidden">
-      {diffViewer}
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <div className="mb-4 rounded-lg border">
+        <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
+          <StatusBadge status={pullRequest.status} />
+          {pullRequest.number != null && (
+            <span className="font-mono text-muted-foreground text-xs">
+              #{pullRequest.number}
+            </span>
+          )}
+          <span className="min-w-0 truncate font-medium text-sm">
+            {pullRequest.title}
+          </span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {commits.length} commit{commits.length !== 1 ? "s" : ""} &middot;{" "}
+            {files.length} file{files.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+      </div>
+
+      <div
+        className="flex overflow-hidden rounded-lg border"
+        style={{ height: "min(70vh, 700px)" }}
+      >
+        {sidebarOpen && (
+          <aside className="w-64 shrink-0 border-r bg-muted/20">
+            <PrFileBrowser
+              files={files}
+              selectedFile={selectedFile}
+              onSelectFile={handleSelectFile}
+            />
+          </aside>
+        )}
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {diffViewer}
+        </main>
+      </div>
     </div>
   );
 }

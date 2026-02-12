@@ -10,7 +10,8 @@ import {
   TrashIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
+import type { ChangedFile, FileStatus } from "@/lib/types/change";
 import type {
   CreatePullRequestCommentInput,
   DeletePullRequestCommentInput,
@@ -36,6 +38,7 @@ import type {
   UpdatePullRequestCommentInput,
 } from "@/lib/types/pull-request";
 import { cn, formatRelativeTime, getInitials } from "@/lib/utils";
+import { FileTree } from "@/components/repo/file-tree";
 
 interface PullRequestOverviewProps {
   owner: {
@@ -73,6 +76,8 @@ interface PullRequestOverviewProps {
   onSubmitDeleteComment?: (
     input: DeletePullRequestCommentInput,
   ) => Promise<{ success: boolean; error?: string }>;
+  files?: Array<{ path: string; status: "added" | "modified" | "deleted" }>;
+  filesPath?: string | null;
 }
 
 type TimelineEvent =
@@ -98,9 +103,12 @@ export function PullRequestOverview({
   onSubmitComment,
   onSubmitEditComment,
   onSubmitDeleteComment,
+  files,
+  filesPath,
 }: PullRequestOverviewProps) {
   const { setPanelContent } = useBottomBar();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const router = useRouter();
 
   const [isComposing, setIsComposing] = useState(false);
   const [editingComment, setEditingComment] =
@@ -242,86 +250,129 @@ export function PullRequestOverview({
     }
   }, [isComposing, editingComment]);
 
+  const treeFiles = useMemo(
+    () => (files ?? []).map((f) => ({ id: f.path, path: f.path })),
+    [files],
+  );
+
+  const fileStatuses = useMemo(
+    () =>
+      new Map<string, FileStatus>(
+        (files ?? []).map((f) => [f.path, f.status]),
+      ),
+    [files],
+  );
+
+  const handleFileSelect = useCallback(
+    (path: string) => {
+      const basePath = `/${owner.username}/${repoName}/pulls/${pullRequest.number}/files`;
+      router.push(`${basePath}/${path}`);
+    },
+    [owner.username, repoName, pullRequest.number, router],
+  );
+
   return (
-    <ScrollArea orientation="vertical" className="h-full">
-      <div className="mx-auto max-w-4xl p-6">
-        <header className="mb-6">
-          <h1 className="mb-2 font-semibold text-2xl">{pullRequest.title}</h1>
-          <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
-            <StatusBadge status={pullRequest.status} />
-            <span>
-              <Link
-                href={`/${author.username}`}
-                className="font-medium text-foreground hover:underline"
-              >
-                {author.username}
-              </Link>{" "}
-              wants to merge{" "}
-              <span className="font-mono text-primary">
-                {pullRequest.sourceBookmarkName}
-              </span>{" "}
-              into{" "}
-              <span className="font-mono text-primary">
-                {pullRequest.targetBookmarkName}
-              </span>
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <header className="mb-4">
+        <h1 className="mb-2 font-semibold text-2xl">{pullRequest.title}</h1>
+        <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
+          <StatusBadge status={pullRequest.status} />
+          <span>
+            <Link
+              href={`/${author.username}`}
+              className="font-medium text-foreground hover:underline"
+            >
+              {author.username}
+            </Link>{" "}
+            wants to merge{" "}
+            <span className="font-mono text-primary">
+              {pullRequest.sourceBookmarkName}
+            </span>{" "}
+            into{" "}
+            <span className="font-mono text-primary">
+              {pullRequest.targetBookmarkName}
             </span>
-          </div>
-        </header>
-
-        <div className="space-y-4">
-          <DescriptionCard
-            author={author}
-            description={pullRequest.description}
-            insertedAt={pullRequest.insertedAt}
-          />
-
-          <Separator />
-
-          <div className="relative space-y-0 pl-6">
-            <div className="-translate-x-1/2 absolute top-0 bottom-0 left-3 w-px bg-border" />
-
-            {timeline.map((event, index) => (
-              <TimelineItem
-                key={`${event.type}-${index}`}
-                event={event}
-                user={user}
-                owner={owner}
-                repoName={repoName}
-                pullRequestNumber={pullRequest.number}
-                isEditing={
-                  event.type === "comment" &&
-                  editingComment?.id === event.data.id
-                }
-                onStartEdit={handleStartEdit}
-                onDelete={handleDeleteComment}
-                isSubmitting={isSubmitting}
-              />
-            ))}
-          </div>
-
-          {user && pullRequest.status === "open" && (
-            <>
-              <Separator />
-              <div className="flex items-center gap-3">
-                <Avatar className="size-8 shrink-0">
-                  <AvatarFallback>{getInitials(user.username)}</AvatarFallback>
-                  <AvatarImage src={user.avatarUrl} />
-                </Avatar>
-                <Button
-                  variant="outline"
-                  className="flex-1 justify-start text-muted-foreground"
-                  onClick={handleOpenCommentForm}
-                  disabled={isComposing || !!editingComment}
-                >
-                  <PlusIcon className="size-4" />
-                  Leave a comment...
-                </Button>
-              </div>
-            </>
-          )}
+          </span>
         </div>
+      </header>
+
+      <div
+        className="flex overflow-hidden rounded-lg border"
+        style={{ height: "min(70vh, 700px)" }}
+      >
+        {treeFiles.length > 0 && (
+          <aside className="flex w-64 shrink-0 flex-col border-r bg-muted/20">
+            <ScrollArea className="min-h-0 flex-1">
+              <FileTree
+                files={treeFiles}
+                owner={owner.username}
+                repo={repoName}
+                onFileSelect={(path) => handleFileSelect(path)}
+                fileStatuses={fileStatuses}
+              />
+            </ScrollArea>
+          </aside>
+        )}
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <ScrollArea orientation="vertical" className="flex-1">
+            <div className="mx-auto max-w-3xl p-6">
+              <div className="space-y-4">
+                <DescriptionCard
+                  author={author}
+                  description={pullRequest.description}
+                  insertedAt={pullRequest.insertedAt}
+                />
+
+                <Separator />
+
+                <div className="relative space-y-0 pl-6">
+                  <div className="-translate-x-1/2 absolute top-0 bottom-0 left-3 w-px bg-border" />
+
+                  {timeline.map((event, index) => (
+                    <TimelineItem
+                      key={`${event.type}-${index}`}
+                      event={event}
+                      user={user}
+                      owner={owner}
+                      repoName={repoName}
+                      pullRequestNumber={pullRequest.number}
+                      isEditing={
+                        event.type === "comment" &&
+                        editingComment?.id === event.data.id
+                      }
+                      onStartEdit={handleStartEdit}
+                      onDelete={handleDeleteComment}
+                      isSubmitting={isSubmitting}
+                    />
+                  ))}
+                </div>
+
+                {user && pullRequest.status === "open" && (
+                  <>
+                    <Separator />
+                    <div className="flex items-center gap-3">
+                      <Avatar className="size-8 shrink-0">
+                        <AvatarFallback>{getInitials(user.username)}</AvatarFallback>
+                        <AvatarImage src={user.avatarUrl} />
+                      </Avatar>
+                      <Button
+                        variant="outline"
+                        className="flex-1 justify-start text-muted-foreground"
+                        onClick={handleOpenCommentForm}
+                        disabled={isComposing || !!editingComment}
+                      >
+                        <PlusIcon className="size-4" />
+                        Leave a comment...
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </ScrollArea>
+        </main>
       </div>
-    </ScrollArea>
+    </div>
   );
 }
 

@@ -2,12 +2,9 @@
 
 import { MultiFileDiff } from "@pierre/diffs/react";
 import { registerThemes } from "@/lib/diff-registry";
-import type { FileStatus } from "@/lib/types/change";
-import { DiffFileHeader } from "./diff-file-header";
 
 interface DiffViewerProps {
   filePath: string;
-  fileStatus: FileStatus;
   oldContent?: string;
   newContent?: string;
 }
@@ -16,7 +13,6 @@ registerThemes();
 
 export function DiffViewer({
   filePath,
-  fileStatus,
   oldContent,
   newContent,
 }: DiffViewerProps) {
@@ -24,11 +20,8 @@ export function DiffViewer({
 
   if (!hasContent) {
     return (
-      <div className="flex h-full flex-col">
-        <DiffFileHeader path={filePath} status={fileStatus} />
-        <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
-          <span>No diff content available</span>
-        </div>
+      <div className="flex h-full items-center justify-center p-8 text-muted-foreground">
+        <span>No diff content available</span>
       </div>
     );
   }
@@ -37,7 +30,6 @@ export function DiffViewer({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <DiffFileHeader path={filePath} status={fileStatus} />
       <div className="flex-1 overflow-auto">
         <MultiFileDiff
           oldFile={{ name: fileName, contents: oldContent ?? "" }}

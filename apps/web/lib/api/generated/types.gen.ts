@@ -4856,3 +4856,59 @@ export type UploadUserAvatarResponses = {
 
 export type UploadUserAvatarResponse =
   UploadUserAvatarResponses[keyof UploadUserAvatarResponses];
+
+export type GetUserPreferencesData = {
+  body?: never;
+  path: {
+    user_id: string;
+  };
+  query?: never;
+  url: "/api/users/{user_id}/preferences";
+};
+
+export type GetUserPreferencesResponses = {
+  /**
+   * User preferences
+   */
+  200: {
+    data: {
+      bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
+      id?: string;
+      inserted_at?: string;
+      updated_at?: string;
+      user_id?: string;
+    };
+  };
+};
+
+export type GetUserPreferencesResponse =
+  GetUserPreferencesResponses[keyof GetUserPreferencesResponses];
+
+export type UpdateUserPreferencesData = {
+  body: {
+    bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
+  };
+  path: {
+    user_id: string;
+  };
+  query?: never;
+  url: "/api/users/{user_id}/preferences";
+};
+
+export type UpdateUserPreferencesResponses = {
+  /**
+   * Updated preferences
+   */
+  200: {
+    data: {
+      bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
+      id?: string;
+      inserted_at?: string;
+      updated_at?: string;
+      user_id?: string;
+    };
+  };
+};
+
+export type UpdateUserPreferencesResponse =
+  UpdateUserPreferencesResponses[keyof UpdateUserPreferencesResponses];

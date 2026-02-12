@@ -45,12 +45,12 @@ export function AuthorInfo({ authors, timestamp }: AuthorInfoProps) {
   return (
     <div className="space-y-2 px-3 py-2">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-xs text-muted-foreground uppercase tracking-wide">
           Author(s):
         </span>
         <div className="text-right">
           <div className="font-medium text-xs">{formatTimeAgo(timestamp)}</div>
-          <div className="text-[10px] text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             {formatDate(timestamp)}
           </div>
         </div>
@@ -62,7 +62,7 @@ export function AuthorInfo({ authors, timestamp }: AuthorInfoProps) {
             <div key={author.email} className="flex items-center gap-2">
               <Avatar className="size-5">
                 {author.avatarUrl && <AvatarImage src={author.avatarUrl} />}
-                <AvatarFallback className="text-[10px]">
+                <AvatarFallback className="text-xs">
                   {displayName.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>

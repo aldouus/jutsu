@@ -1461,6 +1461,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{user_id}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get user preferences */
+        get: operations["get_user_preferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update user preferences */
+        patch: operations["update_user_preferences"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7318,6 +7336,83 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_user_preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** Format: uuid */
+                            user_id?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    update_user_preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
+                };
+            };
+        };
+        responses: {
+            /** @description Updated preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** Format: uuid */
+                            user_id?: string;
+                        };
+                    };
+                };
             };
         };
     };

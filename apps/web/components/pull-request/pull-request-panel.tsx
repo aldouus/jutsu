@@ -145,7 +145,7 @@ export function PullRequestPanel({
                       <MenuRadioItem key={s.value} value={s.value}>
                         <div className="flex flex-col">
                           <span>{s.label}</span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {s.description}
                           </span>
                         </div>
@@ -163,7 +163,7 @@ export function PullRequestPanel({
       <div className="flex min-h-0 flex-1">
         {/* Commits section */}
         <div className="w-64 shrink-0 overflow-auto border-r">
-          <div className="flex items-center gap-1 px-3 py-1.5 text-[10px] text-muted-foreground uppercase tracking-wide">
+          <div className="flex items-center gap-1 px-3 py-1.5 text-xs text-muted-foreground uppercase tracking-wide">
             <GitCommitIcon className="size-3" />
             Changes ({commits.length})
           </div>
@@ -171,14 +171,14 @@ export function PullRequestPanel({
             {commits.map((commit) => (
               <div key={commit.sha} className="rounded px-2 py-1.5 text-xs">
                 <div className="truncate">{commit.message}</div>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <code className="font-mono">{commit.sha.slice(0, 7)}</code>
                   <span>{commit.authorName}</span>
                 </div>
               </div>
             ))}
             {commits.length === 0 && (
-              <div className="px-2 py-1.5 text-[10px] text-muted-foreground">
+              <div className="px-2 py-1.5 text-xs text-muted-foreground">
                 No commits available
               </div>
             )}
@@ -187,7 +187,7 @@ export function PullRequestPanel({
 
         {/* Files section */}
         <div className="min-w-0 flex-1 overflow-auto">
-          <div className="flex items-center gap-1 px-3 py-1.5 text-[10px] text-muted-foreground uppercase tracking-wide">
+          <div className="flex items-center gap-1 px-3 py-1.5 text-xs text-muted-foreground uppercase tracking-wide">
             <FileIcon className="size-3" />
             Files ({files.length})
           </div>
@@ -211,14 +211,14 @@ export function PullRequestPanel({
                   }`}
                 >
                   <span
-                    className={`shrink-0 font-mono text-[10px] ${statusColors[file.status]}`}
+                    className={`shrink-0 font-mono text-xs ${statusColors[file.status]}`}
                   >
                     {statusLabels[file.status]}
                   </span>
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate text-xs">{fileName}</span>
                     {dirPath && (
-                      <span className="truncate text-[10px] text-muted-foreground">
+                      <span className="truncate text-xs text-muted-foreground">
                         {dirPath}
                       </span>
                     )}
@@ -242,7 +242,7 @@ function StatusBadge({ status }: { status: PullRequest["status"] }) {
 
   return (
     <span
-      className={`rounded-full px-1.5 py-0.5 font-medium text-[10px] ${colors[status]}`}
+      className={`rounded-full px-1.5 py-0.5 font-medium text-xs ${colors[status]}`}
     >
       {status}
     </span>

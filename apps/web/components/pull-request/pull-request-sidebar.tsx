@@ -126,7 +126,7 @@ export function PullRequestSidebarLayout({
 
         <div className="border-b px-3 py-2">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+            <span className="text-xs text-muted-foreground uppercase tracking-wide">
               Pull Request
               {pullRequest.number != null && ` #${pullRequest.number}`}
             </span>
@@ -173,7 +173,7 @@ export function PullRequestSidebarLayout({
                         <MenuRadioItem key={s.value} value={s.value}>
                           <div className="flex flex-col">
                             <span>{s.label}</span>
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {s.description}
                             </span>
                           </div>
@@ -190,7 +190,7 @@ export function PullRequestSidebarLayout({
         <SidebarContent>
           <ScrollArea orientation="vertical" className="h-[calc(100vh-14rem)]">
             <SidebarGroup className="p-0">
-              <SidebarGroupLabel className="px-3 py-2 text-[10px] uppercase tracking-wide">
+              <SidebarGroupLabel className="px-3 py-2 text-xs uppercase tracking-wide">
                 <GitCommitIcon className="mr-1 inline-block size-3" />
                 Changes
                 <span className="ml-1 text-muted-foreground">
@@ -207,14 +207,14 @@ export function PullRequestSidebarLayout({
                     >
                       <div className="flex flex-col items-start">
                         <span className="font-medium text-xs">All Changes</span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {files.length} files changed
                         </span>
                       </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   {commits.length === 0 && (
-                    <div className="px-3 py-2 text-[10px] text-muted-foreground">
+                    <div className="px-3 py-2 text-xs text-muted-foreground">
                       No commits available
                     </div>
                   )}
@@ -229,7 +229,7 @@ export function PullRequestSidebarLayout({
                           <span className="truncate text-xs">
                             {commit.message}
                           </span>
-                          <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             <code className="font-mono">
                               {commit.sha.slice(0, 7)}
                             </code>
@@ -244,7 +244,7 @@ export function PullRequestSidebarLayout({
             </SidebarGroup>
 
             <SidebarGroup className="border-t p-0">
-              <SidebarGroupLabel className="px-3 py-2 text-[10px] uppercase tracking-wide">
+              <SidebarGroupLabel className="px-3 py-2 text-xs uppercase tracking-wide">
                 <FileIcon className="mr-1 inline-block size-3" />
                 Files
                 <span className="ml-1 text-muted-foreground">
@@ -279,7 +279,7 @@ function StatusBadge({ status }: { status: PullRequest["status"] }) {
 
   return (
     <span
-      className={`rounded-full px-1.5 py-0.5 font-medium text-[10px] ${colors[status]}`}
+      className={`rounded-full px-1.5 py-0.5 font-medium text-xs ${colors[status]}`}
     >
       {status}
     </span>

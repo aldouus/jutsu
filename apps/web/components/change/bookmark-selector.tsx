@@ -51,10 +51,10 @@ export function BookmarkSelector({
   );
 
   return (
-    <div className="flex items-center gap-2 border-b">
+    <div className="flex items-center gap-2">
       <Album className="size-4 text-muted-foreground" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Current Bookmark
         </span>
         <Select

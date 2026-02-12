@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import type { ChangedFile, FileStatus } from "@/lib/types/change";
 import { cn } from "@/lib/utils";
 
@@ -33,26 +34,26 @@ export function FileList({ files, selectedFile, onSelectFile }: FileListProps) {
 
   if (safeFiles.length === 0) {
     return (
-      <div className="px-3 py-2 text-[10px] text-muted-foreground">
+      <div className="px-3 py-2 text-xs text-muted-foreground">
         No files changed
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-0.5 p-2">
       {safeFiles.map((file) => {
         const { directories, filename } = splitPath(file.path);
         const isSelected = selectedFile === file.path;
 
         return (
-          <button
+          <Button
             key={file.path}
-            type="button"
+            variant="ghost"
             onClick={() => onSelectFile(file.path)}
             className={cn(
-              "flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-accent",
-              isSelected && "bg-warning/20 hover:bg-warning/30",
+              "w-full justify-between",
+              isSelected && "bg-accent",
             )}
           >
             <span className="min-w-0 truncate text-xs">
@@ -69,7 +70,7 @@ export function FileList({ files, selectedFile, onSelectFile }: FileListProps) {
                 getStatusColor(file.status),
               )}
             />
-          </button>
+          </Button>
         );
       })}
     </div>

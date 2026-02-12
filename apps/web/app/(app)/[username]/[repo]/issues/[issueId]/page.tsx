@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { getCloneUrl } from "@/lib/constants";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -41,7 +42,7 @@ async function IssueContent({ params }: PageProps) {
 
   if (!issue) notFound();
 
-  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+  const cloneUrl = getCloneUrl(username, repo);
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8">

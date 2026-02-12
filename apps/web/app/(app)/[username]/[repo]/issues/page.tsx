@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { getCloneUrl } from "@/lib/constants";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
@@ -105,7 +106,7 @@ async function IssuesContent({ params }: PageProps) {
     viewerPermissions: issue.viewer_permissions,
   }));
 
-  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+  const cloneUrl = getCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
 
   return (

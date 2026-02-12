@@ -238,7 +238,7 @@ export function useNewPullRequestPanel({
   repo,
   onSubmit,
 }: UseNewPullRequestPanelOptions) {
-  const { setPanelContent } = useBottomBar();
+  const { setPanelContent, setPanelOpen } = useBottomBar();
   const [isOpen, setIsOpen] = useState(false);
 
   const open = () => setIsOpen(true);
@@ -256,12 +256,15 @@ export function useNewPullRequestPanel({
           onSubmit={onSubmit}
         />,
       );
+      setPanelOpen(true);
     } else {
       setPanelContent(null);
+      setPanelOpen(false);
     }
 
     return () => {
       setPanelContent(null);
+      setPanelOpen(false);
     };
   }, [
     isOpen,
@@ -271,6 +274,7 @@ export function useNewPullRequestPanel({
     repo,
     onSubmit,
     setPanelContent,
+    setPanelOpen,
     close,
   ]);
 

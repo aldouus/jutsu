@@ -1,18 +1,17 @@
 import { Effect } from "effect";
+import { getCloneUrl } from "@/lib/constants";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   BookmarkSelector,
-  FileBrowser,
   LatestChange,
-  PullRequestList,
-  ReadmeViewer,
   RepoBottomBar,
+  RepoFilePanel,
   RepoHeader,
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,
@@ -21,11 +20,7 @@ import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
 import { listPullRequests } from "@/lib/dal/repos/pull-request";
 import { listMyStarredRepositories } from "@/lib/dal/repos/repository";
-import {
-  createPullRequestAction,
-  starRepositoryAction,
-  unstarRepositoryAction,
-} from "./actions";
+import { starRepositoryAction, unstarRepositoryAction } from "./actions";
 
 async function RepoContent({
   params,
@@ -78,6 +73,7 @@ async function RepoContent({
             return Effect.succeed({ data: [], error: String(e) });
           }),
         ),
+
         listFiles(repositoryId, currentBookmarkId).pipe(
           Effect.map((data) => ({ data, error: null })),
           Effect.catchAll((e) => {
@@ -86,6 +82,7 @@ async function RepoContent({
             return Effect.succeed({ data: [], error: String(e) });
           }),
         ),
+
         listPullRequests(repositoryId).pipe(
           Effect.map((data) => ({ data, error: null })),
           Effect.catchAll((e) => {
@@ -94,7 +91,9 @@ async function RepoContent({
             return Effect.succeed({ data: [], error: String(e) });
           }),
         ),
+
         Effect.promise(() => getCachedCurrentUserWithAvatar()),
+
         listMyStarredRepositories().pipe(
           Effect.map((data) => ({ data: data.data ?? [], error: null })),
           Effect.catchAll(() =>
@@ -142,13 +141,12 @@ async function RepoContent({
   });
 
   const latestChange = changes[0];
-  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+  const cloneUrl = getCloneUrl(username, repo);
   const isLoggedIn = !!currentUser;
   const isStarred = starsResult.data.some(
     (star) => star.repository_id === repositoryId,
   );
 
-  // Find README file at root level (case-insensitive, prefer .md over .txt)
   const getFileName = (path: string) => path.split("/").pop() ?? "";
   const readmeFile =
     files.find((f) => /^readme\.md$/i.test(getFileName(f.path ?? ""))) ??
@@ -187,53 +185,36 @@ async function RepoContent({
         />
       </div>
 
-      <div>
-        <LatestChange
-          owner={username}
-          repo={repo}
-          bookmarkName={bookmarks[0]?.name}
-          change={
-            latestChange
-              ? {
-                  changeId: latestChange.changeId,
-                  commitId: latestChange.commitId,
-                  description: latestChange.description,
-                  timestamp: latestChange.timestamp,
-                  authorUsername:
-                    latestChange.authors[0]?.username ??
-                    latestChange.authors[0]?.name,
-                }
-              : undefined
-          }
-          totalChanges={changes.length}
-        />
-        <FileBrowser
+      <LatestChange
+        owner={username}
+        repo={repo}
+        bookmarkName={bookmarks[0]?.name}
+        change={
+          latestChange
+            ? {
+                changeId: latestChange.changeId,
+                commitId: latestChange.commitId,
+                description: latestChange.description,
+                timestamp: latestChange.timestamp,
+                authorUsername:
+                  latestChange.authors[0]?.username ??
+                  latestChange.authors[0]?.name,
+              }
+            : undefined
+        }
+        totalChanges={changes.length}
+      />
+
+      {currentBookmarkId && (
+        <RepoFilePanel
           files={files}
           owner={username}
           repo={repo}
-          hasHeader={!!latestChange}
-        />
-      </div>
-
-      {readmeFile?.path && currentBookmarkId && (
-        <ReadmeViewer
-          fileName={readmeFile.path}
           repositoryId={repositoryId}
           bookmarkId={currentBookmarkId}
+          readmePath={readmeFile?.path}
         />
       )}
-
-      <div className="mt-8">
-        <PullRequestList
-          owner={username}
-          repo={repo}
-          repositoryId={repositoryId}
-          bookmarks={bookmarks}
-          pullRequests={pullRequests}
-          canCreatePullRequest={isLoggedIn}
-          onCreatePullRequest={createPullRequestAction}
-        />
-      </div>
     </div>
   );
 }

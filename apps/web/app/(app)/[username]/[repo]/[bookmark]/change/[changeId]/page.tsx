@@ -83,10 +83,12 @@ async function ChangePageContent({ params }: PageProps) {
     getCurrentUser.pipe(Effect.catchAll(() => Effect.succeed(null))),
   );
 
+  const repositoryId = repository.id ?? "";
+
   const [change, bookmarks, diffContents] = await Effect.runPromise(
     Effect.all(
       [
-        getChange(repository.id ?? "", changeId).pipe(
+        getChange(repositoryId, changeId).pipe(
           Effect.catchTag("ApiError", (e) => {
             if (e.status === 404) {
               notFound();
@@ -96,14 +98,14 @@ async function ChangePageContent({ params }: PageProps) {
             return Effect.fail(e);
           }),
         ),
-        listBookmarks(repository.id ?? "").pipe(
+        listBookmarks(repositoryId).pipe(
           Effect.catchAll((e) => {
             const rateLimit = extractRateLimitError(e);
             if (rateLimit) rateLimitError = rateLimit;
             return Effect.succeed([]);
           }),
         ),
-        getChangeDiff(repository.id ?? "", changeId).pipe(
+        getChangeDiff(repositoryId, changeId).pipe(
           Effect.catchAll((e) => {
             const rateLimit = extractRateLimitError(e);
             if (rateLimit) rateLimitError = rateLimit;
@@ -172,9 +174,15 @@ export default function ChangePage({ params }: PageProps) {
 
 function ChangePageSkeleton() {
   return (
-    <div className="flex h-screen">
-      <div className="w-52 animate-pulse border-r bg-muted/20" />
-      <div className="flex-1 animate-pulse bg-muted/10" />
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <div className="mb-4 h-8 w-64 animate-pulse rounded bg-muted/30" />
+      <div
+        className="flex overflow-hidden rounded-lg border"
+        style={{ height: "min(70vh, 700px)" }}
+      >
+        <div className="w-64 shrink-0 animate-pulse border-r bg-muted/20" />
+        <div className="flex-1 animate-pulse bg-muted/10" />
+      </div>
     </div>
   );
 }

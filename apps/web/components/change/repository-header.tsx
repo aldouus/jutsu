@@ -17,12 +17,12 @@ export function RepositoryHeader({ owner, repoName }: RepositoryHeaderProps) {
     <div className="flex items-center gap-2 border-b px-3 py-2">
       <Avatar className="size-5">
         {owner.avatarUrl && <AvatarImage src={owner.avatarUrl} />}
-        <AvatarFallback className="text-[10px]">
+        <AvatarFallback className="text-xs">
           {owner.username.slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Current Repository
         </span>
         <Link

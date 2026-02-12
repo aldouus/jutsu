@@ -30,6 +30,7 @@ export const AUTHENTICATED_API_PATHS = [
   "/api/users",
   "/api/users/{id}",
   "/api/users/{id}/avatar",
+  "/api/users/{user_id}/preferences",
 ] as const;
 
 /**

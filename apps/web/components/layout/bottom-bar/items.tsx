@@ -18,6 +18,7 @@ import { useLoginPanel } from "@/components/auth/login-panel";
 import { useRegisterPanel } from "@/components/auth/register-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { BarButton } from "./bar-button";
 
 declare global {
   interface Window {
@@ -78,31 +79,22 @@ export function FileNavigation({
 }: FileNavigationProps) {
   return (
     <>
-      <Button
-        key="prev-file"
-        variant="ghost"
-        size="sm"
+      <BarButton
+        label="Previous File"
+        icon={ChevronLeftIcon}
         onClick={previousHref ? undefined : onPrevious}
         disabled={!hasPrevious}
         render={
           previousHref && hasPrevious ? <Link href={previousHref} /> : undefined
         }
-      >
-        <ChevronLeftIcon className="size-4" />
-        <span className="hidden sm:inline">Previous File</span>
-      </Button>
-
-      <Button
-        key="next-file"
-        variant="ghost"
-        size="sm"
+      />
+      <BarButton
+        label="Next File"
+        icon={ChevronRightIcon}
         onClick={nextHref ? undefined : onNext}
         disabled={!hasNext}
         render={nextHref && hasNext ? <Link href={nextHref} /> : undefined}
-      >
-        <span className="hidden sm:inline">Next File</span>
-        <ChevronRightIcon className="size-4" />
-      </Button>
+      />
     </>
   );
 }
@@ -111,58 +103,35 @@ interface RepoButtonsProps {
   repoPath: string;
 }
 
+const repoButtonConfig = [
+  { key: "code", label: "Code", icon: CodeIcon, path: "" },
+  { key: "pulls", label: "PRs", icon: GitPullRequestIcon, path: "/pulls" },
+  { key: "issues", label: "Issues", icon: CircleDotIcon, path: "/issues" },
+  {
+    key: "changes",
+    label: "Changes",
+    icon: GitCommitHorizontalIcon,
+    path: "/changes",
+  },
+  {
+    key: "settings",
+    label: "Settings",
+    icon: SettingsIcon,
+    path: "/settings",
+  },
+] as const;
+
 export function RepoButtons({ repoPath }: RepoButtonsProps) {
   return (
     <>
-      <Button
-        key="code"
-        variant="ghost"
-        size="sm"
-        render={<Link href={`/${repoPath}`} />}
-      >
-        <CodeIcon className="size-4" />
-        <span className="hidden sm:inline">Code</span>
-      </Button>
-
-      <Button
-        key="pulls"
-        variant="ghost"
-        size="sm"
-        render={<Link href={`/${repoPath}/pulls`} />}
-      >
-        <GitPullRequestIcon className="size-4" />
-        <span className="hidden sm:inline">PRs</span>
-      </Button>
-
-      <Button
-        key="issues"
-        variant="ghost"
-        size="sm"
-        render={<Link href={`/${repoPath}/issues`} />}
-      >
-        <CircleDotIcon className="size-4" />
-        <span className="hidden sm:inline">Issues</span>
-      </Button>
-
-      <Button
-        key="changes"
-        variant="ghost"
-        size="sm"
-        render={<Link href={`/${repoPath}/changes`} />}
-      >
-        <GitCommitHorizontalIcon className="size-4" />
-        <span className="hidden sm:inline">Changes</span>
-      </Button>
-
-      <Button
-        key="settings"
-        variant="ghost"
-        size="sm"
-        render={<Link href={`/${repoPath}/settings`} />}
-      >
-        <SettingsIcon className="size-4" />
-        <span className="hidden sm:inline">Settings</span>
-      </Button>
+      {repoButtonConfig.map(({ key, label, icon, path }) => (
+        <BarButton
+          key={key}
+          label={label}
+          icon={icon}
+          render={<Link href={`/${repoPath}${path}`} />}
+        />
+      ))}
     </>
   );
 }
@@ -259,20 +228,18 @@ export function StarButton({
     });
   };
 
+  const starLabel = optimisticStarred ? "Starred" : "Star";
+
   return (
-    <Button
-      key="star"
-      variant="ghost"
-      size="sm"
+    <BarButton
+      label={starLabel}
+      icon={({ className }) => (
+        <Star
+          className={`${className} ${optimisticStarred ? "fill-yellow-400 text-yellow-400" : ""}`}
+        />
+      )}
       onClick={handleClick}
       disabled={isPending}
-    >
-      <Star
-        className={`size-4 ${optimisticStarred ? "fill-yellow-400 text-yellow-400" : ""}`}
-      />
-      <span className="hidden sm:inline">
-        {optimisticStarred ? "Starred" : "Star"}
-      </span>
-    </Button>
+    />
   );
 }

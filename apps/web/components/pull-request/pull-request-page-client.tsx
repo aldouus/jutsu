@@ -1,7 +1,11 @@
 "use client";
 
+import {
+  ChevronDownIcon,
+  GitMergeIcon,
+} from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import {
   AuthButtons,
   BackButton,
@@ -10,6 +14,18 @@ import {
   RepoButtons,
 } from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
+import { Button } from "@/components/ui/button";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/menu";
+import { toastManager } from "@/components/ui/toast";
 import type { ChangedFile } from "@/lib/types/change";
 import type {
   CreateReviewCommentInput,
@@ -19,9 +35,25 @@ import type {
   ReviewComment,
   UpdateReviewCommentInput,
 } from "@/lib/types/pull-request";
-import { createReviewCommentAction, mergePullRequestAction } from "./actions";
+import {
+  createReviewCommentAction,
+  type MergePullRequestContext,
+  mergePullRequestAction,
+} from "./actions";
+import { PrFileBrowser, StatusBadge } from "./pr-file-browser";
 import { PullRequestDiffViewer } from "./pull-request-diff-viewer";
-import { PullRequestSidebarLayout } from "./pull-request-sidebar";
+
+type MergeStrategy = "merge" | "rebase" | "squash";
+
+const MERGE_STRATEGIES: {
+  value: MergeStrategy;
+  label: string;
+  description: string;
+}[] = [
+  { value: "rebase", label: "Rebase", description: "Replays commits linearly" },
+  { value: "merge", label: "Merge", description: "Creates a merge commit" },
+  { value: "squash", label: "Squash", description: "Combines into one commit" },
+];
 
 interface PullRequestPageClientProps {
   owner: {
@@ -62,8 +94,28 @@ export function PullRequestPageClient({
     files.find((f) => f.path === fileFromUrl)?.path ?? files[0]?.path ?? "";
 
   const [selectedFile, setSelectedFile] = useState<string>(initialFile);
-  const [selectedCommit, setSelectedCommit] = useState<string | null>(null);
   const [localComments, setLocalComments] = useState<ReviewComment[]>(comments);
+  const [strategy, setStrategy] = useState<MergeStrategy>("rebase");
+  const [isMergePending, startMergeTransition] = useTransition();
+
+  const isMerged = pullRequest.status === "merged";
+  const isClosed = pullRequest.status === "closed";
+  const canPerformMerge = canMerge && !isMerged && !isClosed;
+
+  const handleMerge = useCallback(() => {
+    const prNumber = pullRequest.number;
+    if (prNumber == null) return;
+    startMergeTransition(async () => {
+      const result = await mergePullRequestAction(pullRequest.id, strategy, {
+        username: owner.username,
+        repo: repoName,
+        prNumber,
+      } as MergePullRequestContext);
+      if (result.error) {
+        toastManager.add({ title: result.error, type: "error" });
+      }
+    });
+  }, [pullRequest.id, pullRequest.number, strategy, owner.username, repoName]);
 
   const handleSelectFile = useCallback(
     (path: string) => {
@@ -183,6 +235,45 @@ export function PullRequestPageClient({
 
   const repoPath = `${owner.username}/${repoName}`;
 
+  const mergeControls = canPerformMerge ? (
+    <div className="flex items-center gap-1">
+      <Button size="sm" onClick={handleMerge} disabled={isMergePending}>
+        <GitMergeIcon className="size-3.5" />
+        <span>{isMergePending ? "Merging..." : "Merge"}</span>
+      </Button>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button size="icon-sm" variant="outline" disabled={isMergePending}>
+              <ChevronDownIcon className="size-3.5" />
+            </Button>
+          }
+        />
+        <MenuPopup side="top" align="end">
+          <MenuGroup>
+            <MenuGroupLabel>Merge Strategy</MenuGroupLabel>
+            <MenuSeparator />
+            <MenuRadioGroup
+              value={strategy}
+              onValueChange={(v) => setStrategy(v as MergeStrategy)}
+            >
+              {MERGE_STRATEGIES.map((s) => (
+                <MenuRadioItem key={s.value} value={s.value}>
+                  <div className="flex flex-col">
+                    <span>{s.label}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {s.description}
+                    </span>
+                  </div>
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </MenuGroup>
+        </MenuPopup>
+      </Menu>
+    </div>
+  ) : null;
+
   useBottomBarLayout({
     left: (
       <>
@@ -197,56 +288,74 @@ export function PullRequestPageClient({
         <RepoButtons repoPath={repoPath} />
       </>
     ),
+    center: mergeControls,
     right: <AuthButtons user={user} />,
   });
 
   return (
-    <PullRequestSidebarLayout
-      owner={owner}
-      repoName={repoName}
-      pullRequest={pullRequest}
-      files={files}
-      commits={commits}
-      selectedFile={selectedFile}
-      onSelectFile={handleSelectFile}
-      selectedCommit={selectedCommit}
-      onSelectCommit={setSelectedCommit}
-      canMerge={canMerge}
-      onMerge={mergePullRequestAction}
-      user={user}
-    >
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-hidden">
-          {files.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
-              <p>No files to display</p>
-              <p className="text-sm">
-                This pull request has no changed files or the diff could not be
-                loaded.
-              </p>
-            </div>
-          ) : selectedFileData && selectedFileDiff ? (
-            <PullRequestDiffViewer
-              key={selectedFile}
-              filePath={selectedFile}
-              oldContent={selectedFileDiff.oldContent}
-              newContent={selectedFileDiff.newContent}
-              comments={fileComments}
-              onAddComment={handleAddComment}
-              onUpdateComment={handleUpdateComment}
-              onDeleteComment={handleDeleteComment}
-              onSubmitComment={handleSubmitComment}
-              onSubmitEditComment={handleSubmitEditComment}
-              onSubmitDeleteComment={handleSubmitDeleteComment}
-              user={user}
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-muted-foreground">
-              Select a file to view its diff
-            </div>
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <div className="mb-4 rounded-lg border">
+        <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
+          <StatusBadge status={pullRequest.status} />
+          {pullRequest.number != null && (
+            <span className="font-mono text-muted-foreground text-xs">
+              #{pullRequest.number}
+            </span>
           )}
+          <span className="min-w-0 truncate font-medium text-sm">
+            {pullRequest.title}
+          </span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {commits.length} commit{commits.length !== 1 ? "s" : ""} &middot;{" "}
+            {files.length} file{files.length !== 1 ? "s" : ""}
+          </span>
         </div>
       </div>
-    </PullRequestSidebarLayout>
+
+      <div
+        className="flex overflow-hidden rounded-lg border"
+        style={{ height: "min(70vh, 700px)" }}
+      >
+        <aside className="w-64 shrink-0 border-r bg-muted/20">
+          <PrFileBrowser
+            files={files}
+            selectedFile={selectedFile}
+            onSelectFile={handleSelectFile}
+          />
+        </aside>
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="flex flex-1 flex-col overflow-hidden">
+            {files.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+                <p>No files to display</p>
+                <p className="text-sm">
+                  This pull request has no changed files or the diff could not be
+                  loaded.
+                </p>
+              </div>
+            ) : selectedFileData && selectedFileDiff ? (
+              <PullRequestDiffViewer
+                key={selectedFile}
+                filePath={selectedFile}
+                oldContent={selectedFileDiff.oldContent}
+                newContent={selectedFileDiff.newContent}
+                comments={fileComments}
+                onAddComment={handleAddComment}
+                onUpdateComment={handleUpdateComment}
+                onDeleteComment={handleDeleteComment}
+                onSubmitComment={handleSubmitComment}
+                onSubmitEditComment={handleSubmitEditComment}
+                onSubmitDeleteComment={handleSubmitDeleteComment}
+                user={user}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center text-muted-foreground">
+                Select a file to view its diff
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }

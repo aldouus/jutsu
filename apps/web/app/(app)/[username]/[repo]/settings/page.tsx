@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { getCloneUrl } from "@/lib/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -41,7 +42,7 @@ async function SettingsContent({ params }: PageProps) {
     ),
   );
 
-  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+  const cloneUrl = getCloneUrl(username, repo);
 
   return (
     <main className="container mx-auto max-w-[1400px] p-6">

@@ -266,12 +266,15 @@ async function PullRequestFilesContent({ params }: PageProps) {
 
 function PullRequestFilesSkeleton() {
   return (
-    <div className="mx-auto max-w-[1400px]">
-      <div className="h-10 animate-pulse border-b bg-muted/30" />
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <div className="mb-4 h-12 animate-pulse rounded-lg border bg-muted/30" />
       <div
-        className="flex-1 animate-pulse bg-muted/10"
-        style={{ height: "80vh" }}
-      />
+        className="flex overflow-hidden rounded-lg border"
+        style={{ height: "min(70vh, 700px)" }}
+      >
+        <div className="w-64 shrink-0 animate-pulse border-r bg-muted/20" />
+        <div className="flex-1 animate-pulse bg-muted/10" />
+      </div>
     </div>
   );
 }

@@ -5,53 +5,16 @@ import {
   ChevronRightIcon,
   FileIcon,
   FolderIcon,
-  GitMergeIcon,
 } from "lucide-react";
-import { useCallback, useMemo, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Menu,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuPopup,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuTrigger,
-} from "@/components/ui/menu";
+import { useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { toastManager } from "@/components/ui/toast";
 import type { ChangedFile, FileStatus } from "@/lib/types/change";
-import type { PullRequest, PullRequestCommit } from "@/lib/types/pull-request";
 import { cn } from "@/lib/utils";
-import type { MergePullRequestContext } from "./actions";
-
-type MergeStrategy = "merge" | "rebase" | "squash";
-
-const MERGE_STRATEGIES: {
-  value: MergeStrategy;
-  label: string;
-  description: string;
-}[] = [
-  { value: "rebase", label: "Rebase", description: "Replays commits linearly" },
-  { value: "merge", label: "Merge", description: "Creates a merge commit" },
-  { value: "squash", label: "Squash", description: "Combines into one commit" },
-];
 
 interface PrFileBrowserProps {
-  pullRequest: PullRequest;
   files: ChangedFile[];
-  commits: PullRequestCommit[];
   selectedFile?: string;
   onSelectFile: (path: string) => void;
-  canMerge: boolean;
-  onMerge?: (
-    pullRequestId: string,
-    strategy: MergeStrategy,
-    context?: MergePullRequestContext,
-  ) => Promise<{ success: boolean; error?: string }>;
-  owner: { username: string; avatarUrl?: string };
-  repoName: string;
 }
 
 function getStatusColor(status: FileStatus): string {
@@ -135,7 +98,6 @@ function buildFileTree(files: ChangedFile[]): FileTreeNode[] {
     }
   }
 
-  // Collapse single-child directories
   function collapse(nodes: FileTreeNode[]): FileTreeNode[] {
     return nodes.map((node) => {
       if (
@@ -223,7 +185,7 @@ function FileTreeItem({
       {node.status && (
         <span
           className={cn(
-            "shrink-0 font-mono font-semibold text-[10px]",
+            "shrink-0 font-mono font-semibold text-xs",
             getStatusColor(node.status),
           )}
         >
@@ -269,14 +231,14 @@ function FlatFileItem({
           {filename}
         </div>
         {dir && (
-          <div className="truncate text-[10px] text-muted-foreground/70">
+          <div className="truncate text-xs text-muted-foreground/70">
             {dir}
           </div>
         )}
       </div>
       <span
         className={cn(
-          "shrink-0 font-mono font-semibold text-[10px]",
+          "shrink-0 font-mono font-semibold text-xs",
           getStatusColor(file.status),
         )}
       >
@@ -287,18 +249,10 @@ function FlatFileItem({
 }
 
 export function PrFileBrowser({
-  pullRequest,
   files,
-  commits,
   selectedFile,
   onSelectFile,
-  canMerge,
-  onMerge,
-  owner,
-  repoName,
 }: PrFileBrowserProps) {
-  const [strategy, setStrategy] = useState<MergeStrategy>("rebase");
-  const [isPending, startTransition] = useTransition();
   const [viewMode, setViewMode] = useState<"flat" | "tree">("flat");
 
   const fileTree = useMemo(() => buildFileTree(files), [files]);
@@ -307,109 +261,18 @@ export function PrFileBrowser({
     [files],
   );
 
-  const handleMerge = useCallback(() => {
-    const prNumber = pullRequest.number;
-    if (!onMerge || prNumber == null) return;
-    startTransition(async () => {
-      const result = await onMerge(pullRequest.id, strategy, {
-        username: owner.username,
-        repo: repoName,
-        prNumber,
-      });
-      if (result.error) {
-        toastManager.add({ title: result.error, type: "error" });
-      }
-    });
-  }, [pullRequest, onMerge, strategy, owner.username, repoName]);
-
-  const isMerged = pullRequest.status === "merged";
-  const isClosed = pullRequest.status === "closed";
-  const canPerformMerge = canMerge && !isMerged && !isClosed;
-
   const addedCount = files.filter((f) => f.status === "added").length;
   const modifiedCount = files.filter((f) => f.status === "modified").length;
   const deletedCount = files.filter((f) => f.status === "deleted").length;
 
   return (
-    <div className="flex w-56 shrink-0 flex-col border-border/60 border-r bg-muted/10 lg:w-60">
-      {/* PR header */}
-      <div className="border-border/60 border-b px-3 py-3">
-        <div className="flex items-center gap-2">
-          <StatusBadge status={pullRequest.status} />
-          {pullRequest.number != null && (
-            <span className="font-mono text-muted-foreground text-xs">
-              #{pullRequest.number}
-            </span>
-          )}
-        </div>
-        <h2 className="mt-1.5 line-clamp-2 font-medium text-sm leading-snug">
-          {pullRequest.title}
-        </h2>
-        <div className="mt-2 flex items-center gap-3 text-[10px] text-muted-foreground">
-          <span>
-            {commits.length} commit{commits.length !== 1 ? "s" : ""}
-          </span>
-          <span className="text-border">&middot;</span>
-          <span>
-            {files.length} file{files.length !== 1 ? "s" : ""}
-          </span>
-        </div>
-      </div>
-
-      {/* Merge controls */}
-      {canPerformMerge && (
-        <div className="border-border/60 border-b px-3 py-2.5">
-          <div className="flex items-center gap-1">
-            <Button
-              size="sm"
-              className="flex-1"
-              onClick={handleMerge}
-              disabled={isPending}
-            >
-              <GitMergeIcon className="size-3.5" />
-              <span>{isPending ? "Merging..." : "Merge"}</span>
-            </Button>
-            <Menu>
-              <MenuTrigger
-                render={
-                  <Button size="icon-sm" variant="outline" disabled={isPending}>
-                    <ChevronDownIcon className="size-3.5" />
-                  </Button>
-                }
-              />
-              <MenuPopup side="bottom" align="end">
-                <MenuGroup>
-                  <MenuGroupLabel>Merge Strategy</MenuGroupLabel>
-                  <MenuSeparator />
-                  <MenuRadioGroup
-                    value={strategy}
-                    onValueChange={(v) => setStrategy(v as MergeStrategy)}
-                  >
-                    {MERGE_STRATEGIES.map((s) => (
-                      <MenuRadioItem key={s.value} value={s.value}>
-                        <div className="flex flex-col">
-                          <span>{s.label}</span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {s.description}
-                          </span>
-                        </div>
-                      </MenuRadioItem>
-                    ))}
-                  </MenuRadioGroup>
-                </MenuGroup>
-              </MenuPopup>
-            </Menu>
-          </div>
-        </div>
-      )}
-
-      {/* Files header with counts */}
+    <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-border/40 border-b px-3 py-2">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+          <span className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">
             Files
           </span>
-          <div className="flex items-center gap-1.5 font-mono text-[10px]">
+          <div className="flex items-center gap-1.5 font-mono text-xs">
             {addedCount > 0 && (
               <span className="text-emerald-400">{addedCount}A</span>
             )}
@@ -425,7 +288,7 @@ export function PrFileBrowser({
           <button
             type="button"
             onClick={() => setViewMode(viewMode === "flat" ? "tree" : "flat")}
-            className="text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+            className="text-xs text-muted-foreground transition-colors hover:text-foreground"
             title={viewMode === "flat" ? "Show as tree" : "Show as list"}
           >
             {viewMode === "flat" ? "Tree" : "List"}
@@ -433,7 +296,6 @@ export function PrFileBrowser({
         )}
       </div>
 
-      {/* File list */}
       <ScrollArea orientation="vertical" className="min-h-0 flex-1">
         <div className="py-1">
           {viewMode === "tree"
@@ -459,8 +321,8 @@ export function PrFileBrowser({
   );
 }
 
-function StatusBadge({ status }: { status: PullRequest["status"] }) {
-  const styles = {
+export function StatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
     open: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
     closed: "bg-muted text-muted-foreground border-border",
     merged: "bg-purple-500/15 text-purple-400 border-purple-500/20",
@@ -469,7 +331,7 @@ function StatusBadge({ status }: { status: PullRequest["status"] }) {
   return (
     <span
       className={cn(
-        "rounded-full border px-2 py-0.5 font-medium text-[10px] capitalize",
+        "rounded-full border px-2 py-0.5 font-medium text-xs capitalize",
         styles[status],
       )}
     >

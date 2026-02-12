@@ -153,6 +153,7 @@ export function BottomBar() {
             maxHeight: "60vh",
             width: barWidth ? `${barWidth}px` : undefined,
           }}
+          overlay={false}
         >
           <div className="overflow-auto">{slots.panel}</div>
         </DrawerContent>

@@ -34,7 +34,7 @@ farewell("World");
 export const Modified: Story = {
   args: {
     filePath: "src/utils/greet.ts",
-    fileStatus: "modified",
+
     oldContent: oldCode,
     newContent: newCode,
   },
@@ -43,7 +43,7 @@ export const Modified: Story = {
 export const Added: Story = {
   args: {
     filePath: "src/utils/newFile.ts",
-    fileStatus: "added",
+
     oldContent: "",
     newContent: newCode,
   },
@@ -52,7 +52,7 @@ export const Added: Story = {
 export const Deleted: Story = {
   args: {
     filePath: "src/utils/oldFile.ts",
-    fileStatus: "deleted",
+
     oldContent: oldCode,
     newContent: "",
   },
@@ -61,6 +61,6 @@ export const Deleted: Story = {
 export const NoContent: Story = {
   args: {
     filePath: "src/utils/empty.ts",
-    fileStatus: "modified",
+
   },
 };

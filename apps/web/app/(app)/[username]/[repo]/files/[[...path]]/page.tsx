@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { getCloneUrl } from "@/lib/constants";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -73,7 +74,7 @@ async function FilesContent({ params }: PageProps) {
   );
 
   const files = filesResult.data;
-  const cloneUrl = `http://jutsu.local/${username}/${repo}.git`;
+  const cloneUrl = getCloneUrl(username, repo);
 
   const selectedFile = filePath ? files.find((f) => f.path === filePath) : null;
 

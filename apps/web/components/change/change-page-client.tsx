@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
   AuthButtons,
@@ -8,7 +9,7 @@ import {
   RepoButtons,
 } from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Bookmark, Change } from "@/lib/types/change";
 import { BookmarkSelector } from "./bookmark-selector";
 import { ChangeSidebar } from "./change-sidebar";
@@ -107,41 +108,59 @@ export function ChangePageClient({
   });
 
   return (
-    <SidebarProvider>
-      <ChangeSidebar
-        owner={owner}
-        repoName={repoName}
-        change={change}
-        selectedFile={selectedFile}
-        onSelectFile={setSelectedFile}
-      />
+    <div className="mx-auto max-w-[1400px] px-6 py-8">
+      <header className="mb-4 flex items-center gap-3">
+        <Link
+          href={`/${owner.username}/${repoName}`}
+          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <Avatar className="size-5">
+            {owner.avatarUrl && <AvatarImage src={owner.avatarUrl} />}
+            <AvatarFallback className="text-xs">
+              {owner.username.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <span>
+            {owner.username}/{repoName}
+          </span>
+        </Link>
+        <span className="text-muted-foreground/50">/</span>
+        <BookmarkSelector
+          bookmarks={bookmarks}
+          currentBookmark={currentBookmark}
+          owner={owner.username}
+          repo={repoName}
+          changeId={change.changeId}
+        />
+      </header>
 
-      <SidebarInset className="h-screen overflow-hidden">
-        <div className="flex h-full flex-col">
-          <BookmarkSelector
-            bookmarks={bookmarks}
-            currentBookmark={currentBookmark}
+      <div
+        className="flex overflow-hidden rounded-lg border"
+        style={{ height: "min(70vh, 700px)" }}
+      >
+        <aside className="w-64 shrink-0 border-r bg-muted/20">
+          <ChangeSidebar
+            change={change}
             owner={owner.username}
             repo={repoName}
-            changeId={change.changeId}
+            selectedFile={selectedFile}
+            onSelectFile={setSelectedFile}
           />
-
-          <div className="flex-1 overflow-hidden">
-            {selectedFileData && selectedFileDiff ? (
-              <DiffViewer
-                filePath={selectedFile}
-                fileStatus={selectedFileData.status}
-                oldContent={selectedFileDiff.oldContent}
-                newContent={selectedFileDiff.newContent}
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-muted-foreground">
-                Select a file to view its diff
-              </div>
-            )}
-          </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </aside>
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {selectedFileData && selectedFileDiff ? (
+            <DiffViewer
+              filePath={selectedFile}
+              oldContent={selectedFileDiff.oldContent}
+              newContent={selectedFileDiff.newContent}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              Select a file to view its diff
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
   );
 }
