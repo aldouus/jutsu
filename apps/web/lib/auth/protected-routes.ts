@@ -14,6 +14,8 @@ export const AUTHENTICATED_API_PATHS = [
   "/api/auth/passkeys/register/options",
   "/api/auth/passkeys/register/verify",
   "/api/auth/passkeys/{id}",
+  "/api/auth/ssh-keys",
+  "/api/auth/ssh-keys/{id}",
   "/api/permissions",
   "/api/permissions/{id}",
   "/api/pull_requests/{id}/merge",
@@ -40,7 +42,10 @@ export const AUTHENTICATED_API_PATHS = [
  * The mapping is based on which pages make calls to authenticated API endpoints.
  * Update this list when adding new protected pages.
  */
-export const PROTECTED_ROUTE_PREFIXES = ["/settings", "/new"] as const;
+export const PROTECTED_ROUTE_PREFIXES = [
+  "/settings",
+  "/new",
+] as const;
 
 /**
  * Check if a pathname requires authentication

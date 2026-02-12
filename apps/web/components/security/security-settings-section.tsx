@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { toastManager } from "@/components/ui/toast";
 import { PasskeyList } from "./passkey-list";
 import { PasskeyRegister } from "./passkey-register";
+import { SSHKeyAdd } from "./ssh-key-add";
+import { SSHKeyList } from "./ssh-key-list";
 import { useTotpSetupWizard } from "./totp-setup-wizard";
 
 interface SecuritySettingsSectionProps {
@@ -124,6 +126,17 @@ export function SecuritySettingsSection({
           </p>
           <PasskeyList />
           <PasskeyRegister />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-4 font-medium text-lg">SSH Keys</h2>
+        <div className="space-y-3">
+          <p className="text-muted-foreground text-sm">
+            SSH keys allow you to authenticate Git operations over SSH.
+          </p>
+          <SSHKeyList />
+          <SSHKeyAdd />
         </div>
       </section>
     </>

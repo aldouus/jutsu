@@ -686,6 +686,103 @@ export type RevokeRefreshTokenResponses = {
 export type RevokeRefreshTokenResponse =
   RevokeRefreshTokenResponses[keyof RevokeRefreshTokenResponses];
 
+export type ListSshKeysData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/auth/ssh-keys";
+};
+
+export type ListSshKeysResponses = {
+  /**
+   * List of SSH keys
+   */
+  200: {
+    ssh_keys?: Array<{
+      created_at?: string;
+      fingerprint_sha256?: string;
+      id?: string;
+      key_type?: string;
+      last_used_at?: string;
+      name?: string;
+    }>;
+  };
+};
+
+export type ListSshKeysResponse =
+  ListSshKeysResponses[keyof ListSshKeysResponses];
+
+export type CreateSshKeyData = {
+  body: {
+    name?: string;
+    public_key: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/auth/ssh-keys";
+};
+
+export type CreateSshKeyErrors = {
+  /**
+   * Validation failed
+   */
+  422: {
+    errors?: {
+      [key: string]: unknown;
+    };
+  };
+};
+
+export type CreateSshKeyError = CreateSshKeyErrors[keyof CreateSshKeyErrors];
+
+export type CreateSshKeyResponses = {
+  /**
+   * SSH key created
+   */
+  201: {
+    created_at?: string;
+    fingerprint_sha256?: string;
+    id?: string;
+    key_type?: string;
+    name?: string;
+  };
+};
+
+export type CreateSshKeyResponse =
+  CreateSshKeyResponses[keyof CreateSshKeyResponses];
+
+export type DeleteSshKeyData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/auth/ssh-keys/{id}";
+};
+
+export type DeleteSshKeyErrors = {
+  /**
+   * SSH key not found
+   */
+  404: {
+    error?: string;
+  };
+};
+
+export type DeleteSshKeyError = DeleteSshKeyErrors[keyof DeleteSshKeyErrors];
+
+export type DeleteSshKeyResponses = {
+  /**
+   * SSH key deleted
+   */
+  200: {
+    message?: string;
+  };
+};
+
+export type DeleteSshKeyResponse =
+  DeleteSshKeyResponses[keyof DeleteSshKeyResponses];
+
 export type ListBlobsData = {
   body?: never;
   path?: never;
