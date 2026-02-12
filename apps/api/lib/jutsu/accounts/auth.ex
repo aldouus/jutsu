@@ -26,7 +26,7 @@ defmodule Jutsu.Accounts.Auth do
     changeset =
       Ecto.Changeset.change(user, %{
         email_verification_token: token_hash,
-        email_verification_sent_at: DateTime.utc_now()
+        email_verification_sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     case Repo.update(changeset) do
@@ -75,7 +75,7 @@ defmodule Jutsu.Accounts.Auth do
     changeset =
       Ecto.Changeset.change(user, %{
         password_reset_token: token_hash,
-        password_reset_sent_at: DateTime.utc_now()
+        password_reset_sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     case Repo.update(changeset) do

@@ -82,7 +82,7 @@ defmodule JutsuWeb.UserAvatarController do
 
     with {:ok, avatar_urls} <- Avatars.upload_avatar(:user, id, upload),
          {:ok, _updated_user} <-
-           Accounts.update_user_avatar(user, %{avatar_uploaded_at: DateTime.utc_now()}) do
+           Accounts.update_user_avatar(user, %{avatar_uploaded_at: DateTime.utc_now() |> DateTime.truncate(:second)}) do
       conn
       |> put_status(:ok)
       |> json(%{avatar_urls: avatar_urls})
