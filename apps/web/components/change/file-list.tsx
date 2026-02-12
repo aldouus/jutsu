@@ -34,7 +34,7 @@ export function FileList({ files, selectedFile, onSelectFile }: FileListProps) {
 
   if (safeFiles.length === 0) {
     return (
-      <div className="px-3 py-2 text-xs text-muted-foreground">
+      <div className="px-3 py-2 text-muted-foreground text-xs">
         No files changed
       </div>
     );
@@ -51,10 +51,7 @@ export function FileList({ files, selectedFile, onSelectFile }: FileListProps) {
             key={file.path}
             variant="ghost"
             onClick={() => onSelectFile(file.path)}
-            className={cn(
-              "w-full justify-between",
-              isSelected && "bg-accent",
-            )}
+            className={cn("w-full justify-between", isSelected && "bg-accent")}
           >
             <span className="min-w-0 truncate text-xs">
               {directories.length > 0 && (

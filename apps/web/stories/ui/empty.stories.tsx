@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Inbox, FileText } from "lucide-react";
+import { FileText, Inbox } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
   EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
   EmptyMedia,
+  EmptyTitle,
 } from "@/components/ui/empty";
-import { Button } from "@/components/ui/button";
 
 const meta = {
   title: "Components/UI/Empty",

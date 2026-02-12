@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Toggle } from "@/components/ui/toggle";
 import { BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
+import { Toggle } from "@/components/ui/toggle";
 
 const meta = {
   title: "Components/UI/Toggle",

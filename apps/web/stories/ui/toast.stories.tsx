@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { ToastProvider, toastManager } from "@/components/ui/toast";
 
 const meta = {
   title: "Components/UI/Toast",

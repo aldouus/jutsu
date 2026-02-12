@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
+import { HomeIcon, InboxIcon, SettingsIcon, UsersIcon } from "lucide-react";
 import {
-  SidebarProvider,
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarHeader,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
-  SidebarInset,
 } from "@/components/ui/sidebar";
-import { HomeIcon, SettingsIcon, UsersIcon, InboxIcon } from "lucide-react";
 
 const meta = {
   title: "Components/UI/Sidebar",
@@ -68,7 +68,7 @@ export const Default: Story = {
           <span className="text-sm">Page Content</span>
         </div>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Main content area. Use the trigger to toggle the sidebar.
           </p>
         </div>

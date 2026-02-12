@@ -281,11 +281,7 @@ export function PullRequestFilesClient({
 
   const mergeControls = canPerformMerge ? (
     <div className="flex items-center gap-1">
-      <Button
-        size="sm"
-        onClick={handleMerge}
-        disabled={isMergePending}
-      >
+      <Button size="sm" onClick={handleMerge} disabled={isMergePending}>
         <GitMergeIcon className="size-3.5" />
         <span>{isMergePending ? "Merging..." : "Merge"}</span>
       </Button>
@@ -309,7 +305,7 @@ export function PullRequestFilesClient({
                 <MenuRadioItem key={s.value} value={s.value}>
                   <div className="flex flex-col">
                     <span>{s.label}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {s.description}
                     </span>
                   </div>
@@ -435,7 +431,7 @@ export function PullRequestFilesClient({
           <span className="min-w-0 truncate font-medium text-sm">
             {pullRequest.title}
           </span>
-          <span className="ml-auto text-xs text-muted-foreground">
+          <span className="ml-auto text-muted-foreground text-xs">
             {commits.length} commit{commits.length !== 1 ? "s" : ""} &middot;{" "}
             {files.length} file{files.length !== 1 ? "s" : ""}
           </span>

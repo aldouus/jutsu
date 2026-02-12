@@ -231,9 +231,7 @@ function FlatFileItem({
           {filename}
         </div>
         {dir && (
-          <div className="truncate text-xs text-muted-foreground/70">
-            {dir}
-          </div>
+          <div className="truncate text-muted-foreground/70 text-xs">{dir}</div>
         )}
       </div>
       <span
@@ -269,7 +267,7 @@ export function PrFileBrowser({
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-border/40 border-b px-3 py-2">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">
+          <span className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
             Files
           </span>
           <div className="flex items-center gap-1.5 font-mono text-xs">
@@ -288,7 +286,7 @@ export function PrFileBrowser({
           <button
             type="button"
             onClick={() => setViewMode(viewMode === "flat" ? "tree" : "flat")}
-            className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="text-muted-foreground text-xs transition-colors hover:text-foreground"
             title={viewMode === "flat" ? "Show as tree" : "Show as list"}
           >
             {viewMode === "flat" ? "Tree" : "List"}

@@ -68,9 +68,7 @@ export default function RootLayout({
           <Suspense
             fallback={
               <BottomBarDisplayModeProvider initialMode="text_and_icons">
-                <AppBottomBarShell
-                  userSlot={<AuthButtons />}
-                >
+                <AppBottomBarShell userSlot={<AuthButtons />}>
                   {children}
                 </AppBottomBarShell>
               </BottomBarDisplayModeProvider>

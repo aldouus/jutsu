@@ -54,9 +54,7 @@ export function BookmarkSelector({
     <div className="flex items-center gap-2">
       <Album className="size-4 text-muted-foreground" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-xs text-muted-foreground">
-          Current Bookmark
-        </span>
+        <span className="text-muted-foreground text-xs">Current Bookmark</span>
         <Select
           value={selectedBookmark?.id}
           onValueChange={handleBookmarkChange}

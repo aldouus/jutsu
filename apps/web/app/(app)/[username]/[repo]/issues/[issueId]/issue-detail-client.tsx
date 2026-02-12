@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -22,6 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { formatRelativeTime } from "@/lib/utils";
 import {
   closeIssueAction,

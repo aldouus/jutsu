@@ -45,12 +45,12 @@ export function AuthorInfo({ authors, timestamp }: AuthorInfoProps) {
   return (
     <div className="space-y-2 px-3 py-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground text-xs uppercase tracking-wide">
           Author(s):
         </span>
         <div className="text-right">
           <div className="font-medium text-xs">{formatTimeAgo(timestamp)}</div>
-          <div className="text-xs text-muted-foreground">
+          <div className="text-muted-foreground text-xs">
             {formatDate(timestamp)}
           </div>
         </div>

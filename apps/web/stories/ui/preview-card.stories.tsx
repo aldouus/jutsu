@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import {
   PreviewCard,
-  PreviewCardTrigger,
   PreviewCardPopup,
+  PreviewCardTrigger,
 } from "@/components/ui/preview-card";
 
 const meta = {

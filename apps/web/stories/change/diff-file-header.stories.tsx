@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { DiffFileHeader } from "@/components/change/diff-file-header";
+
 const meta = {
   title: "Components/Change/DiffFileHeader",
   component: DiffFileHeader,

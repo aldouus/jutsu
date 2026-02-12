@@ -3,7 +3,6 @@
 import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { createRepoAction } from "@/app/(app)/[username]/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toastManager } from "@/components/ui/toast";
 
 export function CreateRepoDialog() {
   const router = useRouter();
@@ -56,7 +56,10 @@ export function CreateRepoDialog() {
         setVisibility("public");
         router.push(result.repoUrl);
       } else {
-        toastManager.add({ title: result.error ?? "Failed to create repository", type: "error" });
+        toastManager.add({
+          title: result.error ?? "Failed to create repository",
+          type: "error",
+        });
       }
     });
   };

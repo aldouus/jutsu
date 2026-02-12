@@ -3,13 +3,13 @@
 import { startRegistration } from "@simplewebauthn/browser";
 import { KeyRoundIcon, PlusIcon } from "lucide-react";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   getRegistrationOptions,
   verifyRegistration,
 } from "@/app/(app)/settings/profile/passkey-actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 
 export function PasskeyRegister() {
   const [isPending, startTransition] = useTransition();

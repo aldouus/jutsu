@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import {
   Frame,
-  FramePanel,
-  FrameHeader,
-  FrameTitle,
   FrameDescription,
   FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
 } from "@/components/ui/frame";
 
 const meta = {

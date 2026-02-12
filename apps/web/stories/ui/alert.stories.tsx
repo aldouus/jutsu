@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { AlertCircle, CheckCircle, Info, AlertTriangle } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle, Info } from "lucide-react";
 import {
   Alert,
-  AlertTitle,
-  AlertDescription,
   AlertAction,
+  AlertDescription,
+  AlertTitle,
 } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 

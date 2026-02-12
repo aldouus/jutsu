@@ -112,7 +112,7 @@ export function ChangePageClient({
       <header className="mb-4 flex items-center gap-3">
         <Link
           href={`/${owner.username}/${repoName}`}
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-2 text-muted-foreground text-sm hover:text-foreground"
         >
           <Avatar className="size-5">
             {owner.avatarUrl && <AvatarImage src={owner.avatarUrl} />}

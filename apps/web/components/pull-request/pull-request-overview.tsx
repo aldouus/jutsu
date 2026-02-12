@@ -10,9 +10,17 @@ import {
   TrashIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
+import { FileTree } from "@/components/repo/file-tree";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +46,6 @@ import type {
   UpdatePullRequestCommentInput,
 } from "@/lib/types/pull-request";
 import { cn, formatRelativeTime, getInitials } from "@/lib/utils";
-import { FileTree } from "@/components/repo/file-tree";
 
 interface PullRequestOverviewProps {
   owner: {
@@ -257,9 +264,7 @@ export function PullRequestOverview({
 
   const fileStatuses = useMemo(
     () =>
-      new Map<string, FileStatus>(
-        (files ?? []).map((f) => [f.path, f.status]),
-      ),
+      new Map<string, FileStatus>((files ?? []).map((f) => [f.path, f.status])),
     [files],
   );
 
@@ -352,7 +357,9 @@ export function PullRequestOverview({
                     <Separator />
                     <div className="flex items-center gap-3">
                       <Avatar className="size-8 shrink-0">
-                        <AvatarFallback>{getInitials(user.username)}</AvatarFallback>
+                        <AvatarFallback>
+                          {getInitials(user.username)}
+                        </AvatarFallback>
                         <AvatarImage src={user.avatarUrl} />
                       </Avatar>
                       <Button
@@ -621,7 +628,7 @@ function TimelineItem({
         />
       );
 
-    case "review_comment":
+    case "review_comment": {
       const lineRef =
         event.data.startLine === event.data.endLine
           ? `L${event.data.startLine}`
@@ -664,6 +671,7 @@ function TimelineItem({
           </div>
         </div>
       );
+    }
 
     case "merged":
       return (

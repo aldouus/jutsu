@@ -4,13 +4,13 @@ import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toastManager } from "@/components/ui/toast";
 import { loginAction } from "@/app/(auth)/actions";
 import { type LoginFormData, LoginSchema } from "@/app/(auth)/schemas";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 
 interface LoginPanelProps {

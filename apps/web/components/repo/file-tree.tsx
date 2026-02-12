@@ -164,9 +164,7 @@ function TreeNodeItem({
           type="button"
           onClick={() => onFileSelect(node.path, node.blobId)}
           onMouseEnter={
-            onFileHover
-              ? () => onFileHover(node.path, node.blobId)
-              : undefined
+            onFileHover ? () => onFileHover(node.path, node.blobId) : undefined
           }
           className={`flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 ${
             isSelected
@@ -216,7 +214,15 @@ function TreeNodeItem({
   );
 }
 
-export function FileTree({ files, owner, repo, selectedPath, onFileSelect, onFileHover, fileStatuses }: FileTreeProps) {
+export function FileTree({
+  files,
+  owner,
+  repo,
+  selectedPath,
+  onFileSelect,
+  onFileHover,
+  fileStatuses,
+}: FileTreeProps) {
   const tree = useMemo(() => buildTree(files), [files]);
 
   if (tree.length === 0) {

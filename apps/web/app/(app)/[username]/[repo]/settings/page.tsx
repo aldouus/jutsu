@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { getCloneUrl } from "@/lib/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -7,6 +6,7 @@ import { Suspense } from "react";
 import { SetBottomBar } from "@/components/layout";
 import { CloneDropdown } from "@/components/repo";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCloneUrl } from "@/lib/constants";
 import { getRepositoryBySlug } from "@/lib/dal/repos/repository";
 import { RepoSettingsForm } from "./repo-settings-form";
 

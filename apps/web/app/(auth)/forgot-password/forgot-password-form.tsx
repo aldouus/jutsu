@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { requestPasswordResetAction } from "./actions";
 
 export function ForgotPasswordForm() {

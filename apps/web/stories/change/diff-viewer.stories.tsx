@@ -61,6 +61,5 @@ export const Deleted: Story = {
 export const NoContent: Story = {
   args: {
     filePath: "src/utils/empty.ts",
-
   },
 };

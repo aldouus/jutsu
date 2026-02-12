@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs";
 import {
   Accordion,
   AccordionItem,
-  AccordionTrigger,
   AccordionPanel,
+  AccordionTrigger,
 } from "@/components/ui/accordion";
 
 const meta = {

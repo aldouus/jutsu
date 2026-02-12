@@ -1,11 +1,14 @@
 "use client";
 
-import {
-  ChevronDownIcon,
-  GitMergeIcon,
-} from "lucide-react";
+import { ChevronDownIcon, GitMergeIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import {
   AuthButtons,
   BackButton,
@@ -261,7 +264,7 @@ export function PullRequestPageClient({
                 <MenuRadioItem key={s.value} value={s.value}>
                   <div className="flex flex-col">
                     <span>{s.label}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {s.description}
                     </span>
                   </div>
@@ -305,7 +308,7 @@ export function PullRequestPageClient({
           <span className="min-w-0 truncate font-medium text-sm">
             {pullRequest.title}
           </span>
-          <span className="ml-auto text-xs text-muted-foreground">
+          <span className="ml-auto text-muted-foreground text-xs">
             {commits.length} commit{commits.length !== 1 ? "s" : ""} &middot;{" "}
             {files.length} file{files.length !== 1 ? "s" : ""}
           </span>
@@ -329,8 +332,8 @@ export function PullRequestPageClient({
               <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
                 <p>No files to display</p>
                 <p className="text-sm">
-                  This pull request has no changed files or the diff could not be
-                  loaded.
+                  This pull request has no changed files or the diff could not
+                  be loaded.
                 </p>
               </div>
             ) : selectedFileData && selectedFileDiff ? (

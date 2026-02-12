@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 import { FileTree } from "@/components/repo/file-tree";
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import type { Change, FileStatus } from "@/lib/types/change";
 import { AuthorInfo } from "./author-info";
 import { ChangeDescription } from "./change-description";
@@ -34,7 +34,8 @@ export function ChangeSidebar({
   );
 
   const fileStatuses = useMemo(
-    () => new Map<string, FileStatus>(change.files.map((f) => [f.path, f.status])),
+    () =>
+      new Map<string, FileStatus>(change.files.map((f) => [f.path, f.status])),
     [change.files],
   );
 
@@ -43,7 +44,7 @@ export function ChangeSidebar({
       <TabsList variant="underline" className="shrink-0 px-3">
         <TabsTab value="change" className="px-2 text-xs">
           Change
-          <code className="ml-1 font-mono text-xs text-muted-foreground">
+          <code className="ml-1 font-mono text-muted-foreground text-xs">
             {change.changeId.slice(0, 8)}
           </code>
         </TabsTab>

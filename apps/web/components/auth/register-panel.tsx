@@ -4,7 +4,6 @@ import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toastManager } from "@/components/ui/toast";
 import { registerAction } from "@/app/(auth)/actions";
 import { type RegisterFormData, RegisterSchema } from "@/app/(auth)/schemas";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 
 interface RegisterPanelProps {

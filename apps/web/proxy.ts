@@ -1,5 +1,5 @@
-import { type NextRequest, NextResponse } from "next/server";
 import { decodeJwt } from "jose";
+import { type NextRequest, NextResponse } from "next/server";
 import { isProtectedRoute } from "@/lib/auth/protected-routes";
 
 const ACCESS_TOKEN_COOKIE = "jutsu-access-token";

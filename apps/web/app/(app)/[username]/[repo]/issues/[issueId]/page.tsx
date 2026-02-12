@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { getCloneUrl } from "@/lib/constants";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -12,6 +11,7 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { CloneDropdown } from "@/components/repo";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCloneUrl } from "@/lib/constants";
 import { getCachedCurrentUserWithAvatar } from "@/lib/dal/cached";
 import { getIssue } from "@/lib/dal/repos/issue";
 import { IssueDetailClient } from "./issue-detail-client";

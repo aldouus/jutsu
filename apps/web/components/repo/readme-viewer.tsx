@@ -15,7 +15,11 @@ interface ReadmeViewerProps {
   bookmarkId: string;
 }
 
-export function ReadmeViewer({ fileName, repositoryId, bookmarkId }: ReadmeViewerProps) {
+export function ReadmeViewer({
+  fileName,
+  repositoryId,
+  bookmarkId,
+}: ReadmeViewerProps) {
   const [content, setContent] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

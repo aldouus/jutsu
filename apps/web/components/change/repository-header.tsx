@@ -22,7 +22,7 @@ export function RepositoryHeader({ owner, repoName }: RepositoryHeaderProps) {
         </AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-muted-foreground text-xs">
           Current Repository
         </span>
         <Link

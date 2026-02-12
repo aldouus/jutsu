@@ -3,7 +3,7 @@ export {
   getCachedRepositoryBySlug,
 } from "./repositories";
 export {
+  type CurrentUserWithAvatar,
   getCachedCurrentUserWithAvatar,
   getCachedUserByUsername,
-  type CurrentUserWithAvatar,
 } from "./users";

@@ -12,7 +12,7 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { PullRequestOverview } from "@/components/pull-request/pull-request-overview";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
-import { type RateLimitError, extractRateLimitError } from "@/lib/api/client";
+import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
 import { getCurrentUser } from "@/lib/auth";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";

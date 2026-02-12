@@ -2,14 +2,14 @@
 
 import { KeyRoundIcon, PencilIcon, TrashIcon } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   deletePasskeyAction,
   listPasskeysAction,
   renamePasskeyAction,
 } from "@/app/(app)/settings/profile/passkey-actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 
 interface Passkey {
   id: string;
@@ -116,7 +116,7 @@ export function PasskeyList() {
               </div>
             ) : (
               <div>
-                <span className="text-sm font-medium">
+                <span className="font-medium text-sm">
                   {passkey.name ?? "Unnamed passkey"}
                 </span>
                 <span className="ml-2 text-muted-foreground text-xs">

@@ -2,8 +2,8 @@
 
 import { Effect, Match } from "effect";
 import { revalidatePath, revalidateTag } from "next/cache";
-import type { BottomBarDisplayMode } from "@/lib/types/preferences";
 import { getAuthHeaders } from "@/lib/auth/server";
+import type { BottomBarDisplayMode } from "@/lib/types/preferences";
 
 interface ActionResult {
   success: boolean;

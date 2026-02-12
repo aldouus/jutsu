@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Group, GroupText } from "@/components/ui/group";
 import { Button } from "@/components/ui/button";
+import { Group, GroupText } from "@/components/ui/group";
 
 const meta = {
   title: "Components/UI/Group",

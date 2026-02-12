@@ -2,8 +2,8 @@
 
 import {
   CodeIcon,
-  HomeIcon,
   GitPullRequestIcon,
+  HomeIcon,
   PaletteIcon,
   SettingsIcon,
   UserIcon,
@@ -82,13 +82,7 @@ export function AppearanceSettingsClient({
   const activeMode = useBottomBarDisplayMode();
 
   useBottomBarLayout({
-    left: (
-      <BarButton
-        label="Home"
-        icon={HomeIcon}
-        render={<Link href="/" />}
-      />
-    ),
+    left: <BarButton label="Home" icon={HomeIcon} render={<Link href="/" />} />,
     center: (
       <BarButton
         label="Profile"
@@ -136,7 +130,7 @@ export function AppearanceSettingsClient({
             {displayModeOptions.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5 hover:bg-muted/50"
+                className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
               >
                 <input
                   type="radio"

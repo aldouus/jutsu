@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
+import { Button } from "@/components/ui/button";
 import {
   Drawer,
-  DrawerTrigger,
-  DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
-  DrawerDescription,
   DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
 } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
 
 const meta = {
   title: "Components/UI/Drawer",
@@ -24,7 +24,7 @@ const meta = {
 } satisfies Meta<typeof Drawer>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof Drawer>;
 
 export const Bottom: Story = {
   render: () => (
@@ -42,7 +42,7 @@ export const Bottom: Story = {
           </DrawerDescription>
         </DrawerHeader>
         <div className="p-4 text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Drawer content goes here.
           </p>
         </div>
@@ -75,7 +75,7 @@ export const Right: Story = {
           </DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">Side panel content.</p>
+          <p className="text-muted-foreground text-sm">Side panel content.</p>
         </div>
       </DrawerContent>
     </Drawer>

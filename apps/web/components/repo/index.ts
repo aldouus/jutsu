@@ -1,7 +1,7 @@
 export { BookmarkSelector } from "./bookmark-selector";
 export { CloneDropdown } from "./clone-dropdown";
-export { FileContentViewer } from "./file-content-viewer";
 export { FileBrowser } from "./file-browser";
+export { FileContentViewer } from "./file-content-viewer";
 export { FileTree } from "./file-tree";
 export { LatestChange } from "./latest-change";
 export { PullRequestList } from "./pull-request-list";

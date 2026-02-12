@@ -2,8 +2,8 @@
 
 import { Effect, Match } from "effect";
 import { revalidatePath } from "next/cache";
-import { getAuthHeaders } from "@/lib/auth/server";
 import { getBaseUrl } from "@/lib/auth/headers";
+import { getAuthHeaders } from "@/lib/auth/server";
 
 interface PasskeyRegistrationOptions {
   challenge: string;

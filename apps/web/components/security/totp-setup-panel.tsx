@@ -3,11 +3,11 @@
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
+import { enable2faAction } from "@/app/(app)/settings/profile/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
-import { enable2faAction } from "@/app/(app)/settings/profile/actions";
 
 interface TotpSetupPanelProps {
   provisioningUri: string;

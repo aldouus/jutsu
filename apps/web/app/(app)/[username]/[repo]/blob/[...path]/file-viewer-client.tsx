@@ -2,8 +2,8 @@
 
 import { File } from "@pierre/diffs/react";
 import { useEffect, useState } from "react";
-import { registerThemes } from "@/lib/diff-registry";
 import { Skeleton } from "@/components/ui/skeleton";
+import { registerThemes } from "@/lib/diff-registry";
 
 registerThemes();
 

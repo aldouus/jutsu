@@ -3,11 +3,11 @@
 import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { toastManager } from "@/components/ui/toast";
 import { registerAction } from "../actions";
 import { type RegisterFormData, RegisterSchema } from "../schemas";
 

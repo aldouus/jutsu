@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Search, Mail } from "lucide-react";
+import { Mail, Search } from "lucide-react";
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupText,
   InputGroupInput,
+  InputGroupText,
 } from "@/components/ui/input-group";
 
 const meta = {

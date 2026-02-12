@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { getCloneUrl } from "@/lib/constants";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -19,6 +18,7 @@ import {
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
+import { getCloneUrl } from "@/lib/constants";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";

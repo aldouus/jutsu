@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
-  SelectPopup,
-  SelectItem,
   SelectGroup,
   SelectGroupLabel,
+  SelectItem,
+  SelectPopup,
   SelectSeparator,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 
 const meta = {

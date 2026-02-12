@@ -9,11 +9,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { PasskeyCancelledError, PasskeyError } from "@/lib/auth/errors";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { toastManager } from "@/components/ui/toast";
+import { PasskeyCancelledError, PasskeyError } from "@/lib/auth/errors";
 import {
   getAuthenticationOptions,
   verifyAuthentication,

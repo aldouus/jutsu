@@ -8,10 +8,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { formatRelativeTime } from "@/lib/utils";
 import { createIssueAction } from "./actions";
 

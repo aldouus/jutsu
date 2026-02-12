@@ -7,7 +7,6 @@ import {
   GitMergeIcon,
 } from "lucide-react";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { FileList } from "@/components/change/file-list";
 import { RepositoryHeader } from "@/components/change/repository-header";
 import { Button } from "@/components/ui/button";
@@ -36,6 +35,7 @@ import {
   SidebarProvider,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { toastManager } from "@/components/ui/toast";
 import type { ChangedFile } from "@/lib/types/change";
 import type { PullRequest, PullRequestCommit } from "@/lib/types/pull-request";
 import type { MergePullRequestContext } from "./actions";
@@ -126,7 +126,7 @@ export function PullRequestSidebarLayout({
 
         <div className="border-b px-3 py-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground uppercase tracking-wide">
+            <span className="text-muted-foreground text-xs uppercase tracking-wide">
               Pull Request
               {pullRequest.number != null && ` #${pullRequest.number}`}
             </span>
@@ -173,7 +173,7 @@ export function PullRequestSidebarLayout({
                         <MenuRadioItem key={s.value} value={s.value}>
                           <div className="flex flex-col">
                             <span>{s.label}</span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-muted-foreground text-xs">
                               {s.description}
                             </span>
                           </div>
@@ -207,14 +207,14 @@ export function PullRequestSidebarLayout({
                     >
                       <div className="flex flex-col items-start">
                         <span className="font-medium text-xs">All Changes</span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-muted-foreground text-xs">
                           {files.length} files changed
                         </span>
                       </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   {commits.length === 0 && (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">
+                    <div className="px-3 py-2 text-muted-foreground text-xs">
                       No commits available
                     </div>
                   )}
@@ -229,7 +229,7 @@ export function PullRequestSidebarLayout({
                           <span className="truncate text-xs">
                             {commit.message}
                           </span>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-2 text-muted-foreground text-xs">
                             <code className="font-mono">
                               {commit.sha.slice(0, 7)}
                             </code>

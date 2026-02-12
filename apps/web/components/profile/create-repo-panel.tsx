@@ -3,7 +3,6 @@
 import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { createRepoAction } from "@/app/(app)/[username]/actions";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
 import { Button } from "@/components/ui/button";
@@ -16,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 
 interface CreateRepoPanelProps {
@@ -54,7 +54,10 @@ export function CreateRepoPanel({ onClose }: CreateRepoPanelProps) {
         onClose();
         router.push(result.repoUrl);
       } else {
-        toastManager.add({ title: result.error ?? "Failed to create repository", type: "error" });
+        toastManager.add({
+          title: result.error ?? "Failed to create repository",
+          type: "error",
+        });
       }
     });
   };

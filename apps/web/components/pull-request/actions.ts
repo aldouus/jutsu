@@ -8,8 +8,8 @@ import {
 } from "@/lib/dal/repos/pull-request";
 import {
   type EmojiType,
-  type Reaction,
   listReactions,
+  type Reaction,
   toggleReaction,
 } from "@/lib/dal/repos/reaction";
 import {

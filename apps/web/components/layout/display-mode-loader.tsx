@@ -39,11 +39,7 @@ async function fetchUserDisplayMode(): Promise<BottomBarDisplayMode> {
   return "text_and_icons";
 }
 
-export async function DisplayModeLoader({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export async function DisplayModeLoader({ children }: { children: ReactNode }) {
   await connection();
   const mode = await fetchUserDisplayMode();
   return (

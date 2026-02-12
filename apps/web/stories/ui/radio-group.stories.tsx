@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { RadioGroup, Radio } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Radio, RadioGroup } from "@/components/ui/radio-group";
 
 const meta = {
   title: "Components/UI/RadioGroup",

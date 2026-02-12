@@ -1,4 +1,7 @@
-export type BottomBarDisplayMode = "text_only" | "text_and_icons" | "icons_only";
+export type BottomBarDisplayMode =
+  | "text_only"
+  | "text_and_icons"
+  | "icons_only";
 
 export interface UserPreferences {
   id: string;

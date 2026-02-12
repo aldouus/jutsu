@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
+import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-  CardAction,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 const meta = {
   title: "Components/UI/Card",

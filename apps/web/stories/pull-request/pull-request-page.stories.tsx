@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
+import { ChevronDownIcon, GitMergeIcon } from "lucide-react";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import {
   BottomBar,
@@ -11,6 +12,11 @@ import {
   HomeButton,
   RepoButtons,
 } from "@/components/layout/bottom-bar/items";
+import {
+  PrFileBrowser,
+  StatusBadge,
+} from "@/components/pull-request/pr-file-browser";
+import { PullRequestDiffViewer } from "@/components/pull-request/pull-request-diff-viewer";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -22,9 +28,6 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
-import { PrFileBrowser, StatusBadge } from "@/components/pull-request/pr-file-browser";
-import { PullRequestDiffViewer } from "@/components/pull-request/pull-request-diff-viewer";
-import { ChevronDownIcon, GitMergeIcon } from "lucide-react";
 import type { ChangedFile } from "@/lib/types/change";
 import type {
   CreateReviewCommentInput,
@@ -495,7 +498,7 @@ function PullRequestPreview({
                 <MenuRadioItem key={s.value} value={s.value}>
                   <div className="flex flex-col">
                     <span>{s.label}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {s.description}
                     </span>
                   </div>
@@ -538,7 +541,7 @@ function PullRequestPreview({
           <span className="min-w-0 truncate font-medium text-sm">
             {pullRequest.title}
           </span>
-          <span className="ml-auto text-xs text-muted-foreground">
+          <span className="ml-auto text-muted-foreground text-xs">
             {DUMMY_COMMITS.length} commit
             {DUMMY_COMMITS.length !== 1 ? "s" : ""} &middot;{" "}
             {DUMMY_FILES.length} file{DUMMY_FILES.length !== 1 ? "s" : ""}

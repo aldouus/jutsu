@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { getCloneUrl } from "@/lib/constants";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
@@ -23,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
+import { getCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
   getCachedRepositoryBySlug,

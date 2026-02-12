@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
 import { Autocomplete as AutocompletePrimitive } from "@base-ui-components/react/autocomplete";
+import type { Meta, StoryObj } from "@storybook/nextjs";
 import { useState } from "react";
 import {
   Autocomplete,
+  AutocompleteEmpty,
   AutocompleteInput,
-  AutocompletePopup,
   AutocompleteItem,
   AutocompleteList,
-  AutocompleteEmpty,
+  AutocompletePopup,
 } from "@/components/ui/autocomplete";
 
 const meta = {
@@ -31,7 +31,10 @@ const fruits = [
 function FilterableAutocomplete({
   showTrigger,
   showClear,
-}: { showTrigger?: boolean; showClear?: boolean }) {
+}: {
+  showTrigger?: boolean;
+  showClear?: boolean;
+}) {
   const [value, setValue] = useState("");
   const { contains } = AutocompletePrimitive.useFilter({
     sensitivity: "base",
@@ -43,11 +46,7 @@ function FilterableAutocomplete({
 
   return (
     <div className="w-64">
-      <Autocomplete
-        items={filtered}
-        value={value}
-        onValueChange={setValue}
-      >
+      <Autocomplete items={filtered} value={value} onValueChange={setValue}>
         <AutocompleteInput
           placeholder="Search fruits..."
           showTrigger={showTrigger}

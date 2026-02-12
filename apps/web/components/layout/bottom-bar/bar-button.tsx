@@ -2,11 +2,7 @@
 
 import type { ComponentType, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipPopup,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBottomBarDisplayMode } from "./display-mode-context";
 
 interface BarButtonProps {
@@ -57,9 +53,7 @@ export function BarButton({
     return (
       <Tooltip>
         <TooltipTrigger
-          render={
-            button as React.ReactElement<Record<string, unknown>>
-          }
+          render={button as React.ReactElement<Record<string, unknown>>}
         />
         <TooltipPopup>{label}</TooltipPopup>
       </Tooltip>

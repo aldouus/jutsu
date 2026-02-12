@@ -12,14 +12,14 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
 import { BarButton } from "@/components/layout/bottom-bar/bar-button";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
+import { SecuritySettingsSection } from "@/components/security/security-settings-section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { SecuritySettingsSection } from "@/components/security/security-settings-section";
+import { toastManager } from "@/components/ui/toast";
 import {
   deleteAvatarAction,
   logoutAction,
@@ -50,13 +50,7 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
 
   useBottomBarLayout({
-    left: (
-      <BarButton
-        label="Home"
-        icon={HomeIcon}
-        render={<Link href="/" />}
-      />
-    ),
+    left: <BarButton label="Home" icon={HomeIcon} render={<Link href="/" />} />,
     center: (
       <BarButton
         label="View Profile"

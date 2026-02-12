@@ -77,4 +77,3 @@ export const deleteRepositoryCollaborator = (id: string) => {
     }),
   );
 };
-

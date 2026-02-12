@@ -2,13 +2,13 @@
 
 import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
 import { useState, useTransition } from "react";
-import { toastManager } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   disable2faAction,
   setup2faAction,
 } from "@/app/(app)/settings/profile/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { PasskeyList } from "./passkey-list";
 import { PasskeyRegister } from "./passkey-register";
 import { useTotpSetupWizard } from "./totp-setup-wizard";

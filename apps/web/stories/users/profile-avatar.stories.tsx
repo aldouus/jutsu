@@ -16,8 +16,7 @@ export const Default: Story = {
       first_name: "Aldous",
       last_name: "H",
       avatar_urls: {
-        "512":
-          "https://avatars.githubusercontent.com/u/144833094?v=4",
+        "512": "https://avatars.githubusercontent.com/u/144833094?v=4",
       },
     },
   },
