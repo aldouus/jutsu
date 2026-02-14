@@ -8,7 +8,6 @@ import {
   SelectItem,
   SelectPopup,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import type { Bookmark } from "@/lib/types/change";
 
@@ -53,27 +52,26 @@ export function BookmarkSelector({
   return (
     <div className="flex items-center gap-2">
       <Album className="size-4 text-muted-foreground" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-muted-foreground text-xs">Current Bookmark</span>
-        <Select
-          value={selectedBookmark?.id}
-          onValueChange={handleBookmarkChange}
+      <Select
+        value={selectedBookmark?.id}
+        onValueChange={handleBookmarkChange}
+      >
+        <SelectTrigger
+          size="sm"
+          className="h-7 min-w-0 border-0 bg-transparent p-0 shadow-none"
         >
-          <SelectTrigger
-            size="sm"
-            className="h-7 min-w-0 border-0 bg-transparent p-0 shadow-none"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectPopup>
-            {safeBookmarks.map((bookmark) => (
-              <SelectItem key={bookmark.id} value={bookmark.id}>
-                {bookmark.name}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
-      </div>
+          <span className="flex-1 truncate">
+            {selectedBookmark?.name ?? "Select bookmark"}
+          </span>
+        </SelectTrigger>
+        <SelectPopup>
+          {safeBookmarks.map((bookmark) => (
+            <SelectItem key={bookmark.id} value={bookmark.id}>
+              {bookmark.name}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
     </div>
   );
 }

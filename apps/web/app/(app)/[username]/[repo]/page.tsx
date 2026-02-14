@@ -1,4 +1,6 @@
 import { Effect } from "effect";
+import { ArrowLeftIcon, GitCommitHorizontalIcon } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -9,8 +11,18 @@ import {
   RepoFilePanel,
   RepoHeader,
 } from "@/components/repo";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
+import { getAuthHeaders } from "@/lib/auth/server";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
@@ -66,7 +78,7 @@ async function RepoContent({
     Effect.all(
       [
         listChanges(repositoryId, currentBookmarkId).pipe(
-          Effect.map((data) => ({ data, error: null })),
+          Effect.map(({ changes }) => ({ data: changes, error: null })),
           Effect.catchAll((e) => {
             const rateLimit = extractRateLimitError(e);
             if (rateLimit) rateLimitError = rateLimit;
@@ -154,6 +166,31 @@ async function RepoContent({
     files.find((f) => /^readme\.txt$/i.test(getFileName(f.path ?? ""))) ??
     files.find((f) => /^readme$/i.test(getFileName(f.path ?? "")));
 
+  let readmeContent: string | undefined;
+  if (readmeFile?.path) {
+    readmeContent = await Effect.runPromise(
+      Effect.gen(function* () {
+        const headers = yield* getAuthHeaders;
+        const apiUrl =
+          process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        const url = new URL(`${apiUrl}/files/content`);
+        url.searchParams.set("repository_id", repositoryId);
+        url.searchParams.set("bookmark_id", currentBookmarkId ?? "");
+        url.searchParams.set("path", readmeFile.path ?? "");
+
+        const response = yield* Effect.tryPromise(() =>
+          fetch(url.toString(), {
+            headers: { Authorization: headers.Authorization ?? "" },
+            cache: "no-store",
+          }),
+        );
+
+        if (!response.ok) return yield* Effect.fail("fetch failed");
+        return yield* Effect.tryPromise(() => response.text());
+      }).pipe(Effect.catchAll(() => Effect.succeed(undefined))),
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8">
       <RateLimitToast error={rateLimitError} />
@@ -165,57 +202,86 @@ async function RepoContent({
         repositoryId={repositoryId}
         isLoggedIn={isLoggedIn}
         isStarred={isStarred}
+        bookmarks={bookmarks}
+        currentBookmark={bookmarks[0]?.name}
         user={currentUser}
         onStar={starRepositoryAction}
         onUnstar={unstarRepositoryAction}
       />
-      <header className="mb-6">
-        <RepoHeader
-          owner={username}
-          name={repo}
-          description={repository.description ?? undefined}
-          visibility={repository.visibility ?? "public"}
-        />
-      </header>
+      {files.length === 0 ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <GitCommitHorizontalIcon />
+            </EmptyMedia>
+            <EmptyTitle>This repository is empty</EmptyTitle>
+            <EmptyDescription>
+              Push your first change to get started.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link href={`/${username}`} />}
+            >
+              <ArrowLeftIcon className="size-4" />
+              Go back
+            </Button>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <>
+          <header className="mb-6">
+            <RepoHeader
+              owner={username}
+              name={repo}
+              description={repository.description ?? undefined}
+              visibility={repository.visibility ?? "public"}
+            />
+          </header>
 
-      <div className="mb-4 flex items-center gap-2">
-        <BookmarkSelector
-          bookmarks={bookmarks}
-          currentBookmark={bookmarks[0]?.name}
-          owner={username}
-          repo={repo}
-        />
-      </div>
+          <div className="mb-4 flex items-center gap-2">
+            <BookmarkSelector
+              bookmarks={bookmarks}
+              currentBookmark={bookmarks[0]?.name}
+              owner={username}
+              repo={repo}
+            />
+          </div>
 
-      <LatestChange
-        owner={username}
-        repo={repo}
-        bookmarkName={bookmarks[0]?.name}
-        change={
-          latestChange
-            ? {
-                changeId: latestChange.changeId,
-                commitId: latestChange.commitId,
-                description: latestChange.description,
-                timestamp: latestChange.timestamp,
-                authorUsername:
-                  latestChange.authors[0]?.username ??
-                  latestChange.authors[0]?.name,
-              }
-            : undefined
-        }
-        totalChanges={changes.length}
-      />
+          <LatestChange
+            owner={username}
+            repo={repo}
+            bookmarkName={bookmarks[0]?.name}
+            change={
+              latestChange
+                ? {
+                    changeId: latestChange.changeId,
+                    commitId: latestChange.commitId,
+                    description: latestChange.description,
+                    timestamp: latestChange.timestamp,
+                    authorUsername:
+                      latestChange.authors[0]?.username ??
+                      latestChange.authors[0]?.name,
+                  }
+                : undefined
+            }
+            totalChanges={changes.length}
+          />
 
-      {currentBookmarkId && (
-        <RepoFilePanel
-          files={files}
-          owner={username}
-          repo={repo}
-          repositoryId={repositoryId}
-          bookmarkId={currentBookmarkId}
-          readmePath={readmeFile?.path}
-        />
+          {currentBookmarkId && (
+            <RepoFilePanel
+              files={files}
+              owner={username}
+              repo={repo}
+              repositoryId={repositoryId}
+              bookmarkId={currentBookmarkId}
+              readmePath={readmeFile?.path}
+              readmeContent={readmeContent}
+            />
+          )}
+        </>
       )}
     </div>
   );

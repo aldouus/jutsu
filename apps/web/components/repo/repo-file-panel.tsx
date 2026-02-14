@@ -1,9 +1,16 @@
 "use client";
 
 import { File } from "@pierre/diffs/react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, FileIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Markdown } from "@/components/ui/markdown";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Markdown, type MarkdownRepoContext } from "@/components/ui/markdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { registerThemes } from "@/lib/diff-registry";
@@ -24,6 +31,7 @@ interface RepoFilePanelProps {
   repositoryId: string;
   bookmarkId: string;
   readmePath?: string;
+  readmeContent?: string;
 }
 
 interface SelectedFile {
@@ -96,22 +104,37 @@ function FileContentPanel({
   repositoryId,
   bookmarkId,
   readmePath,
+  readmeContent,
 }: {
   selectedFile: SelectedFile | null;
   repositoryId: string;
   bookmarkId: string;
   readmePath?: string;
+  readmeContent?: string;
 }) {
-  const [content, setContent] = useState<string | null>(null);
+  const [content, setContent] = useState<string | null>(readmeContent ?? null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const initializedRef = useRef(false);
 
   const filePath = selectedFile?.path ?? readmePath;
   const isReadme = !selectedFile && !!readmePath;
   const isMarkdown = filePath ? /\.md$/i.test(filePath) : false;
   const isImage = filePath ? IMAGE_RE.test(filePath) : false;
   const fileName = filePath?.split("/").pop() ?? "";
+
+  // Seed the module-level cache with server-fetched README content
+  if (!initializedRef.current && readmeContent && readmePath) {
+    initializedRef.current = true;
+    const url = buildContentUrl(
+      undefined,
+      repositoryId,
+      bookmarkId,
+      readmePath,
+    );
+    contentCache.set(url, readmeContent);
+  }
 
   useEffect(() => {
     abortRef.current?.abort();
@@ -209,7 +232,7 @@ function FileContentPanel({
 
   if (isImage) {
     const imageUrl = selectedFile?.blobId
-      ? `/api/blob/${selectedFile.blobId}/content`
+      ? `/api/blob/${selectedFile.blobId}/content?filename=${encodeURIComponent(fileName)}`
       : `/api/file-content?${new URLSearchParams({ repository_id: repositoryId, bookmark_id: bookmarkId, path: filePath })}`;
     return (
       <div className="flex h-full flex-col">
@@ -217,6 +240,7 @@ function FileContentPanel({
           <span className="font-medium text-sm">{fileName}</span>
         </div>
         <div className="flex flex-1 items-center justify-center p-8">
+          {/* biome-ignore lint/performance/noImgElement: dynamic API-proxied images */}
           <img
             src={imageUrl}
             alt={fileName}
@@ -228,6 +252,11 @@ function FileContentPanel({
   }
 
   if (isMarkdown && content) {
+    const repoContext: MarkdownRepoContext = {
+      repositoryId,
+      bookmarkId,
+      basePath: filePath,
+    };
     return (
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
@@ -235,7 +264,7 @@ function FileContentPanel({
           <span className="font-medium text-sm">{fileName}</span>
         </div>
         <div className="p-4">
-          <Markdown className="prose prose-sm dark:prose-invert max-w-none">
+          <Markdown className="text-sm" repoContext={repoContext}>
             {content}
           </Markdown>
         </div>
@@ -278,6 +307,7 @@ export function RepoFilePanel({
   repositoryId,
   bookmarkId,
   readmePath,
+  readmeContent,
 }: RepoFilePanelProps) {
   const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
 
@@ -291,6 +321,22 @@ export function RepoFilePanel({
     },
     [repositoryId, bookmarkId],
   );
+
+  if (files.length === 0) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileIcon />
+          </EmptyMedia>
+          <EmptyTitle>No files</EmptyTitle>
+          <EmptyDescription>
+            This repository doesn't have any files yet.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
 
   return (
     <div
@@ -316,6 +362,7 @@ export function RepoFilePanel({
             repositoryId={repositoryId}
             bookmarkId={bookmarkId}
             readmePath={readmePath}
+            readmeContent={readmeContent}
           />
         </ScrollArea>
       </main>

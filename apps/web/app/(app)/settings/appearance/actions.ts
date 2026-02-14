@@ -1,7 +1,7 @@
 "use server";
 
 import { Effect, Match } from "effect";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { getAuthHeaders } from "@/lib/auth/server";
 import type { BottomBarDisplayMode } from "@/lib/types/preferences";
 
@@ -41,7 +41,6 @@ export async function updateBottomBarDisplayModeAction(
 
   return Match.value(result).pipe(
     Match.tag("Success", () => {
-      revalidateTag("user-preferences", "default");
       revalidatePath("/settings/appearance");
       revalidatePath("/", "layout");
       return { success: true };

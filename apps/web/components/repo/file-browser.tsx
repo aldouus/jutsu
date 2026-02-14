@@ -1,8 +1,8 @@
 "use client";
 
-import { FileIcon, FolderIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import { FileTypeIcon } from "./file-type-icon";
 
 interface FileItem {
   id: string;
@@ -105,11 +105,11 @@ export function FileBrowser({
               }
               className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50"
             >
-              {item.type === "directory" ? (
-                <FolderIcon className="size-4 text-primary" />
-              ) : (
-                <FileIcon className="size-4 text-muted-foreground" />
-              )}
+              <FileTypeIcon
+                name={item.path}
+                type={item.type}
+                className="size-4 shrink-0"
+              />
               <span className="text-sm">{item.path}</span>
             </Link>
           </li>

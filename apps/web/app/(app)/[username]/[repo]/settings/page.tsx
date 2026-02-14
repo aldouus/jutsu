@@ -47,7 +47,9 @@ async function SettingsContent({ params }: PageProps) {
 
   return (
     <main className="container mx-auto max-w-[1400px] p-6">
-      <SetBottomBar center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />} />
+      <SetBottomBar
+        center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
+      />
       <h1 className="mb-6 font-semibold text-2xl">Repository Settings</h1>
       <RepoSettingsForm repository={repository} ownerUsername={username} />
     </main>

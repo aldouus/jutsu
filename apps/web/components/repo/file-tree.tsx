@@ -1,14 +1,11 @@
 "use client";
 
-import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  FileIcon,
-  FolderIcon,
-} from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { FileStatus } from "@/lib/types/change";
+import { FileTypeIcon } from "./file-type-icon";
+import { Button } from "../ui/button";
 
 export interface FileItem {
   id: string;
@@ -143,10 +140,10 @@ function TreeNodeItem({
   return (
     <li>
       {node.type === "directory" ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={handleToggle}
-          className={`flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 ${
+          className={`flex w-full items-center justify-start gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 active:scale-100 ${
             isInPath ? "text-foreground" : "text-muted-foreground"
           }`}
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
@@ -156,27 +153,35 @@ function TreeNodeItem({
           ) : (
             <ChevronRightIcon className="size-3.5 shrink-0" />
           )}
-          <FolderIcon className="size-4 shrink-0 text-primary" />
+          <FileTypeIcon
+            name={node.name}
+            type="directory"
+            className="size-4 shrink-0"
+          />
           <span className="truncate">{node.name}</span>
-        </button>
+        </Button>
       ) : onFileSelect ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={() => onFileSelect(node.path, node.blobId)}
           onMouseEnter={
             onFileHover ? () => onFileHover(node.path, node.blobId) : undefined
           }
-          className={`flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 ${
+          className={`flex w-full items-center justify-start gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 ${
             isSelected
               ? "bg-primary/10 text-primary"
               : "text-muted-foreground hover:text-foreground"
           }`}
           style={{ paddingLeft: `${depth * 12 + 8 + 18}px` }}
         >
-          <FileIcon className="size-4 shrink-0" />
+          <FileTypeIcon
+            name={node.name}
+            type="file"
+            className="size-4 shrink-0"
+          />
           <span className="min-w-0 truncate">{node.name}</span>
           {status && <StatusDot status={status} />}
-        </button>
+        </Button>
       ) : (
         <Link
           href={`/${owner}/${repo}/files/${node.path}`}
@@ -187,7 +192,11 @@ function TreeNodeItem({
           }`}
           style={{ paddingLeft: `${depth * 12 + 8 + 18}px` }}
         >
-          <FileIcon className="size-4 shrink-0" />
+          <FileTypeIcon
+            name={node.name}
+            type="file"
+            className="size-4 shrink-0"
+          />
           <span className="min-w-0 truncate">{node.name}</span>
           {status && <StatusDot status={status} />}
         </Link>
@@ -243,7 +252,7 @@ export function FileTree({
             owner={owner}
             repo={repo}
             selectedPath={selectedPath}
-            defaultExpanded={true}
+            defaultExpanded={false}
             onFileSelect={onFileSelect}
             onFileHover={onFileHover}
             fileStatuses={fileStatuses}

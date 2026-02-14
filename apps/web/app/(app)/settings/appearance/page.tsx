@@ -25,6 +25,7 @@ async function fetchDisplayMode(userId: string): Promise<BottomBarDisplayMode> {
           headers: {
             Authorization: headers.Authorization ?? "",
           },
+          cache: "no-store",
         }),
       );
 

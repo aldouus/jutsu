@@ -24,11 +24,14 @@ export function FileViewerClient({
   owner,
   repo,
 }: FileViewerClientProps) {
+  const isImage = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i.test(fileName);
   const [content, setContent] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!isImage);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isImage) return;
+
     async function fetchContent() {
       if (!repositoryId || !bookmarkId || !filePath) {
         setError("File content not available");
@@ -56,7 +59,7 @@ export function FileViewerClient({
     }
 
     fetchContent();
-  }, [repositoryId, bookmarkId, filePath]);
+  }, [repositoryId, bookmarkId, filePath, isImage]);
 
   if (isLoading) {
     return (
@@ -84,8 +87,6 @@ export function FileViewerClient({
       </div>
     );
   }
-
-  const isImage = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i.test(fileName);
 
   if (isImage) {
     const params = new URLSearchParams({

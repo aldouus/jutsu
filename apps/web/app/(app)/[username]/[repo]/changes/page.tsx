@@ -14,6 +14,13 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
@@ -29,6 +36,9 @@ interface PageProps {
     username: string;
     repo: string;
   }>;
+  searchParams: Promise<{
+    cursor?: string;
+  }>;
 }
 
 export async function generateMetadata({
@@ -41,9 +51,10 @@ export async function generateMetadata({
   };
 }
 
-async function ChangesContent({ params }: PageProps) {
+async function ChangesContent({ params, searchParams }: PageProps) {
   await connection();
   const { username, repo } = await params;
+  const { cursor } = await searchParams;
 
   const { data: repository, error: repoError } =
     await getCachedRepositoryBySlug(username, repo);
@@ -76,17 +87,24 @@ async function ChangesContent({ params }: PageProps) {
     : null;
 
   const changesResult = await Effect.runPromise(
-    listChanges(repositoryId, currentBookmarkId).pipe(
+    listChanges(repositoryId, currentBookmarkId, { cursor }).pipe(
       Effect.map((data) => ({ data, error: null })),
       Effect.catchAll((e) => {
         const rateLimit = extractRateLimitError(e);
         if (rateLimit) rateLimitError = rateLimit;
-        return Effect.succeed({ data: [], error: String(e) });
+        return Effect.succeed({
+          data: { changes: [], nextCursor: undefined } as {
+            changes: never[];
+            nextCursor: string | undefined;
+          },
+          error: String(e),
+        });
       }),
     ),
   );
 
-  const changes = changesResult.data;
+  const { changes, nextCursor } = changesResult.data;
+  const basePath = `/${username}/${repo}/changes`;
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8">
@@ -122,7 +140,7 @@ async function ChangesContent({ params }: PageProps) {
           Changes
         </h1>
         <p className="mt-1 text-muted-foreground">
-          {changes.length} {changes.length === 1 ? "change" : "changes"} on{" "}
+          Changes on{" "}
           <span className="font-medium text-foreground">
             {currentBookmark?.name ?? "main"}
           </span>
@@ -135,65 +153,92 @@ async function ChangesContent({ params }: PageProps) {
           <p className="mt-2 text-muted-foreground">No changes yet</p>
         </div>
       ) : (
-        <div className="divide-y rounded-lg border">
-          {changes.map((change) => {
-            const firstLine =
-              change.description.split("\n")[0] || "No description";
-            const parsed = parseConventionalCommit(firstLine);
-            const author = change.authors[0];
-            const changeUrl = bookmarkSlug
-              ? `/${username}/${repo}/${bookmarkSlug}/change/${change.changeId}`
-              : `/${username}/${repo}/change/${change.changeId}`;
+        <>
+          <div className="divide-y rounded-lg border">
+            {changes.map((change) => {
+              const firstLine =
+                change.description.split("\n")[0] || "No description";
+              const parsed = parseConventionalCommit(firstLine);
+              const author = change.authors[0];
+              const changeUrl = bookmarkSlug
+                ? `/${username}/${repo}/${bookmarkSlug}/change/${change.changeId}`
+                : `/${username}/${repo}/change/${change.changeId}`;
 
-            return (
-              <div
-                key={change.changeId}
-                className="flex items-start gap-4 p-4 transition-colors hover:bg-muted/30"
-              >
-                <Avatar className="mt-0.5 size-8">
-                  <AvatarFallback className="text-xs">
-                    {(author?.username ?? author?.name)
-                      ?.slice(0, 2)
-                      .toUpperCase() ?? "?"}
-                  </AvatarFallback>
-                </Avatar>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {parsed.type && (
-                      <Badge
-                        variant={getConventionalCommitColor(parsed.type)}
-                        className="text-xs"
-                      >
-                        {parsed.type}
-                        {parsed.scope && `(${parsed.scope})`}
-                      </Badge>
-                    )}
-                    <Link
-                      href={changeUrl}
-                      className="truncate font-medium hover:text-primary hover:underline"
-                    >
-                      {parsed.type ? parsed.message : firstLine}
-                    </Link>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2 text-muted-foreground text-sm">
-                    <span>{author?.username ?? author?.name ?? "Unknown"}</span>
-                    <span>·</span>
-                    <span>{formatRelativeTime(change.timestamp)}</span>
-                  </div>
-                </div>
-
-                <Link
-                  href={changeUrl}
-                  className="flex shrink-0 items-center gap-1.5 font-mono text-muted-foreground text-xs hover:text-primary"
+              return (
+                <div
+                  key={change.changeId}
+                  className="flex items-start gap-4 p-4 transition-colors hover:bg-muted/30"
                 >
-                  <GitCommitIcon className="size-3.5" />
-                  {change.changeId.slice(0, 7)}
-                </Link>
-              </div>
-            );
-          })}
-        </div>
+                  <Avatar className="mt-0.5 size-8">
+                    <AvatarFallback className="text-xs">
+                      {(author?.username ?? author?.name)
+                        ?.slice(0, 2)
+                        .toUpperCase() ?? "?"}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {parsed.type && (
+                        <Badge
+                          variant={getConventionalCommitColor(parsed.type)}
+                          className="text-xs"
+                        >
+                          {parsed.type}
+                          {parsed.scope && `(${parsed.scope})`}
+                        </Badge>
+                      )}
+                      <Link
+                        href={changeUrl}
+                        className="truncate font-medium hover:text-primary hover:underline"
+                      >
+                        {parsed.type ? parsed.message : firstLine}
+                      </Link>
+                    </div>
+                    <div className="mt-1 flex items-center gap-2 text-muted-foreground text-sm">
+                      <span>
+                        {author?.username ?? author?.name ?? "Unknown"}
+                      </span>
+                      <span>·</span>
+                      <span>{formatRelativeTime(change.timestamp)}</span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={changeUrl}
+                    className="flex shrink-0 items-center gap-1.5 font-mono text-muted-foreground text-xs hover:text-primary"
+                  >
+                    <GitCommitIcon className="size-3.5" />
+                    {change.changeId.slice(0, 7)}
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+
+          {(cursor || nextCursor) && (
+            <Pagination className="mt-6">
+              <PaginationContent>
+                {cursor ? (
+                  <PaginationItem>
+                    <PaginationPrevious
+                      render={<Link href={basePath} />}
+                    />
+                  </PaginationItem>
+                ) : null}
+                {nextCursor ? (
+                  <PaginationItem>
+                    <PaginationNext
+                      render={
+                        <Link href={`${basePath}?cursor=${nextCursor}`} />
+                      }
+                    />
+                  </PaginationItem>
+                ) : null}
+              </PaginationContent>
+            </Pagination>
+          )}
+        </>
       )}
     </div>
   );
@@ -223,11 +268,11 @@ function ChangesSkeleton() {
   );
 }
 
-export default function ChangesPage({ params }: PageProps) {
+export default function ChangesPage({ params, searchParams }: PageProps) {
   return (
     <main>
       <Suspense fallback={<ChangesSkeleton />}>
-        <ChangesContent params={params} />
+        <ChangesContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );

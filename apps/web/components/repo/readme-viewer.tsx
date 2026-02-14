@@ -3,7 +3,7 @@
 import { File } from "@pierre/diffs/react";
 import { BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Markdown } from "@/components/ui/markdown";
+import { Markdown, type MarkdownRepoContext } from "@/components/ui/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
 import { registerThemes } from "@/lib/diff-registry";
 
@@ -13,20 +13,24 @@ interface ReadmeViewerProps {
   fileName: string;
   repositoryId: string;
   bookmarkId: string;
+  initialContent?: string;
 }
 
 export function ReadmeViewer({
   fileName,
   repositoryId,
   bookmarkId,
+  initialContent,
 }: ReadmeViewerProps) {
-  const [content, setContent] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [content, setContent] = useState<string | null>(initialContent ?? null);
+  const [isLoading, setIsLoading] = useState(!initialContent);
   const [error, setError] = useState<string | null>(null);
 
   const isMarkdown = /\.md$/i.test(fileName);
 
   useEffect(() => {
+    if (initialContent) return;
+
     async function fetchContent() {
       try {
         const params = new URLSearchParams({
@@ -48,7 +52,7 @@ export function ReadmeViewer({
     }
 
     fetchContent();
-  }, [repositoryId, bookmarkId, fileName]);
+  }, [repositoryId, bookmarkId, fileName, initialContent]);
 
   if (isLoading) {
     return (
@@ -73,6 +77,11 @@ export function ReadmeViewer({
   }
 
   if (isMarkdown) {
+    const repoContext: MarkdownRepoContext = {
+      repositoryId,
+      bookmarkId,
+      basePath: fileName,
+    };
     return (
       <div className="mt-6 overflow-hidden rounded-lg border">
         <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
@@ -80,7 +89,7 @@ export function ReadmeViewer({
           <span className="font-medium text-sm">{fileName}</span>
         </div>
         <div className="p-4">
-          <Markdown className="prose prose-sm dark:prose-invert max-w-none">
+          <Markdown className="text-sm" repoContext={repoContext}>
             {content}
           </Markdown>
         </div>

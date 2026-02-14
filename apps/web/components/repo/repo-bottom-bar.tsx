@@ -7,8 +7,15 @@ import {
   RepoButtons,
 } from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
+import { BookmarkSelector } from "./bookmark-selector";
 import { CloneDropdown } from "./clone-dropdown";
 import { RepoStarButton } from "./star-button";
+
+interface Bookmark {
+  id: string;
+  name: string;
+  headCommitId?: string;
+}
 
 interface RepoBottomBarProps {
   owner: string;
@@ -18,6 +25,8 @@ interface RepoBottomBarProps {
   repositoryId: string;
   isLoggedIn: boolean;
   isStarred: boolean;
+  bookmarks: Bookmark[];
+  currentBookmark?: string;
   user?: { id: string; username: string; avatarUrl?: string } | null;
   onStar: (
     repositoryId: string,
@@ -35,6 +44,8 @@ export function RepoBottomBar({
   repositoryId,
   isLoggedIn,
   isStarred,
+  bookmarks,
+  currentBookmark,
   user,
   onStar,
   onUnstar,
@@ -60,6 +71,12 @@ export function RepoBottomBar({
           />
         )}
         <CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />
+        <BookmarkSelector
+          bookmarks={bookmarks}
+          currentBookmark={currentBookmark}
+          owner={owner}
+          repo={repo}
+        />
       </>
     ),
     right: <AuthButtons user={user} />,

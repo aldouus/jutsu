@@ -20,6 +20,7 @@ import {
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
+import { getAuthHeaders } from "@/lib/auth/server";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
@@ -74,7 +75,7 @@ async function RepoContent({
     await Promise.all([
       Effect.runPromise(
         listChanges(repositoryId, currentBookmark.id).pipe(
-          Effect.map((data) => ({ data, error: null })),
+          Effect.map(({ changes }) => ({ data: changes, error: null })),
           Effect.catchAll((e) => {
             const rateLimit = extractRateLimitError(e);
             if (rateLimit) rateLimitError = rateLimit;
@@ -148,6 +149,31 @@ async function RepoContent({
     files.find((f) => /^readme\.md$/i.test(getFileName(f.path ?? ""))) ??
     files.find((f) => /^readme\.txt$/i.test(getFileName(f.path ?? ""))) ??
     files.find((f) => /^readme$/i.test(getFileName(f.path ?? "")));
+
+  let readmeContent: string | undefined;
+  if (readmeFile?.path && currentBookmark.id) {
+    readmeContent = await Effect.runPromise(
+      Effect.gen(function* () {
+        const headers = yield* getAuthHeaders;
+        const apiUrl =
+          process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        const url = new URL(`${apiUrl}/files/content`);
+        url.searchParams.set("repository_id", repositoryId);
+        url.searchParams.set("bookmark_id", currentBookmark.id ?? "");
+        url.searchParams.set("path", readmeFile.path ?? "");
+
+        const response = yield* Effect.tryPromise(() =>
+          fetch(url.toString(), {
+            headers: { Authorization: headers.Authorization ?? "" },
+            cache: "no-store",
+          }),
+        );
+
+        if (!response.ok) return yield* Effect.fail("fetch failed");
+        return yield* Effect.tryPromise(() => response.text());
+      }).pipe(Effect.catchAll(() => Effect.succeed(undefined))),
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8">
@@ -224,6 +250,7 @@ async function RepoContent({
           fileName={readmeFile.path}
           repositoryId={repositoryId}
           bookmarkId={currentBookmark.id}
+          initialContent={readmeContent}
         />
       )}
 

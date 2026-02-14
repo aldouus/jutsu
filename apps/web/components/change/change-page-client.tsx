@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
   AuthButtons,
+  BackButton,
   FileNavigation,
   HomeButton,
   RepoButtons,
@@ -95,12 +96,15 @@ export function ChangePageClient({
     left: (
       <>
         <HomeButton />
-        <FileNavigation
-          onPrevious={handlePreviousFile}
-          onNext={handleNextFile}
-          hasPrevious={hasPreviousFile}
-          hasNext={hasNextFile}
-        />
+        <BackButton />
+        {change.files.length > 1 && (
+          <FileNavigation
+            onPrevious={handlePreviousFile}
+            onNext={handleNextFile}
+            hasPrevious={hasPreviousFile}
+            hasNext={hasNextFile}
+          />
+        )}
         <RepoButtons repoPath={repoPath} />
       </>
     ),
