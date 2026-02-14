@@ -7,6 +7,7 @@ import {
   type AuthButtonsProps,
   BackButton,
   HomeButton,
+  SettingsButton,
 } from "./items";
 
 interface UseBottomBarLayoutOptions {
@@ -47,6 +48,11 @@ export function useDefaultBottomBar(
         {additionalLeft}
       </>
     ),
-    right: <AuthButtons user={user} />,
+    right: (
+      <>
+        <SettingsButton />
+        <AuthButtons user={user} />
+      </>
+    ),
   });
 }

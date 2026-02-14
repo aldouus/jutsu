@@ -8,6 +8,7 @@ import { useBottomBarDisplayMode } from "./display-mode-context";
 interface BarButtonProps {
   label: string;
   icon: ComponentType<{ className?: string }>;
+  iconPosition?: "start" | "end";
   render?: React.ReactElement<Record<string, unknown>>;
   onClick?: () => void;
   disabled?: boolean;
@@ -18,6 +19,7 @@ interface BarButtonProps {
 export function BarButton({
   label,
   icon: Icon,
+  iconPosition = "start",
   render,
   onClick,
   disabled,
@@ -28,6 +30,17 @@ export function BarButton({
   const showIcon = displayMode !== "text_only";
   const showText = displayMode !== "icons_only";
 
+  const iconElement = showIcon && <Icon className="size-4" />;
+  const textElement = showText && (
+    <span
+      className={
+        displayMode === "text_and_icons" ? "hidden sm:inline" : undefined
+      }
+    >
+      {children ?? label}
+    </span>
+  );
+
   const button = (
     <Button
       variant={variant}
@@ -36,15 +49,16 @@ export function BarButton({
       onClick={onClick}
       disabled={disabled}
     >
-      {showIcon && <Icon className="size-4" />}
-      {showText && (
-        <span
-          className={
-            displayMode === "text_and_icons" ? "hidden sm:inline" : undefined
-          }
-        >
-          {children ?? label}
-        </span>
+      {iconPosition === "start" ? (
+        <>
+          {iconElement}
+          {textElement}
+        </>
+      ) : (
+        <>
+          {textElement}
+          {iconElement}
+        </>
       )}
     </Button>
   );

@@ -21,7 +21,7 @@ async function fetchUserDisplayMode(): Promise<BottomBarDisplayMode> {
           headers: {
             Authorization: headers.Authorization ?? "",
           },
-          next: { tags: ["user-preferences"] },
+          cache: "no-store",
         }),
       );
 

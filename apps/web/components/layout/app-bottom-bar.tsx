@@ -7,6 +7,7 @@ import {
   AuthButtons,
   type AuthButtonsProps,
   HomeButton,
+  SettingsButton,
 } from "./bottom-bar/items";
 
 interface AppBottomBarProps {
@@ -19,11 +20,16 @@ export function AppBottomBar({ children, user }: AppBottomBarProps) {
     <BottomBarProvider
       defaultOptions={{
         left: <HomeButton />,
-        right: <AuthButtons user={user} />,
+        right: (
+          <>
+            <SettingsButton />
+            <AuthButtons user={user} />
+          </>
+        ),
       }}
     >
-      <BottomBar />
       {children}
+      <BottomBar />
     </BottomBarProvider>
   );
 }
@@ -44,8 +50,8 @@ export function AppBottomBarShell({
         right: userSlot,
       }}
     >
-      <BottomBar />
       {children}
+      <BottomBar />
     </BottomBarProvider>
   );
 }

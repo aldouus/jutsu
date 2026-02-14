@@ -17,6 +17,7 @@ export {
   FileNavigation,
   HomeButton,
   RepoButtons,
+  SettingsButton,
   StarButton,
 } from "./bottom-bar/items";
 export {

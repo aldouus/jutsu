@@ -139,7 +139,8 @@ export function BottomBar() {
   };
 
   return (
-    <m.div
+    <m.nav
+      aria-label="Bottom toolbar"
       ref={containerRef}
       {...springInFromBottom}
       className="fixed inset-x-0 bottom-0 z-9999 mx-auto mb-8 flex w-fit flex-col-reverse items-center gap-2"
@@ -191,6 +192,8 @@ export function BottomBar() {
       <LayoutGroup>
         <m.div
           ref={barRef}
+          role="toolbar"
+          aria-label="Actions"
           layout
           transition={layoutTransition}
           style={{ position: "relative" }}
@@ -239,6 +242,6 @@ export function BottomBar() {
           </div>
         </m.div>
       </LayoutGroup>
-    </m.div>
+    </m.nav>
   );
 }

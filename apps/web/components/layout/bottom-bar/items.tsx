@@ -1,5 +1,6 @@
 "use client";
 
+import { ContextMenu } from "@base-ui-components/react/context-menu";
 import {
   ArrowLeftIcon,
   ChevronLeftIcon,
@@ -9,11 +10,15 @@ import {
   GitCommitHorizontalIcon,
   GitPullRequestIcon,
   HomeIcon,
+  LogOutIcon,
   SettingsIcon,
   Star,
+  UserIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { logoutAction } from "@/app/(app)/settings/profile/actions";
 import { useLoginPanel } from "@/components/auth/login-panel";
 import { useRegisterPanel } from "@/components/auth/register-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -91,6 +96,7 @@ export function FileNavigation({
       <BarButton
         label="Next File"
         icon={ChevronRightIcon}
+        iconPosition="end"
         onClick={nextHref ? undefined : onNext}
         disabled={!hasNext}
         render={nextHref && hasNext ? <Link href={nextHref} /> : undefined}
@@ -136,6 +142,17 @@ export function RepoButtons({ repoPath }: RepoButtonsProps) {
   );
 }
 
+export function SettingsButton() {
+  return (
+    <BarButton
+      key="settings"
+      label="Settings"
+      icon={SettingsIcon}
+      render={<Link href="/settings/profile" />}
+    />
+  );
+}
+
 export interface AuthButtonsProps {
   user?: {
     id: string;
@@ -147,6 +164,7 @@ export interface AuthButtonsProps {
 export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
   const [clientUser, setClientUser] =
     useState<AuthButtonsProps["user"]>(undefined);
+  const router = useRouter();
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.__JUTSU_USER__) {
@@ -158,19 +176,51 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
 
   if (user) {
     return (
-      <Button
-        key="profile"
-        variant="ghost"
-        size="icon"
-        render={<Link href="/settings/profile" />}
-      >
-        <Avatar className="size-7">
-          {user.avatarUrl && <AvatarImage src={user.avatarUrl} />}
-          <AvatarFallback>
-            {user.username.slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-      </Button>
+      <ContextMenu.Root>
+        <ContextMenu.Trigger className="inline-flex">
+          <Button
+            key="profile"
+            variant="ghost"
+            size="icon"
+            render={<Link href={`/${user.username}`} />}
+          >
+            <Avatar className="size-7">
+              {user.avatarUrl && <AvatarImage src={user.avatarUrl} />}
+              <AvatarFallback>
+                {user.username.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          </Button>
+        </ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner className="z-[10000]" sideOffset={8}>
+            <ContextMenu.Popup className="min-w-40 rounded-lg border bg-popover p-1 shadow-lg">
+              <ContextMenu.Item
+                className="flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                onClick={() => router.push(`/${user.username}`)}
+              >
+                <UserIcon className="size-4" />
+                Profile
+              </ContextMenu.Item>
+              <ContextMenu.Item
+                className="flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                onClick={() => router.push("/settings/profile")}
+              >
+                <SettingsIcon className="size-4" />
+                Settings
+              </ContextMenu.Item>
+              <ContextMenu.Separator className="mx-2 my-1 h-px bg-border" />
+              <ContextMenu.Item
+                className="flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-destructive-foreground text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                onClick={() => logoutAction()}
+              >
+                <LogOutIcon className="size-4" />
+                Log out
+              </ContextMenu.Item>
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
     );
   }
 
