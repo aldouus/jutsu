@@ -14,10 +14,10 @@ export function ProfileAvatar({ data }: { data: User }) {
   return (
     <Button
       size="icon"
-      className="overflow-clip rounded-[10px]"
+      className="overflow-clip rounded-md"
       render={
         <Link href={`/${data.username}`}>
-          <Avatar className="mt-0.5 size-full rounded-[10px]">
+          <Avatar className="mt-0.5">
             <AvatarImage
               src={data.avatar_urls?.["512"] ?? data.avatar_urls?.["64"]}
               alt={`${data.first_name} ${data.last_name}`}
