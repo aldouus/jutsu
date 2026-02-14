@@ -3,6 +3,23 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
 
+const MIME_TYPES: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  svg: "image/svg+xml",
+  webp: "image/webp",
+  ico: "image/x-icon",
+  bmp: "image/bmp",
+  avif: "image/avif",
+};
+
+function getMimeType(path: string): string | null {
+  const ext = path.split(".").pop()?.toLowerCase();
+  return ext ? (MIME_TYPES[ext] ?? null) : null;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const repositoryId = searchParams.get("repository_id");
@@ -17,11 +34,11 @@ export async function GET(request: NextRequest) {
   }
 
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
+  const accessToken = cookieStore.get("jutsu-access-token")?.value;
 
   const headers: HeadersInit = {};
   if (accessToken) {
-    headers["Authorization"] = `Bearer ${accessToken}`;
+    headers.Authorization = `Bearer ${accessToken}`;
   }
 
   try {
@@ -40,6 +57,19 @@ export async function GET(request: NextRequest) {
         { error: errorData.error || "Failed to fetch file content" },
         { status: response.status },
       );
+    }
+
+    const mimeType = getMimeType(path);
+
+    if (mimeType) {
+      const buffer = await response.arrayBuffer();
+      return new NextResponse(buffer, {
+        status: 200,
+        headers: {
+          "Content-Type": mimeType,
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      });
     }
 
     const content = await response.text();
