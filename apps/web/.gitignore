@@ -46,3 +46,7 @@ openapi.json
 
 *storybook.log
 storybook-static
+
+# generated file icons
+/public/file-icons
+/lib/file-icon-map.json
