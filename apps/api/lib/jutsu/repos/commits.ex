@@ -87,9 +87,12 @@ defmodule Jutsu.Repos.Commits do
 
     base =
       if bookmark_id do
-        from c in base,
-          join: b in Bookmark,
-          on: b.id == ^bookmark_id and b.head_commit_id == c.id
+        ancestor_ids =
+          ancestor_ids_query(bookmark_id)
+          |> Repo.all()
+          |> Enum.map(&Ecto.UUID.load!/1)
+
+        from c in base, where: c.id in ^ancestor_ids
       else
         base
       end
@@ -325,6 +328,26 @@ defmodule Jutsu.Repos.Commits do
   end
 
   # Private helpers
+
+  defp ancestor_ids_query(bookmark_id) do
+    seed_q =
+      from b in Bookmark,
+        where: b.id == ^bookmark_id,
+        select: %{id: b.head_commit_id}
+
+    recursion_q =
+      from cp in CommitParent,
+        join: a in "ancestors",
+        on: cp.commit_id == a.id,
+        select: %{id: cp.parent_commit_id}
+
+    ancestors_cte = union_all(seed_q, ^recursion_q)
+
+    from(a in "ancestors")
+    |> recursive_ctes(true)
+    |> with_cte("ancestors", as: ^ancestors_cte)
+    |> select([a], a.id)
+  end
 
   defp return_page(entries, limit) do
     if length(entries) > limit do
