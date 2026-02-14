@@ -6,12 +6,13 @@ import { Suspense } from "react";
 import { BackButton, HomeButton, SetBottomBar } from "@/components/layout";
 import { NewRepoButton } from "@/components/layout/bottom-bar/new-repo-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserByUsername } from "@/lib/dal/accounts/user";
 import { listPublicRepositoriesByOwner } from "@/lib/dal/repos/repository";
+import { Frame } from "@/components/ui/frame";
+import { Badge } from "@/components/ui/badge";
 
 async function ProfileContent({
   params,
@@ -96,30 +97,19 @@ async function ProfileContent({
             {isOwnProfile ? <NewRepoButton /> : null}
           </>
         }
-        right={
-          isOwnProfile ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              render={<Link href="/settings/profile" />}
-            >
-              Settings
-            </Button>
-          ) : null
-        }
       />
       <header className="mb-8 flex items-start gap-6">
-        <Avatar className="size-24">
-          {avatarUrl ? <AvatarImage src={avatarUrl} alt={username} /> : null}
-          <AvatarFallback className="text-2xl">
-            {initials.toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <Frame>
+          <Avatar className="size-24 rounded-xl">
+            {avatarUrl ? <AvatarImage src={avatarUrl} alt={username} /> : null}
+            <AvatarFallback className="text-2xl">
+              {initials.toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        </Frame>
         <div className="flex-1">
-          <h1 className="font-semibold text-2xl">{username}</h1>
-          {fullName ? (
-            <p className="mt-1 text-muted-foreground">{fullName}</p>
-          ) : null}
+          <h1 className="font-semibold text-2xl">{fullName ?? username}</h1>
+          {fullName && <p>{username}</p>}
         </div>
       </header>
 
@@ -141,7 +131,7 @@ async function ProfileContent({
               <li key={repo.id}>
                 <Link
                   href={`/${repo.url}`}
-                  className="group flex items-baseline gap-3 rounded-md border px-4 py-3 transition-colors hover:bg-muted/50"
+                  className="group flex items-baseline gap-3 rounded-xl border px-4 py-3 transition-colors hover:bg-muted/50"
                 >
                   <span className="font-medium text-primary">{repo.name}</span>
                   {repo.description ? (
@@ -149,9 +139,9 @@ async function ProfileContent({
                       {repo.description}
                     </span>
                   ) : null}
-                  <span className="ml-auto shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs">
+                  <Badge className="ml-auto" variant="secondary">
                     {repo.visibility}
-                  </span>
+                  </Badge>
                 </Link>
               </li>
             ))}

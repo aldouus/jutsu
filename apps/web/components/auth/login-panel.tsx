@@ -160,10 +160,7 @@ export function LoginPanel() {
 
   if (challengeToken) {
     return (
-      <form
-        onSubmit={handleVerify2fa}
-        className="flex flex-col gap-3 p-3"
-      >
+      <form onSubmit={handleVerify2fa} className="flex flex-col gap-3 p-3">
         <div className="flex items-center gap-3">
           <Field className="flex-1">
             <FieldLabel className="sr-only">
@@ -244,9 +241,7 @@ export function LoginPanel() {
                   type="submit"
                   disabled={
                     isVerifying ||
-                    (useBackupCode
-                      ? !backupCode.trim()
-                      : totpCode.length < 6)
+                    (useBackupCode ? !backupCode.trim() : totpCode.length < 6)
                   }
                 >
                   {isVerifying ? "Verifying..." : "Verify"}

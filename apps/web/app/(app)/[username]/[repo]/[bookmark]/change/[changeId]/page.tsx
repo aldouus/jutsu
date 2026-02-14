@@ -166,9 +166,11 @@ async function ChangePageContent({ params }: PageProps) {
 
 export default function ChangePage({ params }: PageProps) {
   return (
-    <Suspense fallback={<ChangePageSkeleton />}>
-      <ChangePageContent params={params} />
-    </Suspense>
+    <main>
+      <Suspense fallback={<ChangePageSkeleton />}>
+        <ChangePageContent params={params} />
+      </Suspense>
+    </main>
   );
 }
 

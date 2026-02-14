@@ -86,7 +86,7 @@ async function RepositoryList() {
         const owner = ownerUsername ? ownerMap.get(ownerUsername) : null;
         return (
           <li key={repo.id}>
-            <div className="rounded-lg border p-4 transition-colors hover:bg-muted/50">
+            <div className="rounded-2xl border p-4 transition-colors hover:bg-muted/50">
               <div className="flex items-start gap-3">
                 <Link href={ownerUsername ? `/${ownerUsername}` : "#"}>
                   <Avatar className="size-8">
