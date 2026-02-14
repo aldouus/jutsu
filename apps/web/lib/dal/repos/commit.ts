@@ -7,13 +7,19 @@ import { query } from "@/lib/api/runner";
 // List commits
 ///////////////////////////////////////////////////////////////////////////
 export const listCommits = cache(
-  (repositoryId: string, bookmarkId?: string) => {
+  (
+    repositoryId: string,
+    bookmarkId?: string,
+    opts?: { limit?: number; cursor?: string },
+  ) => {
     return query((client) =>
       client.GET("/commits", {
         params: {
           query: {
             repository_id: repositoryId,
             bookmark_id: bookmarkId,
+            limit: opts?.limit,
+            cursor: opts?.cursor,
           },
         },
       }),

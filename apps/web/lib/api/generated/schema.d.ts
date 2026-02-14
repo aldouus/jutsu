@@ -2615,6 +2615,8 @@ export interface operations {
         parameters: {
             query: {
                 repository_id: string;
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -3187,6 +3189,8 @@ export interface operations {
             query: {
                 repository_id: string;
                 bookmark_id?: string;
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -3455,6 +3459,8 @@ export interface operations {
             query: {
                 repository_id: string;
                 bookmark_id?: string;
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -3875,6 +3881,8 @@ export interface operations {
         parameters: {
             query: {
                 repository_id: string;
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -4618,6 +4626,8 @@ export interface operations {
         parameters: {
             query: {
                 repository_id: string;
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -5559,6 +5569,8 @@ export interface operations {
         parameters: {
             query: {
                 repository_id: string;
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -6774,7 +6786,10 @@ export interface operations {
     };
     list_teams: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7163,7 +7178,10 @@ export interface operations {
     };
     list_users: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

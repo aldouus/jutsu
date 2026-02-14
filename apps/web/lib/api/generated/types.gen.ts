@@ -936,6 +936,8 @@ export type ListBookmarksData = {
   path?: never;
   query: {
     repository_id: string;
+    limit?: number;
+    cursor?: string;
   };
   url: "/api/bookmarks";
 };
@@ -1366,6 +1368,8 @@ export type ListCommitsData = {
   query: {
     repository_id: string;
     bookmark_id?: string;
+    limit?: number;
+    cursor?: string;
   };
   url: "/api/commits";
 };
@@ -1632,6 +1636,8 @@ export type ListFilesData = {
   query: {
     repository_id: string;
     bookmark_id?: string;
+    limit?: number;
+    cursor?: string;
   };
   url: "/api/files";
 };
@@ -1954,6 +1960,8 @@ export type ListIssuesData = {
   path?: never;
   query: {
     repository_id: string;
+    limit?: number;
+    cursor?: string;
   };
   url: "/api/issues";
 };
@@ -2561,6 +2569,8 @@ export type ListPullRequestsData = {
   path?: never;
   query: {
     repository_id: string;
+    limit?: number;
+    cursor?: string;
   };
   url: "/api/pull_requests";
 };
@@ -3429,6 +3439,8 @@ export type ListRepositoryCollaboratorsData = {
   path?: never;
   query: {
     repository_id: string;
+    limit?: number;
+    cursor?: string;
   };
   url: "/api/repository_collaborators";
 };
@@ -4411,7 +4423,10 @@ export type UpdateTeamMemberResponse =
 export type ListTeamsData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    limit?: number;
+    cursor?: string;
+  };
   url: "/api/teams";
 };
 
@@ -4693,7 +4708,10 @@ export type UpdateUserRoleResponse =
 export type ListUsersData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    limit?: number;
+    cursor?: string;
+  };
   url: "/api/users";
 };
 

@@ -77,8 +77,12 @@ export const getChange = cache((_repositoryId: string, changeId: string) => {
 // Note: Currently maps to commits endpoint.
 ///////////////////////////////////////////////////////////////////////////
 export const listChanges = cache(
-  (repositoryId: string, bookmarkId?: string) => {
-    return listCommits(repositoryId, bookmarkId).pipe(
+  (
+    repositoryId: string,
+    bookmarkId?: string,
+    opts?: { limit?: number; cursor?: string },
+  ) => {
+    return listCommits(repositoryId, bookmarkId, opts).pipe(
       Effect.map((commits) => {
         const unwrapped =
           commits && typeof commits === "object" && "data" in commits
@@ -105,7 +109,14 @@ export const listChanges = cache(
           };
         });
 
-        return changes;
+        const nextCursor =
+          commits &&
+          typeof commits === "object" &&
+          "next_cursor" in commits
+            ? (commits as { next_cursor?: string }).next_cursor
+            : undefined;
+
+        return { changes, nextCursor };
       }),
     );
   },
@@ -168,7 +179,15 @@ export const getChangeDiff = cache(
 
         return diffContents;
       }),
-      Effect.catchAll(() => Effect.succeed({})),
+      Effect.catchAll((error) =>
+        Effect.gen(function* () {
+          yield* Effect.logWarning("Failed to fetch diff contents", {
+            changeId,
+            error: String(error),
+          });
+          return {};
+        }),
+      ),
     );
   },
 );
