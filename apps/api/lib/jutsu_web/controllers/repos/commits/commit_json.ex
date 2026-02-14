@@ -4,8 +4,9 @@ defmodule JutsuWeb.CommitJSON do
   @doc """
   Renders a list of commits.
   """
-  def index(%{commits: commits}) do
+  def index(%{commits: commits} = assigns) do
     %{data: for(commit <- commits, do: data(commit))}
+    |> maybe_cursor(assigns)
   end
 
   @doc """
@@ -43,4 +44,10 @@ defmodule JutsuWeb.CommitJSON do
   end
 
   defp author_data(_), do: nil
+
+  defp maybe_cursor(payload, %{next_cursor: nil}), do: payload
+
+  defp maybe_cursor(payload, %{next_cursor: cursor}) when is_binary(cursor) do
+    Map.put(payload, :next_cursor, cursor)
+  end
 end

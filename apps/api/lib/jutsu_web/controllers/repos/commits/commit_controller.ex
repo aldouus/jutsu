@@ -21,7 +21,19 @@ defmodule JutsuWeb.CommitController do
       ],
       bookmark_id: [
         in: :query,
-        description: "Filter to commits at this bookmark's head",
+        description: "Filter to commits reachable from this bookmark's head",
+        schema: %{type: :string},
+        required: false
+      ],
+      limit: [
+        in: :query,
+        description: "Maximum number of commits to return (default 50, max 100)",
+        schema: %{type: :integer},
+        required: false
+      ],
+      cursor: [
+        in: :query,
+        description: "Pagination cursor from a previous response's next_cursor",
         schema: %{type: :string},
         required: false
       ]

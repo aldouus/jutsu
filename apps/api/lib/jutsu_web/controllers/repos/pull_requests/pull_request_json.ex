@@ -5,12 +5,14 @@ defmodule JutsuWeb.PullRequestJSON do
   @doc """
   Renders a list of pull_requests.
   """
-  def index(%{pull_requests: pull_requests, current_user: current_user, repository: repo}) do
+  def index(%{pull_requests: pull_requests, current_user: current_user, repository: repo} = assigns) do
     %{data: for(pull_request <- pull_requests, do: data(pull_request, current_user, repo))}
+    |> maybe_cursor(assigns)
   end
 
-  def index(%{pull_requests: pull_requests}) do
+  def index(%{pull_requests: pull_requests} = assigns) do
     %{data: for(pull_request <- pull_requests, do: data(pull_request, nil, nil))}
+    |> maybe_cursor(assigns)
   end
 
   @doc """
@@ -49,4 +51,12 @@ defmodule JutsuWeb.PullRequestJSON do
     viewer_permissions = ViewerPermissions.for_pull_request(current_user, repo)
     Map.put(base, :viewer_permissions, viewer_permissions)
   end
+
+  defp maybe_cursor(payload, %{next_cursor: nil}), do: payload
+
+  defp maybe_cursor(payload, %{next_cursor: cursor}) when is_binary(cursor) do
+    Map.put(payload, :next_cursor, cursor)
+  end
+
+  defp maybe_cursor(payload, _), do: payload
 end

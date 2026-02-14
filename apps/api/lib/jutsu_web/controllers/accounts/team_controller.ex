@@ -15,6 +15,20 @@ defmodule JutsuWeb.TeamController do
     operation_id: "list_teams",
     summary: "List teams",
     security: [%{"bearer" => []}],
+    parameters: [
+      limit: [
+        in: :query,
+        description: "Maximum number of results to return (default 50, max 100)",
+        schema: %{type: :integer},
+        required: false
+      ],
+      cursor: [
+        in: :query,
+        description: "Pagination cursor from a previous response's next_cursor",
+        schema: %{type: :string},
+        required: false
+      ]
+    ],
     responses: [
       ok: [
         description: "Teams",

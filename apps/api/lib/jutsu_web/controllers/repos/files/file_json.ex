@@ -4,12 +4,14 @@ defmodule JutsuWeb.FileJSON do
   @doc """
   Renders a list of files.
   """
-  def index(%{files: files, blob_map: blob_map}) do
+  def index(%{files: files, blob_map: blob_map} = assigns) do
     %{data: for(file <- files, do: data(file, blob_map))}
+    |> maybe_cursor(assigns)
   end
 
-  def index(%{files: files}) do
+  def index(%{files: files} = assigns) do
     %{data: for(file <- files, do: data(file, %{}))}
+    |> maybe_cursor(assigns)
   end
 
   @doc """
@@ -26,4 +28,12 @@ defmodule JutsuWeb.FileJSON do
       blob_id: Map.get(blob_map, file.id)
     }
   end
+
+  defp maybe_cursor(payload, %{next_cursor: nil}), do: payload
+
+  defp maybe_cursor(payload, %{next_cursor: cursor}) when is_binary(cursor) do
+    Map.put(payload, :next_cursor, cursor)
+  end
+
+  defp maybe_cursor(payload, _), do: payload
 end

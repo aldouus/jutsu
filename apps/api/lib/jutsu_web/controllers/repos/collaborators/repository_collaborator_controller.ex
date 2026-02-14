@@ -20,6 +20,18 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
         description: "Repository ID",
         schema: %{type: :string, format: :uuid},
         required: true
+      ],
+      limit: [
+        in: :query,
+        description: "Maximum number of results to return (default 50, max 100)",
+        schema: %{type: :integer},
+        required: false
+      ],
+      cursor: [
+        in: :query,
+        description: "Pagination cursor from a previous response's next_cursor",
+        schema: %{type: :string},
+        required: false
       ]
     ],
     responses: [
