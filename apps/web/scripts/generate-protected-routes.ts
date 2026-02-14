@@ -38,7 +38,7 @@ function extractAuthenticatedPaths(spec: OpenAPISpec): string[] {
 
 function generateOutput(authenticatedApiPaths: string[]): string {
   return `// Auto-generated from openapi.json by scripts/generate-protected-routes.ts
-// Do not edit manually - run 'pnpm generate:api' to regenerate
+// Do not edit manually - run 'bun generate:api' to regenerate
 
 /**
  * API paths that require authentication (have security: [{"bearer": []}])
