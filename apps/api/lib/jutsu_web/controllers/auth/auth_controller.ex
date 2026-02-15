@@ -75,6 +75,7 @@ defmodule JutsuWeb.AuthController do
           |> put_refresh_token_cookie(refresh_token)
           |> json(%{
             access_token: access_token,
+            refresh_token: refresh_token,
             token_type: "Bearer",
             expires_in: 900,
             user_id: user.id
@@ -153,6 +154,7 @@ defmodule JutsuWeb.AuthController do
         |> put_refresh_token_cookie(refresh_token)
         |> json(%{
           access_token: access_token,
+          refresh_token: refresh_token,
           token_type: "Bearer",
           expires_in: 900,
           user_id: user.id
@@ -226,6 +228,7 @@ defmodule JutsuWeb.AuthController do
             |> put_refresh_token_cookie(new_refresh_token)
             |> json(%{
               access_token: new_access_token,
+              refresh_token: new_refresh_token,
               token_type: "Bearer",
               expires_in: 900
             })
@@ -302,7 +305,8 @@ defmodule JutsuWeb.AuthController do
                 email: %{type: :string},
                 username: %{type: :string},
                 first_name: %{type: :string},
-                last_name: %{type: :string}
+                last_name: %{type: :string},
+                totp_enabled: %{type: :boolean}
               }
             }
           ]
@@ -329,7 +333,8 @@ defmodule JutsuWeb.AuthController do
       email: user.email,
       username: user.username,
       first_name: user.first_name,
-      last_name: user.last_name
+      last_name: user.last_name,
+      totp_enabled: user.totp_enabled || false
     })
   end
 
@@ -878,6 +883,7 @@ defmodule JutsuWeb.AuthController do
         |> put_refresh_token_cookie(refresh_token)
         |> json(%{
           access_token: access_token,
+          refresh_token: refresh_token,
           token_type: "Bearer",
           expires_in: 900,
           user_id: user.id

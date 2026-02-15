@@ -30,6 +30,7 @@ defmodule JutsuWeb.UserJSON do
       last_name: user.last_name,
       username: user.username,
       email: user.email,
+      totp_enabled: user.totp_enabled || false,
       inserted_at: user.inserted_at,
       updated_at: user.updated_at
     }
