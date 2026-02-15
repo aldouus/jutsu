@@ -12,9 +12,28 @@ import {
 } from "./errors";
 import { getBaseUrl, getJsonHeaders } from "./headers";
 
-const forwardRefreshTokenCookie = (response: Response) =>
+const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60; // 7 days
+
+export const setRefreshToken = (token: string) =>
   Effect.gen(function* () {
-    const setCookieHeader = response.headers.get("set-cookie");
+    const cookieStore = yield* Effect.promise(() => cookies());
+    cookieStore.set("refresh_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: REFRESH_TOKEN_MAX_AGE,
+      path: "/",
+    });
+  });
+
+export const forwardRefreshTokenCookie = (response: Response) =>
+  Effect.gen(function* () {
+    const setCookieHeaders = response.headers.getSetCookie?.() ?? [];
+    const setCookieHeader =
+      setCookieHeaders.length > 0
+        ? setCookieHeaders.join(", ")
+        : response.headers.get("set-cookie");
+
     if (!setCookieHeader) return;
 
     const refreshTokenMatch = setCookieHeader.match(
@@ -63,7 +82,12 @@ export const loginApi = (email: string, password: string) =>
       );
     }
 
-    yield* forwardRefreshTokenCookie(response);
+    const refreshToken = (data as Record<string, unknown>).refresh_token;
+    if (typeof refreshToken === "string") {
+      yield* setRefreshToken(refreshToken);
+    } else {
+      yield* forwardRefreshTokenCookie(response);
+    }
 
     return data;
   });
@@ -96,7 +120,12 @@ export const registerApi = (params: RegisterUserData["body"]) =>
       catch: () => new RegistrationError({ code: "parse_error" }),
     });
 
-    yield* forwardRefreshTokenCookie(response);
+    const regRefreshToken = (data as Record<string, unknown>).refresh_token;
+    if (typeof regRefreshToken === "string") {
+      yield* setRefreshToken(regRefreshToken);
+    } else {
+      yield* forwardRefreshTokenCookie(response);
+    }
 
     return data;
   });

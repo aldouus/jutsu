@@ -81,19 +81,29 @@ async function attemptRefresh(request: NextRequest): Promise<NextResponse> {
       path: "/",
     });
 
-    const setCookie = refreshResponse.headers.get("set-cookie");
-    if (setCookie) {
-      const refreshTokenMatch = setCookie.match(
-        /refresh_token=([^;]+).*?max-age=(\d+)/i,
-      );
-      if (refreshTokenMatch?.[1] && refreshTokenMatch[2]) {
-        response.cookies.set(REFRESH_TOKEN_COOKIE, refreshTokenMatch[1], {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          maxAge: Number.parseInt(refreshTokenMatch[2], 10),
-          path: "/",
-        });
+    if (data.refresh_token) {
+      response.cookies.set(REFRESH_TOKEN_COOKIE, data.refresh_token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60,
+        path: "/",
+      });
+    } else {
+      const setCookie = refreshResponse.headers.get("set-cookie");
+      if (setCookie) {
+        const refreshTokenMatch = setCookie.match(
+          /refresh_token=([^;]+).*?max-age=(\d+)/i,
+        );
+        if (refreshTokenMatch?.[1] && refreshTokenMatch[2]) {
+          response.cookies.set(REFRESH_TOKEN_COOKIE, refreshTokenMatch[1], {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: Number.parseInt(refreshTokenMatch[2], 10),
+            path: "/",
+          });
+        }
       }
     }
 

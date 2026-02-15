@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { query } from "@/lib/api/runner";
 import { getCurrentUser, setAccessToken, setCachedUser } from "@/lib/auth";
+import { setRefreshToken } from "@/lib/auth/api";
 import { getBaseUrl, getJsonHeaders } from "@/lib/auth/headers";
 
 interface AuthenticationOptions {
@@ -115,6 +116,9 @@ export async function verifyAuthentication(
       }
 
       yield* setAccessToken(data.access_token);
+      if (data.refresh_token) {
+        yield* setRefreshToken(data.refresh_token);
+      }
 
       const user = yield* getCurrentUser.pipe(
         Effect.catchAll(() => Effect.succeed(null)),
