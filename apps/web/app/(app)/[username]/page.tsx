@@ -3,16 +3,48 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BackButton, HomeButton, SetBottomBar } from "@/components/layout";
+import {
+  ContributionGraph,
+  ContributionGraphSkeleton,
+} from "@/components/contribution-graph";
+import {
+  BackButton,
+  HomeButton,
+  SetBottomBar,
+  SettingsButton,
+} from "@/components/layout";
+import { AuthButtons } from "@/components/layout/bottom-bar/items";
 import { NewRepoButton } from "@/components/layout/bottom-bar/new-repo-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Frame } from "@/components/ui/frame";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCurrentUser } from "@/lib/auth";
+import { getUserContributions } from "@/lib/dal/accounts/contributions";
 import { getUserByUsername } from "@/lib/dal/accounts/user";
 import { listPublicRepositoriesByOwner } from "@/lib/dal/repos/repository";
-import { Frame } from "@/components/ui/frame";
-import { Badge } from "@/components/ui/badge";
+
+async function ContributionSection({ username }: { username: string }) {
+  const contributions = await Effect.runPromise(
+    getUserContributions(username).pipe(
+      Effect.catchAll(() => Effect.succeed(null)),
+    ),
+  );
+
+  if (!contributions) return null;
+
+  return (
+    <section>
+      <ContributionGraph
+        contributions={contributions.contributions}
+        total={contributions.total}
+        startDate={contributions.start_date}
+        endDate={contributions.end_date}
+      />
+    </section>
+  );
+}
 
 async function ProfileContent({
   params,
@@ -97,6 +129,12 @@ async function ProfileContent({
             {isOwnProfile ? <NewRepoButton /> : null}
           </>
         }
+        right={
+          <>
+            {isOwnProfile ? <SettingsButton /> : null}
+            <AuthButtons />
+          </>
+        }
       />
       <header className="mb-8 flex items-start gap-6">
         <Frame>
@@ -113,7 +151,11 @@ async function ProfileContent({
         </div>
       </header>
 
-      <section>
+      <Suspense fallback={<ContributionGraphSkeleton />}>
+        <ContributionSection username={username} />
+      </Suspense>
+
+      <section className="mt-8">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-medium text-lg">Repositories</h2>
         </div>

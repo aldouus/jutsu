@@ -165,12 +165,21 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
   const [clientUser, setClientUser] =
     useState<AuthButtonsProps["user"]>(undefined);
   const router = useRouter();
+  const [, startLogoutTransition] = useTransition();
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.__JUTSU_USER__) {
       setClientUser(window.__JUTSU_USER__);
     }
   }, []);
+
+  const handleLogout = () => {
+    startLogoutTransition(async () => {
+      await logoutAction();
+      delete window.__JUTSU_USER__;
+      window.location.href = "/";
+    });
+  };
 
   const user = serverUser ?? clientUser;
 
@@ -212,7 +221,7 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
               <ContextMenu.Separator className="mx-2 my-1 h-px bg-border" />
               <ContextMenu.Item
                 className="flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-destructive-foreground text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
-                onClick={() => logoutAction()}
+                onClick={handleLogout}
               >
                 <LogOutIcon className="size-4" />
                 Log out
