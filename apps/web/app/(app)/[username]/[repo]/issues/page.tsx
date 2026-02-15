@@ -25,7 +25,7 @@ import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
-  getCachedRepositoryBySlug,
+  resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listIssues } from "@/lib/dal/repos/issue";
 import { formatRelativeTime } from "@/lib/utils";
@@ -43,7 +43,7 @@ async function IssuesContent({ params }: PageProps) {
   const { username, repo } = await params;
 
   const { data: repository, error: repoError } =
-    await getCachedRepositoryBySlug(username, repo);
+    await resolveRepositoryBySlug(username, repo);
 
   if (!repository || repoError || !repository.id) {
     notFound();

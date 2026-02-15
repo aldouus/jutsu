@@ -40,8 +40,12 @@ export const getRepository = cache((id: string) => {
 
 ///////////////////////////////////////////////////////////////////////////
 // Get repository by username + slug
+// The public endpoint only returns public repos, so on 404 we fall back
+// to the authenticated list endpoint and filter by URL.
 ///////////////////////////////////////////////////////////////////////////
 export const getRepositoryBySlug = cache((owner: string, name: string) => {
+  const slug = `${owner}/${name}`;
+
   return query((client) =>
     client.GET("/repositories/{owner}/{name}", {
       params: {
@@ -55,6 +59,20 @@ export const getRepositoryBySlug = cache((owner: string, name: string) => {
           ? (response as { data: typeof response }).data
           : response;
       return unwrapped;
+    }),
+    Effect.catchTag("ApiError", (e) => {
+      if (e.status !== 404) return Effect.fail(e);
+
+      return query((client) => client.GET("/repositories")).pipe(
+        Effect.flatMap((response) => {
+          const repos = response?.data ?? [];
+          const match = repos.find(
+            (r: { url?: string }) => r.url === slug,
+          );
+          if (!match) return Effect.fail(e);
+          return Effect.succeed(match);
+        }),
+      );
     }),
   );
 });

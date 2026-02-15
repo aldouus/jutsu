@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
+import { resolveRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
 import { FileViewerClient } from "./file-viewer-client";
@@ -40,7 +40,7 @@ async function BlobContent({ params }: PageProps) {
   const filePath = pathParts.join("/");
 
   const { data: repository, error: repoError } =
-    await getCachedRepositoryBySlug(username, repo);
+    await resolveRepositoryBySlug(username, repo);
 
   if (!repository || repoError || !repository.id) {
     notFound();

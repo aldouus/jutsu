@@ -136,23 +136,20 @@ export function CreateRepoPanel({ onClose }: CreateRepoPanelProps) {
 }
 
 export function useCreateRepoPanel() {
-  const { setPanelContent } = useBottomBar();
+  const { openPanel, closePanel } = useBottomBar();
   const [isOpen, setIsOpen] = useState(false);
 
   const open = () => setIsOpen(true);
-  const close = () => setIsOpen(false);
+  const close = () => {
+    setIsOpen(false);
+    closePanel();
+  };
 
   useEffect(() => {
     if (isOpen) {
-      setPanelContent(<CreateRepoPanel onClose={close} />);
-    } else {
-      setPanelContent(null);
+      openPanel(<CreateRepoPanel onClose={close} />);
     }
-
-    return () => {
-      setPanelContent(null);
-    };
-  }, [isOpen, setPanelContent, close]);
+  }, [isOpen, openPanel, close]);
 
   useEffect(() => {
     const handler = () => open();

@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/pagination";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
+import { resolveRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
 import {
   getConventionalCommitColor,
@@ -57,7 +57,7 @@ async function ChangesContent({ params, searchParams }: PageProps) {
   const { cursor } = await searchParams;
 
   const { data: repository, error: repoError } =
-    await getCachedRepositoryBySlug(username, repo);
+    await resolveRepositoryBySlug(username, repo);
 
   if (!repository || repoError || !repository.id) {
     notFound();

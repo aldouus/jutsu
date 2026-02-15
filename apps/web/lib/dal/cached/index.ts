@@ -1,6 +1,7 @@
 export {
   getCachedRepositories,
   getCachedRepositoryBySlug,
+  resolveRepositoryBySlug,
 } from "./repositories";
 export {
   type CurrentUserWithAvatar,

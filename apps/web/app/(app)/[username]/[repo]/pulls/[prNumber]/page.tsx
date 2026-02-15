@@ -15,7 +15,7 @@ import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
 import { getCurrentUser } from "@/lib/auth";
-import { getCachedRepositoryBySlug } from "@/lib/dal/cached";
+import { resolveRepositoryBySlug } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import {
   getPullRequestByNumber,
@@ -78,7 +78,7 @@ async function PullRequestOverviewContent({ params }: PageProps) {
   }
 
   const { data: repository, error: repoError } =
-    await getCachedRepositoryBySlug(username, repo);
+    await resolveRepositoryBySlug(username, repo);
 
   if (!repository || repoError || !repository.id) {
     notFound();

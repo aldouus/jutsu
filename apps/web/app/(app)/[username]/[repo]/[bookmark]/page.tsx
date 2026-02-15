@@ -24,7 +24,7 @@ import { getAuthHeaders } from "@/lib/auth/server";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
-  getCachedRepositoryBySlug,
+  resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
@@ -41,7 +41,7 @@ async function RepoContent({
   const decodedBookmarkSlug = decodeURIComponent(bookmarkSlug);
 
   const { data: repository, error: repoError } =
-    await getCachedRepositoryBySlug(username, repo);
+    await resolveRepositoryBySlug(username, repo);
 
   if (!repository || repoError || !repository.id) {
     notFound();

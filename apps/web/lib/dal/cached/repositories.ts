@@ -2,6 +2,7 @@ import "server-only";
 import { Effect } from "effect";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicQuery } from "@/lib/api/runner";
+import { getRepositoryBySlug } from "@/lib/dal/repos/repository";
 
 export async function getCachedRepositories() {
   "use cache";
@@ -53,6 +54,28 @@ export async function getCachedRepositoryBySlug(owner: string, name: string) {
         return { data: repo ?? null, error: null };
       }),
       Effect.catchAll((e) => Effect.succeed({ data: null, error: String(e) })),
+    ),
+  );
+
+  return result;
+}
+
+export async function resolveRepositoryBySlug(owner: string, name: string) {
+  const cached = await getCachedRepositoryBySlug(owner, name);
+  if (cached.data && !cached.error) return cached;
+
+  const result = await Effect.runPromise(
+    getRepositoryBySlug(owner, name).pipe(
+      Effect.map((data) => ({
+        data: data as NonNullable<(typeof cached)["data"]>,
+        error: null as string | null,
+      })),
+      Effect.catchAll((e) =>
+        Effect.succeed({
+          data: null as (typeof cached)["data"],
+          error: String(e),
+        }),
+      ),
     ),
   );
 
