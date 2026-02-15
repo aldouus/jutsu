@@ -10,6 +10,7 @@ defmodule JutsuWeb.UserPreferenceJSON do
       id: preference.id,
       user_id: preference.user_id,
       bottom_bar_display_mode: preference.bottom_bar_display_mode,
+      show_private_contributions: preference.show_private_contributions,
       inserted_at: preference.inserted_at,
       updated_at: preference.updated_at
     }

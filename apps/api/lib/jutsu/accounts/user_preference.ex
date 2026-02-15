@@ -6,6 +6,7 @@ defmodule Jutsu.Accounts.UserPreference do
   @foreign_key_type :binary_id
   schema "user_preferences" do
     field(:bottom_bar_display_mode, :string, default: "text_and_icons")
+    field(:show_private_contributions, :boolean, default: false)
 
     belongs_to(:user, Jutsu.Accounts.User)
 
@@ -16,7 +17,7 @@ defmodule Jutsu.Accounts.UserPreference do
 
   def changeset(preference, attrs) do
     preference
-    |> cast(attrs, [:bottom_bar_display_mode])
+    |> cast(attrs, [:bottom_bar_display_mode, :show_private_contributions])
     |> validate_inclusion(:bottom_bar_display_mode, @valid_display_modes)
   end
 end

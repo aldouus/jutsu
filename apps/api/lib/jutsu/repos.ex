@@ -626,4 +626,47 @@ defmodule Jutsu.Repos do
           (r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
       select: 1
   end
+
+  alias Jutsu.Repos.Commit
+
+  def get_user_contributions(user_id, opts \\ %{}) do
+    include_private = Map.get(opts, :include_private, false)
+    days = Map.get(opts, :days, 365)
+    start_date = DateTime.utc_now() |> DateTime.add(-days, :day) |> DateTime.truncate(:second)
+
+    base =
+      from c in Commit,
+        join: r in Repository,
+        on: c.repository_id == r.id,
+        where: c.author_id == ^user_id and c.committed_at >= ^start_date
+
+    q =
+      if include_private do
+        base
+      else
+        from [c, r] in base, where: r.visibility == ^:public
+      end
+
+    contributions =
+      from [c, r] in q,
+        group_by: fragment("DATE(?)", c.committed_at),
+        select: {fragment("DATE(?)", c.committed_at), count(c.id)},
+        order_by: fragment("DATE(?)", c.committed_at)
+
+    results = Repo.all(contributions)
+
+    contribution_list =
+      Enum.map(results, fn {date, count} ->
+        %{date: Date.to_iso8601(date), count: count}
+      end)
+
+    total = results |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+
+    %{
+      contributions: contribution_list,
+      total: total,
+      start_date: DateTime.to_date(start_date) |> Date.to_iso8601(),
+      end_date: Date.utc_today() |> Date.to_iso8601()
+    }
+  end
 end
