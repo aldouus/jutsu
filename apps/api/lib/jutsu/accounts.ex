@@ -476,6 +476,99 @@ defmodule Jutsu.Accounts do
     |> Repo.update()
   end
 
+  alias Jutsu.Accounts.UserEmail
+
+  def list_emails_for_user(user_id) do
+    from(e in UserEmail,
+      where: e.user_id == ^user_id,
+      order_by: [desc: e.is_primary, asc: e.inserted_at]
+    )
+    |> Repo.all()
+  end
+
+  def get_user_email!(id), do: Repo.get!(UserEmail, id)
+
+  def get_user_email_for_user(id, user_id) do
+    Repo.get_by(UserEmail, id: id, user_id: user_id)
+  end
+
+  def create_user_email(attrs) do
+    token = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
+
+    attrs =
+      attrs
+      |> Map.put(:verification_token, token)
+      |> Map.put(:verification_sent_at, DateTime.truncate(DateTime.utc_now(), :second))
+
+    %UserEmail{}
+    |> UserEmail.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def delete_user_email(%UserEmail{is_primary: true}), do: {:error, :cannot_delete_primary}
+
+  def delete_user_email(%UserEmail{} = email) do
+    Repo.delete(email)
+  end
+
+  def verify_user_email(%UserEmail{} = email) do
+    email
+    |> Ecto.Changeset.change(verified: true, verification_token: nil)
+    |> Repo.update()
+  end
+
+  def get_user_email_by_verification_token(nil), do: nil
+
+  def get_user_email_by_verification_token(token) do
+    Repo.get_by(UserEmail, verification_token: token)
+  end
+
+  def list_verified_emails_for_user(user_id) do
+    from(e in UserEmail,
+      where: e.user_id == ^user_id and e.verified == true,
+      select: e.email
+    )
+    |> Repo.all()
+  end
+
+  def get_user_by_verified_email(nil), do: nil
+
+  def get_user_by_verified_email(email) do
+    email = String.downcase(email)
+
+    query =
+      from e in UserEmail,
+        where: e.email == ^email and e.verified == true,
+        join: u in assoc(e, :user),
+        select: u,
+        limit: 1
+
+    Repo.one(query)
+  end
+
+  def set_primary_email(user_id, email_id) do
+    Ecto.Multi.new()
+    |> Ecto.Multi.run(:email, fn _repo, _ ->
+      case Repo.get_by(UserEmail, id: email_id, user_id: user_id) do
+        nil -> {:error, :not_found}
+        %UserEmail{verified: false} -> {:error, :not_verified}
+        email -> {:ok, email}
+      end
+    end)
+    |> Ecto.Multi.update_all(:unset_primary, fn _ ->
+      from(e in UserEmail, where: e.user_id == ^user_id and e.is_primary == true,
+        update: [set: [is_primary: false]])
+    end, [])
+    |> Ecto.Multi.update(:set_primary, fn %{email: email} ->
+      Ecto.Changeset.change(email, is_primary: true)
+    end)
+    |> Ecto.Multi.update(:update_user, fn %{email: email} ->
+      user = Repo.get!(User, user_id)
+      Ecto.Changeset.change(user, email: email.email)
+    end)
+    |> Repo.transaction()
+  end
+
   alias Jutsu.Accounts.UserPreference
 
   @doc """

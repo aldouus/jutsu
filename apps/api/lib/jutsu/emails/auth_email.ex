@@ -23,6 +23,26 @@ defmodule Jutsu.Emails.AuthEmail do
     """)
   end
 
+  def email_addition_verification(email_address, token) do
+    verification_url = "#{base_url()}/settings/emails/verify?token=#{token}"
+
+    new()
+    |> to(email_address)
+    |> from(@from_address)
+    |> subject("Verify your additional email address on Jutsu")
+    |> text_body("""
+    Verify your email address
+
+    Click the link below to verify this email address:
+
+    #{verification_url}
+
+    This link will expire in 24 hours.
+
+    If you did not add this email address, you can ignore this email.
+    """)
+  end
+
   def password_reset(%{email: email}, token) do
     reset_url = "#{base_url()}/reset-password?token=#{token}"
 

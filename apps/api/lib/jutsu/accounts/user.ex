@@ -25,6 +25,8 @@ defmodule Jutsu.Accounts.User do
 
     field(:avatar_uploaded_at, :utc_datetime)
 
+    has_many :emails, Jutsu.Accounts.UserEmail
+
     timestamps(type: :utc_datetime)
   end
 
