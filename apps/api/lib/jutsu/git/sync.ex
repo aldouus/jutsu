@@ -14,10 +14,10 @@ defmodule Jutsu.Git.Sync do
   Syncs all refs, commits, and files from a git repository to the database.
   Called after a successful push operation.
   """
-  def sync_repository(repository) do
+  def sync_repository(repository, pusher \\ nil) do
     Logger.info("Syncing repository #{repository.url} to database")
 
-    with {:ok, _} <- sync_commits(repository),
+    with {:ok, _} <- sync_commits(repository, pusher),
          {:ok, _} <- sync_commit_parents(repository),
          {:ok, _} <- sync_bookmarks(repository),
          {:ok, _} <- sync_files(repository),
@@ -83,7 +83,14 @@ defmodule Jutsu.Git.Sync do
   Syncs commits from git to the database.
   Syncs commits from all refs to ensure all branches have their commits in the database.
   """
-  def sync_commits(repository) do
+  def sync_commits(repository, pusher \\ nil) do
+    pusher_emails =
+      if pusher do
+        Accounts.list_verified_emails_for_user(pusher.id)
+      else
+        []
+      end
+
     case Storage.list_refs(repository.url) do
       {:ok, refs} ->
         existing = Commits.list_by_repository(repository.id)
@@ -92,7 +99,7 @@ defmodule Jutsu.Git.Sync do
         total_created =
           refs
           |> Enum.reduce(0, fn ref, acc ->
-            case sync_commits_for_ref(repository, ref.name, existing_by_sha) do
+            case sync_commits_for_ref(repository, ref.name, existing_by_sha, pusher, pusher_emails) do
               {:ok, count} -> acc + count
               {:error, _} -> acc
             end
@@ -105,7 +112,7 @@ defmodule Jutsu.Git.Sync do
     end
   end
 
-  defp sync_commits_for_ref(repository, ref, existing_by_sha) do
+  defp sync_commits_for_ref(repository, ref, existing_by_sha, pusher, pusher_emails) do
     case Storage.list_commits_for_ref(repository.url, ref) do
       {:ok, commits} ->
 
@@ -116,7 +123,8 @@ defmodule Jutsu.Git.Sync do
               _ -> DateTime.utc_now()
             end
 
-          author_id = find_user_id_by_email(commit.author_email)
+          author_id = resolve_author_id(commit.author_email, pusher, pusher_emails)
+          pushed_by_id = if pusher, do: pusher.id, else: nil
 
           case Map.get(existing_by_sha, commit.sha) do
             nil ->
@@ -128,7 +136,8 @@ defmodule Jutsu.Git.Sync do
                 repository_id: repository.id,
                 author_id: author_id,
                 author_name: commit.author_name,
-                author_email: commit.author_email
+                author_email: commit.author_email,
+                pushed_by_id: pushed_by_id
               })
 
             existing_commit ->
@@ -137,6 +146,7 @@ defmodule Jutsu.Git.Sync do
                 |> maybe_put(:author_id, existing_commit.author_id, author_id)
                 |> maybe_put(:author_name, existing_commit.author_name, commit.author_name)
                 |> maybe_put(:author_email, existing_commit.author_email, commit.author_email)
+                |> maybe_put(:pushed_by_id, existing_commit.pushed_by_id, pushed_by_id)
 
               if map_size(updates) > 0 do
                 Commits.update(existing_commit, updates)
@@ -263,10 +273,12 @@ defmodule Jutsu.Git.Sync do
     Repo.one(query)
   end
 
-  defp find_user_id_by_email(nil), do: nil
+  defp resolve_author_id(_email, %{id: pusher_id}, _pusher_emails), do: pusher_id
 
-  defp find_user_id_by_email(email) do
-    case Accounts.get_user_by_email(email) do
+  defp resolve_author_id(nil, nil, _), do: nil
+
+  defp resolve_author_id(email, nil, _) do
+    case Accounts.get_user_by_verified_email(email) do
       nil -> nil
       user -> user.id
     end

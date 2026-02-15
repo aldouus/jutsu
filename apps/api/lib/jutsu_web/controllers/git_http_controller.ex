@@ -117,8 +117,10 @@ defmodule JutsuWeb.GitHTTPController do
 
     # Sync database after successful push
     if success and operation == :push do
+      pusher = conn.assigns[:current_user]
+
       Task.start(fn ->
-        Sync.sync_repository(repository)
+        Sync.sync_repository(repository, pusher)
       end)
     end
 

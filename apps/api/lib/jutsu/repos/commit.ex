@@ -14,6 +14,7 @@ defmodule Jutsu.Repos.Commit do
     field :author_email, :string
 
     belongs_to :author, Jutsu.Accounts.User
+    belongs_to :pushed_by, Jutsu.Accounts.User
 
     timestamps(type: :utc_datetime)
   end
@@ -21,7 +22,7 @@ defmodule Jutsu.Repos.Commit do
   @doc false
   def changeset(commit, attrs) do
     commit
-    |> cast(attrs, [:sha, :change_id, :message, :committed_at, :repository_id, :author_id, :author_name, :author_email])
+    |> cast(attrs, [:sha, :change_id, :message, :committed_at, :repository_id, :author_id, :author_name, :author_email, :pushed_by_id])
     |> validate_required([:sha, :message, :committed_at, :repository_id])
     |> unique_constraint(:sha)
     |> unique_constraint(:change_id)

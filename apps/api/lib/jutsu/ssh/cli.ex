@@ -127,7 +127,8 @@ defmodule Jutsu.SSH.Cli do
 
     if exit_code == 0 && state.git_cmd == "git-receive-pack" && state.repository do
       repository = state.repository
-      Task.start(fn -> Jutsu.Git.Sync.sync_repository(repository) end)
+      user = state.user
+      Task.start(fn -> Jutsu.Git.Sync.sync_repository(repository, user) end)
     end
 
     {:ok, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
