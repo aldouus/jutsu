@@ -28,6 +28,7 @@
     "clsx": "^2.1.1",
     "effect": "^3.19.4",
     "github-markdown-css": "5.9.0",
+    "input-otp": "^1.4.2",
     "jose": "^6.1.3",
     "lucide-react": "^0.562.0",
     "motion": "^12.23.24",
