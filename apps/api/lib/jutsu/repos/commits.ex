@@ -27,14 +27,14 @@ defmodule Jutsu.Repos.Commits do
     base =
       from c in Commit,
         where: c.repository_id == ^repository_id,
-        order_by: [asc: c.inserted_at, asc: c.id],
+        order_by: [desc: c.committed_at, desc: c.inserted_at, desc: c.id],
         limit: ^(limit + 1)
 
     q =
       case cursor do
         %{"inserted_at" => iat, "id" => id} ->
           {:ok, dt, _} = DateTime.from_iso8601(iat)
-          from c in base, where: c.inserted_at > ^dt or (c.inserted_at == ^dt and c.id > ^id)
+          from c in base, where: c.inserted_at < ^dt or (c.inserted_at == ^dt and c.id < ^id)
 
         _ ->
           base
@@ -75,13 +75,13 @@ defmodule Jutsu.Repos.Commits do
         from c in Commit,
           where: c.repository_id == ^repository_id,
           preload: [:author],
-          order_by: [asc: c.inserted_at, asc: c.id],
+          order_by: [desc: c.committed_at, desc: c.inserted_at, desc: c.id],
           limit: ^(limit + 1)
       else
         from c in Commit,
           where: c.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
           preload: [:author],
-          order_by: [asc: c.inserted_at, asc: c.id],
+          order_by: [desc: c.committed_at, desc: c.inserted_at, desc: c.id],
           limit: ^(limit + 1)
       end
 
@@ -101,7 +101,7 @@ defmodule Jutsu.Repos.Commits do
       case cursor do
         %{"inserted_at" => iat, "id" => id} ->
           {:ok, dt, _} = DateTime.from_iso8601(iat)
-          from c in base, where: c.inserted_at > ^dt or (c.inserted_at == ^dt and c.id > ^id)
+          from c in base, where: c.inserted_at < ^dt or (c.inserted_at == ^dt and c.id < ^id)
 
         _ ->
           base
