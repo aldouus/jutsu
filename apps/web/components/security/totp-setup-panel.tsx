@@ -1,11 +1,16 @@
 "use client";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { QRCodeSVG } from "qrcode.react";
 import { useState, useTransition } from "react";
 import { enable2faAction } from "@/app/(app)/settings/profile/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 
@@ -77,20 +82,23 @@ export function TotpSetupPanel({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <Input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              placeholder="6-digit code"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              disabled={isPending}
-              className="w-32"
-              autoFocus
-            />
-          </div>
+          <InputOTP
+            maxLength={6}
+            pattern={REGEXP_ONLY_DIGITS}
+            value={code}
+            onChange={setCode}
+            disabled={isPending}
+            autoFocus
+          >
+            <InputOTPGroup>
+              <InputOTPSlot index={0} />
+              <InputOTPSlot index={1} />
+              <InputOTPSlot index={2} />
+              <InputOTPSlot index={3} />
+              <InputOTPSlot index={4} />
+              <InputOTPSlot index={5} />
+            </InputOTPGroup>
+          </InputOTP>
         </div>
       </div>
 

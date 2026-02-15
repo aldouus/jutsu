@@ -12,6 +12,7 @@ import {
   setAccessToken,
   setCachedUser,
 } from "@/lib/auth";
+import { setRefreshToken } from "@/lib/auth/api";
 import type { LoginFormData, RegisterFormData } from "./schemas";
 
 interface UserWithAvatar {
@@ -206,6 +207,10 @@ export async function verify2faAction(
       }
 
       yield* setAccessToken(data.access_token);
+      const twoFaRefreshToken = (data as Record<string, unknown>).refresh_token;
+      if (typeof twoFaRefreshToken === "string") {
+        yield* setRefreshToken(twoFaRefreshToken);
+      }
 
       const user = yield* getCurrentUser.pipe(
         Effect.catchAll(() => Effect.succeed(null)),

@@ -2,17 +2,14 @@
 
 import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
 import { useState, useTransition } from "react";
-import {
-  disable2faAction,
-  setup2faAction,
-} from "@/app/(app)/settings/profile/actions";
+import { setup2faAction } from "@/app/(app)/settings/profile/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toastManager } from "@/components/ui/toast";
 import { PasskeyList } from "./passkey-list";
 import { PasskeyRegister } from "./passkey-register";
 import { SSHKeyAdd } from "./ssh-key-add";
 import { SSHKeyList } from "./ssh-key-list";
+import { useTotpDisablePanel } from "./totp-disable-panel";
 import { useTotpSetupWizard } from "./totp-setup-wizard";
 
 interface SecuritySettingsSectionProps {
@@ -23,9 +20,9 @@ export function SecuritySettingsSection({
   totpEnabled: initialTotpEnabled,
 }: SecuritySettingsSectionProps) {
   const [totpEnabled, setTotpEnabled] = useState(initialTotpEnabled);
-  const [totpCode, setTotpCode] = useState("");
   const [is2faPending, start2faTransition] = useTransition();
   const wizard = useTotpSetupWizard();
+  const disablePanel = useTotpDisablePanel();
 
   const handleSetup = () => {
     start2faTransition(async () => {
@@ -49,22 +46,6 @@ export function SecuritySettingsSection({
     });
   };
 
-  const handleDisable = () => {
-    start2faTransition(async () => {
-      const result = await disable2faAction(totpCode);
-      if (result.success) {
-        setTotpEnabled(false);
-        setTotpCode("");
-        toastManager.add({ title: "2FA disabled", type: "success" });
-      } else {
-        toastManager.add({
-          title: result.error ?? "Failed",
-          type: "error",
-        });
-      }
-    });
-  };
-
   return (
     <>
       <section>
@@ -75,28 +56,18 @@ export function SecuritySettingsSection({
               <ShieldCheckIcon className="size-4 text-green-600" />
               <span>Two-factor authentication is enabled</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder="Enter code to disable"
-                maxLength={6}
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value)}
-                className="w-48"
-                disabled={is2faPending}
-              />
-              <Button
-                variant="destructive-outline"
-                size="sm"
-                disabled={is2faPending || totpCode.length < 6}
-                onClick={handleDisable}
-              >
-                <ShieldOffIcon className="size-4" />
-                Disable 2FA
-              </Button>
-            </div>
+            <Button
+              variant="destructive-outline"
+              size="sm"
+              onClick={() =>
+                disablePanel.open({
+                  onSuccess: () => setTotpEnabled(false),
+                })
+              }
+            >
+              <ShieldOffIcon className="size-4" />
+              Disable 2FA
+            </Button>
           </div>
         ) : (
           <div className="space-y-3">
