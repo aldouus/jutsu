@@ -24,7 +24,15 @@ defmodule JutsuWeb.Schemas.Repos.Commits.CommitSchema do
           id: %{type: :string, format: :uuid, description: "User ID (when linked)"},
           username: %{type: :string, description: "Username (when linked)"},
           email: %{type: :string, format: :email},
-          name: %{type: :string, description: "Git author name (when not linked to a user)"}
+          name: %{type: :string, description: "Git author name (when not linked to a user)"},
+          first_name: %{type: :string, description: "First name (when linked to a user)"},
+          last_name: %{type: :string, description: "Last name (when linked to a user)"},
+          avatar_urls: %{
+            type: :object,
+            nullable: true,
+            description: "Avatar image URLs keyed by size",
+            additionalProperties: %{type: :string}
+          }
         }
       }
     }

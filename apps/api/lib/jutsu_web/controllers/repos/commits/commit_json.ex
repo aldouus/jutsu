@@ -27,11 +27,14 @@ defmodule JutsuWeb.CommitJSON do
     }
   end
 
-  defp author_data(%Commit{author: %{id: id, username: username, email: email}}) do
+  defp author_data(%Commit{author: %{id: id, username: username, email: email} = user}) do
     %{
       id: id,
       username: username,
-      email: email
+      email: email,
+      avatar_urls: Jutsu.Accounts.User.avatar_urls(user),
+      first_name: user.first_name,
+      last_name: user.last_name
     }
   end
 
