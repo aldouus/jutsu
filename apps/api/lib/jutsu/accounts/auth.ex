@@ -195,13 +195,20 @@ defmodule Jutsu.Accounts.Auth do
 
   @doc """
   Verifies a TOTP code for a user.
+  Accepts codes from the current and previous time step to account
+  for clock skew between server and authenticator app (RFC 6238 Section 5.2).
   Returns true if valid, false otherwise.
   """
   def verify_totp(user, code) when is_binary(code) do
+    code = String.trim(code)
+
     if user.totp_secret do
       encoded_secret = decrypt_totp_secret(user.totp_secret)
       secret = Base.decode32!(encoded_secret, padding: false)
-      NimbleTOTP.valid?(secret, code)
+      time = System.os_time(:second)
+
+      NimbleTOTP.valid?(secret, code, time: time) or
+        NimbleTOTP.valid?(secret, code, time: time - 30)
     else
       false
     end
