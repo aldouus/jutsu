@@ -8,9 +8,15 @@ import { KeyRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { PasswordInput } from "@/components/ui/password-input";
 import { toastManager } from "@/components/ui/toast";
 import { PasskeyCancelledError, PasskeyError } from "@/lib/auth/errors";
@@ -163,18 +169,24 @@ export function LoginForm() {
         ) : (
           <Field>
             <FieldLabel>Authentication code</FieldLabel>
-            <Input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="one-time-code"
-              placeholder="000000"
+            <InputOTP
               maxLength={6}
+              pattern={REGEXP_ONLY_DIGITS}
               value={totpCode}
-              onChange={(e) => setTotpCode(e.target.value)}
+              onChange={setTotpCode}
               disabled={isVerifying}
               autoFocus
-            />
+              autoComplete="one-time-code"
+            >
+              <InputOTPGroup>
+                <InputOTPSlot index={0} />
+                <InputOTPSlot index={1} />
+                <InputOTPSlot index={2} />
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
+              </InputOTPGroup>
+            </InputOTP>
           </Field>
         )}
 

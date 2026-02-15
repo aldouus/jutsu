@@ -4,8 +4,10 @@ import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import type { AuthenticatorTransportFuture } from "@simplewebauthn/browser";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { Effect } from "effect";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { KeyRoundIcon } from "lucide-react";
 import Link from "next/link";
+import { AnimatePresence, motion as m } from "motion/react";
 import { useRouter } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,13 +17,25 @@ import { useBottomBar } from "@/components/layout/bottom-bar/context";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { PasswordInput } from "@/components/ui/password-input";
 import { toastManager } from "@/components/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 import { PasskeyCancelledError, PasskeyError } from "@/lib/auth/errors";
+import { easeOut } from "@/lib/animations/easings";
 import {
   getAuthenticationOptions,
   verifyAuthentication,
 } from "@/lib/auth/passkey";
+
+const stepTransition = {
+  duration: 0.15,
+  ease: easeOut.quart,
+};
 
 export function LoginPanel() {
   const router = useRouter();
@@ -158,191 +172,224 @@ export function LoginPanel() {
 
   const { ref: emailRef, ...emailRegister } = register("email");
 
-  if (challengeToken) {
-    return (
-      <form onSubmit={handleVerify2fa} className="flex flex-col gap-3 p-3">
-        <div className="flex items-center gap-3">
-          <Field className="flex-1">
-            <FieldLabel className="sr-only">
-              {useBackupCode ? "Backup code" : "Authentication code"}
-            </FieldLabel>
-            {useBackupCode ? (
-              <Input
-                type="text"
-                autoComplete="off"
-                placeholder="Backup code"
-                value={backupCode}
-                onChange={(e) => setBackupCode(e.target.value)}
-                disabled={isVerifying}
-                autoFocus
-              />
-            ) : (
-              <Input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="one-time-code"
-                placeholder="Authentication code"
-                maxLength={6}
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value)}
-                disabled={isVerifying}
-                autoFocus
-              />
-            )}
-          </Field>
-        </div>
-
-        <Toolbar className="justify-between pl-3">
-          <div className="flex items-center gap-3 text-muted-foreground text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setUseBackupCode(!useBackupCode);
-                setTotpCode("");
-                setBackupCode("");
-              }}
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              {useBackupCode ? "Use authenticator" : "Use backup code"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setChallengeToken(null);
-                setTotpCode("");
-                setBackupCode("");
-                setUseBackupCode(false);
-              }}
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Back
-            </button>
-          </div>
-          <ToolbarGroup>
-            <ToolbarButton
-              render={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  disabled={isPasskeyLoading}
-                  onClick={handlePasskeyLogin}
-                >
-                  <KeyRoundIcon className="size-3.5" />
-                  {isPasskeyLoading ? "Authenticating..." : "Passkey"}
-                </Button>
-              }
-            />
-            <ToolbarButton
-              render={
-                <Button
-                  size="sm"
-                  type="submit"
-                  disabled={
-                    isVerifying ||
-                    (useBackupCode ? !backupCode.trim() : totpCode.length < 6)
-                  }
-                >
-                  {isVerifying ? "Verifying..." : "Verify"}
-                </Button>
-              }
-            />
-          </ToolbarGroup>
-        </Toolbar>
-      </form>
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 p-3">
-      <div className="flex items-center gap-3">
-        <Field className="flex-1">
-          <FieldLabel className="sr-only">Email</FieldLabel>
-          <Input
-            ref={(el) => {
-              emailRef(el);
-              (emailInputRef as RefObject<HTMLInputElement | null>).current =
-                el;
-            }}
-            type="email"
-            placeholder="Email"
-            autoComplete="email"
-            disabled={isSubmitting}
-            {...emailRegister}
-          />
-        </Field>
+    <AnimatePresence mode="wait" initial={false}>
+      {challengeToken ? (
+        <m.form
+          key="2fa"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={stepTransition}
+          onSubmit={handleVerify2fa}
+          className="flex flex-col gap-3 p-3"
+        >
+          <div>
+            <p className="font-medium text-sm">
+              {useBackupCode
+                ? "Enter backup code"
+                : "Two-factor authentication"}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {useBackupCode
+                ? "Enter one of your backup codes to sign in."
+                : "Enter the 6-digit code from your authenticator app."}
+            </p>
+          </div>
 
-        <Field className="flex-1">
-          <FieldLabel className="sr-only">Password</FieldLabel>
-          <Input
-            type="password"
-            placeholder="Password"
-            autoComplete="current-password"
-            disabled={isSubmitting}
-            {...register("password")}
-          />
-        </Field>
-      </div>
-
-      <Toolbar className="justify-between pl-3">
-        <div className="flex items-center gap-3 text-muted-foreground text-xs">
-          <span>
-            Don&apos;t have an account?{" "}
-            <button
-              type="button"
-              onClick={switchToRegister}
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Sign up
-            </button>
-          </span>
-          <Link
-            href="/forgot-password"
-            onClick={closePanel}
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            Forgot password?
-          </Link>
-        </div>
-        <ToolbarGroup>
-          <ToolbarButton
-            render={
-              <Button
-                variant="outline"
-                size="sm"
-                type="button"
-                disabled={isPasskeyLoading}
-                onClick={handlePasskeyLogin}
+          <div className="flex items-center gap-3">
+            {useBackupCode ? (
+              <Field className="flex-1">
+                <FieldLabel className="sr-only">Backup code</FieldLabel>
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Backup code"
+                  value={backupCode}
+                  onChange={(e) => setBackupCode(e.target.value)}
+                  disabled={isVerifying}
+                  autoFocus
+                />
+              </Field>
+            ) : (
+              <InputOTP
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                value={totpCode}
+                onChange={setTotpCode}
+                disabled={isVerifying}
+                autoFocus
               >
-                <KeyRoundIcon className="size-3.5" />
-                {isPasskeyLoading ? "Authenticating..." : "Passkey"}
-              </Button>
-            }
-          />
-          <ToolbarButton
-            render={
-              <Button
-                variant="ghost"
-                size="sm"
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            )}
+          </div>
+
+          <Toolbar className="justify-between pl-3">
+            <div className="flex items-center gap-3 text-muted-foreground text-xs">
+              <button
                 type="button"
-                onClick={closePanel}
+                onClick={() => {
+                  setUseBackupCode(!useBackupCode);
+                  setTotpCode("");
+                  setBackupCode("");
+                }}
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                {useBackupCode ? "Use authenticator" : "Use backup code"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setChallengeToken(null);
+                  setTotpCode("");
+                  setBackupCode("");
+                  setUseBackupCode(false);
+                }}
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Back
+              </button>
+            </div>
+            <ToolbarGroup>
+              <ToolbarButton
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    disabled={isPasskeyLoading}
+                    onClick={handlePasskeyLogin}
+                  >
+                    <KeyRoundIcon className="size-3.5" />
+                    {isPasskeyLoading ? "Authenticating..." : "Passkey"}
+                  </Button>
+                }
+              />
+              <ToolbarButton
+                render={
+                  <Button
+                    size="sm"
+                    type="submit"
+                    disabled={
+                      isVerifying ||
+                      (useBackupCode
+                        ? !backupCode.trim()
+                        : totpCode.length < 6)
+                    }
+                  >
+                    {isVerifying ? "Verifying..." : "Verify"}
+                  </Button>
+                }
+              />
+            </ToolbarGroup>
+          </Toolbar>
+        </m.form>
+      ) : (
+        <m.form
+          key="login"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={stepTransition}
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-3 p-3"
+        >
+          <div className="flex items-center gap-3">
+            <Field className="flex-1">
+              <FieldLabel className="sr-only">Email</FieldLabel>
+              <Input
+                ref={(el) => {
+                  emailRef(el);
+                  (emailInputRef as RefObject<HTMLInputElement | null>).current =
+                    el;
+                }}
+                type="email"
+                placeholder="Email"
+                autoComplete="email"
                 disabled={isSubmitting}
+                {...emailRegister}
+              />
+            </Field>
+
+            <Field className="flex-1">
+              <FieldLabel className="sr-only">Password</FieldLabel>
+              <PasswordInput
+                placeholder="Password"
+                autoComplete="current-password"
+                disabled={isSubmitting}
+                {...register("password")}
+              />
+            </Field>
+          </div>
+
+          <Toolbar className="justify-between pl-3">
+            <div className="flex items-center gap-3 text-muted-foreground text-xs">
+              <span>
+                Don&apos;t have an account?{" "}
+                <button
+                  type="button"
+                  onClick={switchToRegister}
+                  className="text-primary underline-offset-4 hover:underline"
+                >
+                  Sign up
+                </button>
+              </span>
+              <Link
+                href="/forgot-password"
+                onClick={closePanel}
+                className="text-primary underline-offset-4 hover:underline"
               >
-                Cancel
-              </Button>
-            }
-          />
-          <ToolbarButton
-            render={
-              <Button size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Signing in..." : "Sign in"}
-              </Button>
-            }
-          />
-        </ToolbarGroup>
-      </Toolbar>
-    </form>
+                Forgot password?
+              </Link>
+            </div>
+            <ToolbarGroup>
+              <ToolbarButton
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    disabled={isPasskeyLoading}
+                    onClick={handlePasskeyLogin}
+                  >
+                    <KeyRoundIcon className="size-3.5" />
+                    {isPasskeyLoading ? "Authenticating..." : "Passkey"}
+                  </Button>
+                }
+              />
+              <ToolbarButton
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    onClick={closePanel}
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                }
+              />
+              <ToolbarButton
+                render={
+                  <Button size="sm" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Signing in..." : "Sign in"}
+                  </Button>
+                }
+              />
+            </ToolbarGroup>
+          </Toolbar>
+        </m.form>
+      )}
+    </AnimatePresence>
   );
 }
 
