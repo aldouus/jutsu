@@ -51,15 +51,10 @@ defmodule Jutsu.SSH.HostKeys do
   end
 
   defp generate_key(path, "ed25519") do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    key = {:ed_pri, :ed25519, pub, priv}
-    encoded = :ssh_file.encode([{key, []}], :openssh_key_v1)
-    File.write!(path, encoded)
+    # OTP 28 bug: :public_key.generate_key/1 produces ECPrivateKey with atom version
+    # :ecPrivkeyVer1 but :ssh_file expects integer 1, so we use ssh-keygen instead
+    {_, 0} = System.cmd("ssh-keygen", ["-t", "ed25519", "-f", path, "-N", "", "-q"])
     File.chmod!(path, 0o600)
-
-    pub_key = {:ed_pub, :ed25519, pub}
-    pub_encoded = :ssh_file.encode([{pub_key, []}], :ssh2_pubkey)
-    File.write!(path <> ".pub", pub_encoded)
   end
 
   defp generate_key(path, "rsa") do
