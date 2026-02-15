@@ -144,15 +144,32 @@ if config_env() == :prod do
       rp_id: env!("WEBAUTHN_RP_ID", :string)
   end
 
-  if System.get_env("MAILGUN_API_KEY") && System.get_env("MAILGUN_DOMAIN") do
+  if System.get_env("SMTP_HOST") do
     config :jutsu, Jutsu.Mailer,
-      adapter: Swoosh.Adapters.Mailgun,
-      api_key: System.get_env("MAILGUN_API_KEY"),
-      domain: System.get_env("MAILGUN_DOMAIN")
+      adapter: Swoosh.Adapters.SMTP,
+      relay: env!("SMTP_HOST", :string),
+      port: String.to_integer(System.get_env("SMTP_PORT") || "587"),
+      username: env!("SMTP_USERNAME", :string),
+      password: env!("SMTP_PASSWORD", :string),
+      ssl: System.get_env("SMTP_SSL") == "true",
+      tls: :if_available,
+      auth: :always
   end
 end
 
 if config_env() == :dev do
+  if System.get_env("SMTP_HOST") do
+    config :jutsu, Jutsu.Mailer,
+      adapter: Swoosh.Adapters.SMTP,
+      relay: System.get_env("SMTP_HOST"),
+      port: String.to_integer(System.get_env("SMTP_PORT") || "587"),
+      username: System.get_env("SMTP_USERNAME"),
+      password: System.get_env("SMTP_PASSWORD"),
+      ssl: System.get_env("SMTP_SSL") == "true",
+      tls: :if_available,
+      auth: :always
+  end
+
   # R2/MinIO configuration for development
   if System.get_env("R2_ACCESS_KEY_ID") && System.get_env("R2_SECRET_ACCESS_KEY") do
     config :ex_aws,

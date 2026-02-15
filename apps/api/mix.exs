@@ -41,6 +41,7 @@ defmodule Jutsu.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:swoosh, "~> 1.5"},
+      {:gen_smtp, "~> 1.0"},
       {:finch, "~> 0.20.0"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
