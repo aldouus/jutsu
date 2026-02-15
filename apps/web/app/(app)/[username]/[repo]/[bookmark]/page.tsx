@@ -232,6 +232,8 @@ async function RepoContent({
                   authorUsername:
                     latestChange.authors[0]?.username ??
                     latestChange.authors[0]?.name,
+                  authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
+                  authorName: latestChange.authors[0]?.name,
                 }
               : undefined
           }

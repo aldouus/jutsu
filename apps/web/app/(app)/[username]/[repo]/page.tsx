@@ -192,7 +192,7 @@ async function RepoContent({
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-8">
+    <div className="mx-auto max-w-350 px-6 py-8">
       <RateLimitToast error={rateLimitError} />
       <RepoBottomBar
         owner={username}
@@ -264,6 +264,8 @@ async function RepoContent({
                     authorUsername:
                       latestChange.authors[0]?.username ??
                       latestChange.authors[0]?.name,
+                    authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
+                    authorName: latestChange.authors[0]?.name,
                   }
                 : undefined
             }

@@ -48,11 +48,20 @@ export const getChange = cache((_repositoryId: string, changeId: string) => {
 
           const authors: Change["authors"] = [];
           if (commit.author) {
+            const avatarUrls = commit.author.avatar_urls as
+              | Record<string, string>
+              | undefined;
             authors.push({
               id: commit.author.id,
               username: commit.author.username,
-              name: commit.author.name,
+              name:
+                commit.author.name ??
+                ([commit.author.first_name, commit.author.last_name]
+                  .filter(Boolean)
+                  .join(" ") ||
+                  undefined),
               email: commit.author.email ?? "unknown@example.com",
+              avatarUrl: avatarUrls?.["64"] ?? avatarUrls?.["512"],
             });
           }
 
@@ -92,11 +101,20 @@ export const listChanges = cache(
         const changes: Change[] = commitArray.map((commit) => {
           const authors: Change["authors"] = [];
           if (commit.author) {
+            const avatarUrls = commit.author.avatar_urls as
+              | Record<string, string>
+              | undefined;
             authors.push({
               id: commit.author.id,
               username: commit.author.username,
-              name: commit.author.name,
+              name:
+                commit.author.name ??
+                ([commit.author.first_name, commit.author.last_name]
+                  .filter(Boolean)
+                  .join(" ") ||
+                  undefined),
               email: commit.author.email ?? "unknown@example.com",
+              avatarUrl: avatarUrls?.["64"] ?? avatarUrls?.["512"],
             });
           }
           return {
@@ -110,9 +128,7 @@ export const listChanges = cache(
         });
 
         const nextCursor =
-          commits &&
-          typeof commits === "object" &&
-          "next_cursor" in commits
+          commits && typeof commits === "object" && "next_cursor" in commits
             ? (commits as { next_cursor?: string }).next_cursor
             : undefined;
 

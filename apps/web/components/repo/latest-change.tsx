@@ -1,6 +1,11 @@
 import { GitCommitIcon, HistoryIcon } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  PreviewCard,
+  PreviewCardPopup,
+  PreviewCardTrigger,
+} from "@/components/ui/preview-card";
 import { formatRelativeTime } from "@/lib/utils";
 
 interface LatestChangeProps {
@@ -13,6 +18,8 @@ interface LatestChangeProps {
     description: string;
     timestamp: string;
     authorUsername?: string;
+    authorAvatarUrl?: string;
+    authorName?: string;
   };
   totalChanges: number;
 }
@@ -36,17 +43,70 @@ export function LatestChange({
     ? `/${owner}/${repo}/${bookmarkSlug}/change/${change.changeId}`
     : `/${owner}/${repo}/change/${change.changeId}`;
 
+  const initials = change.authorUsername?.slice(0, 2).toUpperCase() ?? "?";
+  const displayName = change.authorName || change.authorUsername;
+  const profileUrl = change.authorUsername
+    ? `/${change.authorUsername}`
+    : undefined;
+
   return (
     <div className="flex items-center gap-3 rounded-t-lg border-x border-t bg-muted/30 px-4 py-2.5">
-      <Avatar className="size-6">
-        <AvatarFallback className="text-xs">
-          {change.authorUsername?.slice(0, 2).toUpperCase() ?? "?"}
-        </AvatarFallback>
-      </Avatar>
-
-      <span className="font-medium text-sm">
-        {change.authorUsername ?? "Unknown"}
-      </span>
+      {profileUrl ? (
+        <PreviewCard>
+          <PreviewCardTrigger
+            render={
+              <Link href={profileUrl} className="flex items-center gap-2" />
+            }
+          >
+            <Avatar className="size-6">
+              {change.authorAvatarUrl && (
+                <AvatarImage
+                  src={change.authorAvatarUrl}
+                  alt={change.authorUsername ?? ""}
+                />
+              )}
+              <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+            </Avatar>
+            <span className="font-medium text-sm hover:text-primary hover:underline">
+              {change.authorUsername ?? "Unknown"}
+            </span>
+          </PreviewCardTrigger>
+          <PreviewCardPopup>
+            <div className="flex items-center gap-3">
+              <Avatar className="size-12">
+                {change.authorAvatarUrl && (
+                  <AvatarImage
+                    src={change.authorAvatarUrl}
+                    alt={change.authorUsername ?? ""}
+                  />
+                )}
+                <AvatarFallback>{initials}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                {displayName && (
+                  <p className="truncate font-semibold text-sm">
+                    {displayName}
+                  </p>
+                )}
+                {change.authorUsername && (
+                  <p className="truncate text-muted-foreground text-sm">
+                    @{change.authorUsername}
+                  </p>
+                )}
+              </div>
+            </div>
+          </PreviewCardPopup>
+        </PreviewCard>
+      ) : (
+        <>
+          <Avatar className="size-6">
+            <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+          </Avatar>
+          <span className="font-medium text-sm">
+            {change.authorUsername ?? "Unknown"}
+          </span>
+        </>
+      )}
 
       <Link
         href={changeUrl}
