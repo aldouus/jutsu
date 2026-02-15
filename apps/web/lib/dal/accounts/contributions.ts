@@ -46,7 +46,7 @@ function unwrapContributionResponse(
 
 export const getUserContributions = cache((username: string) => {
   return query((client) =>
-    client.GET("/users/username/{username}/contributions" as never, {
+    client.GET("/users/username/{username}/contributions", {
       params: { path: { username } },
     }),
   ).pipe(Effect.map(unwrapContributionResponse));
