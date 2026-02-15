@@ -92,6 +92,11 @@ defmodule JutsuWeb.Router do
 
     get "/users/username/:username", UserController, :show_by_username
     get "/users/:id", UserController, :show_public_by_id
+
+    scope "/users/username/:username" do
+      pipe_through [:api_auth_optional]
+      get "/contributions", ContributionController, :show
+    end
     get "/repositories/:owner/:name", RepositoryController, :show_by_url
     get "/commits/:id/diff", CommitDiffController, :show
 
@@ -131,6 +136,7 @@ defmodule JutsuWeb.Router do
     end
 
     get "/auth/email/verify/:token", AuthController, :verify_email
+    get "/auth/emails/verify/:token", UserEmailController, :verify
 
     scope "/auth/password" do
       pipe_through [:auth_password_reset_rate_limit]
@@ -189,6 +195,13 @@ defmodule JutsuWeb.Router do
     get "/auth/ssh-keys", SSHKeyController, :index
     post "/auth/ssh-keys", SSHKeyController, :create
     delete "/auth/ssh-keys/:id", SSHKeyController, :delete
+
+    # Email management (protected)
+    get "/auth/emails", UserEmailController, :index
+    post "/auth/emails", UserEmailController, :create
+    delete "/auth/emails/:id", UserEmailController, :delete
+    post "/auth/emails/:id/resend", UserEmailController, :resend_verification
+    patch "/auth/emails/:id/primary", UserEmailController, :set_primary
     # Use custom resource routes to avoid PATCH/PUT duplication
     # Only PATCH is used for updates (not PUT) to prevent duplicate OpenAPI operation IDs
     scope "/users" do
@@ -375,6 +388,20 @@ defmodule JutsuWeb.Router do
     match :*, "/*path", ErrorController, :not_found
   end
 
+  # Enable LiveDashboard and Swoosh mailbox preview in development
+  # Must be above the Git catch-all route to avoid matching /dev/* as a repo
+  if Application.compile_env(:jutsu, :dev_routes) do
+    import Phoenix.LiveDashboard.Router
+
+    scope "/dev" do
+      pipe_through [:fetch_session, :protect_from_forgery]
+
+      live_dashboard "/dashboard", metrics: JutsuWeb.Telemetry
+
+      forward "/mailbox", Plug.Swoosh.MailboxPreview
+    end
+  end
+
   scope "/", JutsuWeb do
     pipe_through :git
 
@@ -387,24 +414,6 @@ defmodule JutsuWeb.Router do
     case Guardian.Plug.current_resource(conn) do
       nil -> conn
       user -> Plug.Conn.assign(conn, :current_user, user)
-    end
-  end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
-  if Application.compile_env(:jutsu, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
-    import Phoenix.LiveDashboard.Router
-
-    scope "/dev" do
-      pipe_through [:fetch_session, :protect_from_forgery]
-
-      live_dashboard "/dashboard", metrics: JutsuWeb.Telemetry
-
-      forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
 end
