@@ -190,6 +190,213 @@ export type VerifyEmailResponses = {
 export type VerifyEmailResponse =
   VerifyEmailResponses[keyof VerifyEmailResponses];
 
+export type ListUserEmailsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/auth/emails";
+};
+
+export type ListUserEmailsResponses = {
+  /**
+   * List of email addresses
+   */
+  200: {
+    emails?: Array<{
+      created_at?: string;
+      email?: string;
+      id?: string;
+      is_primary?: boolean;
+      verified?: boolean;
+    }>;
+  };
+};
+
+export type ListUserEmailsResponse =
+  ListUserEmailsResponses[keyof ListUserEmailsResponses];
+
+export type AddUserEmailData = {
+  body: {
+    email: string;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/auth/emails";
+};
+
+export type AddUserEmailErrors = {
+  /**
+   * Validation failed
+   */
+  422: {
+    errors?: {
+      [key: string]: unknown;
+    };
+  };
+};
+
+export type AddUserEmailError = AddUserEmailErrors[keyof AddUserEmailErrors];
+
+export type AddUserEmailResponses = {
+  /**
+   * Email added
+   */
+  201: {
+    created_at?: string;
+    email?: string;
+    id?: string;
+    is_primary?: boolean;
+    verified?: boolean;
+  };
+};
+
+export type AddUserEmailResponse =
+  AddUserEmailResponses[keyof AddUserEmailResponses];
+
+export type VerifyUserEmailData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: "/api/auth/emails/verify/{token}";
+};
+
+export type VerifyUserEmailErrors = {
+  /**
+   * Invalid token
+   */
+  404: {
+    error?: string;
+  };
+};
+
+export type VerifyUserEmailError =
+  VerifyUserEmailErrors[keyof VerifyUserEmailErrors];
+
+export type VerifyUserEmailResponses = {
+  /**
+   * Email verified
+   */
+  200: {
+    message?: string;
+  };
+};
+
+export type VerifyUserEmailResponse =
+  VerifyUserEmailResponses[keyof VerifyUserEmailResponses];
+
+export type DeleteUserEmailData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/auth/emails/{id}";
+};
+
+export type DeleteUserEmailErrors = {
+  /**
+   * Email not found
+   */
+  404: {
+    error?: string;
+  };
+  /**
+   * Cannot delete primary email
+   */
+  422: {
+    error?: string;
+  };
+};
+
+export type DeleteUserEmailError =
+  DeleteUserEmailErrors[keyof DeleteUserEmailErrors];
+
+export type DeleteUserEmailResponses = {
+  /**
+   * Email deleted
+   */
+  200: {
+    message?: string;
+  };
+};
+
+export type DeleteUserEmailResponse =
+  DeleteUserEmailResponses[keyof DeleteUserEmailResponses];
+
+export type SetPrimaryEmailData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/auth/emails/{id}/primary";
+};
+
+export type SetPrimaryEmailErrors = {
+  /**
+   * Email not found
+   */
+  404: {
+    error?: string;
+  };
+  /**
+   * Email not verified
+   */
+  422: {
+    error?: string;
+  };
+};
+
+export type SetPrimaryEmailError =
+  SetPrimaryEmailErrors[keyof SetPrimaryEmailErrors];
+
+export type SetPrimaryEmailResponses = {
+  /**
+   * Primary email updated
+   */
+  200: {
+    message?: string;
+  };
+};
+
+export type SetPrimaryEmailResponse =
+  SetPrimaryEmailResponses[keyof SetPrimaryEmailResponses];
+
+export type ResendEmailVerificationData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/api/auth/emails/{id}/resend";
+};
+
+export type ResendEmailVerificationErrors = {
+  /**
+   * Email not found
+   */
+  404: {
+    error?: string;
+  };
+};
+
+export type ResendEmailVerificationError =
+  ResendEmailVerificationErrors[keyof ResendEmailVerificationErrors];
+
+export type ResendEmailVerificationResponses = {
+  /**
+   * Verification email sent
+   */
+  200: {
+    message?: string;
+  };
+};
+
+export type ResendEmailVerificationResponse =
+  ResendEmailVerificationResponses[keyof ResendEmailVerificationResponses];
+
 export type LoginUserData = {
   body: {
     email: string;
@@ -284,6 +491,7 @@ export type GetCurrentUserResponses = {
     first_name?: string;
     id?: string;
     last_name?: string;
+    totp_enabled?: boolean;
     username?: string;
   };
 };
@@ -1394,11 +1602,25 @@ export type ListCommitsResponses = {
      * Author info - includes id/username when linked to a user, or name/email from git signature
      */
     author?: {
+      /**
+       * Avatar image URLs keyed by size
+       */
+      avatar_urls?: {
+        [key: string]: string;
+      };
       email?: string;
+      /**
+       * First name (when linked to a user)
+       */
+      first_name?: string;
       /**
        * User ID (when linked)
        */
       id?: string;
+      /**
+       * Last name (when linked to a user)
+       */
+      last_name?: string;
       /**
        * Git author name (when not linked to a user)
        */
@@ -1446,11 +1668,25 @@ export type CreateCommitResponses = {
      * Author info - includes id/username when linked to a user, or name/email from git signature
      */
     author?: {
+      /**
+       * Avatar image URLs keyed by size
+       */
+      avatar_urls?: {
+        [key: string]: string;
+      };
       email?: string;
+      /**
+       * First name (when linked to a user)
+       */
+      first_name?: string;
       /**
        * User ID (when linked)
        */
       id?: string;
+      /**
+       * Last name (when linked to a user)
+       */
+      last_name?: string;
       /**
        * Git author name (when not linked to a user)
        */
@@ -1514,11 +1750,25 @@ export type GetCommitResponses = {
      * Author info - includes id/username when linked to a user, or name/email from git signature
      */
     author?: {
+      /**
+       * Avatar image URLs keyed by size
+       */
+      avatar_urls?: {
+        [key: string]: string;
+      };
       email?: string;
+      /**
+       * First name (when linked to a user)
+       */
+      first_name?: string;
       /**
        * User ID (when linked)
        */
       id?: string;
+      /**
+       * Last name (when linked to a user)
+       */
+      last_name?: string;
       /**
        * Git author name (when not linked to a user)
        */
@@ -1566,11 +1816,25 @@ export type UpdateCommitResponses = {
      * Author info - includes id/username when linked to a user, or name/email from git signature
      */
     author?: {
+      /**
+       * Avatar image URLs keyed by size
+       */
+      avatar_urls?: {
+        [key: string]: string;
+      };
       email?: string;
+      /**
+       * First name (when linked to a user)
+       */
+      first_name?: string;
       /**
        * User ID (when linked)
        */
       id?: string;
+      /**
+       * Last name (when linked to a user)
+       */
+      last_name?: string;
       /**
        * Git author name (when not linked to a user)
        */
@@ -4815,6 +5079,42 @@ export type GetUserByUsernameResponses = {
 export type GetUserByUsernameResponse =
   GetUserByUsernameResponses[keyof GetUserByUsernameResponses];
 
+export type GetUserContributionsData = {
+  body?: never;
+  path: {
+    username: string;
+  };
+  query?: never;
+  url: "/api/users/username/{username}/contributions";
+};
+
+export type GetUserContributionsErrors = {
+  /**
+   * User not found
+   */
+  404: unknown;
+};
+
+export type GetUserContributionsResponses = {
+  /**
+   * Contribution data
+   */
+  200: {
+    data: {
+      contributions?: Array<{
+        count?: number;
+        date?: string;
+      }>;
+      end_date?: string;
+      start_date?: string;
+      total?: number;
+    };
+  };
+};
+
+export type GetUserContributionsResponse =
+  GetUserContributionsResponses[keyof GetUserContributionsResponses];
+
 export type DeleteUserData = {
   body?: never;
   path: {
@@ -4990,6 +5290,7 @@ export type GetUserPreferencesResponses = {
       bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
       id?: string;
       inserted_at?: string;
+      show_private_contributions?: boolean;
       updated_at?: string;
       user_id?: string;
     };
@@ -5019,6 +5320,7 @@ export type UpdateUserPreferencesResponses = {
       bottom_bar_display_mode?: "text_only" | "text_and_icons" | "icons_only";
       id?: string;
       inserted_at?: string;
+      show_private_contributions?: boolean;
       updated_at?: string;
       user_id?: string;
     };

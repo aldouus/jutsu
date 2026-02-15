@@ -106,6 +106,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List user's email addresses */
+        get: operations["list_user_emails"];
+        put?: never;
+        /** Add an email address */
+        post: operations["add_user_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/emails/verify/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify an email address via token */
+        get: operations["verify_user_email"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/emails/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an email address */
+        delete: operations["delete_user_email"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/emails/{id}/primary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set an email as primary */
+        patch: operations["set_primary_email"];
+        trace?: never;
+    };
+    "/api/auth/emails/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend verification email */
+        post: operations["resend_email_verification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -1459,6 +1545,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/username/{username}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get user contribution graph data */
+        get: operations["get_user_contributions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{id}": {
         parameters: {
             query?: never;
@@ -1748,6 +1851,241 @@ export interface operations {
             };
         };
     };
+    list_user_emails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of email addresses */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        emails?: {
+                            /** Format: date-time */
+                            created_at?: string;
+                            email?: string;
+                            id?: string;
+                            is_primary?: boolean;
+                            verified?: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    add_user_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Email added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        created_at?: string;
+                        email?: string;
+                        id?: string;
+                        is_primary?: boolean;
+                        verified?: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        errors?: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    verify_user_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Email verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Invalid token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_user_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Email deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Email not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+            /** @description Cannot delete primary email */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    set_primary_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Primary email updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Email not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+            /** @description Email not verified */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    resend_email_verification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verification email sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Email not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
     login_user: {
         parameters: {
             query?: never;
@@ -1846,6 +2184,7 @@ export interface operations {
                         first_name?: string;
                         id?: string;
                         last_name?: string;
+                        totp_enabled?: boolean;
                         username?: string;
                     };
                 };
@@ -3207,13 +3546,21 @@ export interface operations {
                     "application/json": {
                         /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
                         author?: {
+                            /** @description Avatar image URLs keyed by size */
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
                             /** Format: email */
                             email?: string;
+                            /** @description First name (when linked to a user) */
+                            first_name?: string;
                             /**
                              * Format: uuid
                              * @description User ID (when linked)
                              */
                             id?: string;
+                            /** @description Last name (when linked to a user) */
+                            last_name?: string;
                             /** @description Git author name (when not linked to a user) */
                             name?: string;
                             /** @description Username (when linked) */
@@ -3271,13 +3618,21 @@ export interface operations {
                     "application/json": {
                         /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
                         author?: {
+                            /** @description Avatar image URLs keyed by size */
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
                             /** Format: email */
                             email?: string;
+                            /** @description First name (when linked to a user) */
+                            first_name?: string;
                             /**
                              * Format: uuid
                              * @description User ID (when linked)
                              */
                             id?: string;
+                            /** @description Last name (when linked to a user) */
+                            last_name?: string;
                             /** @description Git author name (when not linked to a user) */
                             name?: string;
                             /** @description Username (when linked) */
@@ -3317,13 +3672,21 @@ export interface operations {
                     "application/json": {
                         /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
                         author?: {
+                            /** @description Avatar image URLs keyed by size */
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
                             /** Format: email */
                             email?: string;
+                            /** @description First name (when linked to a user) */
+                            first_name?: string;
                             /**
                              * Format: uuid
                              * @description User ID (when linked)
                              */
                             id?: string;
+                            /** @description Last name (when linked to a user) */
+                            last_name?: string;
                             /** @description Git author name (when not linked to a user) */
                             name?: string;
                             /** @description Username (when linked) */
@@ -3392,13 +3755,21 @@ export interface operations {
                     "application/json": {
                         /** @description Author info - includes id/username when linked to a user, or name/email from git signature */
                         author?: {
+                            /** @description Avatar image URLs keyed by size */
+                            avatar_urls?: {
+                                [key: string]: string;
+                            } | null;
                             /** Format: email */
                             email?: string;
+                            /** @description First name (when linked to a user) */
+                            first_name?: string;
                             /**
                              * Format: uuid
                              * @description User ID (when linked)
                              */
                             id?: string;
+                            /** @description Last name (when linked to a user) */
+                            last_name?: string;
                             /** @description Git author name (when not linked to a user) */
                             name?: string;
                             /** @description Username (when linked) */
@@ -7313,6 +7684,48 @@ export interface operations {
             };
         };
     };
+    get_user_contributions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contribution data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            contributions?: {
+                                count?: number;
+                                /** Format: date */
+                                date?: string;
+                            }[];
+                            /** Format: date */
+                            end_date?: string;
+                            /** Format: date */
+                            start_date?: string;
+                            total?: number;
+                        };
+                    };
+                };
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_user_public: {
         parameters: {
             query?: never;
@@ -7528,6 +7941,7 @@ export interface operations {
                             id?: string;
                             /** Format: date-time */
                             inserted_at?: string;
+                            show_private_contributions?: boolean;
                             /** Format: date-time */
                             updated_at?: string;
                             /** Format: uuid */
@@ -7570,6 +7984,7 @@ export interface operations {
                             id?: string;
                             /** Format: date-time */
                             inserted_at?: string;
+                            show_private_contributions?: boolean;
                             /** Format: date-time */
                             updated_at?: string;
                             /** Format: uuid */

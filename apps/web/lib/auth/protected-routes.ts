@@ -1,5 +1,5 @@
 // Auto-generated from openapi.json by scripts/generate-protected-routes.ts
-// Do not edit manually - run 'pnpm generate:api' to regenerate
+// Do not edit manually - run 'bun generate:api' to regenerate
 
 /**
  * API paths that require authentication (have security: [{"bearer": []}])
@@ -9,6 +9,10 @@ export const AUTHENTICATED_API_PATHS = [
   "/api/auth/2fa/disable",
   "/api/auth/2fa/enable",
   "/api/auth/2fa/setup",
+  "/api/auth/emails",
+  "/api/auth/emails/{id}",
+  "/api/auth/emails/{id}/primary",
+  "/api/auth/emails/{id}/resend",
   "/api/auth/me",
   "/api/auth/passkeys",
   "/api/auth/passkeys/register/options",
