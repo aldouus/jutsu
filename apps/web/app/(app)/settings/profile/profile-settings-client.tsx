@@ -2,10 +2,16 @@
 
 import {
   CameraIcon,
+  CheckCircleIcon,
   HomeIcon,
   Loader2Icon,
   LogOutIcon,
+  MailIcon,
   PaletteIcon,
+  PlusIcon,
+  SendIcon,
+  ShieldCheckIcon,
+  StarIcon,
   TrashIcon,
   UserIcon,
 } from "lucide-react";
@@ -19,13 +25,27 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { toastManager } from "@/components/ui/toast";
 import {
+  addEmailAction,
   deleteAvatarAction,
+  deleteEmailAction,
   logoutAction,
+  resendEmailVerificationAction,
+  setPrimaryEmailAction,
   updateProfileAction,
+  updateShowPrivateContributionsAction,
   uploadAvatarAction,
 } from "./actions";
+
+interface UserEmailData {
+  id: string;
+  email: string;
+  verified: boolean;
+  is_primary: boolean;
+  created_at: string;
+}
 
 interface ProfileSettingsClientProps {
   user: {
@@ -37,9 +57,15 @@ interface ProfileSettingsClientProps {
     avatarUrl?: string;
     totpEnabled: boolean;
   };
+  showPrivateContributions: boolean;
+  emails: UserEmailData[];
 }
 
-export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
+export function ProfileSettingsClient({
+  user,
+  showPrivateContributions: initialShowPrivate,
+  emails: initialEmails,
+}: ProfileSettingsClientProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
@@ -48,6 +74,11 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
+  const [showPrivateContributions, setShowPrivateContributions] =
+    useState(initialShowPrivate);
+  const [emails, setEmails] = useState<UserEmailData[]>(initialEmails);
+  const [newEmail, setNewEmail] = useState("");
+  const [isAddingEmail, setIsAddingEmail] = useState(false);
 
   useBottomBarLayout({
     left: <BarButton label="Home" icon={HomeIcon} render={<Link href="/" />} />,
@@ -157,6 +188,73 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
     });
   };
 
+  const handleAddEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEmail.trim()) return;
+    setIsAddingEmail(true);
+
+    const result = await addEmailAction(newEmail.trim());
+
+    if (result.success && result.email) {
+      const addedEmail = result.email;
+      setEmails((curr) => [...curr, addedEmail]);
+      setNewEmail("");
+      toastManager.add({ title: "Verification email sent", type: "success" });
+    } else {
+      toastManager.add({
+        title: result.error ?? "Failed to add email",
+        type: "error",
+      });
+    }
+
+    setIsAddingEmail(false);
+  };
+
+  const handleDeleteEmail = async (id: string) => {
+    const result = await deleteEmailAction(id);
+
+    if (result.success) {
+      setEmails((curr) => curr.filter((e) => e.id !== id));
+      toastManager.add({ title: "Email removed", type: "success" });
+    } else {
+      toastManager.add({
+        title: result.error ?? "Failed to remove email",
+        type: "error",
+      });
+    }
+  };
+
+  const handleResendVerification = async (id: string) => {
+    const result = await resendEmailVerificationAction(id);
+
+    if (result.success) {
+      toastManager.add({
+        title: "Verification email sent",
+        type: "success",
+      });
+    } else {
+      toastManager.add({
+        title: result.error ?? "Failed to resend",
+        type: "error",
+      });
+    }
+  };
+
+  const handleSetPrimary = async (id: string) => {
+    const result = await setPrimaryEmailAction(id);
+
+    if (result.success) {
+      setEmails((curr) => curr.map((e) => ({ ...e, is_primary: e.id === id })));
+      toastManager.add({ title: "Primary email updated", type: "success" });
+      router.refresh();
+    } else {
+      toastManager.add({
+        title: result.error ?? "Failed to set primary email",
+        type: "error",
+      });
+    }
+  };
+
   return (
     <main className="container mx-auto max-w-2xl p-6">
       <h1 className="mb-8 font-semibold text-2xl">Profile Settings</h1>
@@ -242,10 +340,6 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
                 <FieldLabel>Username</FieldLabel>
                 <Input value={user.username} disabled />
               </Field>
-              <Field>
-                <FieldLabel>Email</FieldLabel>
-                <Input value={user.email} disabled />
-              </Field>
             </div>
           </section>
 
@@ -253,6 +347,136 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
             {isPending ? "Saving..." : "Save Changes"}
           </Button>
         </form>
+
+        <section>
+          <h2 className="mb-4 font-medium text-lg">
+            <MailIcon className="mr-2 inline-block size-5" />
+            Email Addresses
+          </h2>
+          <p className="mb-4 text-muted-foreground text-sm">
+            Manage email addresses associated with your account. Your primary
+            email is used for account notifications and commit attribution.
+          </p>
+
+          <div className="space-y-3">
+            {emails.map((email) => (
+              <div
+                key={email.id}
+                className="flex items-center justify-between rounded-lg border p-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">{email.email}</span>
+                  {email.is_primary && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary text-xs">
+                      <StarIcon className="size-3" />
+                      Primary
+                    </span>
+                  )}
+                  {email.verified ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 font-medium text-green-700 text-xs dark:text-green-400">
+                      <CheckCircleIcon className="size-3" />
+                      Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-yellow-500/10 px-2 py-0.5 font-medium text-xs text-yellow-700 dark:text-yellow-400">
+                      <ShieldCheckIcon className="size-3" />
+                      Unverified
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1">
+                  {!email.verified && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleResendVerification(email.id)}
+                      title="Resend verification"
+                    >
+                      <SendIcon className="size-4" />
+                    </Button>
+                  )}
+                  {email.verified && !email.is_primary && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleSetPrimary(email.id)}
+                      title="Set as primary"
+                    >
+                      <StarIcon className="size-4" />
+                    </Button>
+                  )}
+                  {!email.is_primary && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteEmail(email.id)}
+                      title="Remove email"
+                    >
+                      <TrashIcon className="size-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <form onSubmit={handleAddEmail} className="mt-4 flex gap-2">
+            <Input
+              type="email"
+              placeholder="Add another email address"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              disabled={isAddingEmail}
+              className="flex-1"
+            />
+            <Button type="submit" variant="outline" disabled={isAddingEmail}>
+              <PlusIcon className="mr-1 size-4" />
+              {isAddingEmail ? "Adding..." : "Add"}
+            </Button>
+          </form>
+        </section>
+
+        <section>
+          <h2 className="mb-4 font-medium text-lg">Contributions</h2>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm" id="private-contributions-label">
+                Show private contributions
+              </p>
+              <p className="text-muted-foreground text-xs">
+                Include contributions to private repositories in your profile
+                graph
+              </p>
+            </div>
+            <Switch
+              aria-labelledby="private-contributions-label"
+              checked={showPrivateContributions}
+              onCheckedChange={async (checked) => {
+                setShowPrivateContributions(checked);
+                const result = await updateShowPrivateContributionsAction(
+                  user.id,
+                  checked,
+                );
+                if (!result.success) {
+                  setShowPrivateContributions(!checked);
+                  toastManager.add({
+                    title:
+                      result.error ?? "Failed to update contribution settings",
+                    type: "error",
+                  });
+                } else {
+                  toastManager.add({
+                    title: "Contribution settings updated",
+                    type: "success",
+                  });
+                }
+              }}
+            />
+          </div>
+        </section>
 
         <SecuritySettingsSection totpEnabled={user.totpEnabled} />
 
@@ -270,12 +494,17 @@ export function ProfileSettingsClient({ user }: ProfileSettingsClientProps) {
 
         <section>
           <h2 className="mb-4 font-medium text-lg">Session</h2>
-          <form action={logoutAction}>
-            <Button type="submit" variant="destructive-outline">
-              <LogOutIcon className="mr-2 size-4" />
-              Log out
-            </Button>
-          </form>
+          <Button
+            variant="destructive-outline"
+            onClick={async () => {
+              await logoutAction();
+              delete window.__JUTSU_USER__;
+              window.location.href = "/";
+            }}
+          >
+            <LogOutIcon className="mr-2 size-4" />
+            Log out
+          </Button>
         </section>
       </div>
     </main>

@@ -1,9 +1,9 @@
 "use server";
 
-import { Effect, Match } from "effect";
+import { Cause, Effect, Match } from "effect";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { ApiError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
 import {
   clearAccessToken,
@@ -22,6 +22,30 @@ interface UpdateProfileData {
 interface ActionResult {
   success: boolean;
   error?: string;
+}
+
+function extractChangesetError(
+  cause: Cause.Cause<unknown>,
+  field?: string,
+): string | null {
+  const error = Cause.failureOption(cause).pipe(
+    (opt) => (opt._tag === "Some" ? opt.value : null),
+  );
+  if (!(error instanceof ApiError) || !error.body) return null;
+
+  const body = error.body as { errors?: Record<string, string[]> };
+  if (!body.errors) return null;
+
+  if (field && body.errors[field]?.[0]) {
+    return `Email ${body.errors[field][0]}`;
+  }
+
+  const firstField = Object.keys(body.errors)[0];
+  if (firstField && body.errors[firstField]?.[0]) {
+    return body.errors[firstField][0];
+  }
+
+  return null;
 }
 
 interface UploadAvatarResult extends ActionResult {
@@ -251,6 +275,154 @@ export async function disable2faAction(
   );
 }
 
+export async function updateShowPrivateContributionsAction(
+  userId: string,
+  showPrivate: boolean,
+): Promise<ActionResult> {
+  const result = await Effect.runPromiseExit(
+    Effect.gen(function* () {
+      const headers = yield* getAuthHeaders;
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+
+      const response = yield* Effect.tryPromise(() =>
+        fetch(`${apiUrl}/users/${userId}/preferences`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: headers.Authorization ?? "",
+          },
+          body: JSON.stringify({ show_private_contributions: showPrivate }),
+        }),
+      );
+
+      if (!response.ok) {
+        return yield* Effect.fail("Failed to update preference");
+      }
+
+      return yield* Effect.tryPromise(() => response.json());
+    }),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", () => {
+      revalidatePath("/settings/profile");
+      return { success: true };
+    }),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Failed to update contribution visibility",
+    })),
+    Match.exhaustive,
+  );
+}
+
+export async function addEmailAction(email: string): Promise<
+  ActionResult & {
+    email?: {
+      id: string;
+      email: string;
+      verified: boolean;
+      is_primary: boolean;
+      created_at: string;
+    };
+  }
+> {
+  const result = await Effect.runPromiseExit(
+    query((client) =>
+      client.POST("/auth/emails", {
+        body: { email } as never,
+      }),
+    ),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", ({ value }) => {
+      revalidatePath("/settings/profile");
+      return {
+        success: true,
+        email: value as {
+          id: string;
+          email: string;
+          verified: boolean;
+          is_primary: boolean;
+          created_at: string;
+        },
+      };
+    }),
+    Match.tag("Failure", ({ cause }) => ({
+      success: false,
+      error: extractChangesetError(cause, "email") ?? "Failed to add email",
+    })),
+    Match.exhaustive,
+  );
+}
+
+export async function deleteEmailAction(id: string): Promise<ActionResult> {
+  const result = await Effect.runPromiseExit(
+    query((client) =>
+      client.DELETE("/auth/emails/{id}", {
+        params: { path: { id } },
+      }),
+    ),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", () => {
+      revalidatePath("/settings/profile");
+      return { success: true };
+    }),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Failed to delete email",
+    })),
+    Match.exhaustive,
+  );
+}
+
+export async function resendEmailVerificationAction(
+  id: string,
+): Promise<ActionResult> {
+  const result = await Effect.runPromiseExit(
+    query((client) =>
+      client.POST("/auth/emails/{id}/resend", {
+        params: { path: { id } },
+      }),
+    ),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", () => ({ success: true })),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Failed to resend verification email",
+    })),
+    Match.exhaustive,
+  );
+}
+
+export async function setPrimaryEmailAction(id: string): Promise<ActionResult> {
+  const result = await Effect.runPromiseExit(
+    query((client) =>
+      client.PATCH("/auth/emails/{id}/primary", {
+        params: { path: { id } },
+      }),
+    ),
+  );
+
+  return Match.value(result).pipe(
+    Match.tag("Success", () => {
+      revalidatePath("/settings/profile");
+      return { success: true };
+    }),
+    Match.tag("Failure", () => ({
+      success: false,
+      error: "Failed to set primary email",
+    })),
+    Match.exhaustive,
+  );
+}
+
 export async function logoutAction(): Promise<void> {
   await Effect.runPromise(
     logoutUser().pipe(Effect.catchAll(() => Effect.succeed(undefined))),
@@ -259,5 +431,4 @@ export async function logoutAction(): Promise<void> {
   cookieStore.delete("jutsu-access-token");
   cookieStore.delete("jutsu-user");
   cookieStore.delete("refresh_token");
-  redirect("/");
 }

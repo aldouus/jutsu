@@ -7,6 +7,7 @@ import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
 import { getCurrentUser } from "@/lib/auth";
+import { getAuthHeaders } from "@/lib/auth/server";
 import { ProfileSettingsClient } from "./profile-settings-client";
 
 export const metadata: Metadata = {
@@ -32,6 +33,14 @@ function unwrapUserResponse(response: unknown): UserWithAvatar | null {
   return data as UserWithAvatar;
 }
 
+interface UserEmailData {
+  id: string;
+  email: string;
+  verified: boolean;
+  is_primary: boolean;
+  created_at: string;
+}
+
 const fetchUserWithAvatar = (userId: string) =>
   query((client) =>
     client.GET("/users/{id}", { params: { path: { id: userId } } }),
@@ -39,6 +48,43 @@ const fetchUserWithAvatar = (userId: string) =>
     Effect.map(unwrapUserResponse),
     Effect.catchAll(() => Effect.succeed(null)),
   );
+
+const fetchUserEmails = () =>
+  query((client) => client.GET("/auth/emails")).pipe(
+    Effect.map((res) => {
+      const data = res as { emails?: UserEmailData[] };
+      return data.emails ?? [];
+    }),
+    Effect.catchAll(() => Effect.succeed([] as UserEmailData[])),
+  );
+
+async function fetchShowPrivateContributions(userId: string): Promise<boolean> {
+  const result = await Effect.runPromiseExit(
+    Effect.gen(function* () {
+      const headers = yield* getAuthHeaders;
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+
+      const response = yield* Effect.tryPromise(() =>
+        fetch(`${apiUrl}/users/${userId}/preferences`, {
+          headers: { Authorization: headers.Authorization ?? "" },
+          cache: "no-store",
+        }),
+      );
+
+      if (!response.ok) return yield* Effect.fail("fetch failed");
+
+      const json = yield* Effect.tryPromise(() => response.json());
+      return json.data?.show_private_contributions as boolean;
+    }),
+  );
+
+  if (result._tag === "Success" && typeof result.value === "boolean") {
+    return result.value;
+  }
+
+  return false;
+}
 
 async function ProfileContent() {
   await connection();
@@ -53,15 +99,22 @@ async function ProfileContent() {
     redirect("/login");
   }
 
-  const fullUser = await Effect.runPromise(
-    fetchUserWithAvatar(user.id ?? "").pipe(
-      Effect.catchAll((e) => {
-        const rateLimit = extractRateLimitError(e);
-        if (rateLimit) rateLimitError = rateLimit;
-        return Effect.succeed(null);
-      }),
+  const userId = user.id ?? "";
+
+  const [fullUser, showPrivateContributions, emails] = await Promise.all([
+    Effect.runPromise(
+      fetchUserWithAvatar(userId).pipe(
+        Effect.catchAll((e) => {
+          const rateLimit = extractRateLimitError(e);
+          if (rateLimit) rateLimitError = rateLimit;
+          return Effect.succeed(null);
+        }),
+      ),
     ),
-  );
+    fetchShowPrivateContributions(userId),
+    Effect.runPromise(fetchUserEmails()),
+  ]);
+
   const avatarUrl =
     fullUser?.avatar_urls?.["512"] ?? fullUser?.avatar_urls?.["64"];
 
@@ -70,14 +123,16 @@ async function ProfileContent() {
       <RateLimitToast error={rateLimitError} />
       <ProfileSettingsClient
         user={{
-          id: user.id ?? "",
+          id: userId,
           username: user.username ?? "",
           email: user.email ?? "",
           firstName: user.first_name ?? "",
           lastName: user.last_name ?? "",
           avatarUrl,
-          totpEnabled: fullUser?.totp_enabled ?? false,
+          totpEnabled: user.totp_enabled ?? false,
         }}
+        showPrivateContributions={showPrivateContributions}
+        emails={emails}
       />
     </>
   );
