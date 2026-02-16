@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon, Loader2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useBottomBar } from "@/components/layout/bottom-bar/context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -241,19 +241,24 @@ export function useNewPullRequestPanel({
   const { setPanelContent, setPanelOpen } = useBottomBar();
   const [isOpen, setIsOpen] = useState(false);
 
-  const open = () => setIsOpen(true);
-  const close = () => setIsOpen(false);
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
+
+  const bookmarksRef = useRef(bookmarks);
+  bookmarksRef.current = bookmarks;
+  const onSubmitRef = useRef(onSubmit);
+  onSubmitRef.current = onSubmit;
 
   useEffect(() => {
     if (isOpen) {
       setPanelContent(
         <NewPullRequestPanel
           repositoryId={repositoryId}
-          bookmarks={bookmarks}
+          bookmarks={bookmarksRef.current}
           owner={owner}
           repo={repo}
           onClose={close}
-          onSubmit={onSubmit}
+          onSubmit={onSubmitRef.current}
         />,
       );
       setPanelOpen(true);
@@ -266,17 +271,7 @@ export function useNewPullRequestPanel({
       setPanelContent(null);
       setPanelOpen(false);
     };
-  }, [
-    isOpen,
-    repositoryId,
-    bookmarks,
-    owner,
-    repo,
-    onSubmit,
-    setPanelContent,
-    setPanelOpen,
-    close,
-  ]);
+  }, [isOpen, repositoryId, owner, repo, close, setPanelContent, setPanelOpen]);
 
   return { isOpen, open, close };
 }
