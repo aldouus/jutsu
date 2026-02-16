@@ -11,6 +11,8 @@ defmodule Jutsu.Repos.Issue do
     field :repository_id, :binary_id
     field :description_file_id, :binary_id
     field :author_id, :binary_id
+    field :external_author_name, :string
+    field :number, :integer
 
     timestamps(type: :utc_datetime)
   end
@@ -18,7 +20,8 @@ defmodule Jutsu.Repos.Issue do
   @doc false
   def changeset(issue, attrs) do
     issue
-    |> cast(attrs, [:title, :status, :closed_at])
-    |> validate_required([:title, :status, :closed_at])
+    |> cast(attrs, [:title, :status, :closed_at, :repository_id, :author_id, :external_author_name, :number])
+    |> validate_required([:title, :status, :repository_id])
+    |> unique_constraint([:repository_id, :number])
   end
 end

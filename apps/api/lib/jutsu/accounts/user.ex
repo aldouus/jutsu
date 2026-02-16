@@ -43,6 +43,7 @@ defmodule Jutsu.Accounts.User do
     |> validate_required([:username, :email, :password])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
+    |> validate_password_strength()
     |> hash_password()
   end
 
@@ -52,6 +53,7 @@ defmodule Jutsu.Accounts.User do
     |> validate_required([:username, :email, :password])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
+    |> validate_password_strength()
     |> hash_password()
   end
 
@@ -61,6 +63,7 @@ defmodule Jutsu.Accounts.User do
     |> validate_required([:username, :email])
     |> unique_constraint(:email)
     |> unique_constraint(:username)
+    |> validate_password_strength()
     |> hash_password()
   end
 
@@ -68,6 +71,40 @@ defmodule Jutsu.Accounts.User do
     user
     |> cast(attrs, [:avatar_uploaded_at])
   end
+
+  @min_password_length 8
+  @min_zxcvbn_score 2
+
+  defp validate_password_strength(%Ecto.Changeset{changes: %{password: password}} = changeset)
+       when is_binary(password) do
+    changeset
+    |> validate_length(:password, min: @min_password_length)
+    |> maybe_check_zxcvbn(password)
+  end
+
+  defp validate_password_strength(changeset), do: changeset
+
+  defp maybe_check_zxcvbn(%Ecto.Changeset{valid?: true} = changeset, password) do
+    user_inputs =
+      [get_field(changeset, :username), get_field(changeset, :email)]
+      |> Enum.reject(&is_nil/1)
+
+    result = ZXCVBN.zxcvbn(password, user_inputs)
+
+    if result.score < @min_zxcvbn_score do
+      message =
+        case result do
+          %{feedback: %{warning: warning}} when warning != nil and warning != "" -> warning
+          _ -> "is too weak"
+        end
+
+      add_error(changeset, :password, message)
+    else
+      changeset
+    end
+  end
+
+  defp maybe_check_zxcvbn(changeset, _password), do: changeset
 
   defp hash_password(%Ecto.Changeset{valid?: true, changes: %{password: password}} = changeset) do
     change(changeset, hashed_password: Argon2.hash_pwd_salt(password))

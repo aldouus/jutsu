@@ -24,7 +24,7 @@ defmodule Jutsu.Repos do
   Returns the list of repositories.
   """
   def list_repositories do
-    Repo.all(Repository)
+    Repo.all(from r in Repository, where: is_nil(r.deletion_status))
   end
 
   @doc """
@@ -38,6 +38,7 @@ defmodule Jutsu.Repos do
     if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) do
       base =
         from r in Repository,
+          where: is_nil(r.deletion_status),
           order_by: [asc: r.inserted_at, asc: r.id],
           limit: ^(limit + 1)
 
@@ -73,8 +74,9 @@ defmodule Jutsu.Repos do
         from r in Repository,
           as: :repo,
           where:
-            r.visibility == ^:public or r.owner_user_id == ^user.id or
-              exists(subquery(ur_exists)) or exists(subquery(rc_exists)),
+            is_nil(r.deletion_status) and
+              (r.visibility == ^:public or r.owner_user_id == ^user.id or
+                 exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
           order_by: [asc: r.inserted_at, asc: r.id],
           limit: ^(limit + 1)
 
@@ -106,7 +108,7 @@ defmodule Jutsu.Repos do
 
     base =
       from r in Repository,
-        where: r.visibility == ^:public,
+        where: r.visibility == ^:public and is_nil(r.deletion_status),
         order_by: [asc: r.inserted_at, asc: r.id],
         limit: ^(limit + 1)
 
@@ -131,7 +133,7 @@ defmodule Jutsu.Repos do
     import Jutsu.Pagination
     limit = cap_limit(Map.get(opts, "limit"))
     cursor = decode_cursor(Map.get(opts, "cursor"))
-    base = from(r in Repository, order_by: [asc: r.inserted_at, asc: r.id], limit: ^(limit + 1))
+    base = from(r in Repository, where: is_nil(r.deletion_status), order_by: [asc: r.inserted_at, asc: r.id], limit: ^(limit + 1))
 
     q =
       case cursor do
@@ -185,7 +187,7 @@ defmodule Jutsu.Repos do
   Gets a public repository by URL, returns nil if not found or if private.
   """
   def get_public_repository_by_url(url) do
-    Repo.one(from r in Repository, where: r.url == ^url and r.visibility == ^:public)
+    Repo.one(from r in Repository, where: r.url == ^url and r.visibility == ^:public and is_nil(r.deletion_status))
   end
 
   @doc """
@@ -331,10 +333,23 @@ defmodule Jutsu.Repos do
   end
 
   @doc """
-  Deletes a repository.
+  Soft-deletes a repository by setting deletion_status to "pending"
+  and enqueuing a background job to perform the actual deletion.
   """
   def delete_repository(%Repository{} = repository) do
-    Repo.delete(repository)
+    changeset = Repository.changeset(repository, %{deletion_status: "pending"})
+
+    case Repo.update(changeset) do
+      {:ok, updated} ->
+        %{repository_id: updated.id, repository_url: updated.url}
+        |> Jutsu.Git.RepoDeletionWorker.new()
+        |> Oban.insert()
+
+        {:ok, updated}
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
   end
 
   @doc """

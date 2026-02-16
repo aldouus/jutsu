@@ -13,6 +13,9 @@ defmodule Jutsu.Repos.Repository do
     field :owner_team_id, :binary_id
     field :default_bookmark_id, :binary_id
     field :stars_count, :integer, default: 0
+    field :imported_from_url, :string
+    field :import_status, :string
+    field :deletion_status, :string
 
     timestamps(type: :utc_datetime)
   end
@@ -26,7 +29,10 @@ defmodule Jutsu.Repos.Repository do
       :url,
       :visibility,
       :owner_user_id,
-      :owner_team_id
+      :owner_team_id,
+      :imported_from_url,
+      :import_status,
+      :deletion_status
     ])
     |> validate_required([:name, :visibility, :url])
     |> check_constraint(:visibility,

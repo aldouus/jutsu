@@ -16,6 +16,9 @@ defmodule Jutsu.Repos.PullRequest do
     field :target_bookmark_id, :binary_id
     field :author_id, :binary_id
     field :merged_by, :binary_id
+    field :external_author_name, :string
+    field :source_branch_name, :string
+    field :target_branch_name, :string
 
     timestamps(type: :utc_datetime)
   end
@@ -23,7 +26,7 @@ defmodule Jutsu.Repos.PullRequest do
   @doc false
   def changeset(pull_request, attrs) do
     pull_request
-    |> cast(attrs, [:title, :status, :merged_at, :closed_at])
+    |> cast(attrs, [:title, :status, :merged_at, :closed_at, :external_author_name, :source_branch_name, :target_branch_name])
     |> validate_required([:title, :status])
   end
 
@@ -37,9 +40,33 @@ defmodule Jutsu.Repos.PullRequest do
       :repository_id,
       :source_bookmark_id,
       :target_bookmark_id,
-      :author_id
+      :author_id,
+      :external_author_name,
+      :source_branch_name,
+      :target_branch_name
     ])
-    |> validate_required([:number, :title, :status, :repository_id, :source_bookmark_id, :target_bookmark_id, :author_id])
+    |> validate_required([:number, :title, :status, :repository_id])
+    |> unique_constraint([:repository_id, :number])
+  end
+
+  @doc false
+  def import_changeset(pull_request, attrs) do
+    pull_request
+    |> cast(attrs, [
+      :number,
+      :title,
+      :status,
+      :repository_id,
+      :source_bookmark_id,
+      :target_bookmark_id,
+      :author_id,
+      :external_author_name,
+      :source_branch_name,
+      :target_branch_name,
+      :merged_at,
+      :closed_at
+    ])
+    |> validate_required([:number, :title, :status, :repository_id])
     |> unique_constraint([:repository_id, :number])
   end
 
