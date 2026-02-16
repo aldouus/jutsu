@@ -64,7 +64,9 @@ defmodule Jutsu.MixProject do
       {:hackney, "~> 1.20"},
       {:sweet_xml, "~> 0.7.5"},
       {:image, "~> 0.62.1"},
-      {:wax_, "~> 0.7"}
+      {:wax_, "~> 0.7"},
+      {:zxcvbn, "~> 0.3.0"},
+      {:oban, "~> 2.20"}
     ]
   end
 

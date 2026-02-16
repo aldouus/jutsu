@@ -34,5 +34,8 @@ config :logger, level: :warning
 # Disable SSH daemon during tests
 config :jutsu, :ssh, enabled: false
 
+# Oban testing mode
+config :jutsu, Oban, testing: :manual
+
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime

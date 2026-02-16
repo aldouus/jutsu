@@ -29,8 +29,10 @@ config :jutsu, :jj,
   repos_root: System.get_env("JJ_REPOS_PATH") || "priv/jj/repos",
   allow_unauthenticated_fetch: true,
   # Git operation timeouts (in milliseconds)
-  git_timeout: 120_000,
-  port_receive_timeout: 10_000
+  git_timeout: 600_000,
+  port_receive_timeout: 10_000,
+  # Maximum repository size on disk (bytes). Default: 10 GB
+  max_repo_size: 10_737_418_240
 
 # Rate limiting with Redis/Valkey backend
 config :jutsu, :rate_limit, redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"
@@ -97,6 +99,12 @@ config :jutsu, :webauthn,
 config :wax_,
   origin: "http://localhost:3000",
   rp_id: "localhost"
+
+# Oban background job processing
+config :jutsu, Oban,
+  engine: Oban.Engines.Basic,
+  repo: Jutsu.Repo,
+  queues: [imports: 2, sync: 2, deletions: 1]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
