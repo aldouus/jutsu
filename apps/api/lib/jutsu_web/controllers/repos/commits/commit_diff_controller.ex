@@ -79,16 +79,17 @@ defmodule JutsuWeb.CommitDiffController do
   end
 
   defp authorize_read(nil, %{visibility: :public}), do: :ok
-  defp authorize_read(nil, _repo), do: {:error, :unauthorized}
+  defp authorize_read(nil, _repo), do: {:error, :not_found}
 
   defp authorize_read(user, repo) do
     if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) or
          repo.visibility == :public or
+         repo.owner_user_id == user.id or
          Jutsu.RBAC.user_has_any_repo_role?(user.id, repo.id) or
          Jutsu.RBAC.user_is_repo_collaborator?(user.id, repo.id) do
       :ok
     else
-      {:error, :unauthorized}
+      {:error, :not_found}
     end
   end
 

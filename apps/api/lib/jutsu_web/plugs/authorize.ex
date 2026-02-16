@@ -19,8 +19,8 @@ defmodule JutsuWeb.Plugs.Authorize do
 
       {:error, _} ->
         conn
-        |> Plug.Conn.put_status(:forbidden)
-        |> json(%{error: "forbidden"})
+        |> Plug.Conn.put_status(:not_found)
+        |> json(%{error: "not_found"})
         |> halt()
     end
   end
@@ -71,8 +71,8 @@ defmodule JutsuWeb.Plugs.Authorize do
     else
       _ ->
         conn
-        |> Plug.Conn.put_status(:forbidden)
-        |> json(%{error: "forbidden"})
+        |> Plug.Conn.put_status(:not_found)
+        |> json(%{error: "not_found"})
         |> halt()
     end
   rescue
