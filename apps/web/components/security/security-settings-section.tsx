@@ -88,6 +88,8 @@ export function SecuritySettingsSection({
         )}
       </section>
 
+      <hr className="border-border" />
+
       <section>
         <h2 className="mb-4 font-medium text-lg">Passkeys</h2>
         <div className="space-y-3">
@@ -99,6 +101,8 @@ export function SecuritySettingsSection({
           <PasskeyRegister />
         </div>
       </section>
+
+      <hr className="border-border" />
 
       <section>
         <h2 className="mb-4 font-medium text-lg">SSH Keys</h2>

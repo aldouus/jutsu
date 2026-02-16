@@ -71,23 +71,21 @@ export function SSHKeyList() {
       {sshKeys.map((key) => (
         <div
           key={key.id}
-          className="flex items-center justify-between rounded-md border px-3 py-2"
+          className="flex items-center gap-3 rounded-md border px-3 py-2.5"
         >
-          <div className="flex items-center gap-2">
-            <KeyRoundIcon className="size-4 text-muted-foreground" />
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-sm">
-                {key.name ?? "Unnamed key"}
-              </span>
-              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-muted-foreground text-xs">
-                {key.key_type}
-              </span>
-            </div>
-            <span className="font-mono text-muted-foreground text-xs">
+          <KeyRoundIcon className="size-4 shrink-0 text-muted-foreground" />
+          <div className="flex min-w-0 flex-1 items-center gap-x-3 gap-y-1">
+            <span className="shrink-0 font-medium text-sm">
+              {key.name ?? "Unnamed key"}
+            </span>
+            <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-muted-foreground text-xs">
+              {key.key_type}
+            </span>
+            <span className="shrink-0 font-mono text-muted-foreground text-xs">
               {truncateFingerprint(key.fingerprint_sha256)}
             </span>
             <CopyButton value={key.fingerprint_sha256} />
-            <span className="text-muted-foreground text-xs">
+            <span className="ml-auto shrink-0 text-muted-foreground text-xs">
               Added {new Date(key.created_at).toLocaleDateString()}
               {key.last_used_at &&
                 ` \u00b7 Last used ${new Date(key.last_used_at).toLocaleDateString()}`}
@@ -98,6 +96,7 @@ export function SSHKeyList() {
             size="icon-sm"
             onClick={() => handleDelete(key.id)}
             disabled={isPending}
+            className="shrink-0"
           >
             <TrashIcon className="size-3.5" />
           </Button>
