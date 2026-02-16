@@ -107,6 +107,13 @@ defmodule JutsuWeb.IssueController do
     current_user = conn.assigns[:current_user]
     repo = conn.assigns[:authorized_repo]
 
+    issue_params =
+      if current_user do
+        Map.put_new(issue_params, "author_id", current_user.id)
+      else
+        issue_params
+      end
+
     with {:ok, %Issue{} = issue} <- Issues.create(issue_params) do
       conn
       |> put_status(:created)

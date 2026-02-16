@@ -36,6 +36,8 @@ defmodule JutsuWeb.RepositoryJSON do
       stars_count: repository.stars_count,
       owner_user_id: repository.owner_user_id,
       owner_team_id: repository.owner_team_id,
+      imported_from_url: repository.imported_from_url,
+      import_status: repository.import_status,
       inserted_at: repository.inserted_at,
       updated_at: repository.updated_at
     }

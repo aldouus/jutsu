@@ -8,7 +8,6 @@ defmodule JutsuWeb.GitHTTPController do
 
   alias Jutsu.Repos
   alias Jutsu.Git.Storage
-  alias Jutsu.Git.Sync
 
   require Logger
 
@@ -38,40 +37,61 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp serve_git_http_backend(conn, repository, path_info, operation) do
-    _repo_path = Storage.repo_path(repository.url)
-
-    # Read request body if present
-    body =
-      case conn.method do
-        "POST" ->
-          git_timeout = get_git_timeout()
-
-          {:ok, body_data, _conn} =
-            Plug.Conn.read_body(conn,
-              length: 50_000_000,
-              read_length: 1_000_000,
-              read_timeout: git_timeout
-            )
-
-          body_data
-
-        _ ->
-          ""
+    # For push operations, check repo size before accepting data
+    if operation == :push do
+      case check_repo_size(repository) do
+        :ok -> do_serve_git_http_backend(conn, repository, path_info, operation)
+        {:error, message} -> send_resp(conn, 422, message)
       end
+    else
+      do_serve_git_http_backend(conn, repository, path_info, operation)
+    end
+  end
 
-    # Build CGI environment variables
-    cgi_env = build_cgi_env(conn, repository, path_info)
-
+  defp do_serve_git_http_backend(conn, repository, path_info, operation) do
     Logger.debug("Git HTTP: #{conn.method} #{Enum.join(path_info, "/")} for #{repository.url}")
 
-    # Create a temporary file for the request body to work around Port stdin limitations
+    content_type = Plug.Conn.get_req_header(conn, "content-type") |> List.first("")
+    content_length = Plug.Conn.get_req_header(conn, "content-length") |> List.first("unknown")
+    transfer_encoding = Plug.Conn.get_req_header(conn, "transfer-encoding") |> List.first("none")
+
+    Logger.debug(
+      "Git HTTP request: content-type=#{content_type}, content-length=#{content_length}, " <>
+        "transfer-encoding=#{transfer_encoding}, body_read=#{conn.body_params != %Plug.Conn.Unfetched{aspect: :body_params}}"
+    )
+
+    # Stream request body to a temp file to avoid buffering large pushes in memory
     temp_file =
       Path.join(System.tmp_dir!(), "jutsu-git-#{:erlang.unique_integer([:positive])}.tmp")
 
-    File.write!(temp_file, body)
+    {conn, body_size} =
+      case conn.method do
+        "POST" ->
+          case stream_body_to_file(conn, temp_file) do
+            {:ok, conn, size} ->
+              Logger.debug("Git HTTP: streamed #{size} bytes of request body to #{temp_file}")
+              {conn, size}
 
-    # Invoke git-http-backend with input redirection
-    # We use a shell command to properly close stdin after sending data
+            {:error, reason} ->
+              Logger.error("Failed to read request body: #{inspect(reason)}")
+              File.rm(temp_file)
+              throw({:body_error, conn})
+          end
+
+        _ ->
+          File.write!(temp_file, "")
+          {conn, 0}
+      end
+
+    # Build CGI environment variables (include content length for git-http-backend)
+    cgi_env = build_cgi_env(conn, repository, path_info, body_size)
+
+    # Use a longer port timeout for push operations processing large packs
+    port_timeout =
+      if operation == :push,
+        do: get_git_timeout(),
+        else: get_port_timeout()
+
     shell_cmd = "cat #{temp_file} | git http-backend"
 
     port =
@@ -87,22 +107,18 @@ defmodule JutsuWeb.GitHTTPController do
 
     # Receive output from git-http-backend
     {response_conn, success} =
-      case receive_cgi_response(port) do
+      case receive_cgi_response(port, port_timeout) do
         {headers, response_body} when headers != [] ->
-          # Parse CGI headers and send response
           status = extract_status(headers)
           {send_cgi_response(conn, headers, response_body), status >= 200 and status < 300}
 
         {[], response_body} ->
-          # No CGI headers found, git-http-backend might have written directly to stdout
           Logger.warning("No CGI headers found, treating as raw output")
 
           Logger.debug(
             "Response body first 200 bytes: #{inspect(binary_part(response_body, 0, min(200, byte_size(response_body))))}"
           )
 
-          # For git-http-backend, if no headers, it's likely an error or direct output
-          # Try to parse as if it has Status header
           result =
             conn
             |> put_resp_header("content-type", "text/plain")
@@ -115,19 +131,75 @@ defmodule JutsuWeb.GitHTTPController do
           {send_resp(conn, 500, "Internal Server Error"), false}
       end
 
-    # Sync database after successful push
-    if success and operation == :push do
+    # Enqueue background sync after successful push.
+    # Only sync when actual pack data was received (body_size > 100).
+    # The Git HTTP stateless protocol sends two POSTs for push:
+    # 1. A tiny negotiation packet (~4 bytes) — no data to sync yet
+    # 2. The actual pack data (can be GBs) — this is when refs are updated
+    if success and operation == :push and body_size > 100 do
       pusher = conn.assigns[:current_user]
 
-      Task.start(fn ->
-        Sync.sync_repository(repository, pusher)
-      end)
+      %{repository_id: repository.id, pusher_id: pusher && pusher.id}
+      |> Jutsu.Git.RepoSyncWorker.new()
+      |> Oban.insert()
     end
 
-    # Clean up temporary file
     File.rm(temp_file)
 
     response_conn
+  catch
+    {:body_error, conn} -> send_resp(conn, 400, "Failed to read request body")
+  end
+
+  defp stream_body_to_file(conn, file_path) do
+    case File.open(file_path, [:write, :binary]) do
+      {:ok, file} ->
+        result = do_stream_body(conn, file, 0)
+        File.close(file)
+        result
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp do_stream_body(conn, file, size) do
+    timeout = get_git_timeout()
+
+    case Plug.Conn.read_body(conn, length: 8_000_000, read_length: 1_000_000, read_timeout: timeout) do
+      {:ok, data, conn} ->
+        IO.binwrite(file, data)
+        {:ok, conn, size + byte_size(data)}
+
+      {:more, data, conn} ->
+        IO.binwrite(file, data)
+        do_stream_body(conn, file, size + byte_size(data))
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp check_repo_size(repository) do
+    max_size = get_max_repo_size()
+
+    case Storage.repo_disk_size(repository.url) do
+      {:ok, current_size} when current_size >= max_size ->
+        max_gb = Float.round(max_size / (1024 * 1024 * 1024), 1)
+        current_gb = Float.round(current_size / (1024 * 1024 * 1024), 2)
+
+        {:error,
+         "Repository size limit exceeded. " <>
+           "Maximum allowed: #{max_gb} GB, current size: #{current_gb} GB. " <>
+           "Please reduce the repository size before pushing."}
+
+      {:ok, _} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Could not check repo size: #{inspect(reason)}")
+        :ok
+    end
   end
 
   defp extract_status(headers) do
@@ -141,7 +213,7 @@ defmodule JutsuWeb.GitHTTPController do
     end
   end
 
-  defp build_cgi_env(conn, repository, path_info) do
+  defp build_cgi_env(conn, repository, path_info, body_size) do
     # Git-specific variables
     git_project_root = Storage.repos_root()
     repo_relative_path = repository.url <> ".git"
@@ -181,7 +253,8 @@ defmodule JutsuWeb.GitHTTPController do
       {~c"GIT_HTTP_EXPORT_ALL", ~c"1"},
       {~c"REMOTE_USER", String.to_charlist(remote_user)},
       {~c"REMOTE_ADDR", String.to_charlist(remote_addr)},
-      {~c"PATH_TRANSLATED", String.to_charlist(Path.join(git_project_root, repo_relative_path))}
+      {~c"PATH_TRANSLATED", String.to_charlist(Path.join(git_project_root, repo_relative_path))},
+      {~c"CONTENT_LENGTH", String.to_charlist(Integer.to_string(body_size))}
     ]
 
     # Add Git protocol if present
@@ -203,13 +276,11 @@ defmodule JutsuWeb.GitHTTPController do
     env
   end
 
-  defp receive_cgi_response(port) do
-    receive_cgi_response(port, [], <<>>)
+  defp receive_cgi_response(port, timeout) do
+    receive_cgi_response(port, timeout, [], <<>>)
   end
 
-  defp receive_cgi_response(port, headers, body) do
-    timeout = get_port_timeout()
-
+  defp receive_cgi_response(port, timeout, headers, body) do
     receive do
       {^port, {:data, data}} ->
         # Check if we're still reading headers or body
@@ -222,16 +293,16 @@ defmodule JutsuWeb.GitHTTPController do
               [header_data, body_data] ->
                 parsed_headers = parse_cgi_headers(header_data)
                 Logger.debug("Parsed CGI headers: #{inspect(parsed_headers)}")
-                receive_cgi_response(port, parsed_headers, body_data)
+                receive_cgi_response(port, timeout, parsed_headers, body_data)
 
               [_partial] ->
                 # Headers not complete yet, keep accumulating
-                receive_cgi_response(port, [], combined)
+                receive_cgi_response(port, timeout, [], combined)
             end
 
           _ ->
             # Already have headers, accumulate body
-            receive_cgi_response(port, headers, body <> data)
+            receive_cgi_response(port, timeout, headers, body <> data)
         end
 
       {^port, {:exit_status, status}} ->
@@ -417,5 +488,10 @@ defmodule JutsuWeb.GitHTTPController do
   defp get_port_timeout do
     jj_config = Application.get_env(:jutsu, :jj, [])
     Keyword.get(jj_config, :port_receive_timeout, 10_000)
+  end
+
+  defp get_max_repo_size do
+    jj_config = Application.get_env(:jutsu, :jj, [])
+    Keyword.get(jj_config, :max_repo_size, 10_737_418_240)
   end
 end

@@ -101,7 +101,7 @@ defmodule JutsuWeb.AuthController do
               last_name: %{type: :string},
               username: %{type: :string},
               email: %{type: :string},
-              password: %{type: :string}
+              password: %{type: :string, minLength: 8, description: "Must score >= 2 on zxcvbn strength check"}
             },
             required: [:first_name, :last_name, :username, :email, :password]
           }

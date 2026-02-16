@@ -251,7 +251,7 @@ defmodule JutsuWeb.RepositoryController do
     summary: "Delete repository",
     parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
     responses: [
-      no_content: [description: "No Content"]
+      accepted: [description: "Accepted — deletion is processing in the background"]
     ]
 
   def delete(conn, %{"id" => _id}) do
@@ -264,7 +264,7 @@ defmodule JutsuWeb.RepositoryController do
       )
 
     with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
-      send_resp(conn, :no_content, "")
+      send_resp(conn, :accepted, "")
     end
   end
 end

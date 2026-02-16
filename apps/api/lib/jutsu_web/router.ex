@@ -123,6 +123,7 @@ defmodule JutsuWeb.Router do
     scope "/files" do
       pipe_through [:api_auth_optional, :api_list_rate_limit]
       get "/", FileController, :index
+      get "/tree", FileController, :tree
       get "/content", FileController, :content
       get "/:id", FileController, :show
     end
@@ -265,6 +266,8 @@ defmodule JutsuWeb.Router do
       patch "/:id", UserRoleController, :update
       delete "/:id", UserRoleController, :delete
     end
+
+    post "/repositories/import", ImportController, :create
 
     scope "/repositories" do
       post "/", RepositoryController, :create

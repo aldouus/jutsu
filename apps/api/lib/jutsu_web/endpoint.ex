@@ -39,13 +39,32 @@ defmodule JutsuWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
-  plug Plug.Parsers,
+  plug :conditional_parsers
+
+  @parsers_opts Plug.Parsers.init(
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library(),
     length: 10_000_000,
     read_length: 1_000_000,
     read_timeout: 30_000
+  )
+
+  # Skip Plug.Parsers for Git HTTP requests to avoid body size limits on large pushes.
+  # The Git controller handles body streaming directly.
+  defp conditional_parsers(conn, _opts) do
+    content_type = Plug.Conn.get_req_header(conn, "content-type") |> List.first("")
+    path = conn.request_path || ""
+
+    if String.starts_with?(content_type, "application/x-git-") or
+         String.contains?(path, "git-upload-pack") or
+         String.contains?(path, "git-receive-pack") or
+         String.contains?(path, "/info/refs") do
+      conn
+    else
+      Plug.Parsers.call(conn, @parsers_opts)
+    end
+  end
 
   plug Plug.MethodOverride
   plug Plug.Head
