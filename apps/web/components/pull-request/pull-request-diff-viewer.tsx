@@ -28,7 +28,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "@/components/ui/toolbar";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { registerThemes } from "@/lib/diff-registry";
+import { DIFFS_UNSAFE_CSS, registerThemes } from "@/lib/diff-registry";
 import type {
   CreateReviewCommentInput,
   DeleteReviewCommentInput,
@@ -208,7 +208,15 @@ export function PullRequestDiffViewer({
       });
 
       if (result.success && result.comment) {
-        onAddComment(result.comment);
+        onAddComment({
+          ...result.comment,
+          author: {
+            id: user.id,
+            username: user.username,
+            avatarUrl: user.avatarUrl,
+          },
+          viewerPermissions: { canEdit: true, canDelete: true },
+        });
         handleCloseCommentForm();
       }
     } finally {
@@ -431,6 +439,7 @@ export function PullRequestDiffViewer({
               dark: "tokyo-night",
               light: "tokyo-night-light",
             },
+            unsafeCSS: DIFFS_UNSAFE_CSS,
             enableLineSelection: !!user,
             enableHoverUtility: !!user,
             onLineSelectionEnd: handleLineSelectionEnd,

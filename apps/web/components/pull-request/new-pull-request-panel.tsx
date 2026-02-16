@@ -11,7 +11,6 @@ import {
   SelectItem,
   SelectPopup,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toastManager } from "@/components/ui/toast";
@@ -112,8 +111,8 @@ export function NewPullRequestPanel({
       <div className="flex items-center gap-3">
         <Select value={sourceBookmarkId} onValueChange={setSourceBookmarkId}>
           <SelectTrigger className="w-36" size="sm">
-            {sourceBookmarkId ? (
-              <SelectValue />
+            {sourceBookmark ? (
+              <span className="flex-1 truncate">{sourceBookmark.name}</span>
             ) : (
               <span className="text-muted-foreground">Source</span>
             )}
@@ -135,8 +134,8 @@ export function NewPullRequestPanel({
 
         <Select value={targetBookmarkId} onValueChange={setTargetBookmarkId}>
           <SelectTrigger className="w-36" size="sm">
-            {targetBookmarkId ? (
-              <SelectValue />
+            {targetBookmark ? (
+              <span className="flex-1 truncate">{targetBookmark.name}</span>
             ) : (
               <span className="text-muted-foreground">Target</span>
             )}

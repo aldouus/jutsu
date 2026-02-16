@@ -68,8 +68,21 @@ export async function createReviewCommentAction(
   input: CreateReviewCommentInput,
 ): Promise<{ success: boolean; comment?: ReviewComment; error?: string }> {
   const result = await Effect.runPromise(
-    createReviewComment(input).pipe(
-      Effect.map((comment) => ({ success: true as const, comment })),
+    createReviewComment({
+      pull_request_id: input.pull_request_id,
+      file_path: input.file_path,
+      line_number: input.end_line,
+      body: input.body,
+    }).pipe(
+      Effect.map((comment) => ({
+        success: true as const,
+        comment: {
+          ...comment,
+          startLine: input.start_line,
+          endLine: input.end_line,
+          side: input.side,
+        },
+      })),
       Effect.catchTag("ApiError", (e) =>
         Effect.succeed({
           success: false as const,
