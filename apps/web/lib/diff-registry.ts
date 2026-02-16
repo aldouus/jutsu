@@ -26,3 +26,8 @@ export function registerThemes() {
 
   isRegistered = true;
 }
+
+export const DIFFS_UNSAFE_CSS = `
+  :host { --diffs-font-family: var(--font-geist-mono); }
+  [data-column-content] span { font-weight: 600; }
+`;

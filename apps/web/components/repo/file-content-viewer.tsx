@@ -3,7 +3,7 @@
 import { File } from "@pierre/diffs/react";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { registerThemes } from "@/lib/diff-registry";
+import { DIFFS_UNSAFE_CSS, registerThemes } from "@/lib/diff-registry";
 
 registerThemes();
 
@@ -115,6 +115,7 @@ export function FileContentViewer({
             dark: "tokyo-night",
             light: "tokyo-night-light",
           },
+          unsafeCSS: DIFFS_UNSAFE_CSS,
         }}
       />
     </div>
