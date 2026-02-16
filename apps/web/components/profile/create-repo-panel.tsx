@@ -65,7 +65,7 @@ export function CreateRepoPanel({ onClose }: CreateRepoPanelProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-3">
       <div className="flex items-center gap-3">
-        <Field className="flex-1">
+        <Field className="min-w-0 flex-1">
           <FieldLabel className="sr-only">Repository name</FieldLabel>
           <Input
             ref={nameInputRef}
@@ -77,7 +77,7 @@ export function CreateRepoPanel({ onClose }: CreateRepoPanelProps) {
           />
         </Field>
 
-        <Field className="flex-1">
+        <Field className="min-w-0 flex-1">
           <FieldLabel className="sr-only">Description</FieldLabel>
           <Input
             type="text"
@@ -88,7 +88,7 @@ export function CreateRepoPanel({ onClose }: CreateRepoPanelProps) {
           />
         </Field>
 
-        <Field className="w-32">
+        <Field className="w-36 shrink-0">
           <FieldLabel className="sr-only">Visibility</FieldLabel>
           <Select
             value={visibility}

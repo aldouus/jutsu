@@ -26,10 +26,11 @@ import { getAuthHeaders } from "@/lib/auth/server";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
+  getCachedUserByUsername,
   resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
-import { listFiles } from "@/lib/dal/repos/file";
+import { listFiles, listTree } from "@/lib/dal/repos/file";
 import { listPullRequests } from "@/lib/dal/repos/pull-request";
 import { listMyStarredRepositories } from "@/lib/dal/repos/repository";
 import { starRepositoryAction, unstarRepositoryAction } from "./actions";
@@ -71,9 +72,11 @@ async function RepoContent({
   const [
     changesResult,
     filesResult,
+    treeResult,
     pullRequestsResult,
     currentUser,
     starsResult,
+    ownerUser,
   ] = await Effect.runPromise(
     Effect.all(
       [
@@ -95,6 +98,21 @@ async function RepoContent({
           }),
         ),
 
+        currentBookmarkId
+          ? listTree(repositoryId, currentBookmarkId).pipe(
+              Effect.map((data) => ({ data, error: null })),
+              Effect.catchAll(() =>
+                Effect.succeed({
+                  data: [] as Array<{ name: string; path: string; type: string }>,
+                  error: null,
+                }),
+              ),
+            )
+          : Effect.succeed({
+              data: [] as Array<{ name: string; path: string; type: string }>,
+              error: null,
+            }),
+
         listPullRequests(repositoryId).pipe(
           Effect.map((data) => ({ data, error: null })),
           Effect.catchAll((e) => {
@@ -115,6 +133,8 @@ async function RepoContent({
             }),
           ),
         ),
+
+        Effect.promise(() => getCachedUserByUsername(username)),
       ] as const,
       { concurrency: "unbounded" },
     ),
@@ -122,7 +142,9 @@ async function RepoContent({
 
   const changes = changesResult.data;
   const files = filesResult.data;
+  const treeEntries = treeResult.data;
   const pullRequestsRaw = pullRequestsResult.data;
+  const ownerData = ownerUser.data ?? undefined;
 
   const unwrappedPRs =
     pullRequestsRaw &&
@@ -160,14 +182,14 @@ async function RepoContent({
     (star) => star.repository_id === repositoryId,
   );
 
-  const getFileName = (path: string) => path.split("/").pop() ?? "";
-  const readmeFile =
-    files.find((f) => /^readme\.md$/i.test(getFileName(f.path ?? ""))) ??
-    files.find((f) => /^readme\.txt$/i.test(getFileName(f.path ?? ""))) ??
-    files.find((f) => /^readme$/i.test(getFileName(f.path ?? "")));
+  const readmeEntry =
+    treeEntries.find((e) => /^readme\.md$/i.test(e.name) && e.type === "blob") ??
+    treeEntries.find((e) => /^readme\.txt$/i.test(e.name) && e.type === "blob") ??
+    treeEntries.find((e) => /^readme$/i.test(e.name) && e.type === "blob");
 
   let readmeContent: string | undefined;
-  if (readmeFile?.path) {
+  const readmePath = readmeEntry?.path;
+  if (readmePath) {
     readmeContent = await Effect.runPromise(
       Effect.gen(function* () {
         const headers = yield* getAuthHeaders;
@@ -176,7 +198,8 @@ async function RepoContent({
         const url = new URL(`${apiUrl}/files/content`);
         url.searchParams.set("repository_id", repositoryId);
         url.searchParams.set("bookmark_id", currentBookmarkId ?? "");
-        url.searchParams.set("path", readmeFile.path ?? "");
+        url.searchParams.set("path", readmePath);
+        url.searchParams.set("max_bytes", "262144");
 
         const response = yield* Effect.tryPromise(() =>
           fetch(url.toString(), {
@@ -208,7 +231,7 @@ async function RepoContent({
         onStar={starRepositoryAction}
         onUnstar={unstarRepositoryAction}
       />
-      {files.length === 0 ? (
+      {files.length === 0 && treeEntries.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -238,6 +261,7 @@ async function RepoContent({
               name={repo}
               description={repository.description ?? undefined}
               visibility={repository.visibility ?? "public"}
+              ownerData={ownerData}
             />
           </header>
 
@@ -250,39 +274,42 @@ async function RepoContent({
             />
           </div>
 
-          <LatestChange
-            owner={username}
-            repo={repo}
-            bookmarkName={bookmarks[0]?.name}
-            change={
-              latestChange
-                ? {
-                    changeId: latestChange.changeId,
-                    commitId: latestChange.commitId,
-                    description: latestChange.description,
-                    timestamp: latestChange.timestamp,
-                    authorUsername:
-                      latestChange.authors[0]?.username ??
-                      latestChange.authors[0]?.name,
-                    authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
-                    authorName: latestChange.authors[0]?.name,
-                  }
-                : undefined
-            }
-            totalChanges={changes.length}
-          />
-
-          {currentBookmarkId && (
-            <RepoFilePanel
-              files={files}
+          <div className="overflow-hidden rounded-lg border">
+            <LatestChange
               owner={username}
               repo={repo}
-              repositoryId={repositoryId}
-              bookmarkId={currentBookmarkId}
-              readmePath={readmeFile?.path}
-              readmeContent={readmeContent}
+              bookmarkName={bookmarks[0]?.name}
+              change={
+                latestChange
+                  ? {
+                      changeId: latestChange.changeId,
+                      commitId: latestChange.commitId,
+                      description: latestChange.description,
+                      timestamp: latestChange.timestamp,
+                      authorUsername:
+                        latestChange.authors[0]?.username ??
+                        latestChange.authors[0]?.name,
+                      authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
+                      authorName: latestChange.authors[0]?.name,
+                    }
+                  : undefined
+              }
+              totalChanges={bookmarks.find((b) => b.id === currentBookmarkId)?.commitCount ?? changes.length}
             />
-          )}
+
+            {currentBookmarkId && (
+              <RepoFilePanel
+                files={files}
+                treeEntries={treeEntries}
+                owner={username}
+                repo={repo}
+                repositoryId={repositoryId}
+                bookmarkId={currentBookmarkId}
+                readmePath={readmePath}
+                readmeContent={readmeContent}
+              />
+            )}
+          </div>
         </>
       )}
     </div>

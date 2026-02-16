@@ -70,7 +70,7 @@ export function BookmarkSelector({
         }
       />
       <PopoverContent align="start" className="w-56 p-0">
-        <ul className="max-h-64 overflow-y-auto py-1">
+        <ul className="max-h-64 overflow-y-auto">
           {safeBookmarks.map((bookmark) => (
             <li key={bookmark.id}>
               <button

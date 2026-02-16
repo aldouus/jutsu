@@ -24,8 +24,15 @@ interface FileItem {
   blob_id?: string;
 }
 
+export interface TreeEntry {
+  name: string;
+  path: string;
+  type: "blob" | "tree" | string;
+}
+
 interface RepoFilePanelProps {
   files: FileItem[];
+  treeEntries?: TreeEntry[];
   owner: string;
   repo: string;
   repositoryId: string;
@@ -41,15 +48,25 @@ interface SelectedFile {
 
 const IMAGE_RE = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i;
 
+const MAX_DISPLAY_BYTES = 524_288; // 512 KB
+const TOO_LARGE_BYTES = 5_242_880; // 5 MB
+
+interface FetchResult {
+  content: string;
+  fileSize: number | null;
+  truncated: boolean;
+}
+
 // Module-level cache: content keyed by URL
-const contentCache = new Map<string, string>();
-const inflightRequests = new Map<string, Promise<string>>();
+const contentCache = new Map<string, FetchResult>();
+const inflightRequests = new Map<string, Promise<FetchResult>>();
 
 function buildContentUrl(
   blobId: string | undefined,
   repositoryId: string,
   bookmarkId: string,
   path: string,
+  maxBytes?: number,
 ): string {
   if (blobId) return `/api/blob/${blobId}/content`;
   const params = new URLSearchParams({
@@ -57,13 +74,14 @@ function buildContentUrl(
     bookmark_id: bookmarkId,
     path,
   });
+  if (maxBytes) params.set("max_bytes", String(maxBytes));
   return `/api/file-content?${params}`;
 }
 
 async function fetchFileContent(
   url: string,
   signal?: AbortSignal,
-): Promise<string> {
+): Promise<FetchResult> {
   const cached = contentCache.get(url);
   if (cached !== undefined) return cached;
 
@@ -74,9 +92,15 @@ async function fetchFileContent(
     .then(async (response) => {
       if (!response.ok) throw new Error("Failed to fetch file content");
       const text = await response.text();
-      contentCache.set(url, text);
+      const fileSizeHeader = response.headers.get("X-File-Size");
+      const result: FetchResult = {
+        content: text,
+        fileSize: fileSizeHeader ? Number.parseInt(fileSizeHeader, 10) : null,
+        truncated: response.headers.get("X-Content-Truncated") === "true",
+      };
+      contentCache.set(url, result);
       inflightRequests.delete(url);
-      return text;
+      return result;
     })
     .catch((e) => {
       inflightRequests.delete(url);
@@ -94,9 +118,17 @@ export function prefetchFileContent(
   path: string,
 ): void {
   if (IMAGE_RE.test(path)) return;
-  const url = buildContentUrl(blobId, repositoryId, bookmarkId, path);
+  const url = buildContentUrl(blobId, repositoryId, bookmarkId, path, MAX_DISPLAY_BYTES);
   if (contentCache.has(url) || inflightRequests.has(url)) return;
   fetchFileContent(url).catch(() => {});
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${Math.round(kb)} KB`;
+  const mb = kb / 1024;
+  return `${mb.toFixed(1)} MB`;
 }
 
 function FileContentPanel({
@@ -115,6 +147,9 @@ function FileContentPanel({
   const [content, setContent] = useState<string | null>(readmeContent ?? null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fileSize, setFileSize] = useState<number | null>(null);
+  const [truncated, setTruncated] = useState(false);
+  const [tooLarge, setTooLarge] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const initializedRef = useRef(false);
 
@@ -132,12 +167,16 @@ function FileContentPanel({
       repositoryId,
       bookmarkId,
       readmePath,
+      MAX_DISPLAY_BYTES,
     );
-    contentCache.set(url, readmeContent);
+    contentCache.set(url, { content: readmeContent, fileSize: null, truncated: false });
   }
 
   useEffect(() => {
     abortRef.current?.abort();
+    setTooLarge(false);
+    setTruncated(false);
+    setFileSize(null);
 
     if (!filePath) {
       setContent(null);
@@ -153,19 +192,31 @@ function FileContentPanel({
       return;
     }
 
+    const maxBytes = isReadme ? MAX_DISPLAY_BYTES : MAX_DISPLAY_BYTES;
     const url = buildContentUrl(
       selectedFile?.blobId,
       repositoryId,
       bookmarkId,
       filePath,
+      maxBytes,
     );
 
     // If cached, set synchronously — no loading flash
     const cached = contentCache.get(url);
     if (cached !== undefined) {
-      setContent(cached);
-      setIsLoading(false);
-      setError(null);
+      if (cached.fileSize && cached.fileSize > TOO_LARGE_BYTES) {
+        setTooLarge(true);
+        setFileSize(cached.fileSize);
+        setContent(null);
+        setIsLoading(false);
+        setError(null);
+      } else {
+        setContent(cached.content);
+        setFileSize(cached.fileSize);
+        setTruncated(cached.truncated);
+        setIsLoading(false);
+        setError(null);
+      }
       return;
     }
 
@@ -176,11 +227,18 @@ function FileContentPanel({
     abortRef.current = abortController;
 
     fetchFileContent(url, abortController.signal)
-      .then((text) => {
-        if (!abortController.signal.aborted) {
-          setContent(text);
-          setIsLoading(false);
+      .then((result) => {
+        if (abortController.signal.aborted) return;
+        if (result.fileSize && result.fileSize > TOO_LARGE_BYTES) {
+          setTooLarge(true);
+          setFileSize(result.fileSize);
+          setContent(null);
+        } else {
+          setContent(result.content);
+          setFileSize(result.fileSize);
+          setTruncated(result.truncated);
         }
+        setIsLoading(false);
       })
       .catch((e) => {
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -189,12 +247,27 @@ function FileContentPanel({
       });
 
     return () => abortController.abort();
-  }, [filePath, selectedFile?.blobId, repositoryId, bookmarkId, isImage]);
+  }, [filePath, selectedFile?.blobId, repositoryId, bookmarkId, isImage, isReadme]);
 
   if (!filePath) {
     return (
       <div className="flex h-full items-center justify-center text-muted-foreground">
         <p>Select a file to view its contents</p>
+      </div>
+    );
+  }
+
+  if (tooLarge) {
+    return (
+      <div className="flex h-full flex-col">
+        <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
+          <span className="font-medium text-sm">{fileName}</span>
+        </div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-muted-foreground">
+          <p className="text-sm">
+            File too large to display{fileSize ? ` (${formatBytes(fileSize)})` : ""}
+          </p>
+        </div>
       </div>
     );
   }
@@ -251,6 +324,12 @@ function FileContentPanel({
     );
   }
 
+  const truncationNotice = truncated && fileSize ? (
+    <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+      Showing first {formatBytes(MAX_DISPLAY_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
+    </div>
+  ) : null;
+
   if (isMarkdown && content) {
     const repoContext: MarkdownRepoContext = {
       repositoryId,
@@ -263,6 +342,7 @@ function FileContentPanel({
           {isReadme && <BookOpen className="size-4 text-muted-foreground" />}
           <span className="font-medium text-sm">{fileName}</span>
         </div>
+        {truncationNotice}
         <div className="p-4">
           <Markdown className="text-sm" repoContext={repoContext}>
             {content}
@@ -287,6 +367,7 @@ function FileContentPanel({
 
   return (
     <div className="flex h-full flex-col">
+      {truncationNotice}
       <File
         file={{ name: fileName, contents: content }}
         options={{
@@ -302,6 +383,7 @@ function FileContentPanel({
 
 export function RepoFilePanel({
   files,
+  treeEntries,
   owner,
   repo,
   repositoryId,
@@ -309,7 +391,33 @@ export function RepoFilePanel({
   readmePath,
   readmeContent,
 }: RepoFilePanelProps) {
-  const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
+  const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    const filePath = params.get("file");
+    return filePath ? { path: filePath } : null;
+  });
+
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Sync URL when selected file changes
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selectedFile) {
+      url.searchParams.set("file", selectedFile.path);
+    } else {
+      url.searchParams.delete("file");
+    }
+    window.history.replaceState(null, "", url.toString());
+  }, [selectedFile]);
+
+  // Reset scroll position when file changes
+  useEffect(() => {
+    const viewport = mainRef.current?.querySelector(
+      "[data-slot='scroll-area-viewport']",
+    );
+    viewport?.scrollTo(0, 0);
+  }, [selectedFile]);
 
   const handleFileSelect = useCallback((path: string, blobId?: string) => {
     setSelectedFile({ path, blobId });
@@ -340,13 +448,16 @@ export function RepoFilePanel({
 
   return (
     <div
-      className="flex overflow-hidden rounded-lg border"
+      className="flex overflow-hidden"
       style={{ height: "min(70vh, 700px)" }}
     >
       <aside className="flex w-64 shrink-0 flex-col border-r bg-muted/20">
         <ScrollArea className="flex-1">
           <FileTree
             files={files}
+            treeEntries={treeEntries}
+            repositoryId={repositoryId}
+            bookmarkId={bookmarkId}
             owner={owner}
             repo={repo}
             selectedPath={selectedFile?.path}
@@ -355,7 +466,7 @@ export function RepoFilePanel({
           />
         </ScrollArea>
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main ref={mainRef} className="flex min-w-0 flex-1 flex-col">
         <ScrollArea className="flex-1">
           <FileContentPanel
             selectedFile={selectedFile}

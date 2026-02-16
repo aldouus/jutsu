@@ -50,7 +50,7 @@ export function LatestChange({
     : undefined;
 
   return (
-    <div className="flex items-center gap-3 rounded-t-lg border-x border-t bg-muted/30 px-4 py-2.5">
+    <div className="flex items-center gap-3 border-b bg-muted/30 px-4 py-3">
       {profileUrl ? (
         <PreviewCard>
           <PreviewCardTrigger
@@ -67,7 +67,7 @@ export function LatestChange({
               )}
               <AvatarFallback className="text-xs">{initials}</AvatarFallback>
             </Avatar>
-            <span className="font-medium text-sm hover:text-primary hover:underline">
+            <span className="font-semibold text-sm hover:text-primary hover:underline">
               {change.authorUsername ?? "Unknown"}
             </span>
           </PreviewCardTrigger>
@@ -102,7 +102,7 @@ export function LatestChange({
           <Avatar className="size-6">
             <AvatarFallback className="text-xs">{initials}</AvatarFallback>
           </Avatar>
-          <span className="font-medium text-sm">
+          <span className="font-semibold text-sm">
             {change.authorUsername ?? "Unknown"}
           </span>
         </>
@@ -117,9 +117,9 @@ export function LatestChange({
 
       <Link
         href={changeUrl}
-        className="flex items-center gap-1 font-mono text-muted-foreground text-xs hover:text-primary hover:underline"
+        className="flex items-center gap-1.5 font-mono text-muted-foreground text-xs hover:text-primary hover:underline"
       >
-        <GitCommitIcon className="size-3" />
+        <GitCommitIcon className="size-3.5" />
         {change.changeId.slice(0, 7)}
       </Link>
 
@@ -132,7 +132,9 @@ export function LatestChange({
         className="flex items-center gap-1.5 text-muted-foreground text-xs hover:text-primary"
       >
         <HistoryIcon className="size-3.5" />
-        <span>{totalChanges} changes</span>
+        <span>
+          {totalChanges.toLocaleString()} change{totalChanges !== 1 ? "s" : ""}
+        </span>
       </Link>
     </div>
   );
