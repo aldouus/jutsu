@@ -35,6 +35,11 @@ export async function updateRepositoryAction(
     const newRepoName = data.name || currentName;
     revalidatePath(`/${ownerUsername}/${newRepoName}`);
     revalidatePath(`/${ownerUsername}/${newRepoName}/settings`);
+    revalidateTag(`repo-${ownerUsername}-${newRepoName}`, "minutes");
+    if (currentName !== newRepoName) {
+      revalidateTag(`repo-${ownerUsername}-${currentName}`, "minutes");
+    }
+    revalidateTag("repositories", "minutes");
     revalidateTag("api-cache", "default");
 
     if (data.name && data.name !== currentName) {
