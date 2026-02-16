@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, LoaderIcon } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FileStatus } from "@/lib/types/change";
 import { FileTypeIcon } from "./file-type-icon";
 import { Button } from "../ui/button";
@@ -11,6 +11,12 @@ export interface FileItem {
   id: string;
   path: string;
   blob_id?: string;
+}
+
+export interface TreeEntry {
+  name: string;
+  path: string;
+  type: "blob" | "tree" | string;
 }
 
 interface TreeNode {
@@ -23,6 +29,9 @@ interface TreeNode {
 
 interface FileTreeProps {
   files: FileItem[];
+  treeEntries?: TreeEntry[];
+  repositoryId?: string;
+  bookmarkId?: string;
   owner: string;
   repo: string;
   selectedPath?: string;
@@ -83,6 +92,23 @@ function buildTree(files: FileItem[]): TreeNode[] {
   return sortNodes(root.children);
 }
 
+function treeEntriesToNodes(entries: TreeEntry[], parentPath?: string): TreeNode[] {
+  const nodes: TreeNode[] = entries.map((entry) => {
+    // Ensure paths are fully qualified — backend may return relative paths
+    const fullPath =
+      parentPath && !entry.path.startsWith(`${parentPath}/`)
+        ? `${parentPath}/${entry.path}`
+        : entry.path;
+    return {
+      name: entry.name,
+      path: fullPath,
+      type: entry.type === "tree" ? "directory" : "file",
+      children: [],
+    };
+  });
+  return sortNodes(nodes);
+}
+
 function sortNodes(nodes: TreeNode[]): TreeNode[] {
   return nodes
     .map((node) => ({
@@ -102,6 +128,177 @@ function StatusDot({ status }: { status: FileStatus }) {
     <span
       className={`ml-auto size-2 shrink-0 rounded-full ${getStatusDotClass(status)}`}
     />
+  );
+}
+
+const childrenCache = new Map<string, TreeNode[]>();
+
+function LazyTreeNodeItem({
+  node,
+  owner,
+  repo,
+  repositoryId,
+  bookmarkId,
+  selectedPath,
+  depth = 0,
+  defaultExpanded = false,
+  onFileSelect,
+  onFileHover,
+  fileStatuses,
+}: {
+  node: TreeNode;
+  owner: string;
+  repo: string;
+  repositoryId: string;
+  bookmarkId: string;
+  selectedPath?: string;
+  depth?: number;
+  defaultExpanded?: boolean;
+  onFileSelect?: (path: string, blobId?: string) => void;
+  onFileHover?: (path: string, blobId?: string) => void;
+  fileStatuses?: Map<string, FileStatus>;
+}) {
+  const isSelected = node.path === selectedPath;
+  const isInPath = selectedPath?.startsWith(`${node.path}/`);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded || isInPath);
+  const [children, setChildren] = useState<TreeNode[]>(
+    () => childrenCache.get(node.path) ?? [],
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const status = fileStatuses?.get(node.path);
+
+  const fetchChildren = useCallback(async () => {
+    if (children.length > 0) return;
+
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({
+        repository_id: repositoryId,
+        bookmark_id: bookmarkId,
+        path: node.path,
+      });
+
+      const response = await fetch(`/api/file-tree?${params}`);
+
+      if (response.ok) {
+        const json = await response.json();
+        const entries: TreeEntry[] = Array.isArray(json?.data)
+          ? json.data
+          : [];
+        const nodes = treeEntriesToNodes(entries, node.path);
+        childrenCache.set(node.path, nodes);
+        setChildren(nodes);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [node.path, children.length, repositoryId, bookmarkId]);
+
+  const handleToggle = useCallback(async () => {
+    if (node.type !== "directory") return;
+
+    if (isExpanded) {
+      setIsExpanded(false);
+      return;
+    }
+
+    setIsExpanded(true);
+    await fetchChildren();
+  }, [node.type, isExpanded, fetchChildren]);
+
+  // Auto-fetch children for directories expanded via URL-restored path
+  useEffect(() => {
+    if (isExpanded && node.type === "directory" && children.length === 0 && !isLoading) {
+      fetchChildren();
+    }
+  }, []); // Only on mount
+
+  return (
+    <li>
+      {node.type === "directory" ? (
+        <Button
+          variant="ghost"
+          onClick={handleToggle}
+          className={`flex w-full items-center justify-start gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 active:scale-100 ${
+            isInPath ? "text-foreground" : "text-muted-foreground"
+          }`}
+          style={{ paddingLeft: `${depth * 12 + 8}px` }}
+        >
+          {isLoading ? (
+            <LoaderIcon className="size-3.5 shrink-0 animate-spin" />
+          ) : isExpanded ? (
+            <ChevronDownIcon className="size-3.5 shrink-0" />
+          ) : (
+            <ChevronRightIcon className="size-3.5 shrink-0" />
+          )}
+          <FileTypeIcon
+            name={node.name}
+            type="directory"
+            className="size-4 shrink-0"
+          />
+          <span className="truncate">{node.name}</span>
+        </Button>
+      ) : onFileSelect ? (
+        <Button
+          variant="ghost"
+          onClick={() => onFileSelect(node.path, node.blobId)}
+          onMouseEnter={
+            onFileHover ? () => onFileHover(node.path, node.blobId) : undefined
+          }
+          className={`flex w-full items-center justify-start gap-1.5 rounded-sm px-2 py-1 text-left text-sm hover:bg-muted/50 ${
+            isSelected
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+          style={{ paddingLeft: `${depth * 12 + 8 + 18}px` }}
+        >
+          <FileTypeIcon
+            name={node.name}
+            type="file"
+            className="size-4 shrink-0"
+          />
+          <span className="min-w-0 truncate">{node.name}</span>
+          {status && <StatusDot status={status} />}
+        </Button>
+      ) : (
+        <Link
+          href={`/${owner}/${repo}/files/${node.path}`}
+          className={`flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-sm hover:bg-muted/50 ${
+            isSelected
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+          style={{ paddingLeft: `${depth * 12 + 8 + 18}px` }}
+        >
+          <FileTypeIcon
+            name={node.name}
+            type="file"
+            className="size-4 shrink-0"
+          />
+          <span className="min-w-0 truncate">{node.name}</span>
+          {status && <StatusDot status={status} />}
+        </Link>
+      )}
+      {node.type === "directory" && isExpanded && children.length > 0 && (
+        <ul>
+          {children.map((child) => (
+            <LazyTreeNodeItem
+              key={child.path}
+              node={child}
+              owner={owner}
+              repo={repo}
+              repositoryId={repositoryId}
+              bookmarkId={bookmarkId}
+              selectedPath={selectedPath}
+              depth={depth + 1}
+              onFileSelect={onFileSelect}
+              onFileHover={onFileHover}
+              fileStatuses={fileStatuses}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
@@ -225,6 +422,9 @@ function TreeNodeItem({
 
 export function FileTree({
   files,
+  treeEntries,
+  repositoryId,
+  bookmarkId,
   owner,
   repo,
   selectedPath,
@@ -232,13 +432,42 @@ export function FileTree({
   onFileHover,
   fileStatuses,
 }: FileTreeProps) {
-  const tree = useMemo(() => buildTree(files), [files]);
+  const useLazy = treeEntries && treeEntries.length > 0 && repositoryId && bookmarkId;
+
+  const tree = useMemo(
+    () => (useLazy ? treeEntriesToNodes(treeEntries) : buildTree(files)),
+    [useLazy, treeEntries, files],
+  );
 
   if (tree.length === 0) {
     return (
       <div className="p-4 text-center text-muted-foreground text-sm">
         No files in this repository
       </div>
+    );
+  }
+
+  if (useLazy) {
+    return (
+      <nav className="overflow-auto py-2">
+        <ul>
+          {tree.map((node) => (
+            <LazyTreeNodeItem
+              key={node.path}
+              node={node}
+              owner={owner}
+              repo={repo}
+              repositoryId={repositoryId}
+              bookmarkId={bookmarkId}
+              selectedPath={selectedPath}
+              defaultExpanded={false}
+              onFileSelect={onFileSelect}
+              onFileHover={onFileHover}
+              fileStatuses={fileStatuses}
+            />
+          ))}
+        </ul>
+      </nav>
     );
   }
 

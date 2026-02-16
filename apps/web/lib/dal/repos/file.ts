@@ -29,6 +29,45 @@ export const listFiles = cache((repositoryId: string, bookmarkId?: string) => {
 });
 
 ///////////////////////////////////////////////////////////////////////////
+// List tree entries at a path (uses direct fetch — not yet in OpenAPI spec)
+///////////////////////////////////////////////////////////////////////////
+export interface TreeEntry {
+  name: string;
+  path: string;
+  type: "blob" | "tree";
+}
+
+export const listTree = cache(
+  (repositoryId: string, bookmarkId: string, path?: string) => {
+    return Effect.gen(function* () {
+      const { getAuthHeaders } = yield* Effect.promise(
+        () => import("@/lib/auth/server"),
+      );
+      const headers = yield* getAuthHeaders;
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+      const url = new URL(`${apiUrl}/files/tree`);
+      url.searchParams.set("repository_id", repositoryId);
+      url.searchParams.set("bookmark_id", bookmarkId);
+      if (path) url.searchParams.set("path", path);
+
+      const response = yield* Effect.tryPromise(() =>
+        fetch(url.toString(), {
+          headers: { Authorization: headers.Authorization ?? "" },
+          cache: "no-store",
+        }),
+      );
+
+      if (!response.ok) return [] as TreeEntry[];
+
+      const json = yield* Effect.tryPromise(() => response.json());
+      const data = json?.data;
+      return Array.isArray(data) ? (data as TreeEntry[]) : ([] as TreeEntry[]);
+    });
+  },
+);
+
+///////////////////////////////////////////////////////////////////////////
 // Create file
 ///////////////////////////////////////////////////////////////////////////
 export const createFile = (body: CreateFileData["body"]) => {
