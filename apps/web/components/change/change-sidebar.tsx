@@ -4,13 +4,14 @@ import { useMemo } from "react";
 import { FileTree } from "@/components/repo/file-tree";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import type { Change, FileStatus } from "@/lib/types/change";
+import type { Change, ChangedFile, FileStatus } from "@/lib/types/change";
 import { AuthorInfo } from "./author-info";
 import { ChangeDescription } from "./change-description";
 import { IdDisplay } from "./id-display";
 
 interface ChangeSidebarProps {
   change: Change;
+  files: Pick<ChangedFile, "path" | "status">[];
   owner: string;
   repo: string;
   selectedFile?: string;
@@ -19,6 +20,7 @@ interface ChangeSidebarProps {
 
 export function ChangeSidebar({
   change,
+  files,
   owner,
   repo,
   selectedFile,
@@ -26,17 +28,16 @@ export function ChangeSidebar({
 }: ChangeSidebarProps) {
   const treeFiles = useMemo(
     () =>
-      change.files.map((f) => ({
+      files.map((f) => ({
         id: f.path,
         path: f.path,
       })),
-    [change.files],
+    [files],
   );
 
   const fileStatuses = useMemo(
-    () =>
-      new Map<string, FileStatus>(change.files.map((f) => [f.path, f.status])),
-    [change.files],
+    () => new Map<string, FileStatus>(files.map((f) => [f.path, f.status])),
+    [files],
   );
 
   return (

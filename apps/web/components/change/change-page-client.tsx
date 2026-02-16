@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AuthButtons,
   BackButton,
@@ -11,7 +11,7 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { Bookmark, Change } from "@/lib/types/change";
+import type { Bookmark, Change, FileStatus } from "@/lib/types/change";
 import { BookmarkSelector } from "./bookmark-selector";
 import { ChangeSidebar } from "./change-sidebar";
 import { DiffViewer } from "./diff-viewer";
@@ -30,7 +30,10 @@ interface ChangePageClientProps {
     username: string;
     avatarUrl?: string;
   } | null;
-  diffContents: Record<string, { oldContent?: string; newContent?: string }>;
+  diffContents: Record<
+    string,
+    { oldContent?: string; newContent?: string; status?: string }
+  >;
 }
 
 export function ChangePageClient({
@@ -42,14 +45,33 @@ export function ChangePageClient({
   user,
   diffContents,
 }: ChangePageClientProps) {
-  const [selectedFile, setSelectedFile] = useState<string>(
-    change.files[0]?.path ?? "",
-  );
+  const files = useMemo(() => {
+    const diffKeys = Object.keys(diffContents);
+    if (diffKeys.length > 0) {
+      return diffKeys.map((path) => ({
+        path,
+        status: (diffContents[path]?.status as FileStatus) ?? "modified",
+      }));
+    }
+    return change.files;
+  }, [diffContents, change.files]);
 
-  const selectedFileData = useMemo(
-    () => change.files.find((f) => f.path === selectedFile),
-    [change.files, selectedFile],
-  );
+  const [selectedFile, setSelectedFile] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const urlFile = new URLSearchParams(window.location.search).get("file");
+      if (urlFile && files.some((f) => f.path === urlFile)) {
+        return urlFile;
+      }
+    }
+    return files[0]?.path ?? "";
+  });
+
+  useEffect(() => {
+    if (!selectedFile) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("file", selectedFile);
+    window.history.replaceState(null, "", url.toString());
+  }, [selectedFile]);
 
   const selectedFileDiff = useMemo(
     () => diffContents[selectedFile],
@@ -57,38 +79,32 @@ export function ChangePageClient({
   );
 
   const fileIndex = useMemo(
-    () => change.files.findIndex((f) => f.path === selectedFile),
-    [change.files, selectedFile],
+    () => files.findIndex((f) => f.path === selectedFile),
+    [files, selectedFile],
   );
 
   const hasPreviousFile = fileIndex > 0;
-  const hasNextFile = fileIndex < change.files.length - 1;
+  const hasNextFile = fileIndex < files.length - 1;
 
   const handlePreviousFile = useCallback(() => {
     setSelectedFile((currentPath) => {
-      const currentIndex = change.files.findIndex(
-        (f) => f.path === currentPath,
-      );
+      const currentIndex = files.findIndex((f) => f.path === currentPath);
       if (currentIndex > 0) {
-        const prevFile = change.files[currentIndex - 1];
-        return prevFile?.path ?? currentPath;
+        return files[currentIndex - 1]?.path ?? currentPath;
       }
       return currentPath;
     });
-  }, [change.files]);
+  }, [files]);
 
   const handleNextFile = useCallback(() => {
     setSelectedFile((currentPath) => {
-      const currentIndex = change.files.findIndex(
-        (f) => f.path === currentPath,
-      );
-      if (currentIndex < change.files.length - 1) {
-        const nextFile = change.files[currentIndex + 1];
-        return nextFile?.path ?? currentPath;
+      const currentIndex = files.findIndex((f) => f.path === currentPath);
+      if (currentIndex < files.length - 1) {
+        return files[currentIndex + 1]?.path ?? currentPath;
       }
       return currentPath;
     });
-  }, [change.files]);
+  }, [files]);
 
   const repoPath = `${owner.username}/${repoName}`;
 
@@ -97,7 +113,7 @@ export function ChangePageClient({
       <>
         <HomeButton />
         <BackButton />
-        {change.files.length > 1 && (
+        {files.length > 1 && (
           <FileNavigation
             onPrevious={handlePreviousFile}
             onNext={handleNextFile}
@@ -145,6 +161,7 @@ export function ChangePageClient({
         <aside className="w-64 shrink-0 border-r bg-muted/20">
           <ChangeSidebar
             change={change}
+            files={files}
             owner={owner.username}
             repo={repoName}
             selectedFile={selectedFile}
@@ -152,7 +169,7 @@ export function ChangePageClient({
           />
         </aside>
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          {selectedFileData && selectedFileDiff ? (
+          {selectedFile && selectedFileDiff ? (
             <DiffViewer
               filePath={selectedFile}
               oldContent={selectedFileDiff.oldContent}

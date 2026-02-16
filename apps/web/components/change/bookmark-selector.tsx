@@ -64,7 +64,7 @@ export function BookmarkSelector({
             {selectedBookmark?.name ?? "Select bookmark"}
           </span>
         </SelectTrigger>
-        <SelectPopup>
+        <SelectPopup className="p-0">
           {safeBookmarks.map((bookmark) => (
             <SelectItem key={bookmark.id} value={bookmark.id}>
               {bookmark.name}

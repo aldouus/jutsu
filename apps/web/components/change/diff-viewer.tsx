@@ -1,7 +1,7 @@
 "use client";
 
 import { MultiFileDiff } from "@pierre/diffs/react";
-import { registerThemes } from "@/lib/diff-registry";
+import { DIFFS_UNSAFE_CSS, registerThemes } from "@/lib/diff-registry";
 
 interface DiffViewerProps {
   filePath: string;
@@ -40,6 +40,7 @@ export function DiffViewer({
               dark: "tokyo-night",
               light: "tokyo-night-light",
             },
+            unsafeCSS: DIFFS_UNSAFE_CSS,
           }}
         />
       </div>

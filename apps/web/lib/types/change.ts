@@ -28,6 +28,7 @@ export interface Bookmark {
   id: string;
   name: string;
   headCommitId?: string;
+  commitCount?: number;
 }
 
 export type ConventionalCommitType =

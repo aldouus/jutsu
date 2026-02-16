@@ -156,6 +156,7 @@ export const listBookmarks = cache((repositoryId: string) => {
         id: bookmark.id ?? bookmark.name ?? "",
         name: bookmark.name ?? "",
         headCommitId: bookmark.head_commit_id,
+        commitCount: bookmark.commit_count ?? undefined,
       }));
 
       return bookmarks;
@@ -181,7 +182,7 @@ export const getChangeDiff = cache(
 
         const diffContents: Record<
           string,
-          { oldContent?: string; newContent?: string }
+          { oldContent?: string; newContent?: string; status?: string }
         > = {};
 
         for (const file of unwrapped?.files ?? []) {
@@ -189,6 +190,7 @@ export const getChangeDiff = cache(
             diffContents[file.path] = {
               oldContent: file.old_content ?? undefined,
               newContent: file.new_content ?? undefined,
+              status: file.status ?? undefined,
             };
           }
         }
