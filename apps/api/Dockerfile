@@ -97,6 +97,8 @@ COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/jutsu ./
 
 USER nobody
 
+ENV HOME=/app
+
 # Mark all git directories as safe to avoid "dubious ownership" errors
 # when the volume is mounted with different ownership than the app user
 RUN git config --global --add safe.directory '*'
