@@ -49,10 +49,14 @@ defmodule Jutsu.ReposTest do
       assert repository == Repos.get_repository!(repository.id)
     end
 
-    test "delete_repository/1 deletes the repository" do
+    test "delete_repository/1 soft-deletes the repository" do
       repository = repository_fixture()
-      assert {:ok, %Repository{}} = Repos.delete_repository(repository)
-      assert_raise Ecto.NoResultsError, fn -> Repos.get_repository!(repository.id) end
+      assert {:ok, %Repository{deletion_status: "pending"}} = Repos.delete_repository(repository)
+      # Repository still exists in DB but is marked for deletion
+      repo = Repos.get_repository!(repository.id)
+      assert repo.deletion_status == "pending"
+      # Filtered out of list queries
+      refute Enum.any?(Repos.list_repositories(), &(&1.id == repository.id))
     end
 
     test "change_repository/1 returns a repository changeset" do

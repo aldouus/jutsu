@@ -24,7 +24,7 @@ defmodule Jutsu.AccountsTest do
     end
 
     test "create_user/1 with valid data creates a user" do
-      valid_attrs = %{username: "someusername", email: "some@email.com", password: "password123456"}
+      valid_attrs = %{username: "someusername", email: "some@email.com", password: "Tr0ub4dor&3xmpl"}
 
       assert {:ok, %User{} = user} = Accounts.create_user(valid_attrs)
       assert user.username == "someusername"
@@ -61,6 +61,26 @@ defmodule Jutsu.AccountsTest do
     test "change_user/1 returns a user changeset" do
       user = user_fixture()
       assert %Ecto.Changeset{} = Accounts.change_user(user)
+    end
+
+    test "create_user/1 rejects passwords shorter than 8 characters" do
+      attrs = %{username: "testuser", email: "test@email.com", password: "Ab3$xz"}
+
+      assert {:error, changeset} = Accounts.create_user(attrs)
+      assert {"should be at least %{count} character(s)", _} = changeset.errors[:password]
+    end
+
+    test "create_user/1 rejects weak passwords" do
+      attrs = %{username: "testuser", email: "test@email.com", password: "password1234"}
+
+      assert {:error, changeset} = Accounts.create_user(attrs)
+      assert {_message, _} = changeset.errors[:password]
+    end
+
+    test "create_user/1 accepts strong passwords" do
+      attrs = %{username: "testuser", email: "test@email.com", password: "Gj8#mK2pLx!q"}
+
+      assert {:ok, %User{}} = Accounts.create_user(attrs)
     end
   end
 

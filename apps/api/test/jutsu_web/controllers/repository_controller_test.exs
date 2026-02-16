@@ -62,18 +62,9 @@ defmodule JutsuWeb.RepositoryControllerTest do
   end
 
   describe "delete repository" do
-    test "deletes chosen repository", %{conn: conn, repository: repository, token: token} do
+    test "soft-deletes chosen repository", %{conn: conn, repository: repository} do
       conn = delete(conn, ~p"/api/repositories/#{repository}")
-      assert response(conn, 204)
-
-      conn =
-        build_conn()
-        |> put_req_header("accept", "application/json")
-        |> put_req_header("authorization", "Bearer #{token}")
-
-      assert_error_sent 404, fn ->
-        get(conn, ~p"/api/repositories/#{repository}")
-      end
+      assert response(conn, 202)
     end
   end
 end

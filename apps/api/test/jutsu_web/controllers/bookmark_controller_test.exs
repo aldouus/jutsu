@@ -40,7 +40,7 @@ defmodule JutsuWeb.BookmarkControllerTest do
       assert %{"data" => [%{"name" => "main"}]} = json_response(conn, 200)
     end
 
-    test "returns 403 for private repository without auth", %{conn: _conn} do
+    test "returns 404 for private repository without auth", %{conn: _conn} do
       repository = repository_fixture(%{visibility: :private})
       _bookmark = bookmark_fixture(%{repository_id: repository.id, name: "main"})
 
@@ -49,7 +49,7 @@ defmodule JutsuWeb.BookmarkControllerTest do
         |> put_req_header("accept", "application/json")
         |> get(~p"/api/bookmarks?repository_id=#{repository.id}")
 
-      assert json_response(conn, 403)
+      assert json_response(conn, 404)
     end
 
     test "lists bookmarks for repository with auth", %{conn: conn, user: user} do

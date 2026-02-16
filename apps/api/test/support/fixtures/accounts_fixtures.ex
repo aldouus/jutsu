@@ -22,7 +22,7 @@ defmodule Jutsu.AccountsFixtures do
       attrs
       |> Enum.into(%{
         email: unique_user_email(),
-        password: "password123456",
+        password: "Tr0ub4dor&3xmpl",
         first_name: "Test",
         last_name: "User",
         username: unique_user_username()

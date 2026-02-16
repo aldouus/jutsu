@@ -8,7 +8,7 @@ defmodule JutsuWeb.UserControllerTest do
     last_name: "User",
     username: "testuser",
     email: "test@example.com",
-    password: "password123"
+    password: "Tr0ub4dor&3xmpl"
   }
   @update_attrs %{
     first_name: "Updated",
