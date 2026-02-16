@@ -23,7 +23,7 @@ import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserContributions } from "@/lib/dal/accounts/contributions";
 import { getUserByUsername } from "@/lib/dal/accounts/user";
-import { listPublicRepositoriesByOwner } from "@/lib/dal/repos/repository";
+import { listRepositoriesByOwner } from "@/lib/dal/repos/repository";
 
 async function ContributionSection({ username }: { username: string }) {
   const contributions = await Effect.runPromise(
@@ -89,7 +89,7 @@ async function ProfileContent({
     Effect.all(
       [
         Effect.promise(() => currentUserPromise),
-        listPublicRepositoriesByOwner(username).pipe(
+        listRepositoriesByOwner(username).pipe(
           Effect.map((repos) => ({
             repos,
             error: null as string | null,

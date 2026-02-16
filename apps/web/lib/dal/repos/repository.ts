@@ -108,10 +108,10 @@ export const deleteRepository = (id: string) => {
 };
 
 ///////////////////////////////////////////////////////////////////////////
-// List public repositories by owner
+// List repositories by owner (returns private repos if user has access)
 // Note: API doesn't support owner filter - filtering done client-side
 ///////////////////////////////////////////////////////////////////////////
-export const listPublicRepositoriesByOwner = cache((owner: string) => {
+export const listRepositoriesByOwner = cache((owner: string) => {
   return query((client) => client.GET("/repositories")).pipe(
     Effect.map((response) => {
       const repos = response.data ?? [];
