@@ -106,7 +106,9 @@ defmodule JutsuWeb.PasskeyController do
           created_at: passkey.inserted_at
         })
 
-      {:error, _reason} ->
+      {:error, reason} ->
+        require Logger
+        Logger.error("Passkey verification failed: #{inspect(reason)}")
         conn |> put_status(:bad_request) |> json(%{error: "Passkey verification failed"})
     end
   end
