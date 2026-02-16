@@ -25,6 +25,7 @@ import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
+  getCachedUserByUsername,
   resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listIssues } from "@/lib/dal/repos/issue";
@@ -52,7 +53,7 @@ async function IssuesContent({ params }: PageProps) {
   const repositoryId = repository.id;
   let rateLimitError: RateLimitError | null = null;
 
-  const [issuesResult, currentUser] = await Effect.runPromise(
+  const [issuesResult, currentUser, ownerUser] = await Effect.runPromise(
     Effect.all(
       [
         listIssues(repositoryId).pipe(
@@ -67,10 +68,13 @@ async function IssuesContent({ params }: PageProps) {
           }),
         ),
         Effect.promise(() => getCachedCurrentUserWithAvatar()),
+        Effect.promise(() => getCachedUserByUsername(username)),
       ] as const,
       { concurrency: "unbounded" },
     ),
   );
+
+  const ownerData = ownerUser.data ?? undefined;
 
   const issuesRaw = issuesResult.data;
   const unwrapped =
@@ -130,6 +134,7 @@ async function IssuesContent({ params }: PageProps) {
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
+          ownerData={ownerData}
         />
       </header>
 

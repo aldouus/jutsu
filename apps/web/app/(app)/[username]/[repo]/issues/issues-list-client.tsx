@@ -7,13 +7,11 @@ import {
   PlusIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useState } from "react";
+import { useCreateIssuePanel } from "@/components/issues/create-issue-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { toastManager } from "@/components/ui/toast";
 import { formatRelativeTime } from "@/lib/utils";
-import { createIssueAction } from "./actions";
 
 interface Issue {
   id: string;
@@ -47,86 +45,27 @@ export function IssuesListClient({
   canCreate,
 }: IssuesListClientProps) {
   const [filter, setFilter] = useState<"open" | "closed">("open");
-  const [showNewForm, setShowNewForm] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [isPending, startTransition] = useTransition();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const { open: openCreatePanel } = useCreateIssuePanel(
+    repositoryId,
+    owner,
+    repo,
+  );
 
   const openCount = issues.filter((i) => i.status === "open").length;
   const closedCount = issues.filter((i) => i.status === "closed").length;
   const filteredIssues = issues.filter((i) => i.status === filter);
-
-  const handleCreate = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-
-    startTransition(async () => {
-      const result = await createIssueAction(repositoryId, owner, repo, {
-        title: newTitle.trim(),
-      });
-
-      if (result.success) {
-        setNewTitle("");
-        setShowNewForm(false);
-        toastManager.add({ title: "Issue created", type: "success" });
-      } else {
-        toastManager.add({
-          title: result.error ?? "Failed to create issue",
-          type: "error",
-        });
-      }
-    });
-  };
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-medium text-lg">Issues</h2>
         {canCreate && (
-          <Button
-            size="sm"
-            onClick={() => {
-              setShowNewForm(true);
-              requestAnimationFrame(() => inputRef.current?.focus());
-            }}
-          >
+          <Button size="sm" onClick={openCreatePanel}>
             <PlusIcon className="size-4" />
             New issue
           </Button>
         )}
       </div>
-
-      {showNewForm && (
-        <form
-          onSubmit={handleCreate}
-          className="mb-4 flex items-center gap-2 rounded-lg border p-3"
-        >
-          <Input
-            ref={inputRef}
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Issue title"
-            disabled={isPending}
-            className="flex-1"
-          />
-          <Button
-            type="submit"
-            size="sm"
-            disabled={isPending || !newTitle.trim()}
-          >
-            {isPending ? "Creating..." : "Create"}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowNewForm(false)}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-        </form>
-      )}
 
       <div className="overflow-hidden rounded-lg border">
         <div className="flex items-center gap-4 border-b bg-muted/30 px-4 py-2">
