@@ -1,0 +1,57 @@
+{
+}
+
+{$DOMAIN} {
+  encode zstd gzip
+
+  log {
+    output stdout
+    format console
+  }
+
+  # Git Smart HTTP endpoints
+  @git_cgi {
+    path */HEAD
+    path */info/refs
+    path */objects/info/*
+    path */git-upload-pack
+    path */git-receive-pack
+  }
+
+  @git_static {
+    path */objects/*/*
+    path */objects/pack/*
+  }
+
+  @push-info query service=git-receive-pack
+  @push path */git-receive-pack
+
+
+  basic_auth @push-info {
+    gituser $2a$14$2tx3rmNAlyZSrFJJ1g/jieRzdYpI.w8/QR/Ejf3OR0pcNjVRxQAXe
+  }
+  basic_auth @push {
+    gituser $2a$14$2tx3rmNAlyZSrFJJ1g/jieRzdYpI.w8/QR/Ejf3OR0pcNjVRxQAXe
+  }
+
+  handle @git_static {
+    file_server {
+      root /srv/git
+    }
+  }
+
+  handle @git_cgi {
+    reverse_proxy unix//var/run/fcgi/fcgiwrap.sock {
+      transport fastcgi {
+        env SCRIPT_FILENAME /usr/lib/git-core/git-http-backend
+        env GIT_PROJECT_ROOT /srv/git
+        env REQUEST_METHOD {method}
+        env QUERY_STRING {query}
+        env PATH_INFO {path}
+        env GIT_HTTP_EXPORT_ALL 1
+      }
+    }
+  }
+
+  respond 404
+}

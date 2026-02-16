@@ -1,0 +1,43 @@
+name: jutsu-gateway
+
+volumes:
+  git-data:
+    external: true
+  caddy-data:
+  caddy-config:
+  fcgi-sock:
+
+networks:
+  internal:
+
+services:
+  caddy:
+    image: caddy:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - git-data:/srv/git
+      - caddy-data:/data
+      - caddy-config:/config
+      - fcgi-sock:/var/run/fcgi
+    depends_on:
+      - fcgiwrap
+    networks:
+      - internal
+
+  fcgiwrap:
+    build:
+      context: ./fcgiwrap
+    restart: unless-stopped
+    environment:
+      - FCGI_CHILDREN=${FCGI_CHILDREN:-16}
+    volumes:
+      - git-data:/srv/git
+      - fcgi-sock:/var/run/fcgi
+    networks:
+      - internal
