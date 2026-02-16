@@ -161,7 +161,12 @@ defmodule Jutsu.Repos.PullRequests do
         1
       end
 
-    attrs_with_number = Map.put(attrs, "number", next_number)
+    attrs_with_number =
+      if Enum.any?(Map.keys(attrs), &is_atom/1) do
+        Map.put(attrs, :number, next_number)
+      else
+        Map.put(attrs, "number", next_number)
+      end
 
     %PullRequest{}
     |> PullRequest.create_changeset(attrs_with_number)
