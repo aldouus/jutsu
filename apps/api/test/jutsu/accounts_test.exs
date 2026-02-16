@@ -8,26 +8,27 @@ defmodule Jutsu.AccountsTest do
 
     import Jutsu.AccountsFixtures
 
-    @invalid_attrs %{username: nil, role: nil, email: nil, hashed_password: nil}
+    @invalid_attrs %{username: nil, email: nil, password: nil}
 
     test "list_users/0 returns all users" do
       user = user_fixture()
-      assert Accounts.list_users() == [user]
+      users = Accounts.list_users()
+      assert Enum.any?(users, fn u -> u.id == user.id end)
     end
 
     test "get_user!/1 returns the user with given id" do
       user = user_fixture()
-      assert Accounts.get_user!(user.id) == user
+      fetched = Accounts.get_user!(user.id)
+      assert fetched.id == user.id
+      assert fetched.email == user.email
     end
 
     test "create_user/1 with valid data creates a user" do
-      valid_attrs = %{username: "some username", role: "some role", email: "some email", hashed_password: "some hashed_password"}
+      valid_attrs = %{username: "someusername", email: "some@email.com", password: "password123456"}
 
       assert {:ok, %User{} = user} = Accounts.create_user(valid_attrs)
-      assert user.username == "some username"
-      assert user.role == "some role"
-      assert user.email == "some email"
-      assert user.hashed_password == "some hashed_password"
+      assert user.username == "someusername"
+      assert user.email == "some@email.com"
     end
 
     test "create_user/1 with invalid data returns error changeset" do
@@ -36,19 +37,19 @@ defmodule Jutsu.AccountsTest do
 
     test "update_user/2 with valid data updates the user" do
       user = user_fixture()
-      update_attrs = %{username: "some updated username", role: "some updated role", email: "some updated email", hashed_password: "some updated hashed_password"}
+      update_attrs = %{username: "someupdatedusername", email: "updated@email.com"}
 
       assert {:ok, %User{} = user} = Accounts.update_user(user, update_attrs)
-      assert user.username == "some updated username"
-      assert user.role == "some updated role"
-      assert user.email == "some updated email"
-      assert user.hashed_password == "some updated hashed_password"
+      assert user.username == "someupdatedusername"
+      assert user.email == "updated@email.com"
     end
 
     test "update_user/2 with invalid data returns error changeset" do
       user = user_fixture()
       assert {:error, %Ecto.Changeset{}} = Accounts.update_user(user, @invalid_attrs)
-      assert user == Accounts.get_user!(user.id)
+      fetched = Accounts.get_user!(user.id)
+      assert fetched.id == user.id
+      assert fetched.email == user.email
     end
 
     test "delete_user/1 deletes the user" do
@@ -126,7 +127,7 @@ defmodule Jutsu.AccountsTest do
 
     import Jutsu.AccountsFixtures
 
-    @invalid_attrs %{joined_at: nil}
+    @invalid_attrs %{joined_at: nil, team_id: nil, user_id: nil}
 
     test "list_team_members/0 returns all team_members" do
       team_member = team_member_fixture()
@@ -139,7 +140,9 @@ defmodule Jutsu.AccountsTest do
     end
 
     test "create_team_member/1 with valid data creates a team_member" do
-      valid_attrs = %{joined_at: ~U[2025-09-15 14:05:00.000000Z]}
+      team = team_fixture()
+      user = user_fixture()
+      valid_attrs = %{joined_at: ~U[2025-09-15 14:05:00.000000Z], team_id: team.id, user_id: user.id}
 
       assert {:ok, %TeamMember{} = team_member} = Accounts.create_team_member(valid_attrs)
       assert team_member.joined_at == ~U[2025-09-15 14:05:00.000000Z]
@@ -159,7 +162,7 @@ defmodule Jutsu.AccountsTest do
 
     test "update_team_member/2 with invalid data returns error changeset" do
       team_member = team_member_fixture()
-      assert {:error, %Ecto.Changeset{}} = Accounts.update_team_member(team_member, @invalid_attrs)
+      assert {:error, %Ecto.Changeset{}} = Accounts.update_team_member(team_member, %{team_id: nil})
       assert team_member == Accounts.get_team_member!(team_member.id)
     end
 

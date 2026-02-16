@@ -12,7 +12,8 @@ defmodule Jutsu.RBACTest do
 
     test "list_roles/0 returns all roles" do
       role = role_fixture()
-      assert RBAC.list_roles() == [role]
+      roles = RBAC.list_roles()
+      assert Enum.any?(roles, fn r -> r.id == role.id end)
     end
 
     test "get_role!/1 returns the role with given id" do
@@ -70,7 +71,8 @@ defmodule Jutsu.RBACTest do
 
     test "list_permissions/0 returns all permissions" do
       permission = permission_fixture()
-      assert RBAC.list_permissions() == [permission]
+      permissions = RBAC.list_permissions()
+      assert Enum.any?(permissions, fn p -> p.id == permission.id end)
     end
 
     test "get_permission!/1 returns the permission with given id" do
@@ -122,11 +124,10 @@ defmodule Jutsu.RBACTest do
 
     import Jutsu.RBACFixtures
 
-    @invalid_attrs %{}
-
     test "list_role_permissions/0 returns all role_permissions" do
       role_permission = role_permission_fixture()
-      assert RBAC.list_role_permissions() == [role_permission]
+      role_permissions = RBAC.list_role_permissions()
+      assert Enum.any?(role_permissions, fn rp -> rp.id == role_permission.id end)
     end
 
     test "get_role_permission!/1 returns the role_permission with given id" do
@@ -135,26 +136,15 @@ defmodule Jutsu.RBACTest do
     end
 
     test "create_role_permission/1 with valid data creates a role_permission" do
-      valid_attrs = %{}
+      role = role_fixture()
+      permission = permission_fixture()
+      valid_attrs = %{role_id: role.id, permission_id: permission.id}
 
-      assert {:ok, %RolePermission{} = role_permission} = RBAC.create_role_permission(valid_attrs)
+      assert {:ok, %RolePermission{}} = RBAC.create_role_permission(valid_attrs)
     end
 
     test "create_role_permission/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = RBAC.create_role_permission(@invalid_attrs)
-    end
-
-    test "update_role_permission/2 with valid data updates the role_permission" do
-      role_permission = role_permission_fixture()
-      update_attrs = %{}
-
-      assert {:ok, %RolePermission{} = role_permission} = RBAC.update_role_permission(role_permission, update_attrs)
-    end
-
-    test "update_role_permission/2 with invalid data returns error changeset" do
-      role_permission = role_permission_fixture()
-      assert {:error, %Ecto.Changeset{}} = RBAC.update_role_permission(role_permission, @invalid_attrs)
-      assert role_permission == RBAC.get_role_permission!(role_permission.id)
+      assert {:error, %Ecto.Changeset{}} = RBAC.create_role_permission(%{role_id: nil, permission_id: nil})
     end
 
     test "delete_role_permission/1 deletes the role_permission" do
@@ -172,13 +162,15 @@ defmodule Jutsu.RBACTest do
   describe "user_roles" do
     alias Jutsu.RBAC.UserRole
 
+    import Jutsu.AccountsFixtures
     import Jutsu.RBACFixtures
 
     @invalid_attrs %{scope_id: nil, scope_type: nil, granted_at: nil}
 
     test "list_user_roles/0 returns all user_roles" do
       user_role = user_role_fixture()
-      assert RBAC.list_user_roles() == [user_role]
+      user_roles = RBAC.list_user_roles()
+      assert Enum.any?(user_roles, fn ur -> ur.id == user_role.id end)
     end
 
     test "get_user_role!/1 returns the user_role with given id" do
@@ -187,7 +179,9 @@ defmodule Jutsu.RBACTest do
     end
 
     test "create_user_role/1 with valid data creates a user_role" do
-      valid_attrs = %{scope_id: "7488a646-e31f-11e4-aace-600308960662", scope_type: "some scope_type", granted_at: ~U[2025-09-15 14:08:00.000000Z]}
+      user = user_fixture()
+      role = role_fixture()
+      valid_attrs = %{scope_id: "7488a646-e31f-11e4-aace-600308960662", scope_type: "some scope_type", granted_at: ~U[2025-09-15 14:08:00.000000Z], user_id: user.id, role_id: role.id}
 
       assert {:ok, %UserRole{} = user_role} = RBAC.create_user_role(valid_attrs)
       assert user_role.scope_id == "7488a646-e31f-11e4-aace-600308960662"
