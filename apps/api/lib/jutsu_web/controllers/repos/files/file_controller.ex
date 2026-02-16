@@ -34,6 +34,7 @@ defmodule JutsuWeb.FileController do
     repo_id = Map.get(params, "repository_id")
     bookmark_id = Map.get(params, "bookmark_id")
     path = Map.get(params, "path")
+    max_bytes = parse_max_bytes(Map.get(params, "max_bytes"))
 
     if is_binary(repo_id) and is_binary(bookmark_id) and is_binary(path) do
       conn =
@@ -43,23 +44,28 @@ defmodule JutsuWeb.FileController do
           repo_id
         )
 
-      case Files.get_content_at_bookmark(repo_id, bookmark_id, path) do
-        {:ok, content} ->
-          conn
-          |> put_resp_content_type("text/plain")
-          |> send_resp(200, content)
+      result =
+        if max_bytes do
+          get_content_with_size(repo_id, bookmark_id, path, max_bytes)
+        else
+          case Files.get_content_at_bookmark(repo_id, bookmark_id, path) do
+            {:ok, content} -> {:ok, content, nil, false}
+            error -> error
+          end
+        end
+
+      case result do
+        {:ok, content, file_size, truncated} ->
+          conn = put_resp_content_type(conn, "text/plain")
+          conn = if file_size, do: put_resp_header(conn, "x-file-size", Integer.to_string(file_size)), else: conn
+          conn = if truncated, do: put_resp_header(conn, "x-content-truncated", "true"), else: conn
+          send_resp(conn, 200, content)
 
         {:error, :repository_not_found} ->
           conn |> put_status(:not_found) |> json(%{error: "Repository not found"})
 
         {:error, :bookmark_not_found} ->
           conn |> put_status(:not_found) |> json(%{error: "Bookmark not found"})
-
-        {:error, :commit_not_found} ->
-          conn |> put_status(:not_found) |> json(%{error: "Commit not found"})
-
-        {:error, :no_head_commit} ->
-          conn |> put_status(:not_found) |> json(%{error: "Bookmark has no head commit"})
 
         {:error, :file_not_found} ->
           conn |> put_status(:not_found) |> json(%{error: "File not found"})
@@ -69,6 +75,97 @@ defmodule JutsuWeb.FileController do
       end
     else
       conn |> put_status(:bad_request) |> json(%{error: "repository_id, bookmark_id, and path are required"})
+    end
+  end
+
+  defp parse_max_bytes(nil), do: nil
+  defp parse_max_bytes(val) when is_binary(val) do
+    case Integer.parse(val) do
+      {n, ""} when n > 0 -> n
+      _ -> nil
+    end
+  end
+  defp parse_max_bytes(_), do: nil
+
+  defp get_content_with_size(repo_id, bookmark_id, path, max_bytes) do
+    alias Jutsu.Repos.{Bookmark, Repository}
+    alias Jutsu.Git.Storage
+
+    with %Repository{} = repo <- Jutsu.Repo.get(Repository, repo_id) || {:error, :repository_not_found},
+         %Bookmark{} = bookmark <- Jutsu.Repo.get(Bookmark, bookmark_id) || {:error, :bookmark_not_found},
+         {:ok, file_size} <- Storage.get_file_size(repo.url, bookmark.name, path) do
+      if file_size <= max_bytes do
+        case Storage.get_file_at_commit(repo.url, bookmark.name, path) do
+          {:ok, content} -> {:ok, content, file_size, false}
+          error -> error
+        end
+      else
+        case Storage.get_file_at_commit_truncated(repo.url, bookmark.name, path, max_bytes) do
+          {:ok, content} -> {:ok, content, file_size, true}
+          error -> error
+        end
+      end
+    end
+  end
+
+  operation :tree,
+    operation_id: "list_file_tree",
+    summary: "List directory entries at a path",
+    parameters: [
+      repository_id: [in: :query, description: "Repository ID", schema: %{type: :string}, required: true],
+      bookmark_id: [in: :query, description: "Bookmark ID", schema: %{type: :string}, required: true],
+      path: [in: :query, description: "Directory path (empty for root)", schema: %{type: :string}, required: false]
+    ],
+    responses: [
+      ok: [
+        description: "Tree entries",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{
+                  type: :array,
+                  items: %{
+                    type: :object,
+                    properties: %{
+                      name: %{type: :string},
+                      path: %{type: :string},
+                      type: %{type: :string, enum: ["blob", "tree"]}
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    ]
+
+  def tree(conn, params) do
+    repo_id = Map.get(params, "repository_id")
+    bookmark_id = Map.get(params, "bookmark_id")
+    tree_path = Map.get(params, "path", "")
+
+    if is_binary(repo_id) and is_binary(bookmark_id) do
+      conn =
+        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, repo_id)
+
+      alias Jutsu.Repos.Bookmark
+      alias Jutsu.Git.Storage
+
+      bookmark = Jutsu.Repo.get!(Bookmark, bookmark_id)
+      repository = Jutsu.Repo.get!(Jutsu.Repos.Repository, bookmark.repository_id)
+
+      case Storage.list_tree_at_path(repository.url, bookmark.name, tree_path || "") do
+        {:ok, entries} ->
+          json(conn, %{data: entries})
+
+        {:error, _reason} ->
+          json(conn, %{data: []})
+      end
+    else
+      conn |> put_status(:bad_request) |> json(%{error: "repository_id and bookmark_id are required"})
     end
   end
 

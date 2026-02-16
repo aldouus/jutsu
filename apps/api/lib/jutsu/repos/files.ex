@@ -85,19 +85,10 @@ defmodule Jutsu.Repos.Files do
           limit: ^(limit + 1)
       end
 
-    {base, blob_map} =
-      if bookmark_id do
-        {_file_id_blobs, blob_map} = list_files_with_blobs_at_bookmark(bookmark_id)
-        file_ids = Map.keys(blob_map)
-
-        q =
-          from f in base,
-            where: f.id in ^file_ids
-
-        {q, blob_map}
-      else
-        {base, %{}}
-      end
+    # The files table already reflects the repo state (synced from git ls-tree),
+    # so we don't need to filter by bookmark — all files for the repo are valid.
+    # blob_map is empty; callers fetch blob data on demand when viewing file content.
+    blob_map = %{}
 
     q =
       case cursor do
@@ -159,9 +150,8 @@ defmodule Jutsu.Repos.Files do
     alias Jutsu.Git.Storage
 
     with {:ok, repo} <- get_repository(repository_id),
-         {:ok, bookmark} <- get_bookmark(bookmark_id),
-         {:ok, commit} <- get_commit_for_bookmark(bookmark) do
-      Storage.get_file_at_commit(repo.url, commit.sha, path)
+         {:ok, bookmark} <- get_bookmark(bookmark_id) do
+      Storage.get_file_at_commit(repo.url, bookmark.name, path)
     end
   end
 
@@ -179,14 +169,6 @@ defmodule Jutsu.Repos.Files do
     end
   end
 
-  defp get_commit_for_bookmark(%{head_commit_id: nil}), do: {:error, :no_head_commit}
-
-  defp get_commit_for_bookmark(%{head_commit_id: head_commit_id}) do
-    case Repo.get(Jutsu.Repos.Commit, head_commit_id) do
-      nil -> {:error, :commit_not_found}
-      commit -> {:ok, commit}
-    end
-  end
 
   # Private helpers
 
@@ -196,39 +178,37 @@ defmodule Jutsu.Repos.Files do
   commit_files to find all files that exist at the bookmark's head.
   Files with change_type "deleted" in the most recent commit are excluded.
   """
+  # Returns {file_id_blobs, blob_map} for files present at a bookmark's HEAD ref.
+  # Uses `git ls-tree` instead of walking the full commit DAG, making it O(files)
+  # instead of O(commits). blob_id is not available from ls-tree, so the blob_map
+  # values are nil — callers should fetch blob data on demand if needed.
   def list_files_with_blobs_at_bookmark(bookmark_id) do
-    sql = """
-    WITH RECURSIVE ancestors AS (
-      SELECT b.head_commit_id AS commit_id, 0 AS depth
-      FROM bookmarks b
-      WHERE b.id = $1
+    alias Jutsu.Repos.Bookmark
+    alias Jutsu.Git.Storage
 
-      UNION ALL
+    bookmark = Repo.get!(Bookmark, bookmark_id) |> Repo.preload([])
+    repository = Repo.get!(Jutsu.Repos.Repository, bookmark.repository_id)
 
-      SELECT cp.parent_commit_id AS commit_id, a.depth + 1
-      FROM ancestors a
-      JOIN commit_parents cp ON cp.commit_id = a.commit_id
-    ),
-    ranked_files AS (
-      SELECT
-        cf.file_id,
-        cf.blob_id,
-        cf.change_type,
-        ROW_NUMBER() OVER (PARTITION BY cf.file_id ORDER BY a.depth ASC) AS rn
-      FROM ancestors a
-      JOIN commit_files cf ON cf.commit_id = a.commit_id
-    )
-    SELECT file_id, blob_id
-    FROM ranked_files
-    WHERE rn = 1 AND change_type != 'deleted'
-    """
+    case Storage.list_files_at_ref(repository.url, bookmark.name) do
+      {:ok, paths} ->
+        # Look up file IDs for these paths
+        file_map =
+          from(f in File,
+            where: f.repository_id == ^repository.id and f.path in ^paths,
+            select: {f.path, f.id}
+          )
+          |> Repo.all()
+          |> Map.new()
 
-    case Repo.query(sql, [Ecto.UUID.dump!(bookmark_id)]) do
-      {:ok, %{rows: rows}} ->
         file_id_blobs =
-          Enum.map(rows, fn [file_id, blob_id] ->
-            {Ecto.UUID.cast!(file_id), if(blob_id, do: Ecto.UUID.cast!(blob_id), else: nil)}
+          paths
+          |> Enum.map(fn path ->
+            case Map.get(file_map, path) do
+              nil -> nil
+              file_id -> {file_id, nil}
+            end
           end)
+          |> Enum.reject(&is_nil/1)
 
         blob_map = Map.new(file_id_blobs)
         {file_id_blobs, blob_map}

@@ -87,10 +87,10 @@ defmodule Jutsu.Repos.Commits do
 
     base =
       if bookmark_id do
-        ancestor_ids =
-          ancestor_ids_query(bookmark_id)
-          |> Repo.all()
-          |> Enum.map(&Ecto.UUID.load!/1)
+        # Walk the first-parent chain from the bookmark's head commit, limited to
+        # the page size. This avoids traversing the full commit DAG (which would
+        # be 1M+ nodes for large repos like the Linux kernel).
+        ancestor_ids = depth_limited_ancestor_ids(bookmark_id, limit + 1)
 
         from c in base, where: c.id in ^ancestor_ids
       else
@@ -329,24 +329,39 @@ defmodule Jutsu.Repos.Commits do
 
   # Private helpers
 
-  defp ancestor_ids_query(bookmark_id) do
-    seed_q =
-      from b in Bookmark,
-        where: b.id == ^bookmark_id,
-        select: %{id: b.head_commit_id}
+  # Walk the first-parent chain from a bookmark's head commit, returning at most
+  # `max_depth` commit IDs. Uses a depth-limited recursive CTE with LATERAL join
+  # to follow only the first parent at each step, producing linear history that
+  # matches `git log --first-parent`. Completes in O(max_depth) regardless of
+  # total commit count.
+  defp depth_limited_ancestor_ids(bookmark_id, max_depth) do
+    {:ok, uuid} = Ecto.UUID.dump(bookmark_id)
 
-    recursion_q =
-      from cp in CommitParent,
-        join: a in "ancestors",
-        on: cp.commit_id == a.id,
-        select: %{id: cp.parent_commit_id}
+    %{rows: rows} =
+      Repo.query!(
+        """
+        WITH RECURSIVE ancestors AS (
+          SELECT b.head_commit_id AS id, 1 AS depth
+          FROM bookmarks b
+          WHERE b.id = $1
+          UNION ALL
+          SELECT cp.parent_commit_id, a.depth + 1
+          FROM ancestors a
+          JOIN LATERAL (
+            SELECT cp2.parent_commit_id
+            FROM commit_parents cp2
+            WHERE cp2.commit_id = a.id
+            ORDER BY cp2.inserted_at ASC
+            LIMIT 1
+          ) cp ON true
+          WHERE a.depth < $2
+        )
+        SELECT id FROM ancestors
+        """,
+        [uuid, max_depth]
+      )
 
-    ancestors_cte = union_all(seed_q, ^recursion_q)
-
-    from(a in "ancestors")
-    |> recursive_ctes(true)
-    |> with_cte("ancestors", as: ^ancestors_cte)
-    |> select([a], a.id)
+    Enum.map(rows, fn [id] -> Ecto.UUID.load!(id) end)
   end
 
   defp return_page(entries, limit) do
