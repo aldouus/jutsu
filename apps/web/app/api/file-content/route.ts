@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
   const repositoryId = searchParams.get("repository_id");
   const bookmarkId = searchParams.get("bookmark_id");
   const path = searchParams.get("path");
+  const maxBytes = searchParams.get("max_bytes");
 
   if (!repositoryId || !bookmarkId || !path) {
     return NextResponse.json(
@@ -46,6 +47,9 @@ export async function GET(request: NextRequest) {
     backendUrl.searchParams.set("repository_id", repositoryId);
     backendUrl.searchParams.set("bookmark_id", bookmarkId);
     backendUrl.searchParams.set("path", path);
+    if (maxBytes) {
+      backendUrl.searchParams.set("max_bytes", maxBytes);
+    }
 
     const response = await fetch(backendUrl.toString(), {
       headers,
@@ -59,26 +63,29 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const fileSize = response.headers.get("x-file-size");
+    const truncated = response.headers.get("x-content-truncated");
+
     const mimeType = getMimeType(path);
 
     if (mimeType) {
       const buffer = await response.arrayBuffer();
-      return new NextResponse(buffer, {
-        status: 200,
-        headers: {
-          "Content-Type": mimeType,
-          "Cache-Control": "public, max-age=31536000, immutable",
-        },
-      });
+      const respHeaders: Record<string, string> = {
+        "Content-Type": mimeType,
+        "Cache-Control": "public, max-age=31536000, immutable",
+      };
+      if (fileSize) respHeaders["X-File-Size"] = fileSize;
+      if (truncated) respHeaders["X-Content-Truncated"] = truncated;
+      return new NextResponse(buffer, { status: 200, headers: respHeaders });
     }
 
     const content = await response.text();
-    return new NextResponse(content, {
-      status: 200,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-      },
-    });
+    const respHeaders: Record<string, string> = {
+      "Content-Type": "text/plain; charset=utf-8",
+    };
+    if (fileSize) respHeaders["X-File-Size"] = fileSize;
+    if (truncated) respHeaders["X-Content-Truncated"] = truncated;
+    return new NextResponse(content, { status: 200, headers: respHeaders });
   } catch (error) {
     console.error("Error fetching file content:", error);
     return NextResponse.json(
