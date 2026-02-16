@@ -12,6 +12,11 @@ export {
   useSetBottomBarDisplayMode,
 } from "./bottom-bar/display-mode-context";
 export {
+  BottomBarSizeProvider,
+  useBottomBarCompact,
+  useSetBottomBarCompact,
+} from "./bottom-bar/size-context";
+export {
   AuthButtons,
   BackButton,
   FileNavigation,

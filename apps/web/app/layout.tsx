@@ -6,6 +6,7 @@ import { Providers } from "@/app/providers";
 import { AppBottomBarShell } from "@/components/layout";
 import { AuthButtonsLoader } from "@/components/layout/auth-buttons-loader";
 import { BottomBarDisplayModeProvider } from "@/components/layout/bottom-bar/display-mode-context";
+import { BottomBarSizeProvider } from "@/components/layout/bottom-bar/size-context";
 import { AuthButtons } from "@/components/layout/bottom-bar/items";
 import { DisplayModeLoader } from "@/components/layout/display-mode-loader";
 import { ToastProvider } from "@/components/ui/toast";
@@ -65,27 +66,29 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Providers>
-          <Suspense
-            fallback={
-              <BottomBarDisplayModeProvider initialMode="text_and_icons">
-                <AppBottomBarShell userSlot={<AuthButtons />}>
+          <BottomBarSizeProvider>
+            <Suspense
+              fallback={
+                <BottomBarDisplayModeProvider initialMode="text_and_icons">
+                  <AppBottomBarShell userSlot={<AuthButtons />}>
+                    {children}
+                  </AppBottomBarShell>
+                </BottomBarDisplayModeProvider>
+              }
+            >
+              <DisplayModeLoader>
+                <AppBottomBarShell
+                  userSlot={
+                    <Suspense fallback={<AuthButtons />}>
+                      <AuthButtonsLoader />
+                    </Suspense>
+                  }
+                >
                   {children}
                 </AppBottomBarShell>
-              </BottomBarDisplayModeProvider>
-            }
-          >
-            <DisplayModeLoader>
-              <AppBottomBarShell
-                userSlot={
-                  <Suspense fallback={<AuthButtons />}>
-                    <AuthButtonsLoader />
-                  </Suspense>
-                }
-              >
-                {children}
-              </AppBottomBarShell>
-            </DisplayModeLoader>
-          </Suspense>
+              </DisplayModeLoader>
+            </Suspense>
+          </BottomBarSizeProvider>
           <ToastProvider position="top-center" />
         </Providers>
       </body>

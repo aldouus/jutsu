@@ -4,6 +4,8 @@ import type { ComponentType, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBottomBarDisplayMode } from "./display-mode-context";
+import { useBottomBarCompact } from "./size-context";
+import { useIsMobile } from "./use-is-mobile";
 
 interface BarButtonProps {
   label: string;
@@ -26,11 +28,19 @@ export function BarButton({
   variant = "ghost",
   children,
 }: BarButtonProps) {
-  const displayMode = useBottomBarDisplayMode();
+  const userMode = useBottomBarDisplayMode();
+  const compact = useBottomBarCompact();
+  const isMobile = useIsMobile();
+
+  // Smart merge: on mobile, cap text_and_icons to icons_only
+  const displayMode =
+    isMobile && userMode === "text_and_icons" ? "icons_only" : userMode;
+
   const showIcon = displayMode !== "text_only";
   const showText = displayMode !== "icons_only";
 
-  const iconElement = showIcon && <Icon className="size-4" />;
+  const iconSize = compact ? "size-3.5" : "size-4";
+  const iconElement = showIcon && <Icon className={iconSize} />;
   const textElement = showText && (
     <span
       className={
@@ -41,10 +51,18 @@ export function BarButton({
     </span>
   );
 
+  const buttonSize = showText
+    ? compact
+      ? "xs"
+      : "sm"
+    : compact
+      ? "icon-xs"
+      : "icon-sm";
+
   const button = (
     <Button
       variant={variant}
-      size={showText ? "sm" : "icon-sm"}
+      size={buttonSize}
       render={render}
       onClick={onClick}
       disabled={disabled}
@@ -69,7 +87,9 @@ export function BarButton({
         <TooltipTrigger
           render={button as React.ReactElement<Record<string, unknown>>}
         />
-        <TooltipPopup>{label}</TooltipPopup>
+        <TooltipPopup side="top" sideOffset={8}>
+          {label}
+        </TooltipPopup>
       </Tooltip>
     );
   }

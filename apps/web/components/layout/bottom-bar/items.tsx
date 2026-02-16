@@ -24,6 +24,7 @@ import { useRegisterPanel } from "@/components/auth/register-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BarButton } from "./bar-button";
+import { useBottomBarCompact } from "./size-context";
 
 declare global {
   interface Window {
@@ -36,15 +37,16 @@ declare global {
 }
 
 export function HomeButton() {
+  const compact = useBottomBarCompact();
   return (
     <Button
       key="home"
       variant="ghost"
-      size="icon-sm"
+      size={compact ? "icon-xs" : "icon-sm"}
       title="Home"
       render={
         <Link href="/">
-          <HomeIcon className="size-4" />
+          <HomeIcon className={compact ? "size-3.5" : "size-4"} />
         </Link>
       }
     />
@@ -52,15 +54,16 @@ export function HomeButton() {
 }
 
 export function BackButton() {
+  const compact = useBottomBarCompact();
   return (
     <Button
       key="back"
       variant="ghost"
-      size="icon-sm"
+      size={compact ? "icon-xs" : "icon-sm"}
       title="Go back"
       onClick={() => window.history.back()}
     >
-      <ArrowLeftIcon className="size-4" />
+      <ArrowLeftIcon className={compact ? "size-3.5" : "size-4"} />
     </Button>
   );
 }
@@ -82,24 +85,29 @@ export function FileNavigation({
   hasPrevious,
   hasNext,
 }: FileNavigationProps) {
+  const router = useRouter();
   return (
     <>
       <BarButton
-        label="Previous File"
+        label="Previous"
         icon={ChevronLeftIcon}
-        onClick={previousHref ? undefined : onPrevious}
-        disabled={!hasPrevious}
-        render={
-          previousHref && hasPrevious ? <Link href={previousHref} /> : undefined
+        onClick={
+          previousHref
+            ? () => router.push(previousHref)
+            : onPrevious
         }
+        disabled={!hasPrevious}
       />
       <BarButton
-        label="Next File"
+        label="Next"
         icon={ChevronRightIcon}
         iconPosition="end"
-        onClick={nextHref ? undefined : onNext}
+        onClick={
+          nextHref
+            ? () => router.push(nextHref)
+            : onNext
+        }
         disabled={!hasNext}
-        render={nextHref && hasNext ? <Link href={nextHref} /> : undefined}
       />
     </>
   );
@@ -183,6 +191,8 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
 
   const user = serverUser ?? clientUser;
 
+  const compact = useBottomBarCompact();
+
   if (user) {
     return (
       <ContextMenu.Root>
@@ -190,10 +200,10 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
           <Button
             key="profile"
             variant="ghost"
-            size="icon"
+            size={compact ? "icon-sm" : "icon"}
             render={<Link href={`/${user.username}`} />}
           >
-            <Avatar className="size-7">
+            <Avatar className={compact ? "size-5" : "size-7"}>
               {user.avatarUrl && <AvatarImage src={user.avatarUrl} />}
               <AvatarFallback>
                 {user.username.slice(0, 2).toUpperCase()}
@@ -239,14 +249,16 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
 function AuthButtonsLoggedOut() {
   const { open: openLogin } = useLoginPanel();
   const { open: openRegister } = useRegisterPanel();
+  const compact = useBottomBarCompact();
+  const size = compact ? "xs" : "sm";
 
   return (
     <>
-      <Button key="signin" variant="ghost" size="sm" onClick={openLogin}>
+      <Button key="signin" variant="ghost" size={size} onClick={openLogin}>
         <span className="sm:hidden">In</span>
         <span className="hidden sm:inline">Sign in</span>
       </Button>
-      <Button key="signup" size="sm" onClick={openRegister}>
+      <Button key="signup" size={size} onClick={openRegister}>
         <span className="sm:hidden">Up</span>
         <span className="hidden sm:inline">Sign up</span>
       </Button>
