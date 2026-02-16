@@ -97,6 +97,10 @@ COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/jutsu ./
 
 USER nobody
 
+# Mark all git directories as safe to avoid "dubious ownership" errors
+# when the volume is mounted with different ownership than the app user
+RUN git config --global --add safe.directory '*'
+
 # If using an environment that doesn't automatically reap zombie processes, it is
 # advised to add an init process such as tini via `apt-get install`
 # above and adding an entrypoint. See https://github.com/krallin/tini for details
