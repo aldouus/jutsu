@@ -19,7 +19,8 @@ defmodule JutsuWeb.BookmarkJSON do
   defp data(%Bookmark{} = bookmark) do
     %{
       id: bookmark.id,
-      name: bookmark.name
+      name: bookmark.name,
+      commit_count: bookmark.commit_count
     }
   end
 

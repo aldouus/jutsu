@@ -8,6 +8,7 @@ defmodule Jutsu.Repos.Bookmark do
     field :name, :string
     field :repository_id, :binary_id
     field :head_commit_id, :binary_id
+    field :commit_count, :integer
 
     timestamps(type: :utc_datetime)
   end
@@ -15,7 +16,7 @@ defmodule Jutsu.Repos.Bookmark do
   @doc false
   def changeset(bookmark, attrs) do
     bookmark
-    |> cast(attrs, [:name, :repository_id, :head_commit_id])
+    |> cast(attrs, [:name, :repository_id, :head_commit_id, :commit_count])
     |> validate_required([:name])
   end
 end
