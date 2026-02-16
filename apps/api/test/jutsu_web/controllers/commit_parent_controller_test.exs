@@ -1,20 +1,27 @@
 defmodule JutsuWeb.CommitParentControllerTest do
   use JutsuWeb.ConnCase
 
+  import Jutsu.AccountsFixtures
   import Jutsu.ReposFixtures
 
   alias Jutsu.Repos.CommitParent
 
-  @create_attrs %{
-
-  }
-  @update_attrs %{
-
-  }
-  @invalid_attrs %{}
-
   setup %{conn: conn} do
-    {:ok, conn: put_req_header(conn, "accept", "application/json")}
+    user = user_fixture()
+    make_admin(user)
+    {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
+
+    repo = repository_fixture()
+    commit1 = commit_fixture(%{repository_id: repo.id})
+    commit2 = commit_fixture(%{repository_id: repo.id})
+
+    conn =
+      conn
+      |> put_req_header("accept", "application/json")
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("authorization", "Bearer #{token}")
+
+    {:ok, conn: conn, user: user, token: token, repo: repo, commit1: commit1, commit2: commit2}
   end
 
   describe "index" do
@@ -25,19 +32,14 @@ defmodule JutsuWeb.CommitParentControllerTest do
   end
 
   describe "create commit_parent" do
-    test "renders commit_parent when data is valid", %{conn: conn} do
-      conn = post(conn, ~p"/api/commit_parents", commit_parent: @create_attrs)
-      assert %{"id" => id} = json_response(conn, 201)["data"]
-
-      conn = get(conn, ~p"/api/commit_parents/#{id}")
-
-      assert %{
-               "id" => ^id
-             } = json_response(conn, 200)["data"]
+    test "renders commit_parent when data is valid", %{conn: conn, commit1: commit1, commit2: commit2} do
+      create_attrs = %{commit_id: commit1.id, parent_commit_id: commit2.id}
+      conn = post(conn, ~p"/api/commit_parents", create_attrs)
+      assert %{"id" => _id} = json_response(conn, 201)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn} do
-      conn = post(conn, ~p"/api/commit_parents", commit_parent: @invalid_attrs)
+      conn = post(conn, ~p"/api/commit_parents", %{commit_id: nil, parent_commit_id: nil})
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -45,19 +47,15 @@ defmodule JutsuWeb.CommitParentControllerTest do
   describe "update commit_parent" do
     setup [:create_commit_parent]
 
-    test "renders commit_parent when data is valid", %{conn: conn, commit_parent: %CommitParent{id: id} = commit_parent} do
-      conn = put(conn, ~p"/api/commit_parents/#{commit_parent}", commit_parent: @update_attrs)
+    test "renders commit_parent when data is valid", %{conn: conn, commit_parent: %CommitParent{id: id} = commit_parent, repo: repo} do
+      new_parent = commit_fixture(%{repository_id: repo.id})
+      update_attrs = %{parent_commit_id: new_parent.id}
+      conn = patch(conn, ~p"/api/commit_parents/#{commit_parent}", update_attrs)
       assert %{"id" => ^id} = json_response(conn, 200)["data"]
-
-      conn = get(conn, ~p"/api/commit_parents/#{id}")
-
-      assert %{
-               "id" => ^id
-             } = json_response(conn, 200)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn, commit_parent: commit_parent} do
-      conn = put(conn, ~p"/api/commit_parents/#{commit_parent}", commit_parent: @invalid_attrs)
+      conn = patch(conn, ~p"/api/commit_parents/#{commit_parent}", %{commit_id: nil})
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -65,9 +63,14 @@ defmodule JutsuWeb.CommitParentControllerTest do
   describe "delete commit_parent" do
     setup [:create_commit_parent]
 
-    test "deletes chosen commit_parent", %{conn: conn, commit_parent: commit_parent} do
+    test "deletes chosen commit_parent", %{conn: conn, commit_parent: commit_parent, token: token} do
       conn = delete(conn, ~p"/api/commit_parents/#{commit_parent}")
       assert response(conn, 204)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
 
       assert_error_sent 404, fn ->
         get(conn, ~p"/api/commit_parents/#{commit_parent}")

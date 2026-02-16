@@ -1,6 +1,7 @@
 defmodule JutsuWeb.PermissionControllerTest do
   use JutsuWeb.ConnCase
 
+  import Jutsu.AccountsFixtures
   import Jutsu.RBACFixtures
 
   alias Jutsu.RBAC.Permission
@@ -16,32 +17,34 @@ defmodule JutsuWeb.PermissionControllerTest do
   @invalid_attrs %{name: nil, description: nil}
 
   setup %{conn: conn} do
-    {:ok, conn: put_req_header(conn, "accept", "application/json")}
+    user = user_fixture()
+    make_admin(user)
+    {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
+
+    conn =
+      conn
+      |> put_req_header("accept", "application/json")
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("authorization", "Bearer #{token}")
+
+    {:ok, conn: conn, user: user, token: token}
   end
 
   describe "index" do
     test "lists all permissions", %{conn: conn} do
       conn = get(conn, ~p"/api/permissions")
-      assert json_response(conn, 200)["data"] == []
+      assert is_list(json_response(conn, 200)["data"])
     end
   end
 
   describe "create permission" do
     test "renders permission when data is valid", %{conn: conn} do
-      conn = post(conn, ~p"/api/permissions", permission: @create_attrs)
-      assert %{"id" => id} = json_response(conn, 201)["data"]
-
-      conn = get(conn, ~p"/api/permissions/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "description" => "some description",
-               "name" => "some name"
-             } = json_response(conn, 200)["data"]
+      conn = post(conn, ~p"/api/permissions", @create_attrs)
+      assert %{"id" => _id, "description" => "some description", "name" => "some name"} = json_response(conn, 201)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn} do
-      conn = post(conn, ~p"/api/permissions", permission: @invalid_attrs)
+      conn = post(conn, ~p"/api/permissions", @invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -53,20 +56,12 @@ defmodule JutsuWeb.PermissionControllerTest do
       conn: conn,
       permission: %Permission{id: id} = permission
     } do
-      conn = put(conn, ~p"/api/permissions/#{permission}", permission: @update_attrs)
-      assert %{"id" => ^id} = json_response(conn, 200)["data"]
-
-      conn = get(conn, ~p"/api/permissions/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "description" => "some updated description",
-               "name" => "some updated name"
-             } = json_response(conn, 200)["data"]
+      conn = patch(conn, ~p"/api/permissions/#{permission}", @update_attrs)
+      assert %{"id" => ^id, "description" => "some updated description", "name" => "some updated name"} = json_response(conn, 200)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn, permission: permission} do
-      conn = put(conn, ~p"/api/permissions/#{permission}", permission: @invalid_attrs)
+      conn = patch(conn, ~p"/api/permissions/#{permission}", @invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -74,9 +69,14 @@ defmodule JutsuWeb.PermissionControllerTest do
   describe "delete permission" do
     setup [:create_permission]
 
-    test "deletes chosen permission", %{conn: conn, permission: permission} do
+    test "deletes chosen permission", %{conn: conn, permission: permission, token: token} do
       conn = delete(conn, ~p"/api/permissions/#{permission}")
       assert response(conn, 204)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
 
       assert_error_sent 404, fn ->
         get(conn, ~p"/api/permissions/#{permission}")

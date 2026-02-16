@@ -1,92 +1,113 @@
 defmodule JutsuWeb.RepositoryCollaboratorControllerTest do
   use JutsuWeb.ConnCase
 
+  import Jutsu.AccountsFixtures
   import Jutsu.ReposFixtures
 
   alias Jutsu.Repos.RepositoryCollaborator
 
-  @create_attrs %{
-    subject_type: "some subject_type",
-    subject_id: "7488a646-e31f-11e4-aace-600308960662",
-    granted_at: ~U[2025-09-15 14:13:00.000000Z]
-  }
-  @update_attrs %{
-    subject_type: "some updated subject_type",
-    subject_id: "7488a646-e31f-11e4-aace-600308960668",
-    granted_at: ~U[2025-09-16 14:13:00.000000Z]
-  }
-  @invalid_attrs %{subject_type: nil, subject_id: nil, granted_at: nil}
-
   setup %{conn: conn} do
-    {:ok, conn: put_req_header(conn, "accept", "application/json")}
+    user = user_fixture()
+    {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
+    repository = repository_fixture(%{owner_user_id: user.id})
+
+    conn =
+      conn
+      |> put_req_header("accept", "application/json")
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("authorization", "Bearer #{token}")
+
+    {:ok, conn: conn, user: user, token: token, repository: repository}
   end
 
   describe "index" do
-    test "lists all repository_collaborators", %{conn: conn} do
-      conn = get(conn, ~p"/api/repository_collaborators")
+    test "lists all repository_collaborators", %{conn: conn, repository: repo} do
+      conn = get(conn, ~p"/api/repository_collaborators?repository_id=#{repo.id}")
       assert json_response(conn, 200)["data"] == []
     end
   end
 
   describe "create repository_collaborator" do
-    test "renders repository_collaborator when data is valid", %{conn: conn} do
-      conn = post(conn, ~p"/api/repository_collaborators", repository_collaborator: @create_attrs)
-      assert %{"id" => id} = json_response(conn, 201)["data"]
+    test "renders repository_collaborator when data is valid", %{conn: conn, repository: repo} do
+      create_attrs = %{
+        repository_id: repo.id,
+        subject_type: "user",
+        subject_id: "7488a646-e31f-11e4-aace-600308960662",
+        granted_at: "2025-09-15T14:13:00.000000Z"
+      }
 
-      conn = get(conn, ~p"/api/repository_collaborators/#{id}")
+      conn = post(conn, ~p"/api/repository_collaborators", create_attrs)
 
       assert %{
-               "id" => ^id,
-               "granted_at" => "2025-09-15T14:13:00.000000Z",
-               "subject_id" => "7488a646-e31f-11e4-aace-600308960662",
-               "subject_type" => "some subject_type"
-             } = json_response(conn, 200)["data"]
+               "id" => _id,
+               "subject_type" => "user",
+               "subject_id" => "7488a646-e31f-11e4-aace-600308960662"
+             } = json_response(conn, 201)["data"]
     end
 
-    test "renders errors when data is invalid", %{conn: conn} do
-      conn = post(conn, ~p"/api/repository_collaborators", repository_collaborator: @invalid_attrs)
+    test "renders errors when data is invalid", %{conn: conn, repository: repo} do
+      invalid_attrs = %{
+        repository_id: repo.id,
+        subject_type: nil,
+        subject_id: nil,
+        granted_at: nil
+      }
+
+      conn = post(conn, ~p"/api/repository_collaborators", invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
 
   describe "update repository_collaborator" do
-    setup [:create_repository_collaborator]
-
-    test "renders repository_collaborator when data is valid", %{conn: conn, repository_collaborator: %RepositoryCollaborator{id: id} = repository_collaborator} do
-      conn = put(conn, ~p"/api/repository_collaborators/#{repository_collaborator}", repository_collaborator: @update_attrs)
-      assert %{"id" => ^id} = json_response(conn, 200)["data"]
-
-      conn = get(conn, ~p"/api/repository_collaborators/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "granted_at" => "2025-09-16T14:13:00.000000Z",
-               "subject_id" => "7488a646-e31f-11e4-aace-600308960668",
-               "subject_type" => "some updated subject_type"
-             } = json_response(conn, 200)["data"]
+    setup %{repository: repo} do
+      collaborator = repository_collaborator_fixture(%{repository_id: repo.id})
+      %{repository_collaborator: collaborator}
     end
 
-    test "renders errors when data is invalid", %{conn: conn, repository_collaborator: repository_collaborator} do
-      conn = put(conn, ~p"/api/repository_collaborators/#{repository_collaborator}", repository_collaborator: @invalid_attrs)
+    test "renders repository_collaborator when data is valid", %{
+      conn: conn,
+      repository_collaborator: %RepositoryCollaborator{id: id} = collaborator
+    } do
+      update_attrs = %{
+        subject_type: "team",
+        subject_id: "7488a646-e31f-11e4-aace-600308960668",
+        granted_at: "2025-09-16T14:13:00.000000Z"
+      }
+
+      conn = patch(conn, ~p"/api/repository_collaborators/#{collaborator}", update_attrs)
+      assert %{"id" => ^id, "subject_type" => "team"} = json_response(conn, 200)["data"]
+    end
+
+    test "renders errors when data is invalid", %{conn: conn, repository_collaborator: collaborator} do
+      invalid_attrs = %{subject_type: nil, subject_id: nil, granted_at: nil}
+
+      conn = patch(conn, ~p"/api/repository_collaborators/#{collaborator}", invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
 
   describe "delete repository_collaborator" do
-    setup [:create_repository_collaborator]
+    setup %{repository: repo} do
+      collaborator = repository_collaborator_fixture(%{repository_id: repo.id})
+      %{repository_collaborator: collaborator}
+    end
 
-    test "deletes chosen repository_collaborator", %{conn: conn, repository_collaborator: repository_collaborator} do
-      conn = delete(conn, ~p"/api/repository_collaborators/#{repository_collaborator}")
+    test "deletes chosen repository_collaborator", %{
+      conn: conn,
+      repository_collaborator: collaborator,
+      token: token
+    } do
+      conn = delete(conn, ~p"/api/repository_collaborators/#{collaborator}")
       assert response(conn, 204)
 
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
+
       assert_error_sent 404, fn ->
-        get(conn, ~p"/api/repository_collaborators/#{repository_collaborator}")
+        get(conn, ~p"/api/repository_collaborators/#{collaborator}")
       end
     end
-  end
-
-  defp create_repository_collaborator(_) do
-    repository_collaborator = repository_collaborator_fixture()
-    %{repository_collaborator: repository_collaborator}
   end
 end

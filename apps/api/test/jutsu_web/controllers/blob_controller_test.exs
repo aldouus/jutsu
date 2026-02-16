@@ -1,6 +1,7 @@
 defmodule JutsuWeb.BlobControllerTest do
   use JutsuWeb.ConnCase
 
+  import Jutsu.AccountsFixtures
   import Jutsu.ReposFixtures
 
   alias Jutsu.Repos.Blob
@@ -18,7 +19,17 @@ defmodule JutsuWeb.BlobControllerTest do
   @invalid_attrs %{size: nil, sha: nil, r2_key: nil}
 
   setup %{conn: conn} do
-    {:ok, conn: put_req_header(conn, "accept", "application/json")}
+    user = user_fixture()
+    make_admin(user)
+    {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
+
+    conn =
+      conn
+      |> put_req_header("accept", "application/json")
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("authorization", "Bearer #{token}")
+
+    {:ok, conn: conn, user: user, token: token}
   end
 
   describe "index" do
@@ -30,21 +41,12 @@ defmodule JutsuWeb.BlobControllerTest do
 
   describe "create blob" do
     test "renders blob when data is valid", %{conn: conn} do
-      conn = post(conn, ~p"/api/blobs", blob: @create_attrs)
-      assert %{"id" => id} = json_response(conn, 201)["data"]
-
-      conn = get(conn, ~p"/api/blobs/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "r2_key" => "some r2_key",
-               "sha" => "some sha",
-               "size" => 120.5
-             } = json_response(conn, 200)["data"]
+      conn = post(conn, ~p"/api/blobs", @create_attrs)
+      assert %{"id" => _id, "r2_key" => "some r2_key", "sha" => "some sha", "size" => 120.5} = json_response(conn, 201)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn} do
-      conn = post(conn, ~p"/api/blobs", blob: @invalid_attrs)
+      conn = post(conn, ~p"/api/blobs", @invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -53,21 +55,12 @@ defmodule JutsuWeb.BlobControllerTest do
     setup [:create_blob]
 
     test "renders blob when data is valid", %{conn: conn, blob: %Blob{id: id} = blob} do
-      conn = put(conn, ~p"/api/blobs/#{blob}", blob: @update_attrs)
-      assert %{"id" => ^id} = json_response(conn, 200)["data"]
-
-      conn = get(conn, ~p"/api/blobs/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "r2_key" => "some updated r2_key",
-               "sha" => "some updated sha",
-               "size" => 456.7
-             } = json_response(conn, 200)["data"]
+      conn = patch(conn, ~p"/api/blobs/#{blob}", @update_attrs)
+      assert %{"id" => ^id, "r2_key" => "some updated r2_key", "sha" => "some updated sha", "size" => 456.7} = json_response(conn, 200)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn, blob: blob} do
-      conn = put(conn, ~p"/api/blobs/#{blob}", blob: @invalid_attrs)
+      conn = patch(conn, ~p"/api/blobs/#{blob}", @invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -75,9 +68,14 @@ defmodule JutsuWeb.BlobControllerTest do
   describe "delete blob" do
     setup [:create_blob]
 
-    test "deletes chosen blob", %{conn: conn, blob: blob} do
+    test "deletes chosen blob", %{conn: conn, blob: blob, token: token} do
       conn = delete(conn, ~p"/api/blobs/#{blob}")
       assert response(conn, 204)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
 
       assert_error_sent 404, fn ->
         get(conn, ~p"/api/blobs/#{blob}")

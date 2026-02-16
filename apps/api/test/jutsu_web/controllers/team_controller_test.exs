@@ -7,18 +7,28 @@ defmodule JutsuWeb.TeamControllerTest do
 
   @create_attrs %{
     name: "some name",
-    slug: "some slug",
-    email: "some email"
+    slug: "some-slug",
+    email: "team@example.com"
   }
   @update_attrs %{
     name: "some updated name",
-    slug: "some updated slug",
-    email: "some updated email"
+    slug: "some-updated-slug",
+    email: "updated-team@example.com"
   }
   @invalid_attrs %{name: nil, slug: nil, email: nil}
 
   setup %{conn: conn} do
-    {:ok, conn: put_req_header(conn, "accept", "application/json")}
+    user = user_fixture()
+    make_admin(user)
+    {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
+
+    conn =
+      conn
+      |> put_req_header("accept", "application/json")
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("authorization", "Bearer #{token}")
+
+    {:ok, conn: conn, user: user, token: token}
   end
 
   describe "index" do
@@ -30,21 +40,12 @@ defmodule JutsuWeb.TeamControllerTest do
 
   describe "create team" do
     test "renders team when data is valid", %{conn: conn} do
-      conn = post(conn, ~p"/api/teams", team: @create_attrs)
-      assert %{"id" => id} = json_response(conn, 201)["data"]
-
-      conn = get(conn, ~p"/api/teams/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "email" => "some email",
-               "name" => "some name",
-               "slug" => "some slug"
-             } = json_response(conn, 200)["data"]
+      conn = post(conn, ~p"/api/teams", @create_attrs)
+      assert %{"id" => _id, "name" => "some name", "slug" => "some-slug", "email" => "team@example.com"} = json_response(conn, 201)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn} do
-      conn = post(conn, ~p"/api/teams", team: @invalid_attrs)
+      conn = post(conn, ~p"/api/teams", @invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -53,21 +54,12 @@ defmodule JutsuWeb.TeamControllerTest do
     setup [:create_team]
 
     test "renders team when data is valid", %{conn: conn, team: %Team{id: id} = team} do
-      conn = put(conn, ~p"/api/teams/#{team}", team: @update_attrs)
-      assert %{"id" => ^id} = json_response(conn, 200)["data"]
-
-      conn = get(conn, ~p"/api/teams/#{id}")
-
-      assert %{
-               "id" => ^id,
-               "email" => "some updated email",
-               "name" => "some updated name",
-               "slug" => "some updated slug"
-             } = json_response(conn, 200)["data"]
+      conn = patch(conn, ~p"/api/teams/#{team}", @update_attrs)
+      assert %{"id" => ^id, "name" => "some updated name", "slug" => "some-updated-slug", "email" => "updated-team@example.com"} = json_response(conn, 200)["data"]
     end
 
     test "renders errors when data is invalid", %{conn: conn, team: team} do
-      conn = put(conn, ~p"/api/teams/#{team}", team: @invalid_attrs)
+      conn = patch(conn, ~p"/api/teams/#{team}", @invalid_attrs)
       assert json_response(conn, 422)["errors"] != %{}
     end
   end
@@ -75,9 +67,14 @@ defmodule JutsuWeb.TeamControllerTest do
   describe "delete team" do
     setup [:create_team]
 
-    test "deletes chosen team", %{conn: conn, team: team} do
+    test "deletes chosen team", %{conn: conn, team: team, token: token} do
       conn = delete(conn, ~p"/api/teams/#{team}")
       assert response(conn, 204)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
 
       assert_error_sent 404, fn ->
         get(conn, ~p"/api/teams/#{team}")
