@@ -131,7 +131,7 @@ defmodule Jutsu.SSH.Cli do
       Task.start(fn -> Jutsu.Git.Sync.sync_repository(repository, user) end)
     end
 
-    {:ok, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
+    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
   end
 
   def handle_msg(:git_timeout, state) do
@@ -145,7 +145,7 @@ defmodule Jutsu.SSH.Cli do
       send_error_and_close(state.connection_ref, state.channel_id, "operation timed out\n")
     end
 
-    {:ok, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
+    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
   end
 
   def handle_msg(_msg, state) do
@@ -237,8 +237,7 @@ defmodule Jutsu.SSH.Cli do
     authorized =
       case git_cmd do
         "git-upload-pack" ->
-          repository.visibility == :public or
-            Jutsu.RBAC.user_has_any_repo_role?(user.id, repository.id) or
+          Jutsu.RBAC.user_has_any_repo_role?(user.id, repository.id) or
             Jutsu.RBAC.user_is_repo_collaborator?(user.id, repository.id)
 
         "git-receive-pack" ->
