@@ -29,6 +29,15 @@ kill_signal = 'SIGTERM'
     hard_limit = 1000
     soft_limit = 1000
 
+[[services]]
+  internal_port = 2222
+  protocol = 'tcp'
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+
+  [[services.ports]]
+    port = 22
+
 [[mounts]]
   source = 'jutsu_repos'
   destination = '/app/priv/jj/repos'
