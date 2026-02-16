@@ -97,7 +97,10 @@ defmodule JutsuWeb.Router do
       pipe_through [:api_auth_optional]
       get "/contributions", ContributionController, :show
     end
-    get "/repositories/:owner/:name", RepositoryController, :show_by_url
+    scope "/repositories/:owner/:name" do
+      pipe_through [:api_auth_optional]
+      get "/", RepositoryController, :show_by_url
+    end
     get "/commits/:id/diff", CommitDiffController, :show
 
     scope "/repositories" do

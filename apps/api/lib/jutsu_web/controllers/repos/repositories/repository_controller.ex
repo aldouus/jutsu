@@ -62,7 +62,11 @@ defmodule JutsuWeb.RepositoryController do
     current_user = conn.assigns[:current_user]
 
     %{entries: repositories, next_cursor: next} =
-      Repos.list_public_repositories_paginated(params)
+      if current_user do
+        Repos.list_repositories_visible_to_user(current_user, params)
+      else
+        Repos.list_public_repositories_paginated(params)
+      end
 
     render(conn, :index, repositories: repositories, next_cursor: next, current_user: current_user)
   end
@@ -173,9 +177,20 @@ defmodule JutsuWeb.RepositoryController do
     url = "#{owner}/#{name}"
     current_user = conn.assigns[:current_user]
 
-    case Repos.get_public_repository_by_url(url) do
-      nil -> {:error, :not_found}
-      repository -> render(conn, :show, repository: repository, current_user: current_user)
+    case Repos.get_repository_by_url(url) do
+      nil ->
+        {:error, :not_found}
+
+      repository ->
+        case Bodyguard.permit(
+               JutsuWeb.Policies.RepoPolicy,
+               :read_repository,
+               current_user,
+               repository
+             ) do
+          :ok -> render(conn, :show, repository: repository, current_user: current_user)
+          {:error, _} -> {:error, :not_found}
+        end
     end
   end
 

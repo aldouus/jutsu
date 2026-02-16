@@ -8,10 +8,11 @@ defmodule JutsuWeb.Policies.RepoPolicy do
   def authorize(:read_repository, nil, %{visibility: :public}), do: :ok
   def authorize(:read_repository, nil, _repo), do: {:error, :unauthorized}
 
-  def authorize(:read_repository, %{id: actor_id}, %{id: repo_id, visibility: visibility}) do
+  def authorize(:read_repository, %{id: actor_id}, %{id: repo_id, visibility: visibility, owner_user_id: owner_user_id}) do
     cond do
       is_admin?(actor_id) -> :ok
       visibility == :public -> :ok
+      actor_id == owner_user_id -> :ok
       Jutsu.RBAC.user_is_repo_collaborator?(actor_id, repo_id) -> :ok
       Jutsu.RBAC.user_has_any_repo_role?(actor_id, repo_id) -> :ok
       true -> {:error, :unauthorized}

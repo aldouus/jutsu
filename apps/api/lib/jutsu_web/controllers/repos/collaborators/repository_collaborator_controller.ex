@@ -110,7 +110,8 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
       ]
     ]
 
-  def create(conn, %{"repository_collaborator" => repository_collaborator_params}) do
+  def create(conn, params) do
+    repository_collaborator_params = Map.get(params, "repository_collaborator", params)
     case Map.get(repository_collaborator_params, "repository_id") ||
            Map.get(repository_collaborator_params, :repository_id) do
       repo_id when is_binary(repo_id) ->
@@ -199,7 +200,8 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
       ]
     ]
 
-  def update(conn, %{"id" => id, "repository_collaborator" => repository_collaborator_params}) do
+  def update(conn, %{"id" => id} = params) do
+    repository_collaborator_params = Map.get(params, "repository_collaborator", params) |> Map.delete("id")
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
     if repository_collaborator.repository_id,

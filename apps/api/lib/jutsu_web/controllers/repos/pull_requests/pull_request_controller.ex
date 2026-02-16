@@ -79,10 +79,13 @@ defmodule JutsuWeb.PullRequestController do
               repository_id: %{type: :string, format: :uuid},
               title: %{type: :string},
               status: %{type: :string},
+              source_bookmark_id: %{type: :string, format: :uuid},
+              target_bookmark_id: %{type: :string, format: :uuid},
+              author_id: %{type: :string, format: :uuid},
               merged_at: %{type: :string, format: :"date-time", nullable: true},
               closed_at: %{type: :string, format: :"date-time", nullable: true}
             },
-            required: [:repository_id, :title, :status]
+            required: [:repository_id, :title, :status, :source_bookmark_id, :target_bookmark_id, :author_id]
           }
         ]
       }
