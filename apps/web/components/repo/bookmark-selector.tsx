@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, GitBranchIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,6 @@ export function BookmarkSelector({
   if (safeBookmarks.length === 0) {
     return (
       <Button variant="outline" size="sm" disabled>
-        <GitBranchIcon className="size-4" />
         No bookmarks
       </Button>
     );
@@ -65,30 +64,25 @@ export function BookmarkSelector({
       <PopoverTrigger
         render={
           <Button variant="outline" size="sm">
-            <GitBranchIcon className="size-4" />
             {selected?.name ?? "main"}
-            <ChevronDownIcon className="size-4" />
+            <ChevronDownIcon className="size-3.5 text-muted-foreground" />
           </Button>
         }
       />
-      <PopoverContent align="start" className="w-64 p-0">
-        <div className="border-b px-3 py-2">
-          <p className="font-medium text-sm">Switch bookmarks</p>
-        </div>
+      <PopoverContent align="start" className="w-56 p-0">
         <ul className="max-h-64 overflow-y-auto py-1">
           {safeBookmarks.map((bookmark) => (
             <li key={bookmark.id}>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-muted/50"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted/50"
                 onClick={() => handleSelect(bookmark)}
               >
-                <span className="w-4">
+                <span className="w-4 shrink-0">
                   {bookmark.name === selected?.name && (
-                    <CheckIcon className="size-4" />
+                    <CheckIcon className="size-3.5" />
                   )}
                 </span>
-                <GitBranchIcon className="size-4 text-muted-foreground" />
                 <span className="truncate">{bookmark.name}</span>
               </button>
             </li>
