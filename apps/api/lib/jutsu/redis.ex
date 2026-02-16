@@ -9,12 +9,19 @@ defmodule Jutsu.Redis do
 
     %{
       id: __MODULE__,
-      start: {Redix, :start_link, [redis_url, [name: __MODULE__]]}
+      start: {Redix, :start_link, [redis_url, [name: __MODULE__, socket_opts: [:inet6]]]}
     }
   end
 
   def command(args) do
-    Redix.command(__MODULE__, args)
+    case Redix.command(__MODULE__, args) do
+      {:error, %Redix.ConnectionError{}} ->
+        Process.sleep(100)
+        Redix.command(__MODULE__, args)
+
+      result ->
+        result
+    end
   end
 
   def command!(args) do
