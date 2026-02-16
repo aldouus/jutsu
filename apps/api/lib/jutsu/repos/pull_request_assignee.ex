@@ -15,7 +15,7 @@ defmodule Jutsu.Repos.PullRequestAssignee do
   @doc false
   def changeset(pull_request_assignee, attrs) do
     pull_request_assignee
-    |> cast(attrs, [])
-    |> validate_required([])
+    |> cast(attrs, [:user_id, :pull_request_id])
+    |> validate_required([:user_id, :pull_request_id])
   end
 end

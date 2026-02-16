@@ -15,7 +15,7 @@ defmodule Jutsu.Repos.IssueAssignee do
   @doc false
   def changeset(issue_assignee, attrs) do
     issue_assignee
-    |> cast(attrs, [])
-    |> validate_required([])
+    |> cast(attrs, [:user_id, :issue_id])
+    |> validate_required([:user_id, :issue_id])
   end
 end
