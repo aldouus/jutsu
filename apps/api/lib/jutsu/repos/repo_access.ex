@@ -36,7 +36,8 @@ defmodule Jutsu.Repos.RepoAccess do
       as: :repo,
       where:
         r.id == ^repository_id and
-          (r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
+          (r.visibility == ^:public or r.owner_user_id == ^user.id or
+             exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
       select: 1
   end
 

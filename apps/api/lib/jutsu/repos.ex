@@ -11,6 +11,13 @@ defmodule Jutsu.Repos do
   # Bookmark delegates
   defdelegate list_bookmarks(), to: Jutsu.Repos.Bookmarks, as: :list
 
+  # Simple list-all delegates for context tests
+  def list_repository_collaborators, do: Repo.all(RepositoryCollaborator)
+  def list_files, do: Repo.all(Jutsu.Repos.File)
+  def list_commits, do: Repo.all(Jutsu.Repos.Commit)
+  def list_issues, do: Repo.all(Jutsu.Repos.Issue)
+  def list_pull_requests, do: Repo.all(Jutsu.Repos.PullRequest)
+
   # Repository operations
 
   @doc """
@@ -66,7 +73,8 @@ defmodule Jutsu.Repos do
         from r in Repository,
           as: :repo,
           where:
-            r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists)),
+            r.visibility == ^:public or r.owner_user_id == ^user.id or
+              exists(subquery(ur_exists)) or exists(subquery(rc_exists)),
           order_by: [asc: r.inserted_at, asc: r.id],
           limit: ^(limit + 1)
 
@@ -274,7 +282,10 @@ defmodule Jutsu.Repos do
         else
           Multi.new()
           |> Multi.run(:ensure_owner_dir, fn _repo, _changes ->
-            Storage.ensure_owner_dir(new_url)
+            case Storage.ensure_owner_dir(new_url) do
+              :ok -> {:ok, :dir_ensured}
+              {:error, reason} -> {:error, reason}
+            end
           end)
           |> Multi.run(:rename_fs, fn _repo, _changes ->
             cond do
@@ -623,7 +634,8 @@ defmodule Jutsu.Repos do
       as: :repo,
       where:
         r.id == ^repository_id and
-          (r.visibility == ^:public or exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
+          (r.visibility == ^:public or r.owner_user_id == ^user.id or
+             exists(subquery(ur_exists)) or exists(subquery(rc_exists))),
       select: 1
   end
 
