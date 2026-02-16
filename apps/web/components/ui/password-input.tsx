@@ -58,22 +58,17 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             )}
           </Button>
         </div>
-        {showStrength && password && strengthResult && (
-          <div className="flex items-center gap-2">
+        {showStrength && (
+          <div
+            className={cn(
+              "flex items-center gap-2 transition-opacity",
+              password && strengthResult ? "opacity-100" : "opacity-0",
+            )}
+          >
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-              <Progress value={strengthResult.score} />
+              <Progress value={strengthResult?.score ?? 0} />
             </div>
-            <span
-              className={cn(
-                "text-xs",
-                strengthResult.strength === "weak",
-                strengthResult.strength === "fair",
-                strengthResult.strength === "good",
-                strengthResult.strength === "strong",
-              )}
-            >
-              {strengthResult.label}
-            </span>
+            <span className="text-xs">{strengthResult?.label}</span>
           </div>
         )}
       </div>
