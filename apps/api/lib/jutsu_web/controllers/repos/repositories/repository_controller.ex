@@ -1,0 +1,270 @@
+defmodule JutsuWeb.RepositoryController do
+  use JutsuWeb, :controller
+
+  alias JutsuWeb.Schemas.Repos.Repositories.RepositorySchema
+  alias Jutsu.Repos
+  alias Jutsu.Repos.Repository
+
+  action_fallback JutsuWeb.FallbackController
+
+  tags ["repositories"]
+
+  operation :index,
+    operation_id: "list_repositories",
+    summary: "List repositories",
+    parameters: [
+      limit: [
+        in: :query,
+        description: "Maximum number of repositories to return (1-100, default 50)",
+        schema: %{type: :integer, minimum: 1, maximum: 100, default: 50},
+        required: false
+      ],
+      cursor: [
+        in: :query,
+        description: "Pagination cursor from previous response",
+        schema: %{type: :string},
+        required: false
+      ]
+    ],
+    responses: [
+      ok: [
+        description: "Paginated list of repositories",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: RepositorySchema.json_schema()},
+                next_cursor: %{type: :string, nullable: true, description: "Cursor for next page, null if no more results"}
+              },
+              required: [:data]
+            }
+          ]
+        }
+      ],
+      too_many_requests: [
+        description: "Rate limit exceeded",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                error: %{type: :string},
+                retry_after: %{type: :integer, description: "Seconds until rate limit resets"}
+              }
+            }
+          ]
+        }
+      ]
+    ]
+
+  def index(conn, params) do
+    current_user = conn.assigns[:current_user]
+
+    %{entries: repositories, next_cursor: next} =
+      if current_user do
+        Repos.list_repositories_visible_to_user(current_user, params)
+      else
+        Repos.list_public_repositories_paginated(params)
+      end
+
+    render(conn, :index, repositories: repositories, next_cursor: next, current_user: current_user)
+  end
+
+  operation :create,
+    operation_id: "create_repository",
+    summary: "Create repository",
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              description: %{type: :string},
+              url: %{type: :string},
+              visibility: %{type: :string, enum: ["public", "private"]},
+              owner_user_id: %{type: :string, format: :uuid},
+              owner_team_id: %{type: :string, format: :uuid}
+            },
+            required: [:name, :visibility, :url]
+          }
+        ]
+      }
+    ],
+    responses: [
+      created: [
+        description: "Created",
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
+      ]
+    ]
+
+  def create(conn, params) do
+    current_user = conn.assigns[:current_user]
+    base_params = Map.get(params, "repository", params)
+
+    name = Map.get(base_params, "name") || Map.get(base_params, :name)
+    url_param = Map.get(base_params, "url") || Map.get(base_params, :url)
+
+    url =
+      cond do
+        is_binary(url_param) and String.contains?(url_param, "/") ->
+          url_param
+
+        is_binary(name) and is_map(current_user) and Map.has_key?(current_user, :username) ->
+          current_user.username <> "/" <> name
+
+        true ->
+          url_param
+      end
+
+    repository_params =
+      base_params
+      |> Map.put_new("owner_user_id", current_user && current_user.id)
+      |> maybe_put("url", url)
+
+    with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
+      conn
+      |> put_status(:created)
+      |> put_resp_header("location", ~p"/api/repositories/#{repository}")
+      |> render(:show, repository: repository, current_user: current_user)
+    end
+  end
+
+  operation :show,
+    operation_id: "get_repository",
+    summary: "Get repository",
+    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    responses: [
+      ok: [
+        description: "Repository",
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
+      ]
+    ]
+
+  def show(conn, %{"id" => _id}) do
+    conn =
+      JutsuWeb.Plugs.Authorize.call(
+        conn,
+        action: :read_repository,
+        policy: JutsuWeb.Policies.RepoPolicy,
+        load: :repo_by_id_param
+      )
+
+    current_user = conn.assigns[:current_user]
+    render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+  end
+
+  operation :show_by_url,
+    operation_id: "get_repository_by_url",
+    summary: "Get public repository by owner and name",
+    parameters: [
+      owner: [in: :path, description: "Repository owner username", schema: %{type: :string}, required: true],
+      name: [in: :path, description: "Repository name", schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [
+        description: "Public repository",
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
+      ],
+      not_found: [
+        description: "Repository not found"
+      ]
+    ]
+
+  def show_by_url(conn, %{"owner" => owner, "name" => name}) do
+    url = "#{owner}/#{name}"
+    current_user = conn.assigns[:current_user]
+
+    case Repos.get_repository_by_url(url) do
+      nil ->
+        {:error, :not_found}
+
+      repository ->
+        case Bodyguard.permit(
+               JutsuWeb.Policies.RepoPolicy,
+               :read_repository,
+               current_user,
+               repository
+             ) do
+          :ok -> render(conn, :show, repository: repository, current_user: current_user)
+          {:error, _} -> {:error, :not_found}
+        end
+    end
+  end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, _key, value) when value in ["", :""], do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  operation :update,
+    operation_id: "update_repository",
+    summary: "Update repository",
+    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              description: %{type: :string},
+              url: %{type: :string},
+              visibility: %{type: :string, enum: ["public", "private"]},
+              owner_user_id: %{type: :string, format: :uuid},
+              owner_team_id: %{type: :string, format: :uuid}
+            }
+          }
+        ]
+      }
+    ],
+    responses: [
+      ok: [
+        description: "Repository",
+        content: %{"application/json" => [schema: RepositorySchema.json_schema()]}
+      ]
+    ]
+
+  def update(conn, %{"id" => _id} = params) do
+    conn =
+      JutsuWeb.Plugs.Authorize.call(
+        conn,
+        action: :update_repository,
+        policy: JutsuWeb.Policies.RepoPolicy,
+        load: :repo_by_id_param
+      )
+
+    repository_params = params |> Map.get("repository", params) |> Map.delete("id")
+
+    current_user = conn.assigns[:current_user]
+
+    with {:ok, %Repository{} = repository} <-
+           Repos.update_repository(conn.assigns[:auth_target], repository_params) do
+      render(conn, :show, repository: repository, current_user: current_user)
+    end
+  end
+
+  operation :delete,
+    operation_id: "delete_repository",
+    summary: "Delete repository",
+    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    responses: [
+      accepted: [description: "Accepted — deletion is processing in the background"]
+    ]
+
+  def delete(conn, %{"id" => _id}) do
+    conn =
+      JutsuWeb.Plugs.Authorize.call(
+        conn,
+        action: :delete_repository,
+        policy: JutsuWeb.Policies.RepoPolicy,
+        load: :repo_by_id_param
+      )
+
+    with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
+      send_resp(conn, :accepted, "")
+    end
+  end
+end
