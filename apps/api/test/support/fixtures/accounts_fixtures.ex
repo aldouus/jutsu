@@ -62,6 +62,18 @@ defmodule Jutsu.AccountsFixtures do
   Generate a team_member.
   """
   def team_member_fixture(attrs \\ %{}) do
+    attrs =
+      if Map.has_key?(attrs, :team_id) and Map.has_key?(attrs, :user_id) do
+        attrs
+      else
+        team = team_fixture()
+        user = user_fixture()
+
+        attrs
+        |> Map.put_new(:team_id, team.id)
+        |> Map.put_new(:user_id, user.id)
+      end
+
     {:ok, team_member} =
       attrs
       |> Enum.into(%{
@@ -70,5 +82,34 @@ defmodule Jutsu.AccountsFixtures do
       |> Jutsu.Accounts.create_team_member()
 
     team_member
+  end
+
+  @doc """
+  Grant system admin role to a user. Creates the admin role if it doesn't already exist.
+  """
+  def make_admin(user) do
+    import Ecto.Query
+
+    admin_role =
+      case Jutsu.Repo.one(from r in Jutsu.RBAC.Role, where: r.name == "admin" and r.scope == "system") do
+        nil ->
+          {:ok, role} =
+            Jutsu.RBAC.create_role(%{name: "admin", scope: "system", description: "System admin"})
+          role
+
+        role ->
+          role
+      end
+
+    {:ok, _user_role} =
+      Jutsu.RBAC.create_user_role(%{
+        user_id: user.id,
+        role_id: admin_role.id,
+        scope_type: "system",
+        scope_id: nil,
+        granted_at: DateTime.utc_now()
+      })
+
+    user
   end
 end
