@@ -101,7 +101,7 @@ async function ProfileContent() {
 
   const userId = user.id ?? "";
 
-  const [fullUser, showPrivateContributions, emails] = await Promise.all([
+  const [fullUser, showPrivateContributions, fetchedEmails] = await Promise.all([
     Effect.runPromise(
       fetchUserWithAvatar(userId).pipe(
         Effect.catchAll((e) => {
@@ -114,6 +114,22 @@ async function ProfileContent() {
     fetchShowPrivateContributions(userId),
     Effect.runPromise(fetchUserEmails()),
   ]);
+
+  const userEmail = user.email ?? "";
+  const emailInList = fetchedEmails.some((e) => e.email === userEmail);
+  const emails =
+    emailInList || !userEmail
+      ? fetchedEmails
+      : [
+          {
+            id: `primary-${userId}`,
+            email: userEmail,
+            verified: true,
+            is_primary: true,
+            created_at: "",
+          },
+          ...fetchedEmails,
+        ];
 
   const avatarUrl =
     fullUser?.avatar_urls?.["512"] ?? fullUser?.avatar_urls?.["64"];
@@ -140,9 +156,9 @@ async function ProfileContent() {
 
 function ProfileSkeleton() {
   return (
-    <main className="container mx-auto max-w-2xl p-6">
-      <div className="mb-8 h-8 w-48 animate-pulse rounded bg-muted" />
-      <div className="space-y-6">
+    <main className="container mx-auto max-w-2xl px-6 py-10">
+      <div className="mb-10 h-8 w-48 animate-pulse rounded bg-muted" />
+      <div className="space-y-10">
         <div className="flex items-center gap-4">
           <div className="size-20 animate-pulse rounded-full bg-muted" />
           <div className="h-10 w-32 animate-pulse rounded bg-muted" />

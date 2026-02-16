@@ -17,6 +17,7 @@ import { logoutUser } from "@/lib/dal/auth";
 interface UpdateProfileData {
   first_name?: string;
   last_name?: string;
+  username?: string;
 }
 
 interface ActionResult {
@@ -37,7 +38,8 @@ function extractChangesetError(
   if (!body.errors) return null;
 
   if (field && body.errors[field]?.[0]) {
-    return `Email ${body.errors[field][0]}`;
+    const label = field.charAt(0).toUpperCase() + field.slice(1);
+    return `${label} ${body.errors[field][0]}`;
   }
 
   const firstField = Object.keys(body.errors)[0];
@@ -57,12 +59,25 @@ export async function updateProfileAction(
   data: UpdateProfileData,
 ): Promise<ActionResult> {
   const result = await Effect.runPromiseExit(
-    query((client) =>
-      client.PATCH("/users/{id}", {
-        params: { path: { id: userId } },
-        body: data,
-      }),
-    ),
+    Effect.gen(function* () {
+      yield* query((client) =>
+        client.PATCH("/users/{id}", {
+          params: { path: { id: userId } },
+          body: data,
+        }),
+      );
+
+      if (data.username) {
+        const cachedUser = yield* getCachedUser.pipe(
+          Effect.catchAll(() => Effect.succeed(null)),
+        );
+        if (cachedUser) {
+          yield* setCachedUser({ ...cachedUser, username: data.username }).pipe(
+            Effect.catchAll(() => Effect.succeed(undefined)),
+          );
+        }
+      }
+    }),
   );
 
   return Match.value(result).pipe(
@@ -71,9 +86,10 @@ export async function updateProfileAction(
       revalidateTag("api-cache", "default");
       return { success: true };
     }),
-    Match.tag("Failure", () => ({
+    Match.tag("Failure", ({ cause }) => ({
       success: false,
-      error: "Failed to update profile",
+      error:
+        extractChangesetError(cause, "username") ?? "Failed to update profile",
     })),
     Match.exhaustive,
   );

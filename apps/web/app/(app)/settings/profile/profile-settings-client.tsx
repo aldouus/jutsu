@@ -71,6 +71,7 @@ export function ProfileSettingsClient({
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
 
+  const [username, setUsername] = useState(user.username);
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
@@ -123,7 +124,8 @@ export function ProfileSettingsClient({
     const result = await uploadAvatarAction(user.id, formData);
 
     if (result.success && result.avatarUrls) {
-      setAvatarUrl(result.avatarUrls["512"] ?? result.avatarUrls["64"]);
+      const url = result.avatarUrls["512"] ?? result.avatarUrls["64"];
+      setAvatarUrl(url ? `${url}?t=${Date.now()}` : url);
       toastManager.add({
         title: "Avatar uploaded successfully",
         type: "success",
@@ -168,9 +170,11 @@ export function ProfileSettingsClient({
     e.preventDefault();
 
     startTransition(async () => {
+      const usernameChanged = username !== user.username;
       const result = await updateProfileAction(user.id, {
         first_name: firstName,
         last_name: lastName,
+        ...(usernameChanged && { username }),
       });
 
       if (result.success) {
@@ -178,7 +182,11 @@ export function ProfileSettingsClient({
           title: "Profile updated successfully",
           type: "success",
         });
-        router.refresh();
+        if (usernameChanged) {
+          router.push(`/${username}`);
+        } else {
+          router.refresh();
+        }
       } else {
         toastManager.add({
           title: result.error ?? "Failed to update profile",
@@ -256,10 +264,12 @@ export function ProfileSettingsClient({
   };
 
   return (
-    <main className="container mx-auto max-w-2xl p-6">
-      <h1 className="mb-8 font-semibold text-2xl">Profile Settings</h1>
+    <main className="container mx-auto max-w-2xl px-6 py-10">
+      <h1 className="mb-10 font-semibold text-2xl tracking-tight">
+        Profile Settings
+      </h1>
 
-      <div className="space-y-8">
+      <div className="space-y-10">
         <section>
           <h2 className="mb-4 font-medium text-lg">Avatar</h2>
           <div className="flex items-center gap-4">
@@ -271,7 +281,7 @@ export function ProfileSettingsClient({
                 <AvatarFallback className="text-xl">{initials}</AvatarFallback>
               </Avatar>
               {isUploading && (
-                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-background/80">
+                <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-background/80">
                   <Loader2Icon className="size-6 animate-spin" />
                 </div>
               )}
@@ -310,7 +320,9 @@ export function ProfileSettingsClient({
           </div>
         </section>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <hr className="border-border" />
+
+        <form onSubmit={handleSubmit} className="space-y-10">
           <section>
             <h2 className="mb-4 font-medium text-lg">Profile Information</h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -338,7 +350,11 @@ export function ProfileSettingsClient({
             <div className="space-y-4">
               <Field>
                 <FieldLabel>Username</FieldLabel>
-                <Input value={user.username} disabled />
+                <Input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  disabled={isPending}
+                />
               </Field>
             </div>
           </section>
@@ -347,6 +363,8 @@ export function ProfileSettingsClient({
             {isPending ? "Saving..." : "Save Changes"}
           </Button>
         </form>
+
+        <hr className="border-border" />
 
         <section>
           <h2 className="mb-4 font-medium text-lg">
@@ -439,6 +457,8 @@ export function ProfileSettingsClient({
           </form>
         </section>
 
+        <hr className="border-border" />
+
         <section>
           <h2 className="mb-4 font-medium text-lg">Contributions</h2>
           <div className="flex items-center justify-between">
@@ -478,7 +498,11 @@ export function ProfileSettingsClient({
           </div>
         </section>
 
+        <hr className="border-border" />
+
         <SecuritySettingsSection totpEnabled={user.totpEnabled} />
+
+        <hr className="border-border" />
 
         <section>
           <h2 className="mb-4 font-medium text-lg">Appearance</h2>
@@ -491,6 +515,8 @@ export function ProfileSettingsClient({
             Customize appearance
           </Button>
         </section>
+
+        <hr className="border-border" />
 
         <section>
           <h2 className="mb-4 font-medium text-lg">Session</h2>
