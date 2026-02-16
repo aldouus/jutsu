@@ -248,30 +248,13 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  defp replay_commits(path, commits, onto, final_message) do
-    result =
-      Enum.reduce_while(commits, {:ok, onto}, fn commit_sha, {:ok, current_base} ->
-        case cherry_pick_commit(path, commit_sha, current_base) do
-          {:ok, new_commit} -> {:cont, {:ok, new_commit}}
-          {:error, _} = err -> {:halt, err}
-        end
-      end)
-
-    case result do
-      {:ok, final_commit} ->
-        case System.cmd(
-               "git",
-               ["commit-tree", "#{final_commit}^{tree}", "-p", final_commit, "-m", final_message],
-               cd: path,
-               stderr_to_stdout: true
-             ) do
-          {commit_sha, 0} -> {:ok, String.trim(commit_sha)}
-          _ -> {:ok, final_commit}
-        end
-
-      error ->
-        error
-    end
+  defp replay_commits(path, commits, onto, _final_message) do
+    Enum.reduce_while(commits, {:ok, onto}, fn commit_sha, {:ok, current_base} ->
+      case cherry_pick_commit(path, commit_sha, current_base) do
+        {:ok, new_commit} -> {:cont, {:ok, new_commit}}
+        {:error, _} = err -> {:halt, err}
+      end
+    end)
   end
 
   defp cherry_pick_commit(path, commit_sha, onto) do
@@ -281,7 +264,7 @@ defmodule Jutsu.Git.Storage do
 
         case System.cmd(
                "git",
-               ["merge-tree", "--write-tree", onto, commit_sha, parent],
+               ["merge-tree", "--write-tree", "--merge-base=#{parent}", onto, commit_sha],
                cd: path,
                stderr_to_stdout: true
              ) do
