@@ -59,17 +59,131 @@ defmodule Jutsu.Git.Storage do
 
       case File.dir?(path) do
         true ->
+          install_hooks(path)
           :ok
 
         false ->
           with {_, 0} <- System.cmd("git", ["init", "--bare", path]),
                {_, 0} <- System.cmd("git", ["config", "receive.denyCurrentBranch", "ignore"], cd: path) do
+            install_hooks(path)
             :ok
           else
             {out, code} -> {:error, {:git_init_failed, code, out}}
           end
       end
     end
+  end
+
+  @spec clone_mirror(String.t(), String.t(), String.t() | nil) ::
+          {:ok, String.t()} | {:error, term()}
+  def clone_mirror(source_url, repo_url, token \\ nil) do
+    with :ok <- ensure_owner_dir(repo_url) do
+      path = repo_path(repo_url)
+
+      if File.dir?(path) do
+        {:error, :already_exists}
+      else
+        clone_url =
+          if token do
+            uri = URI.parse(source_url)
+            %{uri | userinfo: "x-access-token:#{token}"} |> URI.to_string()
+          else
+            source_url
+          end
+
+        case System.cmd("git", ["clone", "--mirror", clone_url, path],
+               stderr_to_stdout: true,
+               env: [{"GIT_TERMINAL_PROMPT", "0"}]
+             ) do
+          {_, 0} ->
+            install_hooks(path)
+            {:ok, path}
+
+          {out, code} ->
+            {:error, {:clone_failed, code, out}}
+        end
+      end
+    end
+  end
+
+  @spec delete_repo(String.t()) :: :ok | {:error, term()}
+  def delete_repo(url) do
+    path = repo_path(url)
+
+    if File.dir?(path) do
+      File.rm_rf!(path)
+      :ok
+    else
+      :ok
+    end
+  end
+
+  @spec repo_disk_size(String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def repo_disk_size(url) do
+    path = repo_path(url)
+
+    case System.cmd("du", ["-sk", path], stderr_to_stdout: true) do
+      {output, 0} ->
+        [size_kb_str | _] = String.split(output)
+        {:ok, String.to_integer(size_kb_str) * 1024}
+
+      {err, _code} ->
+        {:error, {:disk_size_failed, err}}
+    end
+  end
+
+  @spec install_hooks(String.t()) :: :ok
+  def install_hooks(repo_path) do
+    hooks_dir = Path.join(repo_path, "hooks")
+    File.mkdir_p!(hooks_dir)
+
+    max_size = get_max_repo_size()
+    max_size_gb = Float.round(max_size / (1024 * 1024 * 1024), 1)
+    max_size_kb = div(max_size, 1024)
+
+    pre_receive = """
+    #!/bin/sh
+    # Jutsu pre-receive hook: enforce repository size limit
+    MAX_SIZE_KB=#{max_size_kb}
+    MAX_SIZE_DISPLAY="#{max_size_gb} GB"
+
+    REPO_DIR="$(git rev-parse --git-dir 2>/dev/null || echo ".")"
+
+    # Git places incoming objects in GIT_QUARANTINE_PATH during pre-receive.
+    # The quarantine dir is inside the repo dir, so du on the repo dir
+    # includes it — subtract it to avoid double-counting.
+    TOTAL_DU=$(du -sk "$REPO_DIR" 2>/dev/null | cut -f1)
+    TOTAL_DU=${TOTAL_DU:-0}
+
+    INCOMING_KB=0
+    if [ -n "$GIT_QUARANTINE_PATH" ] && [ -d "$GIT_QUARANTINE_PATH" ]; then
+      INCOMING_KB=$(du -sk "$GIT_QUARANTINE_PATH" 2>/dev/null | cut -f1)
+      INCOMING_KB=${INCOMING_KB:-0}
+    fi
+
+    REPO_SIZE_KB=$((TOTAL_DU - INCOMING_KB))
+    TOTAL_KB=$((REPO_SIZE_KB + INCOMING_KB))
+
+    if [ "$TOTAL_KB" -gt "$MAX_SIZE_KB" ]; then
+      echo "" >&2
+      echo "ERROR: Repository size limit exceeded." >&2
+      echo "Maximum allowed size: $MAX_SIZE_DISPLAY" >&2
+      echo "Current repository size: $((REPO_SIZE_KB / 1024)) MB" >&2
+      echo "Incoming push size: $((INCOMING_KB / 1024)) MB" >&2
+      echo "" >&2
+      exit 1
+    fi
+    """
+
+    hook_path = Path.join(hooks_dir, "pre-receive")
+    File.write!(hook_path, pre_receive)
+    File.chmod!(hook_path, 0o755)
+    :ok
+  end
+
+  defp get_max_repo_size do
+    jj_config = Application.get_env(:jutsu, :jj, [])
+    Keyword.get(jj_config, :max_repo_size, 10_737_418_240)
   end
 
   @spec get_blob_content(String.t(), String.t()) :: {:ok, String.t()} | {:error, term()}
@@ -82,6 +196,16 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
+  @spec count_commits(String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def count_commits(url, ref) do
+    path = repo_path(url)
+
+    case System.cmd("git", ["rev-list", "--count", ref], cd: path, stderr_to_stdout: true) do
+      {output, 0} -> {:ok, output |> String.trim() |> String.to_integer()}
+      {err, _code} -> {:error, {:rev_list_count_failed, err}}
+    end
+  end
+
   @spec get_file_at_commit(String.t(), String.t(), String.t()) :: {:ok, String.t()} | {:error, term()}
   def get_file_at_commit(url, commit_sha, file_path) do
     path = repo_path(url)
@@ -89,6 +213,61 @@ defmodule Jutsu.Git.Storage do
     case System.cmd("git", ["show", "#{commit_sha}:#{file_path}"], cd: path, stderr_to_stdout: true) do
       {content, 0} -> {:ok, content}
       {_err, _code} -> {:error, :file_not_found}
+    end
+  end
+
+  @spec get_file_size(String.t(), String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def get_file_size(url, commit_sha, file_path) do
+    path = repo_path(url)
+
+    case System.cmd("git", ["cat-file", "-s", "#{commit_sha}:#{file_path}"],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
+      {output, 0} -> {:ok, output |> String.trim() |> String.to_integer()}
+      {_err, _code} -> {:error, :file_not_found}
+    end
+  end
+
+  @spec get_file_at_commit_truncated(String.t(), String.t(), String.t(), non_neg_integer()) ::
+          {:ok, String.t()} | {:error, term()}
+  def get_file_at_commit_truncated(url, commit_sha, file_path, max_bytes) do
+    path = repo_path(url)
+    git = System.find_executable("git") || "git"
+
+    port =
+      Port.open({:spawn_executable, git}, [
+        :binary,
+        :exit_status,
+        :stderr_to_stdout,
+        args: ["show", "#{commit_sha}:#{file_path}"],
+        cd: path
+      ])
+
+    collect_port_data(port, max_bytes, <<>>)
+  end
+
+  defp collect_port_data(port, max_bytes, acc) do
+    receive do
+      {^port, {:data, chunk}} ->
+        combined = <<acc::binary, chunk::binary>>
+
+        if byte_size(combined) >= max_bytes do
+          Port.close(port)
+          {:ok, binary_part(combined, 0, max_bytes)}
+        else
+          collect_port_data(port, max_bytes, combined)
+        end
+
+      {^port, {:exit_status, 0}} ->
+        {:ok, acc}
+
+      {^port, {:exit_status, _code}} ->
+        {:error, :file_not_found}
+    after
+      30_000 ->
+        Port.close(port)
+        {:error, :timeout}
     end
   end
 
@@ -570,6 +749,45 @@ defmodule Jutsu.Git.Storage do
 
       {err, _code} ->
         {:error, {:ls_tree_failed, err}}
+    end
+  end
+
+  @spec list_tree_at_path(String.t(), String.t(), String.t()) ::
+          {:ok, list(map())} | {:error, term()}
+  def list_tree_at_path(url, ref, tree_path \\ "") do
+    repo = repo_path(url)
+
+    args =
+      if tree_path == "" do
+        ["ls-tree", ref]
+      else
+        normalized = String.trim_trailing(tree_path, "/") <> "/"
+        ["ls-tree", ref, normalized]
+      end
+
+    case System.cmd("git", args, cd: repo, stderr_to_stdout: true) do
+      {output, 0} ->
+        entries =
+          output
+          |> String.trim()
+          |> String.split("\n", trim: true)
+          |> Enum.map(&parse_ls_tree_entry/1)
+          |> Enum.reject(&is_nil/1)
+
+        {:ok, entries}
+
+      {err, _code} ->
+        {:error, {:ls_tree_failed, err}}
+    end
+  end
+
+  defp parse_ls_tree_entry(line) do
+    case Regex.run(~r/^(\d+)\s+(blob|tree|commit)\s+([0-9a-f]+)\t(.+)$/, line) do
+      [_, _mode, type, _object_hash, name] ->
+        %{name: Path.basename(name), path: String.trim_trailing(name, "/"), type: type}
+
+      _ ->
+        nil
     end
   end
 end
