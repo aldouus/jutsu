@@ -118,6 +118,9 @@ export function LoginPanel() {
       if (!result.success && result.error) {
         return yield* new PasskeyError({ message: result.error });
       }
+
+      closePanel();
+      router.refresh();
     }).pipe(
       Effect.catchTag("PasskeyCancelledError", () => Effect.void),
       Effect.catchTag("PasskeyError", (e) =>
@@ -160,8 +163,11 @@ export function LoginPanel() {
 
     if (!result.success && result.error) {
       toastManager.add({ title: result.error, type: "error" });
+      setIsVerifying(false);
+    } else {
+      closePanel();
+      router.refresh();
     }
-    setIsVerifying(false);
   };
 
   const switchToRegister = () => {
