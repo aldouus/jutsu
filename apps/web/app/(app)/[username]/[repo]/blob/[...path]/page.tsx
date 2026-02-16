@@ -21,7 +21,10 @@ import {
 } from "@/components/ui/breadcrumb";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
-import { resolveRepositoryBySlug } from "@/lib/dal/cached";
+import {
+  getCachedUserByUsername,
+  resolveRepositoryBySlug,
+} from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
 import { FileViewerClient } from "./file-viewer-client";
@@ -81,6 +84,8 @@ async function BlobContent({ params }: PageProps) {
     notFound();
   }
 
+  const ownerUser = await getCachedUserByUsername(username);
+  const ownerData = ownerUser.data ?? undefined;
   const cloneUrl = `${env.NEXT_PUBLIC_APP_URL}/${username}/${repo}.git`;
   const sshUrl = `git@${new URL(env.NEXT_PUBLIC_APP_URL || "http://jutsu.local").hostname}:${username}/${repo}.git`;
   const breadcrumbs = filePath.split("/").filter(Boolean);
@@ -116,6 +121,7 @@ async function BlobContent({ params }: PageProps) {
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
+          ownerData={ownerData}
         />
       </header>
 

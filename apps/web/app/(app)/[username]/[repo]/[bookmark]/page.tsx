@@ -23,6 +23,7 @@ import { getAuthHeaders } from "@/lib/auth/server";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
+  getCachedUserByUsername,
   resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
@@ -70,8 +71,13 @@ async function RepoContent({
     notFound();
   }
 
-  const [changesResult, filesResult, pullRequestsResult, currentUser] =
-    await Promise.all([
+  const [
+    changesResult,
+    filesResult,
+    pullRequestsResult,
+    currentUser,
+    ownerUser,
+  ] = await Promise.all([
       Effect.runPromise(
         listChanges(repositoryId, currentBookmark.id).pipe(
           Effect.map(({ changes }) => ({ data: changes, error: null })),
@@ -103,11 +109,13 @@ async function RepoContent({
         ),
       ),
       getCachedCurrentUserWithAvatar(),
+      getCachedUserByUsername(username),
     ]);
 
   const changes = changesResult.data;
   const files = filesResult.data;
   const pullRequestsRaw = pullRequestsResult.data;
+  const ownerData = ownerUser.data ?? undefined;
 
   const unwrappedPRs =
     pullRequestsRaw &&
@@ -204,6 +212,7 @@ async function RepoContent({
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
+          ownerData={ownerData}
         />
       </header>
 
@@ -216,39 +225,41 @@ async function RepoContent({
         />
       </div>
 
-      <LatestChange
-        owner={username}
-        repo={repo}
-        bookmarkName={currentBookmark.name}
-        change={
-          latestChange
-            ? {
-                changeId: latestChange.changeId,
-                commitId: latestChange.commitId,
-                description: latestChange.description,
-                timestamp: latestChange.timestamp,
-                authorUsername:
-                  latestChange.authors[0]?.username ??
-                  latestChange.authors[0]?.name,
-                authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
-                authorName: latestChange.authors[0]?.name,
-              }
-            : undefined
-        }
-        totalChanges={changes.length}
-      />
-
-      {currentBookmark.id && (
-        <RepoFilePanel
-          files={files}
+      <div className="overflow-hidden rounded-lg border">
+        <LatestChange
           owner={username}
           repo={repo}
-          repositoryId={repositoryId}
-          bookmarkId={currentBookmark.id}
-          readmePath={readmeFile?.path}
-          readmeContent={readmeContent}
+          bookmarkName={currentBookmark.name}
+          change={
+            latestChange
+              ? {
+                  changeId: latestChange.changeId,
+                  commitId: latestChange.commitId,
+                  description: latestChange.description,
+                  timestamp: latestChange.timestamp,
+                  authorUsername:
+                    latestChange.authors[0]?.username ??
+                    latestChange.authors[0]?.name,
+                  authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
+                  authorName: latestChange.authors[0]?.name,
+                }
+              : undefined
+          }
+          totalChanges={currentBookmark.commitCount ?? changes.length}
         />
-      )}
+
+        {currentBookmark.id && (
+          <RepoFilePanel
+            files={files}
+            owner={username}
+            repo={repo}
+            repositoryId={repositoryId}
+            bookmarkId={currentBookmark.id}
+            readmePath={readmeFile?.path}
+            readmeContent={readmeContent}
+          />
+        )}
+      </div>
 
       <div className="mt-8">
         <PullRequestList

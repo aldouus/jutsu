@@ -15,6 +15,7 @@ import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
+  getCachedUserByUsername,
   resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
@@ -43,7 +44,8 @@ async function PullsContent({ params }: PageProps) {
 
   let rateLimitError: RateLimitError | null = null;
 
-  const [bookmarksResult, pullRequestsResult, currentUser] = await Promise.all([
+  const [bookmarksResult, pullRequestsResult, currentUser, ownerUser] =
+    await Promise.all([
     Effect.runPromise(
       listBookmarks(repositoryId).pipe(
         Effect.map((data) => ({ data, error: null })),
@@ -65,10 +67,12 @@ async function PullsContent({ params }: PageProps) {
       ),
     ),
     getCachedCurrentUserWithAvatar(),
+    getCachedUserByUsername(username),
   ]);
 
   const bookmarks = bookmarksResult.data;
   const pullRequestsRaw = pullRequestsResult.data;
+  const ownerData = ownerUser.data ?? undefined;
 
   const unwrappedPRs =
     pullRequestsRaw &&
@@ -122,6 +126,7 @@ async function PullsContent({ params }: PageProps) {
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
+          ownerData={ownerData}
         />
       </header>
 

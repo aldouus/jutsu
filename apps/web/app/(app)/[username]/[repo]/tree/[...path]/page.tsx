@@ -18,7 +18,10 @@ import {
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
-import { resolveRepositoryBySlug } from "@/lib/dal/cached";
+import {
+  getCachedUserByUsername,
+  resolveRepositoryBySlug,
+} from "@/lib/dal/cached";
 import { listBookmarks } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
 
@@ -73,6 +76,8 @@ async function TreeContent({ params }: PageProps) {
   );
 
   const files = filesResult.data;
+  const ownerUser = await getCachedUserByUsername(username);
+  const ownerData = ownerUser.data ?? undefined;
   const cloneUrl = getCloneUrl(username, repo);
   const sshUrl = getSshCloneUrl(username, repo);
 
@@ -98,6 +103,7 @@ async function TreeContent({ params }: PageProps) {
           name={repo}
           description={repository.description ?? undefined}
           visibility={repository.visibility ?? "public"}
+          ownerData={ownerData}
         />
       </header>
 

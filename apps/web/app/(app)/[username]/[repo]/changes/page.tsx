@@ -9,18 +9,12 @@ import { SetBottomBar } from "@/components/layout";
 import {
   AuthButtons,
   BackButton,
+  FileNavigation,
   HomeButton,
   RepoButtons,
 } from "@/components/layout/bottom-bar/items";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { resolveRepositoryBySlug } from "@/lib/dal/cached";
@@ -107,7 +101,7 @@ async function ChangesContent({ params, searchParams }: PageProps) {
   const basePath = `/${username}/${repo}/changes`;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-8">
+    <div className="mx-auto max-w-[1400px] px-6 py-8 pb-24">
       <RateLimitToast error={rateLimitError} />
       <SetBottomBar
         left={
@@ -116,6 +110,16 @@ async function ChangesContent({ params, searchParams }: PageProps) {
             <BackButton />
             <RepoButtons repoPath={`${username}/${repo}`} />
           </>
+        }
+        center={
+          (cursor || nextCursor) ? (
+            <FileNavigation
+              previousHref={cursor ? basePath : undefined}
+              nextHref={nextCursor ? `${basePath}?cursor=${nextCursor}` : undefined}
+              hasPrevious={!!cursor}
+              hasNext={!!nextCursor}
+            />
+          ) : undefined
         }
         right={<AuthButtons />}
       />
@@ -216,28 +220,6 @@ async function ChangesContent({ params, searchParams }: PageProps) {
             })}
           </div>
 
-          {(cursor || nextCursor) && (
-            <Pagination className="mt-6">
-              <PaginationContent>
-                {cursor ? (
-                  <PaginationItem>
-                    <PaginationPrevious
-                      render={<Link href={basePath} />}
-                    />
-                  </PaginationItem>
-                ) : null}
-                {nextCursor ? (
-                  <PaginationItem>
-                    <PaginationNext
-                      render={
-                        <Link href={`${basePath}?cursor=${nextCursor}`} />
-                      }
-                    />
-                  </PaginationItem>
-                ) : null}
-              </PaginationContent>
-            </Pagination>
-          )}
         </>
       )}
     </div>
