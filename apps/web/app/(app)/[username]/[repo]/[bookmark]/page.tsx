@@ -12,10 +12,9 @@ import {
 import {
   BookmarkSelector,
   CloneDropdown,
-  FileBrowser,
   LatestChange,
   PullRequestList,
-  ReadmeViewer,
+  RepoFilePanel,
   RepoHeader,
 } from "@/components/repo";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
@@ -176,7 +175,7 @@ async function RepoContent({
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-8">
+    <div className="mx-auto max-w-350 px-6 py-8">
       <RateLimitToast error={rateLimitError} />
       <SetBottomBar
         left={
@@ -217,42 +216,37 @@ async function RepoContent({
         />
       </div>
 
-      <div>
-        <LatestChange
-          owner={username}
-          repo={repo}
-          bookmarkName={currentBookmark.name}
-          change={
-            latestChange
-              ? {
-                  changeId: latestChange.changeId,
-                  commitId: latestChange.commitId,
-                  description: latestChange.description,
-                  timestamp: latestChange.timestamp,
-                  authorUsername:
-                    latestChange.authors[0]?.username ??
-                    latestChange.authors[0]?.name,
-                  authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
-                  authorName: latestChange.authors[0]?.name,
-                }
-              : undefined
-          }
-          totalChanges={changes.length}
-        />
-        <FileBrowser
+      <LatestChange
+        owner={username}
+        repo={repo}
+        bookmarkName={currentBookmark.name}
+        change={
+          latestChange
+            ? {
+                changeId: latestChange.changeId,
+                commitId: latestChange.commitId,
+                description: latestChange.description,
+                timestamp: latestChange.timestamp,
+                authorUsername:
+                  latestChange.authors[0]?.username ??
+                  latestChange.authors[0]?.name,
+                authorAvatarUrl: latestChange.authors[0]?.avatarUrl,
+                authorName: latestChange.authors[0]?.name,
+              }
+            : undefined
+        }
+        totalChanges={changes.length}
+      />
+
+      {currentBookmark.id && (
+        <RepoFilePanel
           files={files}
           owner={username}
           repo={repo}
-          hasHeader={!!latestChange}
-        />
-      </div>
-
-      {readmeFile?.path && currentBookmark.id && (
-        <ReadmeViewer
-          fileName={readmeFile.path}
           repositoryId={repositoryId}
           bookmarkId={currentBookmark.id}
-          initialContent={readmeContent}
+          readmePath={readmeFile?.path}
+          readmeContent={readmeContent}
         />
       )}
 
@@ -273,7 +267,7 @@ async function RepoContent({
 
 function RepoSkeleton() {
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-8">
+    <div className="mx-auto max-w-350 px-6 py-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="h-7 w-48 animate-pulse rounded bg-muted" />
