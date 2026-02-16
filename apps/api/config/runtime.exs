@@ -128,6 +128,11 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
+  # Git repository storage path
+  if jj_repos_path = System.get_env("JJ_REPOS_PATH") do
+    config :jutsu, :jj, repos_root: jj_repos_path
+  end
+
   # SSH daemon configuration
   if System.get_env("SSH_ENABLED") do
     config :jutsu, :ssh,
