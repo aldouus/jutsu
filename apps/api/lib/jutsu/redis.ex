@@ -9,7 +9,7 @@ defmodule Jutsu.Redis do
 
     %{
       id: __MODULE__,
-      start: {Redix, :start_link, [redis_url, [name: __MODULE__, socket_opts: [:inet6]]]}
+      start: {Redix, :start_link, [redis_url, [name: __MODULE__, socket_opts: [:inet]]]}
     }
   end
 

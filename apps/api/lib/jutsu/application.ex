@@ -48,7 +48,7 @@ defmodule Jutsu.Application do
       host: uri.host,
       port: uri.port || 6379,
       password: extract_password(uri),
-      socket_opts: [:inet6]
+      socket_opts: [:inet]
     ]
   end
 
