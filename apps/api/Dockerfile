@@ -89,6 +89,9 @@ ENV LC_ALL=en_US.UTF-8
 WORKDIR "/app"
 RUN chown nobody /app
 
+# Create repos and SSH host key directories with correct ownership
+RUN mkdir -p /srv/repos /srv/ssh_host_keys && chown nobody:root /srv/repos /srv/ssh_host_keys
+
 # set runner ENV
 ENV MIX_ENV="prod"
 
