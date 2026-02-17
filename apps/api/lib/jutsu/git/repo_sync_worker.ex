@@ -17,16 +17,54 @@ defmodule Jutsu.Git.RepoSyncWorker do
 
   require Logger
 
-  @batch_size 1000
+  @batch_size 5000
+  @insert_concurrency 4
   @commit_log_format "%H|%P|%s|%an|%ae|%aI"
+
+  @doc """
+  Cancel all pending/running sync jobs for a repository.
+  Called when a repository is being deleted.
+  """
+  def cancel_for_repository(repository_id) do
+    import Ecto.Query
+
+    job_ids =
+      from(j in Oban.Job,
+        where: j.worker == "Jutsu.Git.RepoSyncWorker",
+        where: j.state in ["available", "scheduled", "executing", "retryable"],
+        where: fragment("?->>'repository_id' = ?", j.args, ^repository_id),
+        select: j.id
+      )
+      |> Repo.all()
+
+    for job_id <- job_ids do
+      Oban.cancel_job(job_id)
+    end
+
+    Logger.info("Cancelled #{length(job_ids)} sync jobs for repository #{repository_id}")
+    :ok
+  end
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: args}) do
     %{"repository_id" => repository_id} = args
     pusher_id = args["pusher_id"]
 
-    repository = Repos.get_repository!(repository_id)
+    case Repo.get(Jutsu.Repos.Repository, repository_id) do
+      nil ->
+        Logger.info("Repository #{repository_id} no longer exists, skipping sync")
+        :ok
 
+      %{deletion_status: status} when status in ["pending", "deleting"] ->
+        Logger.info("Repository #{repository_id} is being deleted, skipping sync")
+        :ok
+
+      repository ->
+        do_sync(repository, pusher_id)
+    end
+  end
+
+  defp do_sync(repository, pusher_id) do
     pusher =
       if pusher_id do
         Accounts.get_user!(pusher_id)
@@ -81,11 +119,12 @@ defmodule Jutsu.Git.RepoSyncWorker do
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    {commit_count, _cache} =
+    # Phase 1: Stream git log and build row batches (sequential due to email_cache)
+    {batches, _cache} =
       stream_git_log(repo_path)
       |> Stream.reject(fn commit -> MapSet.member?(existing_shas, commit.sha) end)
       |> Stream.chunk_every(@batch_size)
-      |> Enum.reduce({0, %{}}, fn batch, {total, email_cache} ->
+      |> Enum.reduce({[], %{}}, fn batch, {acc, email_cache} ->
         {commit_rows, email_cache} =
           Enum.map_reduce(batch, email_cache, fn commit, cache ->
             {author_id, cache} =
@@ -116,18 +155,31 @@ defmodule Jutsu.Git.RepoSyncWorker do
             {row, cache}
           end)
 
-        {count, _} = Repo.insert_all(Jutsu.Repos.Commit, commit_rows, on_conflict: :nothing)
+        {[commit_rows | acc], email_cache}
+      end)
 
-        new_total = total + count
+    # Phase 2: Insert batches concurrently
+    total =
+      batches
+      |> Task.async_stream(
+        fn commit_rows ->
+          {count, _} = Repo.insert_all(Jutsu.Repos.Commit, commit_rows, on_conflict: :nothing)
+          count
+        end,
+        max_concurrency: @insert_concurrency,
+        timeout: 300_000
+      )
+      |> Enum.reduce(0, fn {:ok, count}, acc ->
+        new_total = acc + count
 
-        if rem(new_total, 10_000) < @batch_size do
+        if rem(new_total, 50_000) < @batch_size do
           Logger.info("Sync progress: #{new_total} commits inserted")
         end
 
-        {new_total, email_cache}
+        new_total
       end)
 
-    commit_count
+    total
   end
 
   # Stream git log a second time to resolve parent relationships.
@@ -136,23 +188,32 @@ defmodule Jutsu.Git.RepoSyncWorker do
     commits_by_sha = build_commits_by_sha(repository.id)
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    stream_git_log(repo_path)
-    |> Stream.flat_map(fn commit ->
-      Enum.map(commit.parent_shas, fn parent_sha ->
-        commit_id = Map.get(commits_by_sha, commit.sha)
-        parent_id = Map.get(commits_by_sha, parent_sha)
+    batches =
+      stream_git_log(repo_path)
+      |> Stream.flat_map(fn commit ->
+        Enum.map(commit.parent_shas, fn parent_sha ->
+          commit_id = Map.get(commits_by_sha, commit.sha)
+          parent_id = Map.get(commits_by_sha, parent_sha)
 
-        if commit_id && parent_id do
-          %{commit_id: commit_id, parent_commit_id: parent_id, inserted_at: now, updated_at: now}
-        end
+          if commit_id && parent_id do
+            %{commit_id: commit_id, parent_commit_id: parent_id, inserted_at: now, updated_at: now}
+          end
+        end)
       end)
-    end)
-    |> Stream.reject(&is_nil/1)
-    |> Stream.chunk_every(@batch_size)
-    |> Enum.reduce(0, fn batch, acc ->
-      {count, _} = Repo.insert_all(Jutsu.Repos.CommitParent, batch, on_conflict: :nothing)
-      acc + count
-    end)
+      |> Stream.reject(&is_nil/1)
+      |> Stream.chunk_every(@batch_size)
+      |> Enum.to_list()
+
+    batches
+    |> Task.async_stream(
+      fn batch ->
+        {count, _} = Repo.insert_all(Jutsu.Repos.CommitParent, batch, on_conflict: :nothing)
+        count
+      end,
+      max_concurrency: @insert_concurrency,
+      timeout: 300_000
+    )
+    |> Enum.reduce(0, fn {:ok, count}, acc -> acc + count end)
   end
 
   defp stream_git_log(repo_path) do
