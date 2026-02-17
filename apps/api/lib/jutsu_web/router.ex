@@ -4,6 +4,7 @@ defmodule JutsuWeb.Router do
   pipeline :api do
     plug :accepts, ["json"]
     plug :fetch_cookies
+    plug JutsuWeb.Plugs.CookieAuth
     plug Oaskit.Plugs.SpecProvider, spec: JutsuWeb.ApiSpec
   end
 
