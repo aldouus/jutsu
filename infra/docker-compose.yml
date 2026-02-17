@@ -26,6 +26,7 @@ services:
       - web
 
   api:
+    image: ghcr.io/aldouus/jutsu/api:latest
     build:
       context: ../apps/api
     restart: unless-stopped
@@ -53,6 +54,7 @@ services:
       - redis
 
   web:
+    image: ghcr.io/aldouus/jutsu/web:latest
     build:
       context: ../
       dockerfile: apps/web/Dockerfile
