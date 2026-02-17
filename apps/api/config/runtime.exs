@@ -58,13 +58,17 @@ if config_env() == :prod do
     access_key_id: env!("R2_ACCESS_KEY_ID", :string),
     secret_access_key: env!("R2_SECRET_ACCESS_KEY", :string)
 
-  r2_endpoint =
-    env!("R2_ENDPOINT", :string)
-    |> String.replace(~r{^https?://}, "")
+  r2_endpoint_raw = env!("R2_ENDPOINT", :string)
+
+  {r2_scheme, r2_host} =
+    case Regex.run(~r{^(https?://)(.+)}, r2_endpoint_raw) do
+      [_, scheme, host] -> {scheme, host}
+      _ -> {"https://", r2_endpoint_raw}
+    end
 
   config :ex_aws, :s3,
-    scheme: "https://",
-    host: r2_endpoint,
+    scheme: r2_scheme,
+    host: r2_host,
     region: "auto"
 
   # The secret key base is used to sign/encrypt cookies and other secrets.
