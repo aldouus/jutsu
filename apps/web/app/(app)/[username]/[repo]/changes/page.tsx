@@ -32,6 +32,7 @@ interface PageProps {
   }>;
   searchParams: Promise<{
     cursor?: string;
+    prev?: string;
   }>;
 }
 
@@ -48,7 +49,7 @@ export async function generateMetadata({
 async function ChangesContent({ params, searchParams }: PageProps) {
   await connection();
   const { username, repo } = await params;
-  const { cursor } = await searchParams;
+  const { cursor, prev } = await searchParams;
 
   const { data: repository, error: repoError } =
     await resolveRepositoryBySlug(username, repo);
@@ -114,8 +115,18 @@ async function ChangesContent({ params, searchParams }: PageProps) {
         center={
           (cursor || nextCursor) ? (
             <FileNavigation
-              previousHref={cursor ? basePath : undefined}
-              nextHref={nextCursor ? `${basePath}?cursor=${nextCursor}` : undefined}
+              previousHref={
+                cursor
+                  ? prev
+                    ? `${basePath}?cursor=${prev}`
+                    : basePath
+                  : undefined
+              }
+              nextHref={
+                nextCursor
+                  ? `${basePath}?cursor=${nextCursor}${cursor ? `&prev=${cursor}` : ""}`
+                  : undefined
+              }
               hasPrevious={!!cursor}
               hasNext={!!nextCursor}
             />
