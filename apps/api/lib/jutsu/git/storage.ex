@@ -64,7 +64,7 @@ defmodule Jutsu.Git.Storage do
 
         false ->
           with {_, 0} <- System.cmd("git", ["init", "--bare", path]),
-               {_, 0} <- System.cmd("git", ["config", "receive.denyCurrentBranch", "ignore"], cd: path) do
+               :ok <- configure_repo(path) do
             install_hooks(path)
             :ok
           else
@@ -72,6 +72,23 @@ defmodule Jutsu.Git.Storage do
           end
       end
     end
+  end
+
+  defp configure_repo(path) do
+    configs = [
+      {"receive.denyCurrentBranch", "ignore"},
+      {"pack.windowMemory", System.get_env("GIT_PACK_WINDOW_MEMORY", "1g")},
+      {"core.bigFileThreshold", System.get_env("GIT_BIG_FILE_THRESHOLD", "50m")},
+      {"pack.deltaCacheSize", System.get_env("GIT_PACK_DELTA_CACHE_SIZE", "256m")},
+      {"repack.writeBitmaps", "true"}
+    ]
+
+    Enum.reduce_while(configs, :ok, fn {key, value}, :ok ->
+      case System.cmd("git", ["config", key, value], cd: path) do
+        {_, 0} -> {:cont, :ok}
+        {out, code} -> {:halt, {out, code}}
+      end
+    end)
   end
 
   @spec clone_mirror(String.t(), String.t(), String.t() | nil) ::
@@ -96,6 +113,7 @@ defmodule Jutsu.Git.Storage do
                env: [{"GIT_TERMINAL_PROMPT", "0"}]
              ) do
           {_, 0} ->
+            configure_repo(path)
             install_hooks(path)
             {:ok, path}
 
