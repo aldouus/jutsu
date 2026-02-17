@@ -14,9 +14,11 @@ defmodule Jutsu.SSH.Cli do
 
   require Logger
 
+  @initial_timeout :timer.minutes(30)
   @idle_timeout :timer.minutes(5)
+  @max_timeout :timer.hours(6)
 
-  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref]
+  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref, :max_timeout_ref]
 
   @impl true
   def init([]) do
@@ -118,6 +120,7 @@ defmodule Jutsu.SSH.Cli do
 
   def handle_msg({port, {:exit_status, exit_code}}, state) when is_port(port) do
     cancel_timeout(state.timeout_ref)
+    cancel_timeout(state.max_timeout_ref)
 
     if state.connection_ref && state.channel_id do
       :ssh_connection.send_eof(state.connection_ref, state.channel_id)
@@ -131,21 +134,17 @@ defmodule Jutsu.SSH.Cli do
       |> Oban.insert()
     end
 
-    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
+    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil, max_timeout_ref: nil}}
   end
 
   def handle_msg(:idle_timeout, state) do
     Logger.warning("SSH git operation idle timeout for #{inspect(state.user && state.user.username)}")
+    kill_git_and_close(state, "operation timed out (no data received)\n")
+  end
 
-    if state.git_port && Port.info(state.git_port) do
-      Port.close(state.git_port)
-    end
-
-    if state.connection_ref && state.channel_id do
-      send_error_and_close(state.connection_ref, state.channel_id, "operation timed out (no data received)\n")
-    end
-
-    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
+  def handle_msg(:max_timeout, state) do
+    Logger.warning("SSH git operation hit max duration for #{inspect(state.user && state.user.username)}")
+    kill_git_and_close(state, "operation exceeded maximum duration\n")
   end
 
   def handle_msg(_msg, state) do
@@ -160,6 +159,7 @@ defmodule Jutsu.SSH.Cli do
   @impl true
   def terminate(_reason, state) do
     cancel_timeout(state.timeout_ref)
+    cancel_timeout(state.max_timeout_ref)
 
     if state.git_port && Port.info(state.git_port) do
       Port.close(state.git_port)
@@ -176,8 +176,8 @@ defmodule Jutsu.SSH.Cli do
     case Jutsu.SSH.GitShell.parse_git_command(command_str) do
       {:ok, git_cmd, repo_url} ->
         case run_git_command(git_cmd, repo_url, user) do
-          {:ok, port, cmd, repository, timeout_ref} ->
-            {:ok, %{state | git_port: port, git_cmd: cmd, repository: repository, timeout_ref: timeout_ref}}
+          {:ok, port, cmd, repository, timeout_ref, max_timeout_ref} ->
+            {:ok, %{state | git_port: port, git_cmd: cmd, repository: repository, timeout_ref: timeout_ref, max_timeout_ref: max_timeout_ref}}
 
           {:error, msg} ->
             send_error_and_close(connection_ref, channel_id, msg)
@@ -220,9 +220,10 @@ defmodule Jutsu.SSH.Cli do
           [:binary, :exit_status, {:args, [repo_path]}]
         )
 
-      timeout_ref = Process.send_after(self(), :idle_timeout, @idle_timeout)
+      timeout_ref = Process.send_after(self(), :idle_timeout, @initial_timeout)
+      max_timeout_ref = Process.send_after(self(), :max_timeout, @max_timeout)
 
-      {:ok, port, git_cmd, repository, timeout_ref}
+      {:ok, port, git_cmd, repository, timeout_ref, max_timeout_ref}
     end
   end
 
@@ -266,10 +267,25 @@ defmodule Jutsu.SSH.Cli do
 
   defp cancel_timeout(nil), do: :ok
 
+  defp kill_git_and_close(state, message) do
+    cancel_timeout(state.timeout_ref)
+    cancel_timeout(state.max_timeout_ref)
+
+    if state.git_port && Port.info(state.git_port) do
+      Port.close(state.git_port)
+    end
+
+    if state.connection_ref && state.channel_id do
+      send_error_and_close(state.connection_ref, state.channel_id, message)
+    end
+
+    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil, max_timeout_ref: nil}}
+  end
+
   defp cancel_timeout(ref) do
     Process.cancel_timer(ref)
     receive do
-      :idle_timeout -> :ok
+      msg when msg in [:idle_timeout, :max_timeout] -> :ok
     after
       0 -> :ok
     end
