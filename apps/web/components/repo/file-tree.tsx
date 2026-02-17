@@ -178,7 +178,7 @@ function LazyTreeNodeItem({
         path: node.path,
       });
 
-      const response = await fetch(`/api/file-tree?${params}`);
+      const response = await fetch(`/api/files/tree?${params}`);
 
       if (response.ok) {
         const json = await response.json();

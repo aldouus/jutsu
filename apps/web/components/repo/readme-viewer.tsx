@@ -38,7 +38,7 @@ export function ReadmeViewer({
           bookmark_id: bookmarkId,
           path: fileName,
         });
-        const response = await fetch(`/api/file-content?${params}`);
+        const response = await fetch(`/api/files/content?${params}`);
         if (!response.ok) {
           throw new Error("Failed to fetch README content");
         }

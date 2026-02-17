@@ -68,14 +68,14 @@ function buildContentUrl(
   path: string,
   maxBytes?: number,
 ): string {
-  if (blobId) return `/api/blob/${blobId}/content`;
+  if (blobId) return `/api/blobs/${blobId}/content`;
   const params = new URLSearchParams({
     repository_id: repositoryId,
     bookmark_id: bookmarkId,
     path,
   });
   if (maxBytes) params.set("max_bytes", String(maxBytes));
-  return `/api/file-content?${params}`;
+  return `/api/files/content?${params}`;
 }
 
 async function fetchFileContent(
@@ -305,8 +305,8 @@ function FileContentPanel({
 
   if (isImage) {
     const imageUrl = selectedFile?.blobId
-      ? `/api/blob/${selectedFile.blobId}/content?filename=${encodeURIComponent(fileName)}`
-      : `/api/file-content?${new URLSearchParams({ repository_id: repositoryId, bookmark_id: bookmarkId, path: filePath })}`;
+      ? `/api/blobs/${selectedFile.blobId}/content?filename=${encodeURIComponent(fileName)}`
+      : `/api/files/content?${new URLSearchParams({ repository_id: repositoryId, bookmark_id: bookmarkId, path: filePath })}`;
     return (
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">

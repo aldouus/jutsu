@@ -29,7 +29,7 @@ export function FileContentViewer({
       }
 
       try {
-        const response = await fetch(`/api/blob/${blobId}/content`);
+        const response = await fetch(`/api/blobs/${blobId}/content`);
         if (!response.ok) {
           throw new Error("Failed to fetch file content");
         }
@@ -84,7 +84,7 @@ export function FileContentViewer({
         </div>
         <div className="flex flex-1 items-center justify-center p-8">
           <img
-            src={`/api/blob/${blobId}/content`}
+            src={`/api/blobs/${blobId}/content`}
             alt={fileName}
             className="max-h-full max-w-full object-contain"
           />

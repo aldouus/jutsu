@@ -66,7 +66,7 @@ function buildImageUrl(src: string, repoContext: MarkdownRepoContext): string {
     path: resolvedPath,
   });
 
-  return `/api/file-content?${params}`;
+  return `/api/files/content?${params}`;
 }
 
 function makeComponents(repoContext?: MarkdownRepoContext): Components {

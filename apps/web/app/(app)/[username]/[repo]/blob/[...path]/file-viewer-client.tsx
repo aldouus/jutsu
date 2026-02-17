@@ -45,7 +45,7 @@ export function FileViewerClient({
           bookmark_id: bookmarkId,
           path: filePath,
         });
-        const response = await fetch(`/api/file-content?${params}`);
+        const response = await fetch(`/api/files/content?${params}`);
         if (!response.ok) {
           throw new Error("Failed to fetch file content");
         }
@@ -101,7 +101,7 @@ export function FileViewerClient({
         </div>
         <div className="flex items-center justify-center p-8">
           <img
-            src={`/api/file-content?${params}`}
+            src={`/api/files/content?${params}`}
             alt={fileName}
             className="max-h-full max-w-full object-contain"
           />
