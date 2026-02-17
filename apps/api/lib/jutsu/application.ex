@@ -7,6 +7,8 @@ defmodule Jutsu.Application do
 
   @impl true
   def start(_type, _args) do
+    Jutsu.Release.migrate()
+
     children = [
       JutsuWeb.Telemetry,
       Jutsu.Repo,
