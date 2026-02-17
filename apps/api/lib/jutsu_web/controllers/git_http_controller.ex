@@ -132,12 +132,16 @@ defmodule JutsuWeb.GitHTTPController do
     # The Git HTTP stateless protocol sends two POSTs for push:
     # 1. A tiny negotiation packet (~4 bytes) — no data to sync yet
     # 2. The actual pack data (can be GBs) — this is when refs are updated
-    if success and operation == :push and body_size > 100 do
-      pusher = conn.assigns[:current_user]
+    if operation == :push and body_size > 100 do
+      if success do
+        pusher = conn.assigns[:current_user]
 
-      %{repository_id: repository.id, pusher_id: pusher && pusher.id}
-      |> Jutsu.Git.RepoSyncWorker.new()
-      |> Oban.insert()
+        %{repository_id: repository.id, pusher_id: pusher && pusher.id}
+        |> Jutsu.Git.RepoSyncWorker.new()
+        |> Oban.insert()
+      else
+        Jutsu.Git.Storage.clean_tmp_packs(repository.url)
+      end
     end
 
     File.rm(temp_file)

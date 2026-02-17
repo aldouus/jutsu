@@ -204,6 +204,23 @@ defmodule Jutsu.Git.Storage do
     Keyword.get(jj_config, :max_repo_size, 10_737_418_240)
   end
 
+  @spec clean_tmp_packs(String.t()) :: :ok
+  def clean_tmp_packs(url) do
+    pack_dir = Path.join(repo_path(url), "objects/pack")
+
+    case File.ls(pack_dir) do
+      {:ok, files} ->
+        files
+        |> Enum.filter(&String.starts_with?(&1, "tmp_"))
+        |> Enum.each(fn file ->
+          File.rm(Path.join(pack_dir, file))
+        end)
+
+      _ ->
+        :ok
+    end
+  end
+
   @spec get_blob_content(String.t(), String.t()) :: {:ok, String.t()} | {:error, term()}
   def get_blob_content(url, blob_sha) do
     path = repo_path(url)

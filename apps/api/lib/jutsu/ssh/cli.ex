@@ -164,6 +164,10 @@ defmodule Jutsu.SSH.Cli do
       Port.close(state.git_port)
     end
 
+    if state.repository && state.git_cmd == "git-receive-pack" do
+      Jutsu.Git.Storage.clean_tmp_packs(state.repository.url)
+    end
+
     if state.connection_ref do
       Jutsu.SSH.Daemon.clear_authenticated_user(state.connection_ref)
     end
@@ -272,6 +276,10 @@ defmodule Jutsu.SSH.Cli do
 
     if state.git_port && Port.info(state.git_port) do
       Port.close(state.git_port)
+    end
+
+    if state.repository do
+      Jutsu.Git.Storage.clean_tmp_packs(state.repository.url)
     end
 
     if state.connection_ref && state.channel_id do

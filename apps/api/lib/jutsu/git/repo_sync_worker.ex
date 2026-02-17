@@ -80,6 +80,7 @@ defmodule Jutsu.Git.RepoSyncWorker do
           "#{commit_count} commits, #{parent_count} parents, #{file_count} files"
       )
 
+      run_gc_auto(repository)
       :ok
     else
       {:error, reason} ->
@@ -396,6 +397,15 @@ defmodule Jutsu.Git.RepoSyncWorker do
 
       {:error, reason} ->
         {:error, {:list_refs_failed, reason}}
+    end
+  end
+
+  defp run_gc_auto(repository) do
+    path = Storage.repo_path(repository.url)
+
+    case System.cmd("git", ["gc", "--auto"], cd: path, stderr_to_stdout: true) do
+      {_, 0} -> :ok
+      {out, code} -> Logger.warning("git gc --auto failed for #{repository.url}: exit #{code}: #{out}")
     end
   end
 
