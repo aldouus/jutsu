@@ -126,9 +126,9 @@ defmodule Jutsu.SSH.Cli do
     end
 
     if exit_code == 0 && state.git_cmd == "git-receive-pack" && state.repository do
-      repository = state.repository
-      user = state.user
-      Task.start(fn -> Jutsu.Git.Sync.sync_repository(repository, user) end)
+      %{repository_id: state.repository.id, pusher_id: state.user && state.user.id}
+      |> Jutsu.Git.RepoSyncWorker.new()
+      |> Oban.insert()
     end
 
     {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
