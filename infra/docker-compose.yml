@@ -37,7 +37,7 @@ services:
       PHX_SERVER: "true"
       PHX_HOST: ${DOMAIN:-localhost}
       PORT: "4000"
-      DATABASE_URL: ecto://jutsu:jutsu@postgres/jutsu_dev
+      DATABASE_URL: ecto://${POSTGRES_USER:-jutsu}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}@postgres/${POSTGRES_DB:-jutsu_prod}
       REDIS_URL: redis://redis:6379
       SSH_ENABLED: "true"
       SSH_PORT: "2222"
@@ -69,9 +69,9 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: jutsu
-      POSTGRES_PASSWORD: jutsu
-      POSTGRES_DB: jutsu_dev
+      POSTGRES_USER: ${POSTGRES_USER:-jutsu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-jutsu_prod}
     volumes:
       - pg-data:/var/lib/postgresql/data
 
@@ -80,4 +80,3 @@ services:
     restart: unless-stopped
     volumes:
       - redis-data:/data
-
