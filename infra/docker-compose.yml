@@ -1,14 +1,12 @@
-name: jutsu-gateway
+name: jutsu
 
 volumes:
-  git-data:
-    external: true
+  pg-data:
+  redis-data:
+  repo-data:
+  ssh-host-keys:
   caddy-data:
   caddy-config:
-  fcgi-sock:
-
-networks:
-  internal:
 
 services:
   caddy:
@@ -18,26 +16,69 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      - DOMAIN=${DOMAIN}
+      DOMAIN: ${DOMAIN:-localhost}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - git-data:/srv/git
       - caddy-data:/data
       - caddy-config:/config
-      - fcgi-sock:/var/run/fcgi
     depends_on:
-      - fcgiwrap
-    networks:
-      - internal
+      - api
+      - web
 
-  fcgiwrap:
+  api:
     build:
-      context: ./fcgiwrap
+      context: ../apps/api
+    restart: unless-stopped
+    ports:
+      - "22:2222"
+    env_file:
+      - ../apps/api/.env
+    environment:
+      PHX_SERVER: "true"
+      PHX_HOST: ${DOMAIN:-localhost}
+      PORT: "4000"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev-secret-key-base-that-is-at-least-64-bytes-long-for-phoenix-to-accept}
+      DATABASE_URL: ecto://jutsu:jutsu@postgres/jutsu_dev
+      REDIS_URL: redis://redis:6379
+      SSH_ENABLED: "true"
+      SSH_PORT: "2222"
+      SSH_HOST_KEY_DIR: /srv/ssh_host_keys
+      JJ_REPOS_PATH: /srv/repos
+      WEBAUTHN_RP_ORIGIN: https://${DOMAIN:-localhost}
+      WEBAUTHN_RP_ID: ${DOMAIN:-localhost}
+    volumes:
+      - repo-data:/srv/repos
+      - ssh-host-keys:/srv/ssh_host_keys
+    depends_on:
+      - postgres
+      - redis
+
+  web:
+    build:
+      context: ../
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN:-localhost}/api
+        NEXT_PUBLIC_APP_URL: https://${DOMAIN:-localhost}
+    restart: unless-stopped
+    env_file:
+      - ../apps/web/.env
+    environment:
+      API_URL: http://api:4000/api
+
+  postgres:
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      - FCGI_CHILDREN=${FCGI_CHILDREN:-16}
+      POSTGRES_USER: jutsu
+      POSTGRES_PASSWORD: jutsu
+      POSTGRES_DB: jutsu_dev
     volumes:
-      - git-data:/srv/git
-      - fcgi-sock:/var/run/fcgi
-    networks:
-      - internal
+      - pg-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+
