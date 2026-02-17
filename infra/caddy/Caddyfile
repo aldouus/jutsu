@@ -13,7 +13,12 @@
     path_regexp git ^/[^/]+/[^/]+(\.git)?/(info/refs|git-upload-pack|git-receive-pack)$
   }
   handle @git {
-    reverse_proxy api:4000
+    reverse_proxy api:4000 {
+      transport http {
+        read_timeout 0
+        write_timeout 0
+      }
+    }
   }
 
   handle /api/* {
