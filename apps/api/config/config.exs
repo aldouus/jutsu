@@ -28,9 +28,7 @@ config :jutsu, JutsuWeb.Endpoint,
 config :jutsu, :jj,
   repos_root: System.get_env("JJ_REPOS_PATH") || "priv/jj/repos",
   allow_unauthenticated_fetch: true,
-  # Git operation timeouts (in milliseconds)
-  git_timeout: 600_000,
-  port_receive_timeout: 10_000,
+  git_idle_timeout: 300_000,
   # Maximum repository size on disk (bytes). Default: 10 GB
   max_repo_size: 10_737_418_240
 

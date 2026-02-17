@@ -86,11 +86,8 @@ defmodule JutsuWeb.GitHTTPController do
     # Build CGI environment variables (include content length for git-http-backend)
     cgi_env = build_cgi_env(conn, repository, path_info, body_size)
 
-    # Use a longer port timeout for push operations processing large packs
-    port_timeout =
-      if operation == :push,
-        do: get_git_timeout(),
-        else: get_port_timeout()
+    idle_timeout = get_idle_timeout()
+    max_deadline = System.monotonic_time(:millisecond) + get_max_timeout()
 
     shell_cmd = "cat #{temp_file} | git http-backend"
 
@@ -105,9 +102,8 @@ defmodule JutsuWeb.GitHTTPController do
         ]
       )
 
-    # Receive output from git-http-backend
     {response_conn, success} =
-      case receive_cgi_response(port, port_timeout) do
+      case receive_cgi_response(port, idle_timeout, max_deadline) do
         {headers, response_body} when headers != [] ->
           status = extract_status(headers)
           {send_cgi_response(conn, headers, response_body), status >= 200 and status < 300}
@@ -164,9 +160,7 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp do_stream_body(conn, file, size) do
-    timeout = get_git_timeout()
-
-    case Plug.Conn.read_body(conn, length: 8_000_000, read_length: 1_000_000, read_timeout: timeout) do
+    case Plug.Conn.read_body(conn, length: 8_000_000, read_length: 1_000_000, read_timeout: get_idle_timeout()) do
       {:ok, data, conn} ->
         IO.binwrite(file, data)
         {:ok, conn, size + byte_size(data)}
@@ -276,37 +270,38 @@ defmodule JutsuWeb.GitHTTPController do
     env
   end
 
-  defp receive_cgi_response(port, timeout) do
-    receive_cgi_response(port, timeout, [], <<>>)
+  defp receive_cgi_response(port, idle_timeout, max_deadline) do
+    initial_deadline = start_deadline(get_initial_timeout())
+    receive_cgi_response(port, idle_timeout, max_deadline, [], <<>>, initial_deadline)
   end
 
-  defp receive_cgi_response(port, timeout, headers, body) do
+  defp receive_cgi_response(port, idle_timeout, max_deadline, headers, body, idle_deadline) do
+    now = System.monotonic_time(:millisecond)
+    remaining = min(idle_deadline - now, max_deadline - now) |> max(0)
+
     receive do
       {^port, {:data, data}} ->
-        # Check if we're still reading headers or body
+        new_idle_deadline = start_deadline(idle_timeout)
+
         case headers do
           [] ->
-            # Still reading headers, look for header/body separator
             combined = body <> data
 
             case :binary.split(combined, "\r\n\r\n") do
               [header_data, body_data] ->
                 parsed_headers = parse_cgi_headers(header_data)
                 Logger.debug("Parsed CGI headers: #{inspect(parsed_headers)}")
-                receive_cgi_response(port, timeout, parsed_headers, body_data)
+                receive_cgi_response(port, idle_timeout, max_deadline, parsed_headers, body_data, new_idle_deadline)
 
               [_partial] ->
-                # Headers not complete yet, keep accumulating
-                receive_cgi_response(port, timeout, [], combined)
+                receive_cgi_response(port, idle_timeout, max_deadline, [], combined, new_idle_deadline)
             end
 
           _ ->
-            # Already have headers, accumulate body
-            receive_cgi_response(port, timeout, headers, body <> data)
+            receive_cgi_response(port, idle_timeout, max_deadline, headers, body <> data, new_idle_deadline)
         end
 
       {^port, {:exit_status, status}} ->
-        # Process exited, return what we have
         Logger.debug(
           "Git HTTP backend exited with status #{status}, body size: #{byte_size(body)}"
         )
@@ -316,10 +311,17 @@ defmodule JutsuWeb.GitHTTPController do
 
         {final_headers, final_body}
     after
-      timeout ->
-        Logger.error("Git HTTP backend timeout after #{timeout}ms")
-        {[{"Status", "500 Internal Server Error"}], "Git operation timed out"}
+      remaining ->
+        now = System.monotonic_time(:millisecond)
+        reason = if now >= max_deadline, do: "maximum duration exceeded", else: "no data received"
+        Logger.error("Git HTTP backend timeout: #{reason}")
+        Port.close(port)
+        {[{"Status", "500 Internal Server Error"}], "Git operation timed out (#{reason})"}
     end
+  end
+
+  defp start_deadline(idle_timeout) do
+    System.monotonic_time(:millisecond) + idle_timeout
   end
 
   defp parse_cgi_headers(header_data) when is_binary(header_data) do
@@ -480,14 +482,19 @@ defmodule JutsuWeb.GitHTTPController do
       Jutsu.RBAC.user_has_role?(user_id, "admin", "system", nil)
   end
 
-  defp get_git_timeout do
+  defp get_initial_timeout do
     jj_config = Application.get_env(:jutsu, :jj, [])
-    Keyword.get(jj_config, :git_timeout, 120_000)
+    Keyword.get(jj_config, :git_initial_timeout, 1_800_000)
   end
 
-  defp get_port_timeout do
+  defp get_idle_timeout do
     jj_config = Application.get_env(:jutsu, :jj, [])
-    Keyword.get(jj_config, :port_receive_timeout, 10_000)
+    Keyword.get(jj_config, :git_idle_timeout, 300_000)
+  end
+
+  defp get_max_timeout do
+    jj_config = Application.get_env(:jutsu, :jj, [])
+    Keyword.get(jj_config, :git_max_timeout, 21_600_000)
   end
 
   defp get_max_repo_size do
