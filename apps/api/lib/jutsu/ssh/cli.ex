@@ -18,7 +18,7 @@ defmodule Jutsu.SSH.Cli do
   @idle_timeout :timer.minutes(5)
   @max_timeout :timer.hours(6)
 
-  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref, :max_timeout_ref]
+  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref, :max_timeout_ref, :client_sent?]
 
   @impl true
   def init([]) do
@@ -60,7 +60,7 @@ defmodule Jutsu.SSH.Cli do
       Port.command(state.git_port, data)
     end
 
-    {:ok, reset_idle_timeout(state)}
+    {:ok, reset_idle_timeout(%{state | client_sent?: true})}
   end
 
   # Don't close the port on EOF — git uses pkt-line framing, not EOF, to
@@ -115,7 +115,11 @@ defmodule Jutsu.SSH.Cli do
       :ssh_connection.send(state.connection_ref, state.channel_id, data)
     end
 
-    {:ok, reset_idle_timeout(state)}
+    if state.client_sent? do
+      {:ok, reset_idle_timeout(state)}
+    else
+      {:ok, state}
+    end
   end
 
   def handle_msg({port, {:exit_status, exit_code}}, state) when is_port(port) do
