@@ -76,7 +76,7 @@ defmodule JutsuWeb.Plugs.AuthRateLimit do
     user_id = get_current_user_id(conn)
     ip = get_ip(conn)
     key = if user_id, do: "api:list:user:#{user_id}", else: "api:list:ip:#{ip}"
-    limit = if user_id, do: 60, else: 30
+    limit = if user_id, do: 512, else: 128
     check_rate_limit(conn, key, limit, 60_000, "Too many requests")
   end
 
