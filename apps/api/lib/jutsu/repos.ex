@@ -341,6 +341,9 @@ defmodule Jutsu.Repos do
 
     case Repo.update(changeset) do
       {:ok, updated} ->
+        # Cancel any running or pending sync jobs for this repo
+        Jutsu.Git.RepoSyncWorker.cancel_for_repository(updated.id)
+
         %{repository_id: updated.id, repository_url: updated.url}
         |> Jutsu.Git.RepoDeletionWorker.new()
         |> Oban.insert()
