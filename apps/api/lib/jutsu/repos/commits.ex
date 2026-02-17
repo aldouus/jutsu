@@ -27,36 +27,21 @@ defmodule Jutsu.Repos.Commits do
     base =
       from c in Commit,
         where: c.repository_id == ^repository_id,
-        order_by: [desc: c.committed_at, desc: c.inserted_at, desc: c.id],
+        order_by: [desc: c.committed_at, desc: c.id],
         limit: ^(limit + 1)
 
     q =
       case cursor do
-        %{"inserted_at" => iat, "id" => id} ->
-          {:ok, dt, _} = DateTime.from_iso8601(iat)
-          from c in base, where: c.inserted_at < ^dt or (c.inserted_at == ^dt and c.id < ^id)
+        %{"committed_at" => cat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(cat)
+          from c in base, where: c.committed_at < ^dt or (c.committed_at == ^dt and c.id < ^id)
 
         _ ->
           base
       end
 
     entries = Repo.all(q)
-
-    if length(entries) > limit do
-      trimmed = Enum.take(entries, limit)
-      last = List.last(trimmed)
-
-      %{
-        entries: trimmed,
-        next_cursor:
-          Jutsu.Pagination.encode_cursor(%{
-            "inserted_at" => DateTime.to_iso8601(last.inserted_at),
-            "id" => last.id
-          })
-      }
-    else
-      %{entries: entries, next_cursor: nil}
-    end
+    return_page_by_committed_at(entries, limit)
   end
 
   @doc """
@@ -68,6 +53,14 @@ defmodule Jutsu.Repos.Commits do
     cursor = decode_cursor(Map.get(opts, "cursor"))
     bookmark_id = Map.get(opts, "bookmark_id")
 
+    if bookmark_id do
+      list_bookmark_commits(user, repository_id, bookmark_id, limit, cursor)
+    else
+      list_all_commits(user, repository_id, limit, cursor)
+    end
+  end
+
+  defp list_all_commits(user, repository_id, limit, cursor) do
     repo_scope_q = RepoAccess.accessible_query(user, repository_id)
 
     base =
@@ -75,40 +68,85 @@ defmodule Jutsu.Repos.Commits do
         from c in Commit,
           where: c.repository_id == ^repository_id,
           preload: [:author],
-          order_by: [desc: c.committed_at, desc: c.inserted_at, desc: c.id],
+          order_by: [desc: c.committed_at, desc: c.id],
           limit: ^(limit + 1)
       else
         from c in Commit,
           where: c.repository_id == ^repository_id and exists(subquery(repo_scope_q)),
           preload: [:author],
-          order_by: [desc: c.committed_at, desc: c.inserted_at, desc: c.id],
+          order_by: [desc: c.committed_at, desc: c.id],
           limit: ^(limit + 1)
-      end
-
-    base =
-      if bookmark_id do
-        # Walk the first-parent chain from the bookmark's head commit, limited to
-        # the page size. This avoids traversing the full commit DAG (which would
-        # be 1M+ nodes for large repos like the Linux kernel).
-        ancestor_ids = depth_limited_ancestor_ids(bookmark_id, limit + 1)
-
-        from c in base, where: c.id in ^ancestor_ids
-      else
-        base
       end
 
     q =
       case cursor do
-        %{"inserted_at" => iat, "id" => id} ->
-          {:ok, dt, _} = DateTime.from_iso8601(iat)
-          from c in base, where: c.inserted_at < ^dt or (c.inserted_at == ^dt and c.id < ^id)
+        %{"committed_at" => cat, "id" => id} ->
+          {:ok, dt, _} = DateTime.from_iso8601(cat)
+          from c in base, where: c.committed_at < ^dt or (c.committed_at == ^dt and c.id < ^id)
 
         _ ->
           base
       end
 
     entries = Repo.all(q)
-    return_page(entries, limit)
+    return_page_by_committed_at(entries, limit)
+  end
+
+  # For bookmark-filtered queries, the CTE first-parent walk IS the pagination.
+  # The cursor is just the commit ID to resume walking from.
+  defp list_bookmark_commits(user, repository_id, bookmark_id, limit, cursor) do
+    repo_scope_q = RepoAccess.accessible_query(user, repository_id)
+    cursor_commit_id = if cursor, do: cursor["id"], else: nil
+
+    # Walk first-parent chain, getting limit + 2 IDs so we can detect a next page
+    # after dropping the cursor commit itself.
+    walk_count = limit + 2
+    ancestor_ids = depth_limited_ancestor_ids(bookmark_id, walk_count, cursor_commit_id)
+
+    # When resuming from a cursor, drop the cursor commit (first in the walk)
+    ancestor_ids =
+      if cursor_commit_id do
+        Enum.drop(ancestor_ids, 1)
+      else
+        ancestor_ids
+      end
+
+    has_next = length(ancestor_ids) > limit
+    page_ids = Enum.take(ancestor_ids, limit)
+
+    if page_ids == [] do
+      %{entries: [], next_cursor: nil}
+    else
+      # Fetch the actual commit records, preserving first-parent order
+      commits =
+        if RepoAccess.is_admin?(user) do
+          from(c in Commit,
+            where: c.repository_id == ^repository_id and c.id in ^page_ids,
+            preload: [:author]
+          )
+          |> Repo.all()
+        else
+          from(c in Commit,
+            where: c.repository_id == ^repository_id and c.id in ^page_ids and exists(subquery(repo_scope_q)),
+            preload: [:author]
+          )
+          |> Repo.all()
+        end
+
+      # Re-order to match the CTE's first-parent order
+      id_index = page_ids |> Enum.with_index() |> Map.new()
+      entries = Enum.sort_by(commits, fn c -> Map.get(id_index, c.id, 0) end)
+
+      next_cursor =
+        if has_next do
+          last = List.last(entries)
+          if last, do: Jutsu.Pagination.encode_cursor(%{"id" => last.id}), else: nil
+        else
+          nil
+        end
+
+      %{entries: entries, next_cursor: next_cursor}
+    end
   end
 
   @doc """
@@ -334,7 +372,38 @@ defmodule Jutsu.Repos.Commits do
   # to follow only the first parent at each step, producing linear history that
   # matches `git log --first-parent`. Completes in O(max_depth) regardless of
   # total commit count.
-  defp depth_limited_ancestor_ids(bookmark_id, max_depth) do
+  defp depth_limited_ancestor_ids(bookmark_id, max_depth, start_from_id \\ nil)
+
+  defp depth_limited_ancestor_ids(_bookmark_id, max_depth, start_from_id)
+       when is_binary(start_from_id) do
+    {:ok, uuid} = Ecto.UUID.dump(start_from_id)
+
+    %{rows: rows} =
+      Repo.query!(
+        """
+        WITH RECURSIVE ancestors AS (
+          SELECT $1::uuid AS id, 1 AS depth
+          UNION ALL
+          SELECT cp.parent_commit_id, a.depth + 1
+          FROM ancestors a
+          JOIN LATERAL (
+            SELECT cp2.parent_commit_id
+            FROM commit_parents cp2
+            WHERE cp2.commit_id = a.id
+            ORDER BY cp2.inserted_at ASC
+            LIMIT 1
+          ) cp ON true
+          WHERE a.depth < $2
+        )
+        SELECT id FROM ancestors
+        """,
+        [uuid, max_depth]
+      )
+
+    Enum.map(rows, fn [id] -> Ecto.UUID.load!(id) end)
+  end
+
+  defp depth_limited_ancestor_ids(bookmark_id, max_depth, _start_from_id) do
     {:ok, uuid} = Ecto.UUID.dump(bookmark_id)
 
     %{rows: rows} =
@@ -364,7 +433,7 @@ defmodule Jutsu.Repos.Commits do
     Enum.map(rows, fn [id] -> Ecto.UUID.load!(id) end)
   end
 
-  defp return_page(entries, limit) do
+  defp return_page_by_committed_at(entries, limit) do
     if length(entries) > limit do
       trimmed = Enum.take(entries, limit)
       last = List.last(trimmed)
@@ -373,7 +442,7 @@ defmodule Jutsu.Repos.Commits do
         entries: trimmed,
         next_cursor:
           Jutsu.Pagination.encode_cursor(%{
-            "inserted_at" => DateTime.to_iso8601(last.inserted_at),
+            "committed_at" => DateTime.to_iso8601(last.committed_at),
             "id" => last.id
           })
       }
