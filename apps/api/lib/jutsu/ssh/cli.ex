@@ -14,11 +14,10 @@ defmodule Jutsu.SSH.Cli do
 
   require Logger
 
-  @initial_timeout :timer.minutes(30)
-  @idle_timeout :timer.minutes(5)
+  @idle_timeout :timer.minutes(30)
   @max_timeout :timer.hours(6)
 
-  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref, :max_timeout_ref, :client_sent?]
+  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref, :max_timeout_ref]
 
   @impl true
   def init([]) do
@@ -60,7 +59,7 @@ defmodule Jutsu.SSH.Cli do
       Port.command(state.git_port, data)
     end
 
-    {:ok, reset_idle_timeout(%{state | client_sent?: true})}
+    {:ok, reset_idle_timeout(state)}
   end
 
   # Don't close the port on EOF — git uses pkt-line framing, not EOF, to
@@ -115,11 +114,7 @@ defmodule Jutsu.SSH.Cli do
       :ssh_connection.send(state.connection_ref, state.channel_id, data)
     end
 
-    if state.client_sent? do
-      {:ok, reset_idle_timeout(state)}
-    else
-      {:ok, state}
-    end
+    {:ok, reset_idle_timeout(state)}
   end
 
   def handle_msg({port, {:exit_status, exit_code}}, state) when is_port(port) do
@@ -224,7 +219,7 @@ defmodule Jutsu.SSH.Cli do
           [:binary, :exit_status, {:args, [repo_path]}]
         )
 
-      timeout_ref = Process.send_after(self(), :idle_timeout, @initial_timeout)
+      timeout_ref = Process.send_after(self(), :idle_timeout, @idle_timeout)
       max_timeout_ref = Process.send_after(self(), :max_timeout, @max_timeout)
 
       {:ok, port, git_cmd, repository, timeout_ref, max_timeout_ref}

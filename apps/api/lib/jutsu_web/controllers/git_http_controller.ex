@@ -271,8 +271,8 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp receive_cgi_response(port, idle_timeout, max_deadline) do
-    initial_deadline = start_deadline(get_initial_timeout())
-    receive_cgi_response(port, idle_timeout, max_deadline, [], <<>>, initial_deadline)
+    idle_deadline = start_deadline(idle_timeout)
+    receive_cgi_response(port, idle_timeout, max_deadline, [], <<>>, idle_deadline)
   end
 
   defp receive_cgi_response(port, idle_timeout, max_deadline, headers, body, idle_deadline) do
@@ -482,14 +482,9 @@ defmodule JutsuWeb.GitHTTPController do
       Jutsu.RBAC.user_has_role?(user_id, "admin", "system", nil)
   end
 
-  defp get_initial_timeout do
-    jj_config = Application.get_env(:jutsu, :jj, [])
-    Keyword.get(jj_config, :git_initial_timeout, 1_800_000)
-  end
-
   defp get_idle_timeout do
     jj_config = Application.get_env(:jutsu, :jj, [])
-    Keyword.get(jj_config, :git_idle_timeout, 300_000)
+    Keyword.get(jj_config, :git_idle_timeout, 1_800_000)
   end
 
   defp get_max_timeout do
