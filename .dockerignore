@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+**/.git
+**/deps
+**/_build
+**/.elixir_ls
+**/storybook-static
+infra/
