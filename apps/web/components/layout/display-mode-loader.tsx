@@ -14,7 +14,7 @@ async function fetchUserDisplayMode(): Promise<BottomBarDisplayMode> {
 
       const headers = yield* getAuthHeaders;
       const apiUrl =
-        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
 
       const response = yield* Effect.tryPromise(() =>
         fetch(`${apiUrl}/users/${userId}/preferences`, {

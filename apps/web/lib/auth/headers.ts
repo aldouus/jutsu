@@ -1,5 +1,7 @@
 export const getBaseUrl = () =>
-  process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://jutsu.local/api";
 
 export const getCfAccessHeaders = (): Record<string, string> => {
   const headers: Record<string, string> = {};

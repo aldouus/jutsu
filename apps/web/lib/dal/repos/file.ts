@@ -45,7 +45,7 @@ export const listTree = cache(
       );
       const headers = yield* getAuthHeaders;
       const apiUrl =
-        process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
       const url = new URL(`${apiUrl}/files/tree`);
       url.searchParams.set("repository_id", repositoryId);
       url.searchParams.set("bookmark_id", bookmarkId);

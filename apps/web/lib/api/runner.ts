@@ -7,14 +7,14 @@ import { getAuthHeaders } from "@/lib/auth/server";
 export const getLiveApi = Effect.gen(function* () {
   const headers = yield* getAuthHeaders;
   return makeApiLayer({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api",
+    baseUrl: process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api",
     headers,
   });
 });
 
 export const getPublicApi = () =>
   makeApiLayer({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api",
+    baseUrl: process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api",
     headers: {
       "Content-Type": "application/json",
       ...getCfAccessHeaders(),

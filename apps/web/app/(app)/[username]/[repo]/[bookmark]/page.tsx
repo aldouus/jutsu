@@ -163,7 +163,7 @@ async function RepoContent({
       Effect.gen(function* () {
         const headers = yield* getAuthHeaders;
         const apiUrl =
-          process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+          process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
         const url = new URL(`${apiUrl}/files/content`);
         url.searchParams.set("repository_id", repositoryId);
         url.searchParams.set("bookmark_id", currentBookmark.id ?? "");
