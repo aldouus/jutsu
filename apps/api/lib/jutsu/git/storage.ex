@@ -285,9 +285,20 @@ defmodule Jutsu.Git.Storage do
   def list_changed_files(url, commit_sha) do
     path = repo_path(url)
 
+    # For merge commits, diff-tree with just a SHA produces a combined diff that
+    # is empty when there are no conflicts. Diff against the first parent instead.
+    args =
+      case System.cmd("git", ["rev-parse", "--verify", "#{commit_sha}^"], cd: path, stderr_to_stdout: true) do
+        {_parent, 0} ->
+          ["diff-tree", "--no-commit-id", "-r", "--name-status", "#{commit_sha}^", commit_sha]
+
+        _ ->
+          ["diff-tree", "--root", "--no-commit-id", "-r", "--name-status", commit_sha]
+      end
+
     case System.cmd(
            "git",
-           ["diff-tree", "--root", "--no-commit-id", "-r", "--name-status", commit_sha],
+           args,
            cd: path,
            stderr_to_stdout: true
          ) do
