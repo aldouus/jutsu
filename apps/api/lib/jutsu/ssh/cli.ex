@@ -14,7 +14,7 @@ defmodule Jutsu.SSH.Cli do
 
   require Logger
 
-  @git_timeout :timer.minutes(10)
+  @idle_timeout :timer.minutes(5)
 
   defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref]
 
@@ -58,7 +58,7 @@ defmodule Jutsu.SSH.Cli do
       Port.command(state.git_port, data)
     end
 
-    {:ok, state}
+    {:ok, reset_idle_timeout(state)}
   end
 
   # Don't close the port on EOF — git uses pkt-line framing, not EOF, to
@@ -113,7 +113,7 @@ defmodule Jutsu.SSH.Cli do
       :ssh_connection.send(state.connection_ref, state.channel_id, data)
     end
 
-    {:ok, state}
+    {:ok, reset_idle_timeout(state)}
   end
 
   def handle_msg({port, {:exit_status, exit_code}}, state) when is_port(port) do
@@ -134,15 +134,15 @@ defmodule Jutsu.SSH.Cli do
     {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
   end
 
-  def handle_msg(:git_timeout, state) do
-    Logger.warning("SSH git operation timed out for #{inspect(state.user && state.user.username)}")
+  def handle_msg(:idle_timeout, state) do
+    Logger.warning("SSH git operation idle timeout for #{inspect(state.user && state.user.username)}")
 
     if state.git_port && Port.info(state.git_port) do
       Port.close(state.git_port)
     end
 
     if state.connection_ref && state.channel_id do
-      send_error_and_close(state.connection_ref, state.channel_id, "operation timed out\n")
+      send_error_and_close(state.connection_ref, state.channel_id, "operation timed out (no data received)\n")
     end
 
     {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil}}
@@ -220,7 +220,7 @@ defmodule Jutsu.SSH.Cli do
           [:binary, :exit_status, {:args, [repo_path]}]
         )
 
-      timeout_ref = Process.send_after(self(), :git_timeout, @git_timeout)
+      timeout_ref = Process.send_after(self(), :idle_timeout, @idle_timeout)
 
       {:ok, port, git_cmd, repository, timeout_ref}
     end
@@ -269,9 +269,15 @@ defmodule Jutsu.SSH.Cli do
   defp cancel_timeout(ref) do
     Process.cancel_timer(ref)
     receive do
-      :git_timeout -> :ok
+      :idle_timeout -> :ok
     after
       0 -> :ok
     end
+  end
+
+  defp reset_idle_timeout(state) do
+    cancel_timeout(state.timeout_ref)
+    ref = Process.send_after(self(), :idle_timeout, @idle_timeout)
+    %{state | timeout_ref: ref}
   end
 end
