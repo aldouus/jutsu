@@ -57,6 +57,7 @@ defmodule JutsuWeb.FileController do
       case result do
         {:ok, content, file_size, truncated} ->
           conn = put_resp_content_type(conn, "text/plain")
+          conn = put_resp_header(conn, "cache-control", "no-cache")
           conn = if file_size, do: put_resp_header(conn, "x-file-size", Integer.to_string(file_size)), else: conn
           conn = if truncated, do: put_resp_header(conn, "x-content-truncated", "true"), else: conn
           send_resp(conn, 200, content)
@@ -159,7 +160,9 @@ defmodule JutsuWeb.FileController do
 
       case Storage.list_tree_at_path(repository.url, bookmark.name, tree_path || "") do
         {:ok, entries} ->
-          json(conn, %{data: entries})
+          conn
+          |> put_resp_header("cache-control", "no-cache")
+          |> json(%{data: entries})
 
         {:error, _reason} ->
           json(conn, %{data: []})
