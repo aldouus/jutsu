@@ -37,7 +37,6 @@ services:
       PHX_SERVER: "true"
       PHX_HOST: ${DOMAIN:-localhost}
       PORT: "4000"
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev-secret-key-base-that-is-at-least-64-bytes-long-for-phoenix-to-accept}
       DATABASE_URL: ecto://jutsu:jutsu@postgres/jutsu_dev
       REDIS_URL: redis://redis:6379
       SSH_ENABLED: "true"
