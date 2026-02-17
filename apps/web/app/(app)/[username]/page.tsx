@@ -63,12 +63,12 @@ async function ProfileContent({
   const user = await Effect.runPromise(
     getUserByUsername(username).pipe(
       Effect.catchTag("ApiError", (e) => {
-        if (e.status === 404) {
-          notFound();
-        }
         const rateLimit = extractRateLimitError(e);
         if (rateLimit) rateLimitError = rateLimit;
-        return Effect.fail(e);
+        if (e.status === 404) {
+          return Effect.succeed(null);
+        }
+        return Effect.succeed(null);
       }),
     ),
   );
