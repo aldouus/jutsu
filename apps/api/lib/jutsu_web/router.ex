@@ -5,6 +5,7 @@ defmodule JutsuWeb.Router do
     plug :accepts, ["json"]
     plug :fetch_cookies
     plug JutsuWeb.Plugs.CookieAuth
+    plug JutsuWeb.Plugs.IpRateLimit
     plug Oaskit.Plugs.SpecProvider, spec: JutsuWeb.ApiSpec
   end
 
