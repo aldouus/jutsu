@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { PanelLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -23,7 +24,11 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import type { Bookmark, Change, FileStatus } from "@/lib/types/change";
 import { BookmarkSelector } from "./bookmark-selector";
 import { ChangeSidebar } from "./change-sidebar";
-import { DiffViewer } from "./diff-viewer";
+
+const DiffViewer = dynamic(
+  () => import("./diff-viewer").then((m) => m.DiffViewer),
+  { ssr: false },
+);
 
 interface ChangePageClientProps {
   owner: {

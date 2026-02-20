@@ -1,8 +1,13 @@
 "use client";
 
 import { File } from "@pierre/diffs/react";
+import dynamic from "next/dynamic";
 import { BookOpen, FileIcon, PanelLeftIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+const VirtualFileViewer = dynamic(() => import("./virtual-file-viewer"), {
+  ssr: false,
+});
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -57,8 +62,6 @@ interface SelectedFile {
 const IMAGE_RE = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i;
 
 const MAX_DISPLAY_BYTES = 524_288; // 512 KB
-const CHUNK_SIZE = 51_200; // 50 KB
-const CHUNK_DELAY_MS = 100;
 const MAX_PROGRESSIVE_BYTES = 5_242_880; // 5 MB — stop loading beyond this
 const MAX_FILE_SIZE = 10_485_760; // 10 MB — don't load at all beyond this
 
@@ -287,67 +290,45 @@ function FileContentPanel({
     isReadme,
   ]);
 
-  // Progressive chunk loading after initial truncated fetch
+  // Single follow-up fetch for the remainder after initial truncated fetch
   useEffect(() => {
     if (!truncated || !content || !fileSize || !filePath || isImage) return;
+    if (fileSize > MAX_PROGRESSIVE_BYTES) return;
 
     chunkAbortRef.current?.abort();
     const abortController = new AbortController();
     chunkAbortRef.current = abortController;
 
-    let currentContent = content;
+    const currentOffset = new TextEncoder().encode(content).byteLength;
+    if (currentOffset >= fileSize || currentOffset >= MAX_PROGRESSIVE_BYTES)
+      return;
+
     setIsLoadingMore(true);
 
-    async function loadChunks() {
-      while (!abortController.signal.aborted) {
-        const currentOffset = new TextEncoder().encode(
-          currentContent,
-        ).byteLength;
-        if (
-          currentOffset >= fileSize! ||
-          currentOffset >= MAX_PROGRESSIVE_BYTES
-        )
-          break;
+    const remainderUrl = buildContentUrl(
+      selectedFile?.blobId,
+      repositoryId,
+      bookmarkId,
+      filePath,
+      MAX_PROGRESSIVE_BYTES - currentOffset,
+      currentOffset,
+    );
 
-        await new Promise((r) => setTimeout(r, CHUNK_DELAY_MS));
-        if (abortController.signal.aborted) break;
-
-        const chunkUrl = buildContentUrl(
-          selectedFile?.blobId,
-          repositoryId,
-          bookmarkId,
-          filePath!,
-          CHUNK_SIZE,
-          currentOffset,
+    fetch(remainderUrl, { signal: abortController.signal })
+      .then(async (response) => {
+        if (!response.ok || abortController.signal.aborted) return;
+        const remainder = await response.text();
+        if (abortController.signal.aborted || !remainder) return;
+        setContent(content + remainder);
+        setTruncated(
+          response.headers.get("X-Content-Truncated") === "true",
         );
-
-        try {
-          const response = await fetch(chunkUrl, {
-            signal: abortController.signal,
-          });
-          if (!response.ok) break;
-
-          const chunk = await response.text();
-          if (!chunk || abortController.signal.aborted) break;
-
-          currentContent = currentContent + chunk;
-          setContent(currentContent);
-
-          const chunkTruncated =
-            response.headers.get("X-Content-Truncated") === "true";
-          setTruncated(chunkTruncated);
-
-          if (!chunkTruncated) break;
-        } catch {
-          break;
-        }
-      }
-      if (!abortController.signal.aborted) {
         setIsLoadingMore(false);
-      }
-    }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) setIsLoadingMore(false);
+      });
 
-    loadChunks();
     return () => abortController.abort();
   }, [
     truncated && content !== null,
@@ -488,6 +469,19 @@ function FileContentPanel({
         <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
           Binary file cannot be displayed
         </div>
+      </div>
+    );
+  }
+
+  const isLargeFile = new TextEncoder().encode(content).byteLength > MAX_DISPLAY_BYTES;
+
+  if (isLargeFile) {
+    const lines = content.split("\n");
+    const ext = fileName.split(".").pop() ?? "";
+    return (
+      <div className="flex h-full flex-col">
+        {truncationNotice}
+        <VirtualFileViewer lines={lines} lang={ext} fileName={fileName} />
       </div>
     );
   }

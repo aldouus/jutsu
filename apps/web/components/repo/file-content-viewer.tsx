@@ -1,15 +1,18 @@
 "use client";
 
 import { File } from "@pierre/diffs/react";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DIFFS_UNSAFE_CSS, registerThemes } from "@/lib/diff-registry";
 
+const VirtualFileViewer = dynamic(() => import("./virtual-file-viewer"), {
+  ssr: false,
+});
+
 registerThemes();
 
 const MAX_DISPLAY_BYTES = 524_288; // 512 KB
-const CHUNK_SIZE = 51_200; // 50 KB
-const CHUNK_DELAY_MS = 100;
 const MAX_PROGRESSIVE_BYTES = 5_242_880; // 5 MB — stop loading beyond this
 const MAX_FILE_SIZE = 10_485_760; // 10 MB — don't load at all beyond this
 
@@ -78,56 +81,43 @@ export function FileContentViewer({
     fetchContent();
   }, [blobId]);
 
-  // Progressive chunk loading
+  // Single follow-up fetch for the remainder after initial truncated fetch
   useEffect(() => {
     if (!truncated || !content || !fileSize || !blobId) return;
+    if (fileSize > MAX_PROGRESSIVE_BYTES) return;
 
     chunkAbortRef.current?.abort();
     const abortController = new AbortController();
     chunkAbortRef.current = abortController;
 
-    let currentContent = content;
+    const currentOffset = new TextEncoder().encode(content).byteLength;
+    if (currentOffset >= fileSize || currentOffset >= MAX_PROGRESSIVE_BYTES)
+      return;
+
     setIsLoadingMore(true);
 
-    async function loadChunks() {
-      while (!abortController.signal.aborted) {
-        const currentOffset = new TextEncoder().encode(currentContent).byteLength;
-        if (currentOffset >= fileSize! || currentOffset >= MAX_PROGRESSIVE_BYTES) break;
+    const params = new URLSearchParams({
+      max_bytes: String(MAX_PROGRESSIVE_BYTES - currentOffset),
+      offset: String(currentOffset),
+    });
 
-        await new Promise((r) => setTimeout(r, CHUNK_DELAY_MS));
-        if (abortController.signal.aborted) break;
-
-        const params = new URLSearchParams({
-          max_bytes: String(CHUNK_SIZE),
-          offset: String(currentOffset),
-        });
-
-        try {
-          const response = await fetch(`/api/blobs/${blobId}/content?${params}`, {
-            signal: abortController.signal,
-          });
-          if (!response.ok) break;
-
-          const chunk = await response.text();
-          if (!chunk || abortController.signal.aborted) break;
-
-          currentContent = currentContent + chunk;
-          setContent(currentContent);
-
-          const chunkTruncated = response.headers.get("X-Content-Truncated") === "true";
-          setTruncated(chunkTruncated);
-
-          if (!chunkTruncated) break;
-        } catch {
-          break;
-        }
-      }
-      if (!abortController.signal.aborted) {
+    fetch(`/api/blobs/${blobId}/content?${params}`, {
+      signal: abortController.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok || abortController.signal.aborted) return;
+        const remainder = await response.text();
+        if (abortController.signal.aborted || !remainder) return;
+        setContent(content + remainder);
+        setTruncated(
+          response.headers.get("X-Content-Truncated") === "true",
+        );
         setIsLoadingMore(false);
-      }
-    }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) setIsLoadingMore(false);
+      });
 
-    loadChunks();
     return () => abortController.abort();
   }, [truncated && content !== null, fileSize, blobId]);
 
@@ -219,6 +209,19 @@ export function FileContentViewer({
       Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
     </div>
   ) : null;
+
+  const isLargeFile = contentByteSize > MAX_DISPLAY_BYTES;
+
+  if (isLargeFile) {
+    const lines = content.split("\n");
+    const ext = fileName.split(".").pop() ?? "";
+    return (
+      <div className="flex h-full flex-col overflow-hidden">
+        {loadingMoreNotice}
+        <VirtualFileViewer lines={lines} lang={ext} fileName={fileName} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
