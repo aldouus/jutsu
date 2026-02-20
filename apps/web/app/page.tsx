@@ -173,7 +173,7 @@ async function NewRepoButtonIfLoggedIn() {
 
 export default function Home() {
   return (
-    <ScrollForwarder className="flex h-full flex-col px-6 py-8">
+    <ScrollForwarder className="flex h-full flex-col px-4 py-6 md:px-6 md:py-8">
       <Suspense>
         <NewRepoButtonIfLoggedIn />
       </Suspense>

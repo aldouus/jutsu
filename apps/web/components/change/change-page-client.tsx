@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -11,6 +12,14 @@ import {
 } from "@/components/layout/bottom-bar/items";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { Bookmark, Change, FileStatus } from "@/lib/types/change";
 import { BookmarkSelector } from "./bookmark-selector";
 import { ChangeSidebar } from "./change-sidebar";
@@ -45,6 +54,9 @@ export function ChangePageClient({
   user,
   diffContents,
 }: ChangePageClientProps) {
+  const isMobile = useIsMobile();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const files = useMemo(() => {
     const diffKeys = Object.keys(diffContents);
     if (diffKeys.length > 0) {
@@ -55,6 +67,11 @@ export function ChangePageClient({
     }
     return change.files;
   }, [diffContents, change.files]);
+
+  const handleSelectFile = useCallback((path: string) => {
+    setSelectedFile(path);
+    setDrawerOpen(false);
+  }, []);
 
   const [selectedFile, setSelectedFile] = useState<string>(() => {
     if (typeof window !== "undefined") {
@@ -128,8 +145,8 @@ export function ChangePageClient({
   });
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-8">
-      <header className="mb-4 flex items-center gap-3">
+    <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6 md:py-8">
+      <header className="mb-4 flex flex-wrap items-center gap-2 md:gap-3">
         <Link
           href={`/${owner.username}/${repoName}`}
           className="flex items-center gap-2 text-muted-foreground text-sm hover:text-foreground"
@@ -155,19 +172,55 @@ export function ChangePageClient({
       </header>
 
       <div
-        className="flex overflow-hidden rounded-lg border"
+        className="flex flex-col overflow-hidden rounded-lg border md:flex-row"
         style={{ height: "min(70vh, 700px)" }}
       >
-        <aside className="w-64 shrink-0 border-r bg-muted/20">
-          <ChangeSidebar
-            change={change}
-            files={files}
-            owner={owner.username}
-            repo={repoName}
-            selectedFile={selectedFile}
-            onSelectFile={setSelectedFile}
-          />
-        </aside>
+        {isMobile ? (
+          <>
+            <div className="flex items-center border-b px-3 py-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDrawerOpen(true)}
+              >
+                <PanelLeftIcon className="size-4" />
+                Files
+              </Button>
+            </div>
+            <Drawer
+              direction="left"
+              open={drawerOpen}
+              onOpenChange={setDrawerOpen}
+            >
+              <DrawerContent showHandle={false}>
+                <DrawerHeader>
+                  <DrawerTitle>Files</DrawerTitle>
+                </DrawerHeader>
+                <div className="flex-1 overflow-auto">
+                  <ChangeSidebar
+                    change={change}
+                    files={files}
+                    owner={owner.username}
+                    repo={repoName}
+                    selectedFile={selectedFile}
+                    onSelectFile={handleSelectFile}
+                  />
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </>
+        ) : (
+          <aside className="w-64 shrink-0 border-r bg-muted/20">
+            <ChangeSidebar
+              change={change}
+              files={files}
+              owner={owner.username}
+              repo={repoName}
+              selectedFile={selectedFile}
+              onSelectFile={setSelectedFile}
+            />
+          </aside>
+        )}
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {selectedFile && selectedFileDiff ? (
             <DiffViewer

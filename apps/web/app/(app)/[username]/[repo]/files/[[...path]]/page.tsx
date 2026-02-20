@@ -16,6 +16,7 @@ import {
   FileTree,
   RepoHeader,
 } from "@/components/repo";
+import { FilesLayout } from "@/components/repo/files-layout";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
@@ -100,8 +101,8 @@ async function FilesContent({ params }: PageProps) {
         center={<CloneDropdown cloneUrl={cloneUrl} sshUrl={sshUrl} />}
         right={<AuthButtons />}
       />
-      <header className="shrink-0 border-b px-6 py-4">
-        <div className="mx-auto flex max-w-[1400px] items-start justify-between gap-4">
+      <header className="shrink-0 border-b px-4 py-4 md:px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <RepoHeader
             owner={username}
             name={repo}
@@ -118,28 +119,27 @@ async function FilesContent({ params }: PageProps) {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <aside className="w-64 shrink-0 overflow-auto border-r bg-muted/20">
+      <FilesLayout
+        sidebar={
           <FileTree
             files={files}
             owner={username}
             repo={repo}
             selectedPath={filePath}
           />
-        </aside>
-        <main className="min-w-0 flex-1 overflow-auto">
-          {selectedFile ? (
-            <FileContentViewer
-              fileName={fileName}
-              blobId={selectedFile.blob_id}
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-muted-foreground">
-              <p>Select a file to view its contents</p>
-            </div>
-          )}
-        </main>
-      </div>
+        }
+      >
+        {selectedFile ? (
+          <FileContentViewer
+            fileName={fileName}
+            blobId={selectedFile.blob_id}
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-muted-foreground">
+            <p>Select a file to view its contents</p>
+          </div>
+        )}
+      </FilesLayout>
     </div>
   );
 }
@@ -147,8 +147,8 @@ async function FilesContent({ params }: PageProps) {
 function FilesSkeleton() {
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
-      <header className="shrink-0 border-b px-6 py-4">
-        <div className="mx-auto flex max-w-[1400px] items-start justify-between gap-4">
+      <header className="shrink-0 border-b px-4 py-4 md:px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
             <div className="h-7 w-48 animate-pulse rounded bg-muted" />
             <div className="h-4 w-64 animate-pulse rounded bg-muted" />
@@ -157,7 +157,7 @@ function FilesSkeleton() {
         </div>
       </header>
       <div className="flex min-h-0 flex-1">
-        <aside className="w-64 shrink-0 border-r bg-muted/20 p-4">
+        <aside className="hidden w-64 shrink-0 border-r bg-muted/20 p-4 md:block">
           <div className="space-y-2">
             <div className="h-6 w-32 animate-pulse rounded bg-muted" />
             <div className="h-6 w-24 animate-pulse rounded bg-muted pl-4" />

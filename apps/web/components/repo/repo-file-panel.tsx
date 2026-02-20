@@ -1,8 +1,15 @@
 "use client";
 
 import { File } from "@pierre/diffs/react";
-import { BookOpen, FileIcon } from "lucide-react";
+import { BookOpen, FileIcon, PanelLeftIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import {
   Empty,
   EmptyDescription,
@@ -13,6 +20,7 @@ import {
 import { Markdown, type MarkdownRepoContext } from "@/components/ui/markdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { registerThemes } from "@/lib/diff-registry";
 import { FileTree } from "./file-tree";
 
@@ -129,7 +137,13 @@ export function prefetchFileContent(
   path: string,
 ): void {
   if (IMAGE_RE.test(path)) return;
-  const url = buildContentUrl(blobId, repositoryId, bookmarkId, path, MAX_DISPLAY_BYTES);
+  const url = buildContentUrl(
+    blobId,
+    repositoryId,
+    bookmarkId,
+    path,
+    MAX_DISPLAY_BYTES,
+  );
   if (contentCache.has(url) || inflightRequests.has(url)) return;
   fetchFileContent(url).catch(() => {});
 }
@@ -182,7 +196,11 @@ function FileContentPanel({
       readmePath,
       MAX_DISPLAY_BYTES,
     );
-    contentCache.set(url, { content: readmeContent, fileSize: null, truncated: false });
+    contentCache.set(url, {
+      content: readmeContent,
+      fileSize: null,
+      truncated: false,
+    });
   }
 
   useEffect(() => {
@@ -260,7 +278,14 @@ function FileContentPanel({
       });
 
     return () => abortController.abort();
-  }, [filePath, selectedFile?.blobId, repositoryId, bookmarkId, isImage, isReadme]);
+  }, [
+    filePath,
+    selectedFile?.blobId,
+    repositoryId,
+    bookmarkId,
+    isImage,
+    isReadme,
+  ]);
 
   // Progressive chunk loading after initial truncated fetch
   useEffect(() => {
@@ -275,8 +300,14 @@ function FileContentPanel({
 
     async function loadChunks() {
       while (!abortController.signal.aborted) {
-        const currentOffset = new TextEncoder().encode(currentContent).byteLength;
-        if (currentOffset >= fileSize! || currentOffset >= MAX_PROGRESSIVE_BYTES) break;
+        const currentOffset = new TextEncoder().encode(
+          currentContent,
+        ).byteLength;
+        if (
+          currentOffset >= fileSize! ||
+          currentOffset >= MAX_PROGRESSIVE_BYTES
+        )
+          break;
 
         await new Promise((r) => setTimeout(r, CHUNK_DELAY_MS));
         if (abortController.signal.aborted) break;
@@ -291,7 +322,9 @@ function FileContentPanel({
         );
 
         try {
-          const response = await fetch(chunkUrl, { signal: abortController.signal });
+          const response = await fetch(chunkUrl, {
+            signal: abortController.signal,
+          });
           if (!response.ok) break;
 
           const chunk = await response.text();
@@ -300,7 +333,8 @@ function FileContentPanel({
           currentContent = currentContent + chunk;
           setContent(currentContent);
 
-          const chunkTruncated = response.headers.get("X-Content-Truncated") === "true";
+          const chunkTruncated =
+            response.headers.get("X-Content-Truncated") === "true";
           setTruncated(chunkTruncated);
 
           if (!chunkTruncated) break;
@@ -315,7 +349,15 @@ function FileContentPanel({
 
     loadChunks();
     return () => abortController.abort();
-  }, [truncated && content !== null, fileSize, filePath, isImage, selectedFile?.blobId, repositoryId, bookmarkId]);
+  }, [
+    truncated && content !== null,
+    fileSize,
+    filePath,
+    isImage,
+    selectedFile?.blobId,
+    repositoryId,
+    bookmarkId,
+  ]);
 
   if (!filePath) {
     return (
@@ -333,7 +375,8 @@ function FileContentPanel({
         </div>
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-muted-foreground">
           <p className="text-sm">
-            File too large to display{fileSize ? ` (${formatBytes(fileSize)})` : ""}
+            File too large to display
+            {fileSize ? ` (${formatBytes(fileSize)})` : ""}
           </p>
         </div>
       </div>
@@ -392,18 +435,27 @@ function FileContentPanel({
     );
   }
 
-  const contentByteSize = content ? new TextEncoder().encode(content).byteLength : 0;
-  const hitProgressiveCap = !isLoadingMore && truncated && fileSize && contentByteSize >= MAX_PROGRESSIVE_BYTES;
+  const contentByteSize = content
+    ? new TextEncoder().encode(content).byteLength
+    : 0;
+  const hitProgressiveCap =
+    !isLoadingMore &&
+    truncated &&
+    fileSize &&
+    contentByteSize >= MAX_PROGRESSIVE_BYTES;
 
-  const truncationNotice = isLoadingMore && fileSize ? (
-    <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
-      Loading more content... ({formatBytes(contentByteSize)} of {formatBytes(fileSize)})
-    </div>
-  ) : hitProgressiveCap ? (
-    <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-      Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
-    </div>
-  ) : null;
+  const truncationNotice =
+    isLoadingMore && fileSize ? (
+      <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
+        Loading more content... ({formatBytes(contentByteSize)} of{" "}
+        {formatBytes(fileSize)})
+      </div>
+    ) : hitProgressiveCap ? (
+      <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of{" "}
+        {formatBytes(fileSize)} — file too large to display in full
+      </div>
+    ) : null;
 
   if (isMarkdown && content) {
     const repoContext: MarkdownRepoContext = {
@@ -471,6 +523,8 @@ export function RepoFilePanel({
   readmePath,
   readmeContent,
 }: RepoFilePanelProps) {
+  const isMobile = useIsMobile();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(() => {
     if (typeof window === "undefined") return null;
     const params = new URLSearchParams(window.location.search);
@@ -501,6 +555,7 @@ export function RepoFilePanel({
 
   const handleFileSelect = useCallback((path: string, blobId?: string) => {
     setSelectedFile({ path, blobId });
+    setDrawerOpen(false);
   }, []);
 
   const handleFileHover = useCallback(
@@ -526,26 +581,55 @@ export function RepoFilePanel({
     );
   }
 
+  const fileTree = (
+    <FileTree
+      files={files}
+      treeEntries={treeEntries}
+      repositoryId={repositoryId}
+      bookmarkId={bookmarkId}
+      owner={owner}
+      repo={repo}
+      selectedPath={selectedFile?.path}
+      onFileSelect={handleFileSelect}
+      onFileHover={handleFileHover}
+    />
+  );
+
   return (
     <div
-      className="flex overflow-hidden"
+      className="flex flex-col overflow-hidden md:flex-row"
       style={{ height: "min(70vh, 700px)" }}
     >
-      <aside className="flex w-64 shrink-0 flex-col border-r bg-muted/20">
-        <ScrollArea className="flex-1">
-          <FileTree
-            files={files}
-            treeEntries={treeEntries}
-            repositoryId={repositoryId}
-            bookmarkId={bookmarkId}
-            owner={owner}
-            repo={repo}
-            selectedPath={selectedFile?.path}
-            onFileSelect={handleFileSelect}
-            onFileHover={handleFileHover}
-          />
-        </ScrollArea>
-      </aside>
+      {isMobile ? (
+        <>
+          <div className="flex items-center border-b px-3 py-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <PanelLeftIcon className="size-4" />
+              Files
+            </Button>
+          </div>
+          <Drawer
+            direction="left"
+            open={drawerOpen}
+            onOpenChange={setDrawerOpen}
+          >
+            <DrawerContent showHandle={false}>
+              <DrawerHeader>
+                <DrawerTitle>Files</DrawerTitle>
+              </DrawerHeader>
+              <ScrollArea className="flex-1">{fileTree}</ScrollArea>
+            </DrawerContent>
+          </Drawer>
+        </>
+      ) : (
+        <aside className="flex w-64 shrink-0 flex-col border-r bg-muted/20">
+          <ScrollArea className="flex-1">{fileTree}</ScrollArea>
+        </aside>
+      )}
       <main ref={mainRef} className="flex min-w-0 flex-1 flex-col">
         <ScrollArea className="flex-1">
           <FileContentPanel

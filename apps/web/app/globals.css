@@ -119,3 +119,8 @@ body {
     @apply bg-background font-sans text-foreground;
   }
 }
+
+pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

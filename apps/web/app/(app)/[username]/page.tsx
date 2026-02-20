@@ -119,7 +119,7 @@ async function ProfileContent({
     (user.first_name?.[0] ?? "") + (user.last_name?.[0] ?? username[0] ?? "");
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
+    <div className="mx-auto max-w-4xl px-4 py-6 md:px-6 md:py-8">
       <RateLimitToast error={rateLimitError} />
       <SetBottomBar
         left={
@@ -136,17 +136,17 @@ async function ProfileContent({
           </>
         }
       />
-      <header className="mb-8 flex items-start gap-6">
+      <header className="mb-6 flex items-start gap-4 md:mb-8 md:gap-6">
         <Frame>
-          <Avatar className="size-24 rounded-xl">
+          <Avatar className="size-16 rounded-xl md:size-24">
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={username} /> : null}
-            <AvatarFallback className="text-2xl">
+            <AvatarFallback className="text-xl md:text-2xl">
               {initials.toUpperCase()}
             </AvatarFallback>
           </Avatar>
         </Frame>
         <div className="flex-1">
-          <h1 className="font-semibold text-2xl">{fullName ?? username}</h1>
+          <h1 className="font-semibold text-xl md:text-2xl">{fullName ?? username}</h1>
           {fullName && <p>{username}</p>}
         </div>
       </header>
@@ -196,9 +196,9 @@ async function ProfileContent({
 
 function ProfileSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
-      <div className="mb-8 flex items-start gap-6">
-        <div className="size-24 animate-pulse rounded-full bg-muted" />
+    <div className="mx-auto max-w-4xl px-4 py-6 md:px-6 md:py-8">
+      <div className="mb-6 flex items-start gap-4 md:mb-8 md:gap-6">
+        <div className="size-16 animate-pulse rounded-full bg-muted md:size-24" />
         <div className="flex-1">
           <div className="h-8 w-32 animate-pulse rounded bg-muted" />
           <div className="mt-2 h-5 w-48 animate-pulse rounded bg-muted" />
