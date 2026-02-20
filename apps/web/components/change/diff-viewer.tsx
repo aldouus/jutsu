@@ -1,6 +1,7 @@
 "use client";
 
 import { MultiFileDiff } from "@pierre/diffs/react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { DIFFS_UNSAFE_CSS, registerThemes } from "@/lib/diff-registry";
 
 interface DiffViewerProps {
@@ -16,6 +17,7 @@ export function DiffViewer({
   oldContent,
   newContent,
 }: DiffViewerProps) {
+  const isMobile = useIsMobile();
   const hasContent = oldContent !== undefined || newContent !== undefined;
 
   if (!hasContent) {
@@ -43,7 +45,7 @@ export function DiffViewer({
             cacheKey: `new:${filePath}`,
           }}
           options={{
-            diffStyle: "split",
+            diffStyle: isMobile ? "unified" : "split",
             theme: {
               dark: "tokyo-night",
               light: "tokyo-night-light",
