@@ -34,4 +34,5 @@ export const DIFFS_UNSAFE_CSS = `
     content-visibility: auto;
     contain-intrinsic-size: auto 20px;
   }
+  [data-column-content] { text-align: left; }
 `;
