@@ -282,6 +282,70 @@ defmodule Jutsu.Git.Storage do
     collect_port_data(port, max_bytes, <<>>)
   end
 
+  @spec get_file_at_commit_range(String.t(), String.t(), String.t(), non_neg_integer(), non_neg_integer()) ::
+          {:ok, String.t()} | {:error, term()}
+  def get_file_at_commit_range(url, commit_sha, file_path, offset, length) do
+    path = repo_path(url)
+    git = System.find_executable("git") || "git"
+
+    port =
+      Port.open({:spawn_executable, git}, [
+        :binary,
+        :exit_status,
+        :stderr_to_stdout,
+        args: ["show", "#{commit_sha}:#{file_path}"],
+        cd: path
+      ])
+
+    collect_port_data_range(port, offset, length, 0, <<>>)
+  end
+
+  @spec get_blob_content_truncated(String.t(), String.t(), non_neg_integer()) ::
+          {:ok, String.t()} | {:error, term()}
+  def get_blob_content_truncated(url, blob_sha, max_bytes) do
+    path = repo_path(url)
+    git = System.find_executable("git") || "git"
+
+    port =
+      Port.open({:spawn_executable, git}, [
+        :binary,
+        :exit_status,
+        :stderr_to_stdout,
+        args: ["cat-file", "-p", blob_sha],
+        cd: path
+      ])
+
+    collect_port_data(port, max_bytes, <<>>)
+  end
+
+  @spec get_blob_content_range(String.t(), String.t(), non_neg_integer(), non_neg_integer()) ::
+          {:ok, String.t()} | {:error, term()}
+  def get_blob_content_range(url, blob_sha, offset, length) do
+    path = repo_path(url)
+    git = System.find_executable("git") || "git"
+
+    port =
+      Port.open({:spawn_executable, git}, [
+        :binary,
+        :exit_status,
+        :stderr_to_stdout,
+        args: ["cat-file", "-p", blob_sha],
+        cd: path
+      ])
+
+    collect_port_data_range(port, offset, length, 0, <<>>)
+  end
+
+  @spec get_blob_size(String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def get_blob_size(url, blob_sha) do
+    path = repo_path(url)
+
+    case System.cmd("git", ["cat-file", "-s", blob_sha], cd: path, stderr_to_stdout: true) do
+      {output, 0} -> {:ok, output |> String.trim() |> String.to_integer()}
+      {_err, _code} -> {:error, :blob_not_found}
+    end
+  end
+
   defp collect_port_data(port, max_bytes, acc) do
     receive do
       {^port, {:data, chunk}} ->
@@ -292,6 +356,44 @@ defmodule Jutsu.Git.Storage do
           {:ok, binary_part(combined, 0, max_bytes)}
         else
           collect_port_data(port, max_bytes, combined)
+        end
+
+      {^port, {:exit_status, 0}} ->
+        {:ok, acc}
+
+      {^port, {:exit_status, _code}} ->
+        {:error, :file_not_found}
+    after
+      30_000 ->
+        Port.close(port)
+        {:error, :timeout}
+    end
+  end
+
+  defp collect_port_data_range(port, offset, length, skipped, acc) do
+    receive do
+      {^port, {:data, chunk}} ->
+        chunk_size = byte_size(chunk)
+        remaining_to_skip = offset - skipped
+
+        if remaining_to_skip >= chunk_size do
+          collect_port_data_range(port, offset, length, skipped + chunk_size, acc)
+        else
+          useful =
+            if remaining_to_skip > 0 do
+              binary_part(chunk, remaining_to_skip, chunk_size - remaining_to_skip)
+            else
+              chunk
+            end
+
+          combined = <<acc::binary, useful::binary>>
+
+          if byte_size(combined) >= length do
+            Port.close(port)
+            {:ok, binary_part(combined, 0, length)}
+          else
+            collect_port_data_range(port, offset, length, skipped + chunk_size, combined)
+          end
         end
 
       {^port, {:exit_status, 0}} ->

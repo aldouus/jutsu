@@ -25,12 +25,27 @@ defmodule JutsuWeb.BlobController do
       not_found: [description: "Not Found"]
     ]
 
-  def content(conn, %{"id" => id}) do
-    case Blobs.get_content(id) do
-      {:ok, content} ->
-        conn
-        |> put_resp_content_type("text/plain")
-        |> send_resp(200, content)
+  def content(conn, %{"id" => id} = params) do
+    max_bytes = parse_max_bytes(Map.get(params, "max_bytes"))
+    offset = parse_offset(Map.get(params, "offset"))
+
+    result =
+      if max_bytes do
+        get_content_truncated(id, max_bytes, offset)
+      else
+        case Blobs.get_content(id) do
+          {:ok, content} -> {:ok, content, nil, false}
+          error -> error
+        end
+      end
+
+    case result do
+      {:ok, content, file_size, truncated} ->
+        conn = put_resp_content_type(conn, "text/plain")
+        conn = if file_size, do: put_resp_header(conn, "x-file-size", Integer.to_string(file_size)), else: conn
+        conn = if truncated, do: put_resp_header(conn, "x-content-truncated", "true"), else: put_resp_header(conn, "x-content-truncated", "false")
+        conn = if offset > 0, do: put_resp_header(conn, "x-content-offset", Integer.to_string(offset)), else: conn
+        send_resp(conn, 200, content)
 
       {:error, :not_found} ->
         conn
@@ -51,6 +66,82 @@ defmodule JutsuWeb.BlobController do
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Failed to fetch blob content"})
+    end
+  end
+
+  defp parse_max_bytes(nil), do: nil
+  defp parse_max_bytes(val) when is_binary(val) do
+    case Integer.parse(val) do
+      {n, ""} when n > 0 -> n
+      _ -> nil
+    end
+  end
+  defp parse_max_bytes(_), do: nil
+
+  defp parse_offset(nil), do: 0
+  defp parse_offset(val) when is_binary(val) do
+    case Integer.parse(val) do
+      {n, ""} when n > 0 -> n
+      _ -> 0
+    end
+  end
+  defp parse_offset(_), do: 0
+
+  defp get_content_truncated(blob_id, max_bytes, offset) do
+    alias Jutsu.Git.Storage
+
+    with {:ok, blob} <- fetch_blob(blob_id),
+         {:ok, repo_url} <- find_repo_url_for_blob(blob_id),
+         {:ok, file_size} <- Storage.get_blob_size(repo_url, blob.sha) do
+      if offset > 0 do
+        remaining = file_size - offset
+        read_bytes = min(max_bytes, max(remaining, 0))
+        truncated = offset + read_bytes < file_size
+
+        case Storage.get_blob_content_range(repo_url, blob.sha, offset, read_bytes) do
+          {:ok, content} -> {:ok, content, file_size, truncated}
+          error -> error
+        end
+      else
+        if file_size <= max_bytes do
+          case Storage.get_blob_content(repo_url, blob.sha) do
+            {:ok, content} -> {:ok, content, file_size, false}
+            error -> error
+          end
+        else
+          case Storage.get_blob_content_truncated(repo_url, blob.sha, max_bytes) do
+            {:ok, content} -> {:ok, content, file_size, true}
+            error -> error
+          end
+        end
+      end
+    end
+  end
+
+  defp fetch_blob(blob_id) do
+    case Blobs.get(blob_id) do
+      nil -> {:error, :not_found}
+      blob -> {:ok, blob}
+    end
+  end
+
+  defp find_repo_url_for_blob(blob_id) do
+    import Ecto.Query, warn: false
+    alias Jutsu.Repos.{CommitFile, Commit, Repository}
+
+    query =
+      from cf in CommitFile,
+        join: c in Commit,
+        on: cf.commit_id == c.id,
+        join: r in Repository,
+        on: c.repository_id == r.id,
+        where: cf.blob_id == ^blob_id or cf.old_blob_id == ^blob_id,
+        select: r.url,
+        limit: 1
+
+    case Jutsu.Repo.one(query) do
+      nil -> {:error, :repository_not_found}
+      url -> {:ok, url}
     end
   end
 

@@ -49,6 +49,8 @@ interface SelectedFile {
 const IMAGE_RE = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i;
 
 const MAX_DISPLAY_BYTES = 524_288; // 512 KB
+const CHUNK_SIZE = 51_200; // 50 KB
+const CHUNK_DELAY_MS = 100;
 const TOO_LARGE_BYTES = 5_242_880; // 5 MB
 
 interface FetchResult {
@@ -67,14 +69,22 @@ function buildContentUrl(
   bookmarkId: string,
   path: string,
   maxBytes?: number,
+  offset?: number,
 ): string {
-  if (blobId) return `/api/blobs/${blobId}/content`;
+  if (blobId) {
+    if (!maxBytes && !offset) return `/api/blobs/${blobId}/content`;
+    const params = new URLSearchParams();
+    if (maxBytes) params.set("max_bytes", String(maxBytes));
+    if (offset) params.set("offset", String(offset));
+    return `/api/blobs/${blobId}/content?${params}`;
+  }
   const params = new URLSearchParams({
     repository_id: repositoryId,
     bookmark_id: bookmarkId,
     path,
   });
   if (maxBytes) params.set("max_bytes", String(maxBytes));
+  if (offset) params.set("offset", String(offset));
   return `/api/files/content?${params}`;
 }
 
@@ -146,11 +156,13 @@ function FileContentPanel({
 }) {
   const [content, setContent] = useState<string | null>(readmeContent ?? null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileSize, setFileSize] = useState<number | null>(null);
   const [truncated, setTruncated] = useState(false);
   const [tooLarge, setTooLarge] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const chunkAbortRef = useRef<AbortController | null>(null);
   const initializedRef = useRef(false);
 
   const filePath = selectedFile?.path ?? readmePath;
@@ -174,8 +186,10 @@ function FileContentPanel({
 
   useEffect(() => {
     abortRef.current?.abort();
+    chunkAbortRef.current?.abort();
     setTooLarge(false);
     setTruncated(false);
+    setIsLoadingMore(false);
     setFileSize(null);
 
     if (!filePath) {
@@ -248,6 +262,61 @@ function FileContentPanel({
 
     return () => abortController.abort();
   }, [filePath, selectedFile?.blobId, repositoryId, bookmarkId, isImage, isReadme]);
+
+  // Progressive chunk loading after initial truncated fetch
+  useEffect(() => {
+    if (!truncated || !content || !fileSize || !filePath || isImage) return;
+
+    chunkAbortRef.current?.abort();
+    const abortController = new AbortController();
+    chunkAbortRef.current = abortController;
+
+    let currentContent = content;
+    setIsLoadingMore(true);
+
+    async function loadChunks() {
+      while (!abortController.signal.aborted) {
+        const currentOffset = new TextEncoder().encode(currentContent).byteLength;
+        if (currentOffset >= fileSize!) break;
+
+        await new Promise((r) => setTimeout(r, CHUNK_DELAY_MS));
+        if (abortController.signal.aborted) break;
+
+        const chunkUrl = buildContentUrl(
+          selectedFile?.blobId,
+          repositoryId,
+          bookmarkId,
+          filePath!,
+          CHUNK_SIZE,
+          currentOffset,
+        );
+
+        try {
+          const response = await fetch(chunkUrl, { signal: abortController.signal });
+          if (!response.ok) break;
+
+          const chunk = await response.text();
+          if (!chunk || abortController.signal.aborted) break;
+
+          currentContent = currentContent + chunk;
+          setContent(currentContent);
+
+          const chunkTruncated = response.headers.get("X-Content-Truncated") === "true";
+          setTruncated(chunkTruncated);
+
+          if (!chunkTruncated) break;
+        } catch {
+          break;
+        }
+      }
+      if (!abortController.signal.aborted) {
+        setIsLoadingMore(false);
+      }
+    }
+
+    loadChunks();
+    return () => abortController.abort();
+  }, [truncated && content !== null, fileSize, filePath, isImage, selectedFile?.blobId, repositoryId, bookmarkId]);
 
   if (!filePath) {
     return (
@@ -324,9 +393,9 @@ function FileContentPanel({
     );
   }
 
-  const truncationNotice = truncated && fileSize ? (
-    <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-      Showing first {formatBytes(MAX_DISPLAY_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
+  const truncationNotice = isLoadingMore && fileSize ? (
+    <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
+      Loading more content... ({formatBytes(new TextEncoder().encode(content ?? "").byteLength)} of {formatBytes(fileSize)})
     </div>
   ) : null;
 
@@ -372,7 +441,7 @@ function FileContentPanel({
         file={{
           name: fileName,
           contents: content,
-          cacheKey: selectedFile?.blobId ?? `${repositoryId}:${filePath}`,
+          cacheKey: `${selectedFile?.blobId ?? `${repositoryId}:${filePath}`}:${content.length}`,
         }}
         options={{
           theme: {
