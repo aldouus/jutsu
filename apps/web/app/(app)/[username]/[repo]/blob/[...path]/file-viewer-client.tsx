@@ -10,6 +10,8 @@ registerThemes();
 const MAX_DISPLAY_BYTES = 524_288; // 512 KB
 const CHUNK_SIZE = 51_200; // 50 KB
 const CHUNK_DELAY_MS = 100;
+const MAX_PROGRESSIVE_BYTES = 5_242_880; // 5 MB — stop loading beyond this
+const MAX_FILE_SIZE = 10_485_760; // 10 MB — don't load at all beyond this
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -43,6 +45,7 @@ export function FileViewerClient({
   const [error, setError] = useState<string | null>(null);
   const [fileSize, setFileSize] = useState<number | null>(null);
   const [truncated, setTruncated] = useState(false);
+  const [tooLarge, setTooLarge] = useState(false);
   const chunkAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -69,10 +72,17 @@ export function FileViewerClient({
         }
         const text = await response.text();
         const fileSizeHeader = response.headers.get("X-File-Size");
-        const isTruncated = response.headers.get("X-Content-Truncated") === "true";
-        setContent(text);
-        setFileSize(fileSizeHeader ? Number.parseInt(fileSizeHeader, 10) : null);
-        setTruncated(isTruncated);
+        const totalSize = fileSizeHeader ? Number.parseInt(fileSizeHeader, 10) : null;
+        if (totalSize && totalSize > MAX_FILE_SIZE) {
+          setTooLarge(true);
+          setFileSize(totalSize);
+          setContent(null);
+        } else {
+          const isTruncated = response.headers.get("X-Content-Truncated") === "true";
+          setContent(text);
+          setFileSize(totalSize);
+          setTruncated(isTruncated);
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Failed to load file");
       } finally {
@@ -97,7 +107,7 @@ export function FileViewerClient({
     async function loadChunks() {
       while (!abortController.signal.aborted) {
         const currentOffset = new TextEncoder().encode(currentContent).byteLength;
-        if (currentOffset >= fileSize!) break;
+        if (currentOffset >= fileSize! || currentOffset >= MAX_PROGRESSIVE_BYTES) break;
 
         await new Promise((r) => setTimeout(r, CHUNK_DELAY_MS));
         if (abortController.signal.aborted) break;
@@ -166,6 +176,21 @@ export function FileViewerClient({
     );
   }
 
+  if (tooLarge) {
+    return (
+      <div className="overflow-hidden rounded-lg border">
+        <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-2">
+          <span className="text-sm">{fileName}</span>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-3 p-8 text-muted-foreground">
+          <p className="text-sm">
+            File too large to display{fileSize ? ` (${formatBytes(fileSize)})` : ""}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (isImage) {
     const params = new URLSearchParams({
       repository_id: repositoryId,
@@ -201,9 +226,16 @@ export function FileViewerClient({
     );
   }
 
+  const contentByteSize = new TextEncoder().encode(content).byteLength;
+  const hitProgressiveCap = !isLoadingMore && truncated && fileSize && contentByteSize >= MAX_PROGRESSIVE_BYTES;
+
   const loadingMoreNotice = isLoadingMore && fileSize ? (
     <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
-      Loading more content... ({formatBytes(new TextEncoder().encode(content ?? "").byteLength)} of {formatBytes(fileSize)})
+      Loading more content... ({formatBytes(contentByteSize)} of {formatBytes(fileSize)})
+    </div>
+  ) : hitProgressiveCap ? (
+    <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+      Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
     </div>
   ) : null;
 

@@ -51,7 +51,8 @@ const IMAGE_RE = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i;
 const MAX_DISPLAY_BYTES = 524_288; // 512 KB
 const CHUNK_SIZE = 51_200; // 50 KB
 const CHUNK_DELAY_MS = 100;
-const TOO_LARGE_BYTES = 5_242_880; // 5 MB
+const MAX_PROGRESSIVE_BYTES = 5_242_880; // 5 MB — stop loading beyond this
+const MAX_FILE_SIZE = 10_485_760; // 10 MB — don't load at all beyond this
 
 interface FetchResult {
   content: string;
@@ -187,8 +188,8 @@ function FileContentPanel({
   useEffect(() => {
     abortRef.current?.abort();
     chunkAbortRef.current?.abort();
-    setTooLarge(false);
     setTruncated(false);
+    setTooLarge(false);
     setIsLoadingMore(false);
     setFileSize(null);
 
@@ -218,19 +219,17 @@ function FileContentPanel({
     // If cached, set synchronously — no loading flash
     const cached = contentCache.get(url);
     if (cached !== undefined) {
-      if (cached.fileSize && cached.fileSize > TOO_LARGE_BYTES) {
+      if (cached.fileSize && cached.fileSize > MAX_FILE_SIZE) {
         setTooLarge(true);
         setFileSize(cached.fileSize);
         setContent(null);
-        setIsLoading(false);
-        setError(null);
       } else {
         setContent(cached.content);
         setFileSize(cached.fileSize);
         setTruncated(cached.truncated);
-        setIsLoading(false);
-        setError(null);
       }
+      setIsLoading(false);
+      setError(null);
       return;
     }
 
@@ -243,7 +242,7 @@ function FileContentPanel({
     fetchFileContent(url, abortController.signal)
       .then((result) => {
         if (abortController.signal.aborted) return;
-        if (result.fileSize && result.fileSize > TOO_LARGE_BYTES) {
+        if (result.fileSize && result.fileSize > MAX_FILE_SIZE) {
           setTooLarge(true);
           setFileSize(result.fileSize);
           setContent(null);
@@ -277,7 +276,7 @@ function FileContentPanel({
     async function loadChunks() {
       while (!abortController.signal.aborted) {
         const currentOffset = new TextEncoder().encode(currentContent).byteLength;
-        if (currentOffset >= fileSize!) break;
+        if (currentOffset >= fileSize! || currentOffset >= MAX_PROGRESSIVE_BYTES) break;
 
         await new Promise((r) => setTimeout(r, CHUNK_DELAY_MS));
         if (abortController.signal.aborted) break;
@@ -393,9 +392,16 @@ function FileContentPanel({
     );
   }
 
+  const contentByteSize = content ? new TextEncoder().encode(content).byteLength : 0;
+  const hitProgressiveCap = !isLoadingMore && truncated && fileSize && contentByteSize >= MAX_PROGRESSIVE_BYTES;
+
   const truncationNotice = isLoadingMore && fileSize ? (
     <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
-      Loading more content... ({formatBytes(new TextEncoder().encode(content ?? "").byteLength)} of {formatBytes(fileSize)})
+      Loading more content... ({formatBytes(contentByteSize)} of {formatBytes(fileSize)})
+    </div>
+  ) : hitProgressiveCap ? (
+    <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+      Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
     </div>
   ) : null;
 
