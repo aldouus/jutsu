@@ -406,8 +406,16 @@ export function PullRequestDiffViewer({
     <div className="flex h-full flex-col overflow-hidden">
       <div className="relative flex-1 overflow-auto pb-16">
         <MultiFileDiff
-          oldFile={{ name: fileName, contents: oldContent ?? "" }}
-          newFile={{ name: fileName, contents: newContent ?? "" }}
+          oldFile={{
+            name: fileName,
+            contents: oldContent ?? "",
+            cacheKey: `old:${filePath}`,
+          }}
+          newFile={{
+            name: fileName,
+            contents: newContent ?? "",
+            cacheKey: `new:${filePath}`,
+          }}
           lineAnnotations={lineAnnotations}
           selectedLines={displaySelection}
           renderAnnotation={renderAnnotation}
@@ -440,6 +448,7 @@ export function PullRequestDiffViewer({
               light: "tokyo-night-light",
             },
             unsafeCSS: DIFFS_UNSAFE_CSS,
+            tokenizeMaxLineLength: 10_000,
             enableLineSelection: !!user,
             enableHoverUtility: !!user,
             onLineSelectionEnd: handleLineSelectionEnd,

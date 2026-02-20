@@ -109,13 +109,18 @@ export function FileContentViewer({
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <File
-        file={{ name: fileName, contents: content }}
+        file={{
+          name: fileName,
+          contents: content,
+          cacheKey: blobId ?? fileName,
+        }}
         options={{
           theme: {
             dark: "tokyo-night",
             light: "tokyo-night-light",
           },
           unsafeCSS: DIFFS_UNSAFE_CSS,
+          tokenizeMaxLineLength: 10_000,
         }}
       />
     </div>

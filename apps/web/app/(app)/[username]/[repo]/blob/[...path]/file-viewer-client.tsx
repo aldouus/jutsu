@@ -126,12 +126,17 @@ export function FileViewerClient({
   return (
     <div className="overflow-hidden rounded-lg border">
       <File
-        file={{ name: fileName, contents: content }}
+        file={{
+          name: fileName,
+          contents: content,
+          cacheKey: `${owner}/${repo}:${filePath}`,
+        }}
         options={{
           theme: {
             dark: "tokyo-night",
             light: "tokyo-night-light",
           },
+          tokenizeMaxLineLength: 10_000,
         }}
       />
     </div>

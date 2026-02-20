@@ -369,12 +369,17 @@ function FileContentPanel({
     <div className="flex h-full flex-col">
       {truncationNotice}
       <File
-        file={{ name: fileName, contents: content }}
+        file={{
+          name: fileName,
+          contents: content,
+          cacheKey: selectedFile?.blobId ?? `${repositoryId}:${filePath}`,
+        }}
         options={{
           theme: {
             dark: "tokyo-night",
             light: "tokyo-night-light",
           },
+          tokenizeMaxLineLength: 10_000,
         }}
       />
     </div>

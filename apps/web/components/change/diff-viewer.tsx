@@ -32,8 +32,16 @@ export function DiffViewer({
     <div className="flex h-full flex-col overflow-hidden">
       <div className="flex-1 overflow-auto">
         <MultiFileDiff
-          oldFile={{ name: fileName, contents: oldContent ?? "" }}
-          newFile={{ name: fileName, contents: newContent ?? "" }}
+          oldFile={{
+            name: fileName,
+            contents: oldContent ?? "",
+            cacheKey: `old:${filePath}`,
+          }}
+          newFile={{
+            name: fileName,
+            contents: newContent ?? "",
+            cacheKey: `new:${filePath}`,
+          }}
           options={{
             diffStyle: "split",
             theme: {
@@ -41,6 +49,7 @@ export function DiffViewer({
               light: "tokyo-night-light",
             },
             unsafeCSS: DIFFS_UNSAFE_CSS,
+            tokenizeMaxLineLength: 10_000,
           }}
         />
       </div>

@@ -30,4 +30,8 @@ export function registerThemes() {
 export const DIFFS_UNSAFE_CSS = `
   :host { --diffs-font-family: var(--font-geist-mono); }
   [data-column-content] span { font-weight: 600; }
+  [data-line] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 20px;
+  }
 `;
