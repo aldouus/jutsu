@@ -23,6 +23,10 @@ defmodule Jutsu.Actions.Tasks do
   def get_task(id), do: Repo.get(Task, id)
   def get_task!(id), do: Repo.get!(Task, id)
 
+  def get_task_by_int_id(int_id) when is_integer(int_id) do
+    Repo.get_by(Task, int_id: int_id)
+  end
+
   def get_task_with_steps(id) do
     Task
     |> Repo.get(id)

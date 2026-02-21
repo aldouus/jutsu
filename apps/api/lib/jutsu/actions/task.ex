@@ -14,6 +14,7 @@ defmodule Jutsu.Actions.Task do
     field :context_payload, :map, default: %{}
     field :result_outputs, :map, default: %{}
     field :log_length, :integer, default: 0
+    field :int_id, :integer
     field :started_at, :utc_datetime
     field :completed_at, :utc_datetime
 
@@ -30,7 +31,7 @@ defmodule Jutsu.Actions.Task do
 
   def changeset(task, attrs) do
     task
-    |> cast(attrs, [:run_id, :job_id, :name, :status, :runner_id, :labels, :needs, :workflow_payload, :context_payload, :result_outputs, :log_length, :started_at, :completed_at])
+    |> cast(attrs, [:run_id, :job_id, :name, :status, :runner_id, :labels, :needs, :workflow_payload, :context_payload, :result_outputs, :log_length, :int_id, :started_at, :completed_at])
     |> validate_required([:run_id, :job_id, :name])
     |> validate_inclusion(:status, @statuses)
   end
