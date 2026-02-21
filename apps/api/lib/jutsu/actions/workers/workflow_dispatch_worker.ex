@@ -97,7 +97,7 @@ defmodule Jutsu.Actions.Workers.WorkflowDispatchWorker do
         case job.runs_on do
           label when is_binary(label) -> [label]
           labels when is_list(labels) -> labels
-          _ -> ["ubuntu-latest"]
+          _ -> ["self-hosted"]
         end
 
       Tasks.create_task(%{

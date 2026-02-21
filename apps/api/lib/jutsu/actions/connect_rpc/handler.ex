@@ -298,9 +298,8 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
   # UpdateLog
 
   defp dispatch(conn, :update_log, body, _runner) do
-    with {:ok, req} <- Protobuf.decode_request(body, Messages.UpdateLogRequest) do
-      task_id = int_to_task_id(req.task_id)
-
+    with {:ok, req} <- Protobuf.decode_request(body, Messages.UpdateLogRequest),
+         task_id when not is_nil(task_id) <- int_to_task_id(req.task_id) do
       rows =
         req.rows
         |> Enum.with_index(req.index)
@@ -318,6 +317,7 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
       resp = %Messages.UpdateLogResponse{ack_index: ack_index}
       send_proto_response(conn, resp)
     else
+      nil -> send_proto_error(conn, 404, "task not found")
       _ -> send_proto_error(conn, 400, "invalid request")
     end
   end
@@ -379,18 +379,14 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
     |> send_resp(status, Jason.encode!(%{"code" => status, "message" => message}))
   end
 
-  # Task ID mapping: act_runner uses int64 IDs, we use binary UUIDs.
-  # We derive a stable int64 from the UUID and store the reverse mapping
-  # in the TaskIdRegistry (a persistent GenServer-owned ETS table).
-
   defp task_id_to_int(uuid) when is_binary(uuid) do
-    <<int::64-signed, _rest::binary>> = :crypto.hash(:sha256, uuid)
-    int = abs(int)
-    Jutsu.Actions.TaskIdRegistry.put(int, uuid)
-    int
+    Jutsu.Actions.Crypto.uuid_to_int_id(uuid)
   end
 
   defp int_to_task_id(int_id) do
-    Jutsu.Actions.TaskIdRegistry.get(int_id)
+    case Jutsu.Actions.Tasks.get_task_by_int_id(int_id) do
+      nil -> nil
+      task -> task.id
+    end
   end
 end
