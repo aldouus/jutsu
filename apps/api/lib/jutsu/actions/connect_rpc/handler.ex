@@ -408,6 +408,7 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
 
   defp mask_secrets(content, secrets) do
     Enum.reduce(secrets, content, fn
+      {_name, value}, acc when not is_binary(value) -> acc
       {_name, value}, acc when byte_size(value) == 0 -> acc
       {_name, value}, acc -> String.replace(acc, value, "***")
     end)
