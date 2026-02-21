@@ -1,9 +1,8 @@
 "use client";
 
 import { PanelLeftIcon } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   AuthButtons,
   BackButton,
@@ -24,11 +23,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import type { Bookmark, Change, FileStatus } from "@/lib/types/change";
 import { BookmarkSelector } from "./bookmark-selector";
 import { ChangeSidebar } from "./change-sidebar";
-
-const DiffViewer = dynamic(
-  () => import("./diff-viewer").then((m) => m.DiffViewer),
-  { ssr: false },
-);
+import { DiffViewer } from "./diff-viewer";
 
 interface ChangePageClientProps {
   owner: {
@@ -73,11 +68,6 @@ export function ChangePageClient({
     return change.files;
   }, [diffContents, change.files]);
 
-  const handleSelectFile = useCallback((path: string) => {
-    setSelectedFile(path);
-    setDrawerOpen(false);
-  }, []);
-
   const [selectedFile, setSelectedFile] = useState<string>(() => {
     if (typeof window !== "undefined") {
       const urlFile = new URLSearchParams(window.location.search).get("file");
@@ -88,12 +78,34 @@ export function ChangePageClient({
     return files[0]?.path ?? "";
   });
 
-  useEffect(() => {
-    if (!selectedFile) return;
+  const updateFileUrl = useCallback((path: string) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("file", selectedFile);
-    window.history.replaceState(null, "", url.toString());
-  }, [selectedFile]);
+    url.searchParams.set("file", path);
+    // Use native replaceState to avoid triggering Next.js soft navigation.
+    // The ?file= param is purely client-side state.
+    History.prototype.replaceState.call(
+      window.history,
+      null,
+      "",
+      url.toString(),
+    );
+  }, []);
+
+  const selectFile = useCallback(
+    (path: string) => {
+      setSelectedFile(path);
+      updateFileUrl(path);
+    },
+    [updateFileUrl],
+  );
+
+  const handleSelectFile = useCallback(
+    (path: string) => {
+      selectFile(path);
+      setDrawerOpen(false);
+    },
+    [selectFile],
+  );
 
   const selectedFileDiff = useMemo(
     () => diffContents[selectedFile],
@@ -109,24 +121,20 @@ export function ChangePageClient({
   const hasNextFile = fileIndex < files.length - 1;
 
   const handlePreviousFile = useCallback(() => {
-    setSelectedFile((currentPath) => {
-      const currentIndex = files.findIndex((f) => f.path === currentPath);
-      if (currentIndex > 0) {
-        return files[currentIndex - 1]?.path ?? currentPath;
-      }
-      return currentPath;
-    });
-  }, [files]);
+    const currentIndex = files.findIndex((f) => f.path === selectedFile);
+    if (currentIndex > 0) {
+      const prevPath = files[currentIndex - 1]?.path;
+      if (prevPath) selectFile(prevPath);
+    }
+  }, [files, selectedFile, selectFile]);
 
   const handleNextFile = useCallback(() => {
-    setSelectedFile((currentPath) => {
-      const currentIndex = files.findIndex((f) => f.path === currentPath);
-      if (currentIndex < files.length - 1) {
-        return files[currentIndex + 1]?.path ?? currentPath;
-      }
-      return currentPath;
-    });
-  }, [files]);
+    const currentIndex = files.findIndex((f) => f.path === selectedFile);
+    if (currentIndex < files.length - 1) {
+      const nextPath = files[currentIndex + 1]?.path;
+      if (nextPath) selectFile(nextPath);
+    }
+  }, [files, selectedFile, selectFile]);
 
   const repoPath = `${owner.username}/${repoName}`;
 
@@ -222,13 +230,14 @@ export function ChangePageClient({
               owner={owner.username}
               repo={repoName}
               selectedFile={selectedFile}
-              onSelectFile={setSelectedFile}
+              onSelectFile={selectFile}
             />
           </aside>
         )}
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {selectedFile && selectedFileDiff ? (
             <DiffViewer
+              key={selectedFile}
               filePath={selectedFile}
               oldContent={selectedFileDiff.oldContent}
               newContent={selectedFileDiff.newContent}
