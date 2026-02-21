@@ -11,6 +11,7 @@ import {
   GitPullRequestIcon,
   HomeIcon,
   LogOutIcon,
+  PlayIcon,
   SettingsIcon,
   Star,
   UserIcon,
@@ -126,6 +127,12 @@ const repoButtonConfig = [
     label: "Changes",
     icon: GitCommitHorizontalIcon,
     path: "/changes",
+  },
+  {
+    key: "actions",
+    label: "Actions",
+    icon: PlayIcon,
+    path: "/actions",
   },
   {
     key: "settings",
