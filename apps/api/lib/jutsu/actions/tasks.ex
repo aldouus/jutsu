@@ -34,8 +34,13 @@ defmodule Jutsu.Actions.Tasks do
   end
 
   def create_task(attrs) do
+    uuid = Ecto.UUID.generate()
+    int_id = Jutsu.Actions.Crypto.uuid_to_int_id(uuid)
+
     %Task{}
     |> Task.changeset(attrs)
+    |> Ecto.Changeset.put_change(:id, uuid)
+    |> Ecto.Changeset.put_change(:int_id, int_id)
     |> Repo.insert()
   end
 

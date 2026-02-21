@@ -50,6 +50,12 @@ defmodule Jutsu.Actions.Crypto do
     Ecto.UUID.generate()
   end
 
+  # Deterministic int64 from UUID (same formula as Connect-RPC handler)
+  def uuid_to_int_id(uuid) when is_binary(uuid) do
+    <<int::64-signed, _rest::binary>> = :crypto.hash(:sha256, uuid)
+    abs(int)
+  end
+
   defp secret_key do
     Application.get_env(:jutsu, :actions)[:secret_key] ||
       raise "ACTIONS_SECRET_KEY not configured"
