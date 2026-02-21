@@ -5,6 +5,20 @@ defmodule JutsuWeb.ActionSecretController do
 
   action_fallback JutsuWeb.FallbackController
 
+  tags ["actions"]
+
+  operation :index,
+    operation_id: "list_action_secrets",
+    summary: "List action secrets",
+    security: [%{"bearer" => []}],
+    parameters: [
+      owner_type: [in: :query, schema: %{type: :string}],
+      owner_id: [in: :query, schema: %{type: :string, nullable: true}]
+    ],
+    responses: [
+      ok: [description: "List of secrets", content: %{"application/json" => [schema: %{type: :object, properties: %{data: %{type: :array, items: %{type: :object}}}}]}]
+    ]
+
   def index(conn, params) do
     owner_type = Map.get(params, "owner_type", "repository")
     owner_id = Map.get(params, "owner_id")
@@ -15,6 +29,31 @@ defmodule JutsuWeb.ActionSecretController do
     secrets = Actions.list_secrets(owner_type, owner_id)
     json(conn, %{data: secrets})
   end
+
+  operation :create,
+    operation_id: "create_action_secret",
+    summary: "Create an action secret",
+    security: [%{"bearer" => []}],
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              value: %{type: :string},
+              owner_type: %{type: :string},
+              owner_id: %{type: :string, nullable: true}
+            },
+            required: [:name, :value]
+          }
+        ]
+      }
+    ],
+    responses: [
+      created: [description: "Secret created", content: %{"application/json" => [schema: %{type: :object}]}]
+    ]
 
   def create(conn, params) do
     owner_type = Map.get(params, "owner_type", "repository")
@@ -39,6 +78,20 @@ defmodule JutsuWeb.ActionSecretController do
         {:error, changeset}
     end
   end
+
+  operation :delete,
+    operation_id: "delete_action_secret",
+    summary: "Delete an action secret",
+    security: [%{"bearer" => []}],
+    parameters: [
+      name: [in: :path, schema: %{type: :string}, required: true],
+      owner_type: [in: :query, schema: %{type: :string}],
+      owner_id: [in: :query, schema: %{type: :string, nullable: true}]
+    ],
+    responses: [
+      ok: [description: "Secret deleted", content: %{"application/json" => [schema: %{type: :object, properties: %{message: %{type: :string}}}]}],
+      not_found: [description: "Not found"]
+    ]
 
   def delete(conn, %{"name" => name} = params) do
     owner_type = Map.get(params, "owner_type", "repository")

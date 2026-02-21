@@ -24,7 +24,7 @@ export async function rerunWorkflow(
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -50,7 +50,7 @@ export async function cancelWorkflow(
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -102,7 +102,7 @@ export async function deleteRunnerAction(
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -131,7 +131,7 @@ export async function createSecretAction(params: {
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -158,7 +158,7 @@ export async function deleteSecretAction(
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -187,7 +187,7 @@ export async function createVariableAction(params: {
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -215,7 +215,7 @@ export async function updateVariableAction(
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;
@@ -274,7 +274,7 @@ export async function deleteVariableAction(
   );
 
   if (result.success) {
-    revalidateTag("api-cache");
+    revalidateTag("api-cache", "default");
   }
 
   return result;

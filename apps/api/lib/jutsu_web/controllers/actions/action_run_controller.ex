@@ -5,6 +5,34 @@ defmodule JutsuWeb.ActionRunController do
 
   action_fallback JutsuWeb.FallbackController
 
+  tags ["actions"]
+
+  operation :index,
+    operation_id: "list_action_runs",
+    summary: "List action runs",
+    security: [%{"bearer" => []}],
+    parameters: [
+      repository_id: [in: :query, schema: %{type: :string}, required: true],
+      cursor: [in: :query, schema: %{type: :string}],
+      limit: [in: :query, schema: %{type: :integer}]
+    ],
+    responses: [
+      ok: [
+        description: "List of action runs",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: %{type: :object}},
+                next_cursor: %{type: :string, nullable: true}
+              }
+            }
+          ]
+        }
+      ]
+    ]
+
   def index(conn, params) do
     repo_id = Map.get(params, "repository_id")
 
@@ -23,6 +51,18 @@ defmodule JutsuWeb.ActionRunController do
     })
   end
 
+  operation :show,
+    operation_id: "get_action_run",
+    summary: "Get an action run",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [description: "Action run", content: %{"application/json" => [schema: %{type: :object}]}],
+      not_found: [description: "Not found"]
+    ]
+
   def show(conn, %{"id" => id}) do
     case Actions.get_run_with_tasks(id) do
       nil ->
@@ -35,6 +75,18 @@ defmodule JutsuWeb.ActionRunController do
         json(conn, %{data: serialize_run_with_tasks(run)})
     end
   end
+
+  operation :rerun,
+    operation_id: "rerun_action_run",
+    summary: "Re-run an action run",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [description: "Re-run queued", content: %{"application/json" => [schema: %{type: :object, properties: %{message: %{type: :string}}}]}],
+      not_found: [description: "Not found"]
+    ]
 
   def rerun(conn, %{"id" => id}) do
     case Actions.get_run(id) do
@@ -75,6 +127,18 @@ defmodule JutsuWeb.ActionRunController do
         json(conn, %{message: "re-run queued"})
     end
   end
+
+  operation :cancel,
+    operation_id: "cancel_action_run",
+    summary: "Cancel an action run",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [description: "Run cancelled", content: %{"application/json" => [schema: %{type: :object, properties: %{message: %{type: :string}}}]}],
+      not_found: [description: "Not found"]
+    ]
 
   def cancel(conn, %{"id" => id}) do
     case Actions.get_run(id) do

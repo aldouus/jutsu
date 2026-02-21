@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "@/app/providers";
-import { AppBottomBarShell } from "@/components/layout";
+import { AppBottomBarShell, BottomBar } from "@/components/layout";
 import { AuthButtonsLoader } from "@/components/layout/auth-buttons-loader";
 import { BottomBarDisplayModeProvider } from "@/components/layout/bottom-bar/display-mode-context";
 import { BottomBarSizeProvider } from "@/components/layout/bottom-bar/size-context";
@@ -67,27 +67,28 @@ export default function RootLayout({
       >
         <Providers>
           <BottomBarSizeProvider>
-            <Suspense
-              fallback={
-                <BottomBarDisplayModeProvider initialMode="text_and_icons">
-                  <AppBottomBarShell userSlot={<AuthButtons />}>
-                    {children}
-                  </AppBottomBarShell>
-                </BottomBarDisplayModeProvider>
+            <AppBottomBarShell
+              userSlot={
+                <Suspense fallback={<AuthButtons />}>
+                  <AuthButtonsLoader />
+                </Suspense>
               }
-            >
-              <DisplayModeLoader>
-                <AppBottomBarShell
-                  userSlot={
-                    <Suspense fallback={<AuthButtons />}>
-                      <AuthButtonsLoader />
-                    </Suspense>
+              bottomBarSlot={
+                <Suspense
+                  fallback={
+                    <BottomBarDisplayModeProvider initialMode="text_and_icons">
+                      <BottomBar />
+                    </BottomBarDisplayModeProvider>
                   }
                 >
-                  {children}
-                </AppBottomBarShell>
-              </DisplayModeLoader>
-            </Suspense>
+                  <DisplayModeLoader>
+                    <BottomBar />
+                  </DisplayModeLoader>
+                </Suspense>
+              }
+            >
+              {children}
+            </AppBottomBarShell>
           </BottomBarSizeProvider>
           <ToastProvider position="top-center" />
         </Providers>

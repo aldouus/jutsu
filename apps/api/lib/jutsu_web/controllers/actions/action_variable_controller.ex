@@ -5,6 +5,20 @@ defmodule JutsuWeb.ActionVariableController do
 
   action_fallback JutsuWeb.FallbackController
 
+  tags ["actions"]
+
+  operation :index,
+    operation_id: "list_action_variables",
+    summary: "List action variables",
+    security: [%{"bearer" => []}],
+    parameters: [
+      owner_type: [in: :query, schema: %{type: :string}],
+      owner_id: [in: :query, schema: %{type: :string, nullable: true}]
+    ],
+    responses: [
+      ok: [description: "List of variables", content: %{"application/json" => [schema: %{type: :object, properties: %{data: %{type: :array, items: %{type: :object}}}}]}]
+    ]
+
   def index(conn, params) do
     owner_type = Map.get(params, "owner_type", "repository")
     owner_id = Map.get(params, "owner_id")
@@ -21,6 +35,31 @@ defmodule JutsuWeb.ActionVariableController do
         end)
     })
   end
+
+  operation :create,
+    operation_id: "create_action_variable",
+    summary: "Create an action variable",
+    security: [%{"bearer" => []}],
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              name: %{type: :string},
+              value: %{type: :string},
+              owner_type: %{type: :string},
+              owner_id: %{type: :string, nullable: true}
+            },
+            required: [:name, :value]
+          }
+        ]
+      }
+    ],
+    responses: [
+      created: [description: "Variable created", content: %{"application/json" => [schema: %{type: :object}]}]
+    ]
 
   def create(conn, params) do
     owner_type = Map.get(params, "owner_type", "repository")
@@ -45,6 +84,34 @@ defmodule JutsuWeb.ActionVariableController do
     end
   end
 
+  operation :update,
+    operation_id: "update_action_variable",
+    summary: "Update an action variable",
+    security: [%{"bearer" => []}],
+    parameters: [
+      name: [in: :path, schema: %{type: :string}, required: true]
+    ],
+    request_body: [
+      required: true,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              value: %{type: :string},
+              owner_type: %{type: :string},
+              owner_id: %{type: :string, nullable: true}
+            },
+            required: [:value]
+          }
+        ]
+      }
+    ],
+    responses: [
+      ok: [description: "Variable updated", content: %{"application/json" => [schema: %{type: :object}]}],
+      not_found: [description: "Not found"]
+    ]
+
   def update(conn, %{"name" => name} = params) do
     owner_type = Map.get(params, "owner_type", "repository")
     owner_id = Map.get(params, "owner_id")
@@ -66,6 +133,20 @@ defmodule JutsuWeb.ActionVariableController do
         end
     end
   end
+
+  operation :delete,
+    operation_id: "delete_action_variable",
+    summary: "Delete an action variable",
+    security: [%{"bearer" => []}],
+    parameters: [
+      name: [in: :path, schema: %{type: :string}, required: true],
+      owner_type: [in: :query, schema: %{type: :string}],
+      owner_id: [in: :query, schema: %{type: :string, nullable: true}]
+    ],
+    responses: [
+      ok: [description: "Variable deleted", content: %{"application/json" => [schema: %{type: :object, properties: %{message: %{type: :string}}}]}],
+      not_found: [description: "Not found"]
+    ]
 
   def delete(conn, %{"name" => name} = params) do
     owner_type = Map.get(params, "owner_type", "repository")

@@ -68,7 +68,7 @@ async function RunDetailContent({ params }: PageProps) {
   const runRaw = runResult.data;
   const run =
     runRaw && typeof runRaw === "object" && "data" in runRaw
-      ? (runRaw as { data: unknown }).data
+      ? (runRaw as unknown as { data: unknown }).data
       : runRaw;
 
   if (!run || typeof run !== "object") {

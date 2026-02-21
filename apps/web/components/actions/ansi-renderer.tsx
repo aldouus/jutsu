@@ -45,7 +45,7 @@ function parseAnsi(input: string): Segment[] {
       });
     }
 
-    const codes = match[1].split(";").map(Number);
+    const codes = match[1]!.split(";").map(Number);
     for (const code of codes) {
       if (code === 0) {
         currentClass = undefined;

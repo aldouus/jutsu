@@ -5,6 +5,20 @@ defmodule JutsuWeb.ActionTaskController do
 
   action_fallback JutsuWeb.FallbackController
 
+  tags ["actions"]
+
+  operation :index,
+    operation_id: "list_action_tasks",
+    summary: "List tasks for an action run",
+    security: [%{"bearer" => []}],
+    parameters: [
+      run_id: [in: :path, schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [description: "List of tasks", content: %{"application/json" => [schema: %{type: :object, properties: %{data: %{type: :array, items: %{type: :object}}}}]}],
+      not_found: [description: "Not found"]
+    ]
+
   def index(conn, %{"run_id" => run_id}) do
     case Actions.get_run(run_id) do
       nil ->
@@ -21,6 +35,18 @@ defmodule JutsuWeb.ActionTaskController do
         })
     end
   end
+
+  operation :show,
+    operation_id: "get_action_task",
+    summary: "Get an action task",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, schema: %{type: :string}, required: true]
+    ],
+    responses: [
+      ok: [description: "Action task", content: %{"application/json" => [schema: %{type: :object}]}],
+      not_found: [description: "Not found"]
+    ]
 
   def show(conn, %{"id" => id}) do
     case Actions.get_task_with_steps(id) do

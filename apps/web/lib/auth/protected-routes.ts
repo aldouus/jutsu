@@ -6,6 +6,20 @@
  * This is extracted from the backend's OpenAPI spec
  */
 export const AUTHENTICATED_API_PATHS = [
+  "/api/actions/runners",
+  "/api/actions/runners/registration-token",
+  "/api/actions/runners/{id}",
+  "/api/actions/runs",
+  "/api/actions/runs/{id}",
+  "/api/actions/runs/{id}/cancel",
+  "/api/actions/runs/{id}/rerun",
+  "/api/actions/runs/{run_id}/tasks",
+  "/api/actions/secrets",
+  "/api/actions/secrets/{name}",
+  "/api/actions/tasks/{id}",
+  "/api/actions/tasks/{id}/logs",
+  "/api/actions/variables",
+  "/api/actions/variables/{name}",
   "/api/auth/2fa/disable",
   "/api/auth/2fa/enable",
   "/api/auth/2fa/setup",

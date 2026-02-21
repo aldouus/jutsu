@@ -37,11 +37,13 @@ export function AppBottomBar({ children, user }: AppBottomBarProps) {
 interface AppBottomBarShellProps {
   children: ReactNode;
   userSlot: ReactNode;
+  bottomBarSlot?: ReactNode;
 }
 
 export function AppBottomBarShell({
   children,
   userSlot,
+  bottomBarSlot,
 }: AppBottomBarShellProps) {
   return (
     <BottomBarProvider
@@ -51,7 +53,7 @@ export function AppBottomBarShell({
       }}
     >
       {children}
-      <BottomBar />
+      {bottomBarSlot ?? <BottomBar />}
     </BottomBarProvider>
   );
 }

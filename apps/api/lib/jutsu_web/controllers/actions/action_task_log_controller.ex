@@ -5,6 +5,44 @@ defmodule JutsuWeb.ActionTaskLogController do
 
   action_fallback JutsuWeb.FallbackController
 
+  tags ["actions"]
+
+  operation :index,
+    operation_id: "list_action_task_logs",
+    summary: "List logs for an action task",
+    security: [%{"bearer" => []}],
+    parameters: [
+      id: [in: :path, schema: %{type: :string}, required: true],
+      after: [in: :query, schema: %{type: :string}]
+    ],
+    responses: [
+      ok: [
+        description: "Task logs",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{
+                  type: :array,
+                  items: %{
+                    type: :object,
+                    properties: %{
+                      line_number: %{type: :integer},
+                      timestamp: %{type: :string, nullable: true},
+                      content: %{type: :string}
+                    }
+                  }
+                },
+                task_log_length: %{type: :integer, nullable: true}
+              }
+            }
+          ]
+        }
+      ],
+      not_found: [description: "Not found"]
+    ]
+
   def index(conn, %{"id" => task_id} = params) do
     case Actions.get_task(task_id) do
       nil ->

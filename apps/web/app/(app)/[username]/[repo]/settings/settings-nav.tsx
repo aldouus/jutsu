@@ -2,22 +2,18 @@
 
 import { SettingsIcon, ZapIcon } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { BarButton } from "@/components/layout/bottom-bar/bar-button";
 import { useBottomBarLayout } from "@/components/layout/bottom-bar/layout";
 import { cn } from "@/lib/utils";
-
-interface SettingsNavProps {
-  username: string;
-  repo: string;
-}
 
 const items = [
   { label: "General", icon: SettingsIcon, segment: "" },
   { label: "Actions", icon: ZapIcon, segment: "/actions" },
 ] as const;
 
-export function SettingsNav({ username, repo }: SettingsNavProps) {
+export function SettingsNav() {
+  const { username, repo } = useParams<{ username: string; repo: string }>();
   const pathname = usePathname();
   const basePath = `/${username}/${repo}/settings`;
 
