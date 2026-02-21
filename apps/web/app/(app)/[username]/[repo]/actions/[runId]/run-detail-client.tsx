@@ -26,7 +26,7 @@ export function RunDetailClient({
 }: RunDetailClientProps) {
   const router = useRouter();
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
-    tasks.length > 0 ? (tasks[0].id as string) : null,
+    tasks.length > 0 ? (tasks[0]!.id as string) : null,
   );
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
 
