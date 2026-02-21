@@ -5,7 +5,7 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
   require Logger
 
   alias Jutsu.Actions.ConnectRPC.{Auth, Protobuf, Messages}
-  alias Jutsu.Actions.{Runners, Tasks, Crypto}
+  alias Jutsu.Actions.{Runners, Tasks, Crypto, Secrets}
 
   @rpc_routes %{
     # PingService
@@ -300,6 +300,8 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
   defp dispatch(conn, :update_log, body, _runner) do
     with {:ok, req} <- Protobuf.decode_request(body, Messages.UpdateLogRequest),
          task_id when not is_nil(task_id) <- int_to_task_id(req.task_id) do
+      secrets = load_secrets_for_task(task_id)
+
       rows =
         req.rows
         |> Enum.with_index(req.index)
@@ -307,7 +309,7 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
           %{
             line_number: idx,
             timestamp: Messages.timestamp_to_datetime(row.time),
-            content: row.content
+            content: mask_secrets(row.content, secrets)
           }
         end)
 
@@ -388,5 +390,26 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
       nil -> nil
       task -> task.id
     end
+  end
+
+  defp load_secrets_for_task(task_id) do
+    task = Tasks.get_task(task_id)
+
+    if task do
+      task = Jutsu.Repo.preload(task, :run)
+      Secrets.get_decrypted_secrets("repository", task.run.repository_id)
+    else
+      Logger.warning("load_secrets_for_task: task not found for id #{task_id}, skipping secret masking")
+      %{}
+    end
+  end
+
+  defp mask_secrets(content, secrets) when map_size(secrets) == 0, do: content
+
+  defp mask_secrets(content, secrets) do
+    Enum.reduce(secrets, content, fn
+      {_name, value}, acc when byte_size(value) == 0 -> acc
+      {_name, value}, acc -> String.replace(acc, value, "***")
+    end)
   end
 end
