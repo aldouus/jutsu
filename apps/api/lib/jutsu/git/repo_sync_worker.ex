@@ -81,6 +81,29 @@ defmodule Jutsu.Git.RepoSyncWorker do
       )
 
       run_gc_auto(repository)
+
+      # Dispatch workflow events for push (default branch only for now,
+      # since we don't have the specific pushed ref from the pack protocol)
+      try do
+        repo_path = Storage.repo_path(repository.url)
+
+        case System.cmd("git", ["symbolic-ref", "HEAD"], cd: repo_path, stderr_to_stdout: true) do
+          {ref, 0} ->
+            ref = String.trim(ref)
+
+            Jutsu.Actions.EventDispatcher.dispatch_push(
+              repository,
+              [ref],
+              pusher && pusher.id
+            )
+
+          _ ->
+            Logger.warning("Could not determine default branch for #{repository.url}")
+        end
+      rescue
+        e -> Logger.warning("Failed to dispatch actions for #{repository.url}: #{inspect(e)}")
+      end
+
       :ok
     else
       {:error, reason} ->

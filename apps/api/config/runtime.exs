@@ -30,6 +30,13 @@ if System.get_env("PHX_SERVER") do
   config :jutsu, JutsuWeb.Endpoint, server: true
 end
 
+# Actions secret key for encrypting workflow secrets (AES-256-GCM)
+if actions_secret_key = System.get_env("ACTIONS_SECRET_KEY") do
+  config :jutsu, :actions, secret_key: Base.decode64!(actions_secret_key)
+else
+  config :jutsu, :actions, secret_key: :crypto.strong_rand_bytes(32)
+end
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||

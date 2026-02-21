@@ -22,6 +22,8 @@ defmodule Jutsu.Application do
       {Jutsu.RateLimit, redis_opts()},
       # Start SSH daemon (returns :ignore when disabled)
       Jutsu.SSH.Daemon,
+      # Task ID registry for actions runner protocol
+      Jutsu.Actions.TaskIdRegistry,
       # Start Oban for background jobs
       {Oban, Application.fetch_env!(:jutsu, Oban)},
       # Start to serve requests, typically the last entry

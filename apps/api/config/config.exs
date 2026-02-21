@@ -14,7 +14,7 @@ config :jutsu,
 
 # Configures the endpoint
 config :jutsu, JutsuWeb.Endpoint,
-  url: [host: "localhost"],
+  url: [host: "localhost", port: 4000],
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
     formats: [json: JutsuWeb.ErrorJSON],
@@ -102,7 +102,15 @@ config :wax_,
 config :jutsu, Oban,
   engine: Oban.Engines.Basic,
   repo: Jutsu.Repo,
-  queues: [imports: 2, sync: 2, deletions: 1]
+  queues: [imports: 2, sync: 2, deletions: 1, actions: 5],
+  plugins: [
+    {Oban.Plugins.Cron,
+     crontab: [
+       {"*/5 * * * *", Jutsu.Actions.Workers.RunnerHealthWorker},
+       {"*/10 * * * *", Jutsu.Actions.Workers.RunTimeoutWorker},
+       {"0 3 * * *", Jutsu.Actions.Workers.LogArchivalWorker}
+     ]}
+  ]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

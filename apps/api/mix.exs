@@ -66,7 +66,9 @@ defmodule Jutsu.MixProject do
       {:image, "~> 0.62.1"},
       {:wax_, "~> 0.7"},
       {:zxcvbn, "~> 0.3.0"},
-      {:oban, "~> 2.20"}
+      {:oban, "~> 2.20"},
+      {:protobuf, "~> 0.13"},
+      {:yaml_elixir, "~> 2.11"}
     ]
   end
 

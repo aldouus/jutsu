@@ -56,7 +56,8 @@ defmodule JutsuWeb.Endpoint do
     content_type = Plug.Conn.get_req_header(conn, "content-type") |> List.first("")
     path = conn.request_path || ""
 
-    if String.starts_with?(content_type, "application/x-git-") or
+    if String.starts_with?(content_type, "application/proto") or
+         String.starts_with?(content_type, "application/x-git-") or
          String.contains?(path, "git-upload-pack") or
          String.contains?(path, "git-receive-pack") or
          String.contains?(path, "/info/refs") do

@@ -389,6 +389,35 @@ defmodule JutsuWeb.Router do
       delete "/:id", RepositoryStarController, :delete
       delete "/repo/:repository_id", RepositoryStarController, :unstar_by_repo
     end
+
+    scope "/actions" do
+      get "/runs", ActionRunController, :index
+      get "/runs/:id", ActionRunController, :show
+      post "/runs/:id/rerun", ActionRunController, :rerun
+      post "/runs/:id/cancel", ActionRunController, :cancel
+
+      get "/runs/:run_id/tasks", ActionTaskController, :index
+      get "/tasks/:id", ActionTaskController, :show
+      get "/tasks/:id/logs", ActionTaskLogController, :index
+
+      get "/runners", ActionRunnerController, :index
+      post "/runners/registration-token", ActionRunnerController, :create_registration_token
+      delete "/runners/:id", ActionRunnerController, :delete
+
+      get "/secrets", ActionSecretController, :index
+      post "/secrets", ActionSecretController, :create
+      delete "/secrets/:name", ActionSecretController, :delete
+
+      get "/variables", ActionVariableController, :index
+      post "/variables", ActionVariableController, :create
+      patch "/variables/:name", ActionVariableController, :update
+      delete "/variables/:name", ActionVariableController, :delete
+    end
+  end
+
+  # Connect-RPC for act_runner (before /api catch-all)
+  scope "/api/actions" do
+    match :post, "/*path", Jutsu.Actions.ConnectRPC.Handler, :call
   end
 
   scope "/api", JutsuWeb do
