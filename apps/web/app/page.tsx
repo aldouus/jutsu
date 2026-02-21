@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Effect } from "effect";
 import { BookDashed, Star } from "lucide-react";
 import Link from "next/link";
@@ -22,6 +23,11 @@ import {
   getCachedUserByUsername,
 } from "@/lib/dal/cached";
 import { formatRelativeTime, getInitials } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Explore",
+  description: "Browse all public repositories on Jutsu",
+};
 
 async function RepositoryList() {
   await connection();

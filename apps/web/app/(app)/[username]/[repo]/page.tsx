@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { ArrowLeftIcon, GitCommitHorizontalIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -34,6 +35,19 @@ import { listFiles, listTree } from "@/lib/dal/repos/file";
 import { listPullRequests } from "@/lib/dal/repos/pull-request";
 import { listMyStarredRepositories } from "@/lib/dal/repos/repository";
 import { starRepositoryAction, unstarRepositoryAction } from "./actions";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string; repo: string }>;
+}): Promise<Metadata> {
+  const { username, repo } = await params;
+  const { data: repository } = await resolveRepositoryBySlug(username, repo);
+  return {
+    title: `${username}/${repo}`,
+    description: repository?.description ?? `${username}/${repo} on Jutsu`,
+  };
+}
 
 async function RepoContent({
   params,

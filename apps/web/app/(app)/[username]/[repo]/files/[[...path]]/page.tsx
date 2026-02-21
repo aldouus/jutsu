@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -33,6 +34,19 @@ interface PageProps {
     repo: string;
     path?: string[];
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { username, repo, path: pathParts } = await params;
+  const filePath = pathParts?.join("/") ?? "";
+  const fileName = filePath ? (filePath.split("/").pop() ?? "") : "";
+  return {
+    title: fileName
+      ? `${fileName} · ${username}/${repo}`
+      : `Files · ${username}/${repo}`,
+  };
 }
 
 async function FilesContent({ params }: PageProps) {

@@ -5,6 +5,7 @@ import {
   CircleDotIcon,
   PlusIcon,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -37,6 +38,15 @@ interface PageProps {
     username: string;
     repo: string;
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { username, repo } = await params;
+  return {
+    title: `Issues · ${username}/${repo}`,
+  };
 }
 
 async function IssuesContent({ params }: PageProps) {

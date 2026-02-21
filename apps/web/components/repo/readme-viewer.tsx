@@ -2,9 +2,9 @@
 
 import { File } from "@pierre/diffs/react";
 import { BookOpen } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Markdown, type MarkdownRepoContext } from "@/components/ui/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useFileContent } from "@/hooks/use-file-content";
 import { registerThemes } from "@/lib/diff-registry";
 
 registerThemes();
@@ -22,39 +22,21 @@ export function ReadmeViewer({
   bookmarkId,
   initialContent,
 }: ReadmeViewerProps) {
-  const [content, setContent] = useState<string | null>(initialContent ?? null);
-  const [isLoading, setIsLoading] = useState(!initialContent);
-  const [error, setError] = useState<string | null>(null);
-
   const isMarkdown = /\.md$/i.test(fileName);
 
-  useEffect(() => {
-    if (initialContent) return;
+  const params = new URLSearchParams({
+    repository_id: repositoryId,
+    bookmark_id: bookmarkId,
+    path: fileName,
+  });
 
-    async function fetchContent() {
-      try {
-        const params = new URLSearchParams({
-          repository_id: repositoryId,
-          bookmark_id: bookmarkId,
-          path: fileName,
-        });
-        const response = await fetch(`/api/files/content?${params}`);
-        if (!response.ok) {
-          throw new Error("Failed to fetch README content");
-        }
-        const text = await response.text();
-        setContent(text);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load README");
-      } finally {
-        setIsLoading(false);
-      }
-    }
+  const { data, error, isLoading } = useFileContent(
+    initialContent ? null : `/api/files/content?${params}`,
+  );
 
-    fetchContent();
-  }, [repositoryId, bookmarkId, fileName, initialContent]);
+  const content = initialContent ?? data?.text ?? null;
 
-  if (isLoading) {
+  if (!initialContent && isLoading) {
     return (
       <div className="mt-6 overflow-hidden rounded-lg border">
         <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-3">

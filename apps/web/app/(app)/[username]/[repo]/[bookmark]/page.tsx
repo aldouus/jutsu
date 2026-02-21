@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -30,6 +31,18 @@ import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
 import { listFiles } from "@/lib/dal/repos/file";
 import { listPullRequests } from "@/lib/dal/repos/pull-request";
 import { createPullRequestAction } from "../actions";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string; repo: string; bookmark: string }>;
+}): Promise<Metadata> {
+  const { username, repo, bookmark } = await params;
+  const decodedBookmark = decodeURIComponent(bookmark);
+  return {
+    title: `${decodedBookmark} · ${username}/${repo}`,
+  };
+}
 
 async function RepoContent({
   params,

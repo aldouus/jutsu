@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -24,6 +25,27 @@ import { getCurrentUser } from "@/lib/auth";
 import { getUserContributions } from "@/lib/dal/accounts/contributions";
 import { getUserByUsername } from "@/lib/dal/accounts/user";
 import { listRepositoriesByOwner } from "@/lib/dal/repos/repository";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const { username } = await params;
+  const user = await Effect.runPromise(
+    getUserByUsername(username).pipe(
+      Effect.catchAll(() => Effect.succeed(null)),
+    ),
+  );
+  const fullName =
+    user?.first_name || user?.last_name
+      ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
+      : null;
+  return {
+    title: fullName ?? username,
+    description: `${fullName ?? username}'s repositories on Jutsu`,
+  };
+}
 
 async function ContributionSection({ username }: { username: string }) {
   const contributions = await Effect.runPromise(

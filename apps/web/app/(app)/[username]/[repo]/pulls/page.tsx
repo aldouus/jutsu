@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -27,6 +28,15 @@ interface PageProps {
     username: string;
     repo: string;
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { username, repo } = await params;
+  return {
+    title: `Pull Requests · ${username}/${repo}`,
+  };
 }
 
 async function PullsContent({ params }: PageProps) {

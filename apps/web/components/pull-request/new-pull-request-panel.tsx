@@ -29,7 +29,7 @@ interface NewPullRequestPanelProps {
     repositoryId: string;
     sourceBookmarkId: string;
     targetBookmarkId: string;
-  }) => Promise<{ id?: string; error?: string }>;
+  }) => Promise<{ id?: string; number?: number; error?: string }>;
 }
 
 export function NewPullRequestPanel({
@@ -93,9 +93,9 @@ export function NewPullRequestPanel({
 
       if (result.error) {
         toastManager.add({ title: result.error, type: "error" });
-      } else if (result.id) {
+      } else if (result.number) {
         onClose();
-        router.push(`/${owner}/${repo}/pull/${result.id}`);
+        router.push(`/${owner}/${repo}/pulls/${result.number}`);
       }
     });
   };

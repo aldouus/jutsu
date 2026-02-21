@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -22,6 +23,20 @@ interface PageProps {
     repo: string;
     issueId: string;
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { username, repo, issueId } = await params;
+  const issue = await Effect.runPromise(
+    getIssue(issueId).pipe(Effect.catchAll(() => Effect.succeed(null))),
+  );
+  return {
+    title: issue?.title
+      ? `${issue.title} · ${username}/${repo}`
+      : `Issue · ${username}/${repo}`,
+  };
 }
 
 async function IssueContent({ params }: PageProps) {

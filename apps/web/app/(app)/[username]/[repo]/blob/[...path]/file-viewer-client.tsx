@@ -2,9 +2,9 @@
 
 import { File } from "@pierre/diffs/react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { registerThemes } from "@/lib/diff-registry";
+import { useFileContent } from "@/hooks/use-file-content";
 
 const VirtualFileViewer = dynamic(
   () => import("@/components/repo/virtual-file-viewer"),
@@ -25,6 +25,23 @@ function formatBytes(bytes: number): string {
   return `${mb.toFixed(1)} MB`;
 }
 
+function buildUrl(
+  repositoryId: string,
+  bookmarkId: string,
+  filePath: string,
+  maxBytes?: number,
+  offset?: number,
+): string {
+  const params = new URLSearchParams({
+    repository_id: repositoryId,
+    bookmark_id: bookmarkId,
+    path: filePath,
+  });
+  if (maxBytes) params.set("max_bytes", String(maxBytes));
+  if (offset) params.set("offset", String(offset));
+  return `/api/files/content?${params}`;
+}
+
 interface FileViewerClientProps {
   fileName: string;
   filePath: string;
@@ -43,102 +60,49 @@ export function FileViewerClient({
   repo,
 }: FileViewerClientProps) {
   const isImage = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i.test(fileName);
-  const [content, setContent] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(!isImage);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [fileSize, setFileSize] = useState<number | null>(null);
-  const [truncated, setTruncated] = useState(false);
-  const [tooLarge, setTooLarge] = useState(false);
-  const chunkAbortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    if (isImage) return;
-    chunkAbortRef.current?.abort();
+  // Initial chunk fetch
+  const initialUrl =
+    !isImage && repositoryId && bookmarkId && filePath
+      ? buildUrl(repositoryId, bookmarkId, filePath, MAX_DISPLAY_BYTES)
+      : null;
+  const { data: initial, error, isLoading } = useFileContent(initialUrl);
 
-    async function fetchContent() {
-      if (!repositoryId || !bookmarkId || !filePath) {
-        setError("File content not available");
-        setIsLoading(false);
-        return;
-      }
+  const tooLarge =
+    initial?.fileSize != null && initial.fileSize > MAX_FILE_SIZE;
 
-      try {
-        const params = new URLSearchParams({
-          repository_id: repositoryId,
-          bookmark_id: bookmarkId,
-          path: filePath,
-          max_bytes: String(MAX_DISPLAY_BYTES),
-        });
-        const response = await fetch(`/api/files/content?${params}`);
-        if (!response.ok) {
-          throw new Error("Failed to fetch file content");
-        }
-        const text = await response.text();
-        const fileSizeHeader = response.headers.get("X-File-Size");
-        const totalSize = fileSizeHeader ? Number.parseInt(fileSizeHeader, 10) : null;
-        if (totalSize && totalSize > MAX_FILE_SIZE) {
-          setTooLarge(true);
-          setFileSize(totalSize);
-          setContent(null);
-        } else {
-          const isTruncated = response.headers.get("X-Content-Truncated") === "true";
-          setContent(text);
-          setFileSize(totalSize);
-          setTruncated(isTruncated);
-        }
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load file");
-      } finally {
-        setIsLoading(false);
-      }
-    }
+  // Progressive remainder fetch
+  const initialBytes = initial?.text
+    ? new TextEncoder().encode(initial.text).byteLength
+    : 0;
+  const shouldLoadMore =
+    initial?.truncated &&
+    !tooLarge &&
+    initial.fileSize &&
+    initial.fileSize <= MAX_PROGRESSIVE_BYTES &&
+    initialBytes < MAX_PROGRESSIVE_BYTES;
 
-    fetchContent();
-  }, [repositoryId, bookmarkId, filePath, isImage]);
+  const remainderUrl = shouldLoadMore
+    ? buildUrl(
+        repositoryId,
+        bookmarkId,
+        filePath,
+        MAX_PROGRESSIVE_BYTES - initialBytes,
+        initialBytes,
+      )
+    : null;
+  const { data: remainder, isLoading: isLoadingMore } =
+    useFileContent(remainderUrl);
 
-  // Single follow-up fetch for the remainder after initial truncated fetch
-  useEffect(() => {
-    if (!truncated || !content || !fileSize || isImage) return;
-    if (fileSize > MAX_PROGRESSIVE_BYTES) return;
-
-    chunkAbortRef.current?.abort();
-    const abortController = new AbortController();
-    chunkAbortRef.current = abortController;
-
-    const currentOffset = new TextEncoder().encode(content).byteLength;
-    if (currentOffset >= fileSize || currentOffset >= MAX_PROGRESSIVE_BYTES)
-      return;
-
-    setIsLoadingMore(true);
-
-    const params = new URLSearchParams({
-      repository_id: repositoryId,
-      bookmark_id: bookmarkId,
-      path: filePath,
-      max_bytes: String(MAX_PROGRESSIVE_BYTES - currentOffset),
-      offset: String(currentOffset),
-    });
-
-    fetch(`/api/files/content?${params}`, {
-      signal: abortController.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok || abortController.signal.aborted) return;
-        const remainder = await response.text();
-        if (abortController.signal.aborted || !remainder) return;
-        setContent(content + remainder);
-        setTruncated(
-          response.headers.get("X-Content-Truncated") === "true",
-        );
-        setIsLoadingMore(false);
-      })
-      .catch(() => {
-        if (!abortController.signal.aborted) setIsLoadingMore(false);
-      });
-
-    return () => abortController.abort();
-  }, [truncated && content !== null, fileSize, repositoryId, bookmarkId, filePath, isImage]);
+  const content = tooLarge
+    ? null
+    : remainder
+      ? initial!.text + remainder.text
+      : (initial?.text ?? null);
+  const fileSize = initial?.fileSize ?? null;
+  const truncated = remainder
+    ? remainder.truncated
+    : (initial?.truncated ?? false);
 
   if (isLoading) {
     return (
@@ -162,7 +126,9 @@ export function FileViewerClient({
         <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-2">
           <span className="text-sm">{fileName}</span>
         </div>
-        <div className="p-8 text-center text-muted-foreground">{error}</div>
+        <div className="p-8 text-center text-muted-foreground">
+          {error.message}
+        </div>
       </div>
     );
   }
@@ -175,7 +141,8 @@ export function FileViewerClient({
         </div>
         <div className="flex flex-col items-center justify-center gap-3 p-8 text-muted-foreground">
           <p className="text-sm">
-            File too large to display{fileSize ? ` (${formatBytes(fileSize)})` : ""}
+            File too large to display
+            {fileSize ? ` (${formatBytes(fileSize)})` : ""}
           </p>
         </div>
       </div>
@@ -218,17 +185,24 @@ export function FileViewerClient({
   }
 
   const contentByteSize = new TextEncoder().encode(content).byteLength;
-  const hitProgressiveCap = !isLoadingMore && truncated && fileSize && contentByteSize >= MAX_PROGRESSIVE_BYTES;
+  const hitProgressiveCap =
+    !isLoadingMore &&
+    truncated &&
+    fileSize &&
+    contentByteSize >= MAX_PROGRESSIVE_BYTES;
 
-  const loadingMoreNotice = isLoadingMore && fileSize ? (
-    <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
-      Loading more content... ({formatBytes(contentByteSize)} of {formatBytes(fileSize)})
-    </div>
-  ) : hitProgressiveCap ? (
-    <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-      Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of {formatBytes(fileSize)} — file too large to display in full
-    </div>
-  ) : null;
+  const loadingMoreNotice =
+    isLoadingMore && fileSize ? (
+      <div className="border-b bg-blue-50 px-4 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
+        Loading more content... ({formatBytes(contentByteSize)} of{" "}
+        {formatBytes(fileSize)})
+      </div>
+    ) : hitProgressiveCap ? (
+      <div className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        Showing first {formatBytes(MAX_PROGRESSIVE_BYTES)} of{" "}
+        {formatBytes(fileSize)} — file too large to display in full
+      </div>
+    ) : null;
 
   const isLargeFile = contentByteSize > MAX_DISPLAY_BYTES;
 

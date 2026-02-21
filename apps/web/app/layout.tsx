@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Jutsu",
+  title: { default: "Jutsu", template: "%s · Jutsu" },
   description: "Jujutsu Repository Hosting Platform",
 };
 

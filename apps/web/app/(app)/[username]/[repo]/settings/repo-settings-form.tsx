@@ -13,14 +13,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -30,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { deleteRepositoryAction, updateRepositoryAction } from "./actions";
 
@@ -112,139 +103,137 @@ export function RepoSettingsForm({
   const canDelete = confirmName === `${ownerUsername}/${repository.name}`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>General</CardTitle>
-          <CardDescription>
-            Update your repository name, description, and visibility settings.
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="flex flex-col gap-6">
-            <Field>
-              <FieldLabel>Repository name</FieldLabel>
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="my-repository"
-                required
-              />
-              <FieldDescription>
-                Changing the name will update the repository URL.
-              </FieldDescription>
-            </Field>
+    <div className="space-y-10">
+      <form onSubmit={handleSubmit} className="space-y-10">
+        <section>
+          <h2 className="mb-4 font-medium text-lg">Repository Name</h2>
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="my-repository"
+              required
+              disabled={isPending}
+            />
+            <FieldDescription>
+              Changing the name will update the repository URL.
+            </FieldDescription>
+          </Field>
+        </section>
 
-            <Field>
-              <FieldLabel>Description</FieldLabel>
-              <Textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="A short description of your repository"
-              />
-              <FieldDescription>
-                A brief description of what this repository contains.
-              </FieldDescription>
-            </Field>
+        <hr className="border-border" />
 
-            <Field>
-              <FieldLabel>Visibility</FieldLabel>
-              <Select value={visibility} onValueChange={setVisibility}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value="public">Public</SelectItem>
-                  <SelectItem value="private">Private</SelectItem>
-                </SelectPopup>
-              </Select>
-              <FieldDescription>
-                Public repositories are visible to everyone. Private
-                repositories are only visible to you and collaborators.
-              </FieldDescription>
-            </Field>
+        <section>
+          <h2 className="mb-4 font-medium text-lg">Description</h2>
+          <Field>
+            <FieldLabel>About</FieldLabel>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="A short description of your repository"
+              disabled={isPending}
+            />
+            <FieldDescription>
+              A brief description of what this repository contains.
+            </FieldDescription>
+          </Field>
+        </section>
 
-            {error && (
-              <p className="text-destructive-foreground text-sm">{error}</p>
-            )}
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" disabled={isPending || !hasChanges}>
-              {isPending ? "Saving..." : "Save changes"}
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
+        <hr className="border-border" />
 
-      <Separator />
+        <section>
+          <h2 className="mb-4 font-medium text-lg">Visibility</h2>
+          <Field className="max-w-48">
+            <FieldLabel>Who can see this repository</FieldLabel>
+            <Select value={visibility} onValueChange={setVisibility}>
+              <SelectTrigger disabled={isPending}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                <SelectItem value="public">Public</SelectItem>
+                <SelectItem value="private">Private</SelectItem>
+              </SelectPopup>
+            </Select>
+            <FieldDescription>
+              Public repositories are visible to everyone. Private repositories
+              are only visible to you and collaborators.
+            </FieldDescription>
+          </Field>
+        </section>
 
-      <Card className="border-destructive/50">
-        <CardHeader>
-          <CardTitle className="text-destructive-foreground">
-            Danger Zone
-          </CardTitle>
-          <CardDescription>
-            Irreversible and destructive actions.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-medium text-sm">Delete this repository</p>
-              <p className="text-muted-foreground text-sm">
-                Once deleted, a repository cannot be recovered.
-              </p>
-            </div>
-            <AlertDialog>
-              <AlertDialogTrigger
-                render={<Button variant="destructive-outline" />}
-              >
-                Delete repository
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete repository</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete
-                    the{" "}
-                    <strong>
-                      {ownerUsername}/{repository.name}
-                    </strong>{" "}
-                    repository, including all commits, issues, and pull
-                    requests.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <Field>
-                  <FieldLabel>
-                    Type{" "}
-                    <span className="font-mono font-semibold">
-                      {ownerUsername}/{repository.name}
-                    </span>{" "}
-                    to confirm
-                  </FieldLabel>
-                  <Input
-                    value={confirmName}
-                    onChange={(e) => setConfirmName(e.target.value)}
-                    placeholder={`${ownerUsername}/${repository.name}`}
-                  />
-                </Field>
-                <AlertDialogFooter>
-                  <AlertDialogClose render={<Button variant="outline" />}>
-                    Cancel
-                  </AlertDialogClose>
-                  <Button
-                    variant="destructive"
-                    onClick={handleDelete}
-                    disabled={!canDelete || isDeleting}
-                  >
-                    {isDeleting ? "Deleting..." : "Delete repository"}
-                  </Button>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+        {error && (
+          <p className="text-destructive-foreground text-sm">{error}</p>
+        )}
+
+        <Button type="submit" disabled={isPending || !hasChanges}>
+          {isPending ? "Saving..." : "Save Changes"}
+        </Button>
+      </form>
+
+      <hr className="border-border" />
+
+      <section>
+        <h2 className="mb-4 font-medium text-lg text-destructive-foreground">
+          Danger Zone
+        </h2>
+        <p className="mb-4 text-muted-foreground text-sm">
+          Irreversible and destructive actions.
+        </p>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="font-medium text-sm">Delete this repository</p>
+            <p className="text-muted-foreground text-sm">
+              Once deleted, a repository cannot be recovered.
+            </p>
           </div>
-        </CardContent>
-      </Card>
+          <AlertDialog>
+            <AlertDialogTrigger
+              render={<Button variant="destructive-outline" />}
+            >
+              Delete
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete repository</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete the{" "}
+                  <strong>
+                    {ownerUsername}/{repository.name}
+                  </strong>{" "}
+                  repository, including all commits, issues, and pull requests.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <Field>
+                <FieldLabel>
+                  Type{" "}
+                  <span className="font-mono font-semibold">
+                    {ownerUsername}/{repository.name}
+                  </span>{" "}
+                  to confirm
+                </FieldLabel>
+                <Input
+                  value={confirmName}
+                  onChange={(e) => setConfirmName(e.target.value)}
+                  placeholder={`${ownerUsername}/${repository.name}`}
+                />
+              </Field>
+              <AlertDialogFooter>
+                <AlertDialogClose render={<Button variant="outline" />}>
+                  Cancel
+                </AlertDialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={handleDelete}
+                  disabled={!canDelete || isDeleting}
+                >
+                  {isDeleting ? "Deleting..." : "Delete repository"}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { File } from "@pierre/diffs/react";
+import { RegistryContext } from "@effect-atom/atom-react/RegistryContext";
 import dynamic from "next/dynamic";
 import { BookOpen, FileIcon, PanelLeftIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 const VirtualFileViewer = dynamic(() => import("./virtual-file-viewer"), {
   ssr: false,
@@ -25,6 +26,11 @@ import {
 import { Markdown, type MarkdownRepoContext } from "@/components/ui/markdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  fileContentAtom,
+  preloadFileContent,
+  useFileContent,
+} from "@/hooks/use-file-content";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { registerThemes } from "@/lib/diff-registry";
 import { FileTree } from "./file-tree";
@@ -65,16 +71,6 @@ const MAX_DISPLAY_BYTES = 524_288; // 512 KB
 const MAX_PROGRESSIVE_BYTES = 5_242_880; // 5 MB — stop loading beyond this
 const MAX_FILE_SIZE = 10_485_760; // 10 MB — don't load at all beyond this
 
-interface FetchResult {
-  content: string;
-  fileSize: number | null;
-  truncated: boolean;
-}
-
-// Module-level cache: content keyed by URL
-const contentCache = new Map<string, FetchResult>();
-const inflightRequests = new Map<string, Promise<FetchResult>>();
-
 function buildContentUrl(
   blobId: string | undefined,
   repositoryId: string,
@@ -100,57 +96,6 @@ function buildContentUrl(
   return `/api/files/content?${params}`;
 }
 
-async function fetchFileContent(
-  url: string,
-  signal?: AbortSignal,
-): Promise<FetchResult> {
-  const cached = contentCache.get(url);
-  if (cached !== undefined) return cached;
-
-  const inflight = inflightRequests.get(url);
-  if (inflight) return inflight;
-
-  const request = fetch(url, { signal })
-    .then(async (response) => {
-      if (!response.ok) throw new Error("Failed to fetch file content");
-      const text = await response.text();
-      const fileSizeHeader = response.headers.get("X-File-Size");
-      const result: FetchResult = {
-        content: text,
-        fileSize: fileSizeHeader ? Number.parseInt(fileSizeHeader, 10) : null,
-        truncated: response.headers.get("X-Content-Truncated") === "true",
-      };
-      contentCache.set(url, result);
-      inflightRequests.delete(url);
-      return result;
-    })
-    .catch((e) => {
-      inflightRequests.delete(url);
-      throw e;
-    });
-
-  inflightRequests.set(url, request);
-  return request;
-}
-
-export function prefetchFileContent(
-  blobId: string | undefined,
-  repositoryId: string,
-  bookmarkId: string,
-  path: string,
-): void {
-  if (IMAGE_RE.test(path)) return;
-  const url = buildContentUrl(
-    blobId,
-    repositoryId,
-    bookmarkId,
-    path,
-    MAX_DISPLAY_BYTES,
-  );
-  if (contentCache.has(url) || inflightRequests.has(url)) return;
-  fetchFileContent(url).catch(() => {});
-}
-
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
@@ -172,173 +117,70 @@ function FileContentPanel({
   readmePath?: string;
   readmeContent?: string;
 }) {
-  const [content, setContent] = useState<string | null>(readmeContent ?? null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [fileSize, setFileSize] = useState<number | null>(null);
-  const [truncated, setTruncated] = useState(false);
-  const [tooLarge, setTooLarge] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-  const chunkAbortRef = useRef<AbortController | null>(null);
-  const initializedRef = useRef(false);
-
   const filePath = selectedFile?.path ?? readmePath;
   const isReadme = !selectedFile && !!readmePath;
   const isMarkdown = filePath ? /\.md$/i.test(filePath) : false;
   const isImage = filePath ? IMAGE_RE.test(filePath) : false;
   const fileName = filePath?.split("/").pop() ?? "";
 
-  // Seed the module-level cache with server-fetched README content
-  if (!initializedRef.current && readmeContent && readmePath) {
-    initializedRef.current = true;
-    const url = buildContentUrl(
-      undefined,
-      repositoryId,
-      bookmarkId,
-      readmePath,
-      MAX_DISPLAY_BYTES,
-    );
-    contentCache.set(url, {
-      content: readmeContent,
-      fileSize: null,
-      truncated: false,
-    });
-  }
+  // Skip fetch when we have server-provided README content
+  const skipFetch = isReadme && !!readmeContent;
 
-  useEffect(() => {
-    abortRef.current?.abort();
-    chunkAbortRef.current?.abort();
-    setTruncated(false);
-    setTooLarge(false);
-    setIsLoadingMore(false);
-    setFileSize(null);
+  // Initial chunk fetch
+  const initialUrl =
+    filePath && !isImage && !skipFetch
+      ? buildContentUrl(
+          selectedFile?.blobId,
+          repositoryId,
+          bookmarkId,
+          filePath,
+          MAX_DISPLAY_BYTES,
+        )
+      : null;
+  const { data: initial, error, isLoading } = useFileContent(initialUrl);
 
-    if (!filePath) {
-      setContent(null);
-      setIsLoading(false);
-      setError(null);
-      return;
-    }
+  // For README with server content, use that directly
+  const initialData = skipFetch
+    ? { text: readmeContent!, fileSize: null, truncated: false }
+    : initial;
 
-    if (isImage) {
-      setContent(null);
-      setIsLoading(false);
-      setError(null);
-      return;
-    }
+  const tooLarge =
+    initialData?.fileSize != null && initialData.fileSize > MAX_FILE_SIZE;
 
-    const maxBytes = isReadme ? MAX_DISPLAY_BYTES : MAX_DISPLAY_BYTES;
-    const url = buildContentUrl(
-      selectedFile?.blobId,
-      repositoryId,
-      bookmarkId,
-      filePath,
-      maxBytes,
-    );
+  // Progressive remainder fetch
+  const initialBytes = initialData?.text
+    ? new TextEncoder().encode(initialData.text).byteLength
+    : 0;
+  const shouldLoadMore =
+    initialData?.truncated &&
+    !tooLarge &&
+    initialData.fileSize &&
+    initialData.fileSize <= MAX_PROGRESSIVE_BYTES &&
+    initialBytes < MAX_PROGRESSIVE_BYTES;
 
-    // If cached, set synchronously — no loading flash
-    const cached = contentCache.get(url);
-    if (cached !== undefined) {
-      if (cached.fileSize && cached.fileSize > MAX_FILE_SIZE) {
-        setTooLarge(true);
-        setFileSize(cached.fileSize);
-        setContent(null);
-      } else {
-        setContent(cached.content);
-        setFileSize(cached.fileSize);
-        setTruncated(cached.truncated);
-      }
-      setIsLoading(false);
-      setError(null);
-      return;
-    }
+  const remainderUrl =
+    shouldLoadMore && filePath
+      ? buildContentUrl(
+          selectedFile?.blobId,
+          repositoryId,
+          bookmarkId,
+          filePath,
+          MAX_PROGRESSIVE_BYTES - initialBytes,
+          initialBytes,
+        )
+      : null;
+  const { data: remainder, isLoading: isLoadingMore } =
+    useFileContent(remainderUrl);
 
-    setIsLoading(true);
-    setError(null);
-
-    const abortController = new AbortController();
-    abortRef.current = abortController;
-
-    fetchFileContent(url, abortController.signal)
-      .then((result) => {
-        if (abortController.signal.aborted) return;
-        if (result.fileSize && result.fileSize > MAX_FILE_SIZE) {
-          setTooLarge(true);
-          setFileSize(result.fileSize);
-          setContent(null);
-        } else {
-          setContent(result.content);
-          setFileSize(result.fileSize);
-          setTruncated(result.truncated);
-        }
-        setIsLoading(false);
-      })
-      .catch((e) => {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-        setError(e instanceof Error ? e.message : "Failed to load file");
-        setIsLoading(false);
-      });
-
-    return () => abortController.abort();
-  }, [
-    filePath,
-    selectedFile?.blobId,
-    repositoryId,
-    bookmarkId,
-    isImage,
-    isReadme,
-  ]);
-
-  // Single follow-up fetch for the remainder after initial truncated fetch
-  useEffect(() => {
-    if (!truncated || !content || !fileSize || !filePath || isImage) return;
-    if (fileSize > MAX_PROGRESSIVE_BYTES) return;
-
-    chunkAbortRef.current?.abort();
-    const abortController = new AbortController();
-    chunkAbortRef.current = abortController;
-
-    const currentOffset = new TextEncoder().encode(content).byteLength;
-    if (currentOffset >= fileSize || currentOffset >= MAX_PROGRESSIVE_BYTES)
-      return;
-
-    setIsLoadingMore(true);
-
-    const remainderUrl = buildContentUrl(
-      selectedFile?.blobId,
-      repositoryId,
-      bookmarkId,
-      filePath,
-      MAX_PROGRESSIVE_BYTES - currentOffset,
-      currentOffset,
-    );
-
-    fetch(remainderUrl, { signal: abortController.signal })
-      .then(async (response) => {
-        if (!response.ok || abortController.signal.aborted) return;
-        const remainder = await response.text();
-        if (abortController.signal.aborted || !remainder) return;
-        setContent(content + remainder);
-        setTruncated(
-          response.headers.get("X-Content-Truncated") === "true",
-        );
-        setIsLoadingMore(false);
-      })
-      .catch(() => {
-        if (!abortController.signal.aborted) setIsLoadingMore(false);
-      });
-
-    return () => abortController.abort();
-  }, [
-    truncated && content !== null,
-    fileSize,
-    filePath,
-    isImage,
-    selectedFile?.blobId,
-    repositoryId,
-    bookmarkId,
-  ]);
+  const content = tooLarge
+    ? null
+    : remainder
+      ? initialData!.text + remainder.text
+      : (initialData?.text ?? null);
+  const fileSize = initialData?.fileSize ?? null;
+  const truncated = remainder
+    ? remainder.truncated
+    : (initialData?.truncated ?? false);
 
   if (!filePath) {
     return (
@@ -389,7 +231,7 @@ function FileContentPanel({
           <span className="font-medium text-sm">{fileName}</span>
         </div>
         <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
-          {error}
+          {error.message}
         </div>
       </div>
     );
@@ -473,7 +315,8 @@ function FileContentPanel({
     );
   }
 
-  const isLargeFile = new TextEncoder().encode(content).byteLength > MAX_DISPLAY_BYTES;
+  const isLargeFile =
+    new TextEncoder().encode(content).byteLength > MAX_DISPLAY_BYTES;
 
   if (isLargeFile) {
     const lines = content.split("\n");
@@ -518,6 +361,7 @@ export function RepoFilePanel({
   readmeContent,
 }: RepoFilePanelProps) {
   const isMobile = useIsMobile();
+  const registry = useContext(RegistryContext);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(() => {
     if (typeof window === "undefined") return null;
@@ -554,9 +398,17 @@ export function RepoFilePanel({
 
   const handleFileHover = useCallback(
     (path: string, blobId?: string) => {
-      prefetchFileContent(blobId, repositoryId, bookmarkId, path);
+      if (IMAGE_RE.test(path)) return;
+      const url = buildContentUrl(
+        blobId,
+        repositoryId,
+        bookmarkId,
+        path,
+        MAX_DISPLAY_BYTES,
+      );
+      preloadFileContent(url, registry);
     },
-    [repositoryId, bookmarkId],
+    [repositoryId, bookmarkId, registry],
   );
 
   if (files.length === 0) {

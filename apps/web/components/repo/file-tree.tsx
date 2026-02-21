@@ -1,5 +1,6 @@
 "use client";
 
+import { Effect } from "effect";
 import { ChevronDownIcon, ChevronRightIcon, LoaderIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -92,7 +93,10 @@ function buildTree(files: FileItem[]): TreeNode[] {
   return sortNodes(root.children);
 }
 
-function treeEntriesToNodes(entries: TreeEntry[], parentPath?: string): TreeNode[] {
+function treeEntriesToNodes(
+  entries: TreeEntry[],
+  parentPath?: string,
+): TreeNode[] {
   const nodes: TreeNode[] = entries.map((entry) => {
     // Ensure paths are fully qualified — backend may return relative paths
     const fullPath =
@@ -167,34 +171,41 @@ function LazyTreeNodeItem({
   const [isLoading, setIsLoading] = useState(false);
   const status = fileStatuses?.get(node.path);
 
-  const fetchChildren = useCallback(async () => {
+  const fetchChildren = useCallback(() => {
     if (children.length > 0) return;
 
     setIsLoading(true);
-    try {
-      const params = new URLSearchParams({
-        repository_id: repositoryId,
-        bookmark_id: bookmarkId,
-        path: node.path,
+    const params = new URLSearchParams({
+      repository_id: repositoryId,
+      bookmark_id: bookmarkId,
+      path: node.path,
+    });
+
+    const program = Effect.gen(function* () {
+      const response = yield* Effect.tryPromise({
+        try: () => fetch(`/api/files/tree?${params}`),
+        catch: (e) => e as Error,
       });
+      if (!response.ok)
+        return yield* Effect.fail(new Error("Failed to fetch tree"));
+      const json = yield* Effect.promise(() => response.json());
+      const entries: TreeEntry[] = Array.isArray(json?.data) ? json.data : [];
+      return treeEntriesToNodes(entries, node.path);
+    });
 
-      const response = await fetch(`/api/files/tree?${params}`);
-
-      if (response.ok) {
-        const json = await response.json();
-        const entries: TreeEntry[] = Array.isArray(json?.data)
-          ? json.data
-          : [];
-        const nodes = treeEntriesToNodes(entries, node.path);
+    Effect.runPromise(program).then(
+      (nodes) => {
         childrenCache.set(node.path, nodes);
         setChildren(nodes);
-      }
-    } finally {
-      setIsLoading(false);
-    }
+        setIsLoading(false);
+      },
+      () => {
+        setIsLoading(false);
+      },
+    );
   }, [node.path, children.length, repositoryId, bookmarkId]);
 
-  const handleToggle = useCallback(async () => {
+  const handleToggle = useCallback(() => {
     if (node.type !== "directory") return;
 
     if (isExpanded) {
@@ -203,12 +214,17 @@ function LazyTreeNodeItem({
     }
 
     setIsExpanded(true);
-    await fetchChildren();
+    fetchChildren();
   }, [node.type, isExpanded, fetchChildren]);
 
   // Auto-fetch children for directories expanded via URL-restored path
   useEffect(() => {
-    if (isExpanded && node.type === "directory" && children.length === 0 && !isLoading) {
+    if (
+      isExpanded &&
+      node.type === "directory" &&
+      children.length === 0 &&
+      !isLoading
+    ) {
       fetchChildren();
     }
   }, []); // Only on mount
@@ -432,7 +448,8 @@ export function FileTree({
   onFileHover,
   fileStatuses,
 }: FileTreeProps) {
-  const useLazy = treeEntries && treeEntries.length > 0 && repositoryId && bookmarkId;
+  const useLazy =
+    treeEntries && treeEntries.length > 0 && repositoryId && bookmarkId;
 
   const tree = useMemo(
     () => (useLazy ? treeEntriesToNodes(treeEntries) : buildTree(files)),
