@@ -20,6 +20,7 @@
     "@fontsource-variable/geist-mono": "^5.2.7",
     "@hookform/resolvers": "^5.2.2",
     "@pierre/diffs": "^1.0.6",
+    "@sentry/nextjs": "^10",
     "@simplewebauthn/browser": "^13.2.2",
     "@zxcvbn-ts/core": "^3.0.4",
     "@zxcvbn-ts/language-common": "^3.0.4",

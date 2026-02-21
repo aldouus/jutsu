@@ -50,3 +50,6 @@ storybook-static
 # generated file icons
 /public/file-icons
 /lib/file-icon-map.json
+
+# Sentry Config File
+.env.sentry-build-plugin
