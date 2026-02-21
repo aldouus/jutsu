@@ -1,4 +1,5 @@
 defmodule JutsuWeb.Endpoint do
+  use Sentry.PlugCapture
   use Phoenix.Endpoint, otp_app: :jutsu
 
   # The session will be stored in the cookie and signed,
@@ -67,6 +68,7 @@ defmodule JutsuWeb.Endpoint do
     end
   end
 
+  plug Sentry.PlugContext
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options

@@ -61,6 +61,7 @@ defmodule Jutsu.MixProject do
       {:nimble_totp, "~> 1.0"},
       {:ex_aws, "~> 2.6"},
       {:ex_aws_s3, "~> 2.5"},
+      {:sentry, "~> 10.2"},
       {:hackney, "~> 1.20"},
       {:sweet_xml, "~> 0.7.5"},
       {:image, "~> 0.62.1"},
