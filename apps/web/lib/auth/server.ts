@@ -1,26 +1,76 @@
 import "server-only";
 
 import { Effect } from "effect";
+import { cookies } from "next/headers";
 import type { GetCurrentUserResponse } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
-import { getAccessToken } from "./cookies";
+import { getAccessToken, setAccessToken } from "./cookies";
 import { NoSessionError, UnauthorizedError } from "./errors";
-import { getCfAccessHeaders } from "./headers";
+import { getBaseUrl, getCfAccessHeaders } from "./headers";
 import { verifyAccessToken } from "./jwt";
 
 export type User = GetCurrentUserResponse;
+
+const refreshAccessToken = Effect.gen(function* () {
+  const cookieStore = yield* Effect.promise(() => cookies());
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+
+  if (!refreshToken) {
+    return yield* Effect.fail(new NoSessionError());
+  }
+
+  const apiUrl = getBaseUrl();
+  const response = yield* Effect.tryPromise({
+    try: () =>
+      fetch(`${apiUrl}/auth/refresh`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `refresh_token=${refreshToken}`,
+          ...getCfAccessHeaders(),
+        },
+      }),
+    catch: () => new NoSessionError(),
+  });
+
+  if (!response.ok) {
+    return yield* Effect.fail(new NoSessionError());
+  }
+
+  const data = yield* Effect.tryPromise({
+    try: () =>
+      response.json() as Promise<{
+        access_token: string;
+        refresh_token?: string;
+      }>,
+    catch: () => new NoSessionError(),
+  });
+
+  yield* setAccessToken(data.access_token);
+
+  return data.access_token;
+});
 
 export const getSession = Effect.gen(function* () {
   const token = yield* getAccessToken;
 
   if (!token) {
-    return null;
+    const refreshed = yield* refreshAccessToken.pipe(
+      Effect.flatMap((newToken) => verifyAccessToken(newToken)),
+      Effect.catchAll(() => Effect.succeed(null)),
+    );
+    return refreshed;
   }
 
   const payload = yield* verifyAccessToken(token).pipe(
-    Effect.catchAll((error) =>
-      Effect.logWarning("Failed to verify access token", { error }).pipe(
-        Effect.map(() => null),
+    Effect.catchAll(() =>
+      refreshAccessToken.pipe(
+        Effect.flatMap((newToken) => verifyAccessToken(newToken)),
+        Effect.catchAll((error) =>
+          Effect.logWarning("Failed to refresh access token", { error }).pipe(
+            Effect.map(() => null),
+          ),
+        ),
       ),
     ),
   );
