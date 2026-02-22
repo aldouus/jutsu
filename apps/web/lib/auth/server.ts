@@ -51,26 +51,40 @@ const refreshAccessToken = Effect.gen(function* () {
   return data.access_token;
 });
 
-export const getSession = Effect.gen(function* () {
+const getValidAccessToken = Effect.gen(function* () {
   const token = yield* getAccessToken;
 
   if (!token) {
-    const refreshed = yield* refreshAccessToken.pipe(
-      Effect.flatMap((newToken) => verifyAccessToken(newToken)),
-      Effect.catchAll(() => Effect.succeed(null)),
+    return yield* refreshAccessToken.pipe(
+      Effect.catchAll(() => Effect.succeed(null as string | null)),
     );
-    return refreshed;
+  }
+
+  const verified = yield* verifyAccessToken(token).pipe(
+    Effect.map(() => true),
+    Effect.catchAll(() => Effect.succeed(false)),
+  );
+
+  if (verified) {
+    return token;
+  }
+
+  return yield* refreshAccessToken.pipe(
+    Effect.catchAll(() => Effect.succeed(null as string | null)),
+  );
+});
+
+export const getSession = Effect.gen(function* () {
+  const token = yield* getValidAccessToken;
+
+  if (!token) {
+    return null;
   }
 
   const payload = yield* verifyAccessToken(token).pipe(
-    Effect.catchAll(() =>
-      refreshAccessToken.pipe(
-        Effect.flatMap((newToken) => verifyAccessToken(newToken)),
-        Effect.catchAll((error) =>
-          Effect.logWarning("Failed to refresh access token", { error }).pipe(
-            Effect.map(() => null),
-          ),
-        ),
+    Effect.catchAll((error) =>
+      Effect.logWarning("Failed to verify access token", { error }).pipe(
+        Effect.map(() => null),
       ),
     ),
   );
@@ -79,7 +93,7 @@ export const getSession = Effect.gen(function* () {
 });
 
 export const getCurrentUser = Effect.gen(function* () {
-  const token = yield* getAccessToken;
+  const token = yield* getValidAccessToken;
 
   if (!token) {
     return null;
@@ -124,7 +138,7 @@ export const requireUser = Effect.gen(function* () {
 });
 
 export const getAuthHeaders = Effect.gen(function* () {
-  const token = yield* getAccessToken;
+  const token = yield* getValidAccessToken;
 
   const authHeaders: Record<string, string> = {
     "Content-Type": "application/json",
