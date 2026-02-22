@@ -2,6 +2,7 @@ import "server-only";
 
 import { Effect } from "effect";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import type { GetCurrentUserResponse } from "@/lib/api/generated";
 import { query } from "@/lib/api/runner";
 import { getAccessToken, setAccessToken } from "./cookies";
@@ -46,33 +47,41 @@ const refreshAccessToken = Effect.gen(function* () {
     catch: () => new NoSessionError(),
   });
 
-  yield* setAccessToken(data.access_token);
+  yield* setAccessToken(data.access_token).pipe(
+    Effect.catchAllCause(() => Effect.void),
+  );
 
   return data.access_token;
 });
 
-const getValidAccessToken = Effect.gen(function* () {
-  const token = yield* getAccessToken;
+const resolveValidAccessToken = cache(() =>
+  Effect.runPromise(
+    Effect.gen(function* () {
+      const token = yield* getAccessToken;
 
-  if (!token) {
-    return yield* refreshAccessToken.pipe(
-      Effect.catchAll(() => Effect.succeed(null as string | null)),
-    );
-  }
+      if (!token) {
+        return yield* refreshAccessToken.pipe(
+          Effect.catchAllCause(() => Effect.succeed(null as string | null)),
+        );
+      }
 
-  const verified = yield* verifyAccessToken(token).pipe(
-    Effect.map(() => true),
-    Effect.catchAll(() => Effect.succeed(false)),
-  );
+      const verified = yield* verifyAccessToken(token).pipe(
+        Effect.map(() => true),
+        Effect.catchAllCause(() => Effect.succeed(false)),
+      );
 
-  if (verified) {
-    return token;
-  }
+      if (verified) {
+        return token;
+      }
 
-  return yield* refreshAccessToken.pipe(
-    Effect.catchAll(() => Effect.succeed(null as string | null)),
-  );
-});
+      return yield* refreshAccessToken.pipe(
+        Effect.catchAllCause(() => Effect.succeed(null as string | null)),
+      );
+    }),
+  ),
+);
+
+const getValidAccessToken = Effect.promise(() => resolveValidAccessToken());
 
 export const getSession = Effect.gen(function* () {
   const token = yield* getValidAccessToken;
