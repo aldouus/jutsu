@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { decodeJwt } from "jose";
 import type createClient from "openapi-fetch";
 import { type ApiPaths, makeApiLayer, request } from "@/lib/api/client";
 import { getAccessToken } from "@/lib/auth/cookies";
@@ -7,22 +8,28 @@ import {
   getCfAccessHeaders,
   getJsonHeaders,
 } from "@/lib/auth/headers";
-import { verifyAccessToken } from "@/lib/auth/jwt";
 import { getAuthHeaders } from "@/lib/auth/server";
 
 /**
- * Resolves a verified access token for read-only requests.
- * Returns null (anonymous) if the token is missing, expired, or invalid,
- * so the backend's :api_auth_optional pipeline continues without halting.
+ * Resolves a non-expired access token for read-only requests.
+ * Decodes (without signature verification) to check expiry only.
+ * Returns null if missing or expired, so the backend's :api_auth_optional
+ * pipeline sees an anonymous request instead of returning 401.
  */
-const getVerifiedReadToken = Effect.gen(function* () {
+const getReadToken = Effect.gen(function* () {
   const rawToken = yield* getAccessToken;
   if (!rawToken) return null;
 
-  return yield* verifyAccessToken(rawToken).pipe(
-    Effect.map(() => rawToken),
-    Effect.catchAll(() => Effect.succeed(null)),
-  );
+  try {
+    const payload = decodeJwt(rawToken);
+    const exp = payload.exp as number | undefined;
+    if (!exp) return null;
+    const now = Math.floor(Date.now() / 1000);
+    if (exp <= now) return null;
+    return rawToken;
+  } catch {
+    return null;
+  }
 });
 
 export const getLiveApi = Effect.gen(function* () {
@@ -35,11 +42,11 @@ export const getPublicApi = () =>
 
 /**
  * Builds an API layer for read-only endpoints on :api_auth_optional pipelines.
- * Verifies the token locally — expired or invalid tokens are omitted so the
- * backend treats the request as anonymous rather than returning 401.
+ * Checks token expiry — expired tokens are omitted so the backend treats the
+ * request as anonymous rather than returning 401.
  */
 const getReadApi = Effect.gen(function* () {
-  const token = yield* getVerifiedReadToken;
+  const token = yield* getReadToken;
   const headers: Record<string, string> = getJsonHeaders();
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -65,8 +72,8 @@ export const publicQuery = <
 
 /**
  * Query for read-only endpoints on :api_auth_optional pipelines.
- * Verifies the token locally — expired or invalid tokens are omitted
- * so the backend treats the request as anonymous.
+ * Checks token expiry — expired tokens are omitted so the backend
+ * treats the request as anonymous.
  */
 export const readQuery = <
   R extends { data?: unknown; error?: unknown; response: Response },
@@ -79,12 +86,12 @@ export const readQuery = <
   });
 
 /**
- * Returns read-only headers (verified token or anonymous).
+ * Returns read-only headers (non-expired token or anonymous).
  * For endpoints that return non-JSON responses (e.g. text/plain)
  * and need a direct fetch instead of the openapi-fetch client.
  */
 export const getReadHeaders = Effect.gen(function* () {
-  const token = yield* getVerifiedReadToken;
+  const token = yield* getReadToken;
   const headers: Record<string, string> = { ...getCfAccessHeaders() };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
