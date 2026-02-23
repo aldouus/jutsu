@@ -29,8 +29,8 @@ function extractChangesetError(
   cause: Cause.Cause<unknown>,
   field?: string,
 ): string | null {
-  const error = Cause.failureOption(cause).pipe(
-    (opt) => (opt._tag === "Some" ? opt.value : null),
+  const error = Cause.failureOption(cause).pipe((opt) =>
+    opt._tag === "Some" ? opt.value : null,
   );
   if (!(error instanceof ApiError) || !error.body) return null;
 
@@ -103,7 +103,9 @@ export async function uploadAvatarAction(
     Effect.gen(function* () {
       const headers = yield* getAuthHeaders;
       const apiUrl =
-        process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        process.env.API_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://jutsu.local/api";
 
       const response = yield* Effect.tryPromise(() =>
         fetch(`${apiUrl}/users/${userId}/avatar`, {
@@ -174,7 +176,9 @@ export async function deleteAvatarAction(
     Effect.gen(function* () {
       const headers = yield* getAuthHeaders;
       const apiUrl =
-        process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        process.env.API_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://jutsu.local/api";
 
       const response = yield* Effect.tryPromise(() =>
         fetch(`${apiUrl}/users/${userId}/avatar`, {
@@ -299,7 +303,9 @@ export async function updateShowPrivateContributionsAction(
     Effect.gen(function* () {
       const headers = yield* getAuthHeaders;
       const apiUrl =
-        process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        process.env.API_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://jutsu.local/api";
 
       const response = yield* Effect.tryPromise(() =>
         fetch(`${apiUrl}/users/${userId}/preferences`, {

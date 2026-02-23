@@ -4,13 +4,13 @@ import type {
   CreateBookmarkData,
   UpdateBookmarkData,
 } from "@/lib/api/generated";
-import { query } from "@/lib/api/runner";
+import { query, readQuery } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
 // List bookmarks
 ///////////////////////////////////////////////////////////////////////////
 export const listBookmarksRaw = cache((repositoryId: string) => {
-  return query((client) =>
+  return readQuery((client) =>
     client.GET("/bookmarks", {
       params: {
         query: {

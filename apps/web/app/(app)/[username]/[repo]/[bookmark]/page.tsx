@@ -53,8 +53,10 @@ async function RepoContent({
   const { username, repo, bookmark: bookmarkSlug } = await params;
   const decodedBookmarkSlug = decodeURIComponent(bookmarkSlug);
 
-  const { data: repository, error: repoError } =
-    await resolveRepositoryBySlug(username, repo);
+  const { data: repository, error: repoError } = await resolveRepositoryBySlug(
+    username,
+    repo,
+  );
 
   if (!repository || repoError || !repository.id) {
     notFound();
@@ -91,39 +93,39 @@ async function RepoContent({
     currentUser,
     ownerUser,
   ] = await Promise.all([
-      Effect.runPromise(
-        listChanges(repositoryId, currentBookmark.id).pipe(
-          Effect.map(({ changes }) => ({ data: changes, error: null })),
-          Effect.catchAll((e) => {
-            const rateLimit = extractRateLimitError(e);
-            if (rateLimit) rateLimitError = rateLimit;
-            return Effect.succeed({ data: [], error: String(e) });
-          }),
-        ),
+    Effect.runPromise(
+      listChanges(repositoryId, currentBookmark.id).pipe(
+        Effect.map(({ changes }) => ({ data: changes, error: null })),
+        Effect.catchAll((e) => {
+          const rateLimit = extractRateLimitError(e);
+          if (rateLimit) rateLimitError = rateLimit;
+          return Effect.succeed({ data: [], error: String(e) });
+        }),
       ),
-      Effect.runPromise(
-        listFiles(repositoryId, currentBookmark.id).pipe(
-          Effect.map((data) => ({ data, error: null })),
-          Effect.catchAll((e) => {
-            const rateLimit = extractRateLimitError(e);
-            if (rateLimit) rateLimitError = rateLimit;
-            return Effect.succeed({ data: [], error: String(e) });
-          }),
-        ),
+    ),
+    Effect.runPromise(
+      listFiles(repositoryId, currentBookmark.id).pipe(
+        Effect.map((data) => ({ data, error: null })),
+        Effect.catchAll((e) => {
+          const rateLimit = extractRateLimitError(e);
+          if (rateLimit) rateLimitError = rateLimit;
+          return Effect.succeed({ data: [], error: String(e) });
+        }),
       ),
-      Effect.runPromise(
-        listPullRequests(repositoryId).pipe(
-          Effect.map((data) => ({ data, error: null })),
-          Effect.catchAll((e) => {
-            const rateLimit = extractRateLimitError(e);
-            if (rateLimit) rateLimitError = rateLimit;
-            return Effect.succeed({ data: [], error: String(e) });
-          }),
-        ),
+    ),
+    Effect.runPromise(
+      listPullRequests(repositoryId).pipe(
+        Effect.map((data) => ({ data, error: null })),
+        Effect.catchAll((e) => {
+          const rateLimit = extractRateLimitError(e);
+          if (rateLimit) rateLimitError = rateLimit;
+          return Effect.succeed({ data: [], error: String(e) });
+        }),
       ),
-      getCachedCurrentUserWithAvatar(),
-      getCachedUserByUsername(username),
-    ]);
+    ),
+    getCachedCurrentUserWithAvatar(),
+    getCachedUserByUsername(username),
+  ]);
 
   const changes = changesResult.data;
   const files = filesResult.data;
@@ -176,7 +178,9 @@ async function RepoContent({
       Effect.gen(function* () {
         const headers = yield* getAuthHeaders;
         const apiUrl =
-          process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+          process.env.API_URL ||
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://jutsu.local/api";
         const url = new URL(`${apiUrl}/files/content`);
         url.searchParams.set("repository_id", repositoryId);
         url.searchParams.set("bookmark_id", currentBookmark.id ?? "");

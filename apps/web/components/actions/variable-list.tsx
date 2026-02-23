@@ -58,9 +58,7 @@ export function VariableList({
     });
     if (result.success) {
       setVariables((prev) =>
-        prev.map((v) =>
-          v.name === varName ? { ...v, value: newValue } : v,
-        ),
+        prev.map((v) => (v.name === varName ? { ...v, value: newValue } : v)),
       );
       setEditingName(null);
     }
@@ -146,9 +144,7 @@ export function VariableList({
                 <input
                   type="text"
                   defaultValue={variable.value}
-                  onBlur={(e) =>
-                    handleUpdate(variable.name, e.target.value)
-                  }
+                  onBlur={(e) => handleUpdate(variable.name, e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       handleUpdate(

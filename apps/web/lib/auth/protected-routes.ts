@@ -60,10 +60,7 @@ export const AUTHENTICATED_API_PATHS = [
  * The mapping is based on which pages make calls to authenticated API endpoints.
  * Update this list when adding new protected pages.
  */
-export const PROTECTED_ROUTE_PREFIXES = [
-  "/settings",
-  "/new",
-] as const;
+export const PROTECTED_ROUTE_PREFIXES = ["/settings", "/new"] as const;
 
 /**
  * Check if a pathname requires authentication

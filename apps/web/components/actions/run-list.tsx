@@ -94,10 +94,7 @@ export function RunList({ runs, owner, repo }: RunListProps) {
   );
 }
 
-function getDuration(
-  startedAt?: string,
-  completedAt?: string,
-): string | null {
+function getDuration(startedAt?: string, completedAt?: string): string | null {
   if (!startedAt || !completedAt) return null;
   const start = new Date(startedAt).getTime();
   const end = new Date(completedAt).getTime();

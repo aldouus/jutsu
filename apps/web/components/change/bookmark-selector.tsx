@@ -52,10 +52,7 @@ export function BookmarkSelector({
   return (
     <div className="flex items-center gap-2">
       <Album className="size-4 text-muted-foreground" />
-      <Select
-        value={selectedBookmark?.id}
-        onValueChange={handleBookmarkChange}
-      >
+      <Select value={selectedBookmark?.id} onValueChange={handleBookmarkChange}>
         <SelectTrigger
           size="sm"
           className="h-7 min-w-0 border-0 bg-transparent p-0 shadow-none"

@@ -31,96 +31,94 @@ export default async function OGImage({
   ).then((res) => res.arrayBuffer());
 
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px",
-          backgroundColor: "#0a0a0a",
-          gap: "32px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
-              alt=""
-              width={64}
-              height={64}
-              style={{ borderRadius: "50%" }}
-            />
-          ) : (
-            <div
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: "50%",
-                backgroundColor: "#262626",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#a3a3a3",
-                fontSize: 28,
-                fontFamily: "Geist",
-              }}
-            >
-              {(username[0] ?? "").toUpperCase()}
-            </div>
-          )}
-          <span
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        padding: "80px",
+        backgroundColor: "#0a0a0a",
+        gap: "32px",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt=""
+            width={64}
+            height={64}
+            style={{ borderRadius: "50%" }}
+          />
+        ) : (
+          <div
             style={{
-              color: "#ffffff",
-              fontSize: 48,
-              fontFamily: "Geist",
-            }}
-          >
-            {username}/{repo}
-          </span>
-        </div>
-
-        {description && (
-          <span
-            style={{
+              width: 64,
+              height: 64,
+              borderRadius: "50%",
+              backgroundColor: "#262626",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               color: "#a3a3a3",
               fontSize: 28,
               fontFamily: "Geist",
-              lineClamp: 2,
-              overflow: "hidden",
             }}
           >
-            {description}
-          </span>
+            {(username[0] ?? "").toUpperCase()}
+          </div>
         )}
-
-        <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
-          <span
-            style={{
-              color: "#a3a3a3",
-              fontSize: 22,
-              fontFamily: "Geist",
-            }}
-          >
-            {starsCount} {starsCount === 1 ? "star" : "stars"}
-          </span>
-          <span
-            style={{
-              color: "#a3a3a3",
-              fontSize: 18,
-              fontFamily: "Geist",
-              padding: "4px 12px",
-              border: "1px solid #404040",
-              borderRadius: "9999px",
-            }}
-          >
-            {visibility}
-          </span>
-        </div>
+        <span
+          style={{
+            color: "#ffffff",
+            fontSize: 48,
+            fontFamily: "Geist",
+          }}
+        >
+          {username}/{repo}
+        </span>
       </div>
-    ),
+
+      {description && (
+        <span
+          style={{
+            color: "#a3a3a3",
+            fontSize: 28,
+            fontFamily: "Geist",
+            lineClamp: 2,
+            overflow: "hidden",
+          }}
+        >
+          {description}
+        </span>
+      )}
+
+      <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
+        <span
+          style={{
+            color: "#a3a3a3",
+            fontSize: 22,
+            fontFamily: "Geist",
+          }}
+        >
+          {starsCount} {starsCount === 1 ? "star" : "stars"}
+        </span>
+        <span
+          style={{
+            color: "#a3a3a3",
+            fontSize: 18,
+            fontFamily: "Geist",
+            padding: "4px 12px",
+            border: "1px solid #404040",
+            borderRadius: "9999px",
+          }}
+        >
+          {visibility}
+        </span>
+      </div>
+    </div>,
     {
       ...size,
       fonts: [

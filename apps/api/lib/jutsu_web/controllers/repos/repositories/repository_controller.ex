@@ -188,8 +188,17 @@ defmodule JutsuWeb.RepositoryController do
                current_user,
                repository
              ) do
-          :ok -> render(conn, :show, repository: repository, current_user: current_user)
-          {:error, _} -> {:error, :not_found}
+          :ok ->
+            render(conn, :show, repository: repository, current_user: current_user)
+
+          {:error, :unauthorized} when not is_nil(current_user) ->
+            conn
+            |> put_status(:forbidden)
+            |> json(%{error: "forbidden"})
+            |> halt()
+
+          {:error, _} ->
+            {:error, :not_found}
         end
     end
   end

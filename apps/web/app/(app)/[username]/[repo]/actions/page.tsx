@@ -45,8 +45,10 @@ async function ActionsContent({ params, searchParams }: PageProps) {
   const { username, repo } = await params;
   const search = await searchParams;
 
-  const { data: repository, error: repoError } =
-    await resolveRepositoryBySlug(username, repo);
+  const { data: repository, error: repoError } = await resolveRepositoryBySlug(
+    username,
+    repo,
+  );
 
   if (!repository || repoError || !repository.id) {
     notFound();

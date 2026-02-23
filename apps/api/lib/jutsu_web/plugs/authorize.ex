@@ -17,6 +17,12 @@ defmodule JutsuWeb.Plugs.Authorize do
       {:error, :not_found} ->
         conn |> Plug.Conn.put_status(:not_found) |> json(%{error: "not_found"}) |> halt()
 
+      {:error, :unauthorized} when not is_nil(actor) ->
+        conn
+        |> Plug.Conn.put_status(:forbidden)
+        |> json(%{error: "forbidden"})
+        |> halt()
+
       {:error, _} ->
         conn
         |> Plug.Conn.put_status(:not_found)
@@ -69,6 +75,12 @@ defmodule JutsuWeb.Plugs.Authorize do
          :ok <- Bodyguard.permit(JutsuWeb.Policies.RepoPolicy, action, actor, repo) do
       assign(conn, :authorized_repo, repo)
     else
+      {:error, :unauthorized} when not is_nil(actor) ->
+        conn
+        |> Plug.Conn.put_status(:forbidden)
+        |> json(%{error: "forbidden"})
+        |> halt()
+
       _ ->
         conn
         |> Plug.Conn.put_status(:not_found)

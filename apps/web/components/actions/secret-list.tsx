@@ -40,7 +40,11 @@ export function SecretList({
     if (result.success) {
       setSecrets((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), name: name.toUpperCase(), inserted_at: new Date().toISOString() },
+        {
+          id: crypto.randomUUID(),
+          name: name.toUpperCase(),
+          inserted_at: new Date().toISOString(),
+        },
       ]);
       setName("");
       setValue("");

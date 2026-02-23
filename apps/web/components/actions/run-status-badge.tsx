@@ -72,9 +72,7 @@ export function RunStatusBadge({
         size={size}
         className={status === "in_progress" ? "animate-spin" : ""}
       />
-      {showLabel && (
-        <span className="text-sm font-medium">{config.label}</span>
-      )}
+      {showLabel && <span className="text-sm font-medium">{config.label}</span>}
     </span>
   );
 }

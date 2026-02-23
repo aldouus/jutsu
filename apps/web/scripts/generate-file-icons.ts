@@ -42,7 +42,9 @@ for (const file of svgFiles) {
   }
 }
 
-console.log(`Copied ${copied} of ${svgFiles.length} SVGs to public/file-icons/`);
+console.log(
+  `Copied ${copied} of ${svgFiles.length} SVGs to public/file-icons/`,
+);
 
 // Generate the mapping as a TypeScript module
 const mapping = {
@@ -54,7 +56,7 @@ const mapping = {
 
 fs.writeFileSync(
   path.resolve("lib/file-icon-map.json"),
-  JSON.stringify(mapping)
+  JSON.stringify(mapping),
 );
 
 console.log("Generated lib/file-icon-map.json");

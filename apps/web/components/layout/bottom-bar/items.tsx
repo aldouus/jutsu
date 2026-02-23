@@ -92,22 +92,14 @@ export function FileNavigation({
       <BarButton
         label="Previous"
         icon={ChevronLeftIcon}
-        onClick={
-          previousHref
-            ? () => router.push(previousHref)
-            : onPrevious
-        }
+        onClick={previousHref ? () => router.push(previousHref) : onPrevious}
         disabled={!hasPrevious}
       />
       <BarButton
         label="Next"
         icon={ChevronRightIcon}
         iconPosition="end"
-        onClick={
-          nextHref
-            ? () => router.push(nextHref)
-            : onNext
-        }
+        onClick={nextHref ? () => router.push(nextHref) : onNext}
         disabled={!hasNext}
       />
     </>

@@ -54,7 +54,7 @@ export function RunDetailClient({
 
   const selectedTask = tasks.find((t) => t.id === selectedTaskId);
   const steps = selectedTask
-    ? (((selectedTask.steps as Record<string, unknown>[]) ?? []).map((s) => ({
+    ? ((selectedTask.steps as Record<string, unknown>[]) ?? []).map((s) => ({
         id: s.id as string,
         step_number: s.step_number as number,
         name: s.name as string,
@@ -63,7 +63,7 @@ export function RunDetailClient({
         log_length: (s.log_length as number) ?? 0,
         started_at: s.started_at as string | undefined,
         completed_at: s.completed_at as string | undefined,
-      })))
+      }))
     : [];
 
   const isActive =
@@ -76,9 +76,7 @@ export function RunDetailClient({
     return () => clearInterval(interval);
   }, [isActive, router]);
 
-  const selectedStepData = steps.find(
-    (s) => s.step_number === selectedStep,
-  );
+  const selectedStepData = steps.find((s) => s.step_number === selectedStep);
   const scrollToLine = selectedStepData?.log_index;
 
   const handleRerun = async () => {
@@ -93,11 +91,7 @@ export function RunDetailClient({
 
   return (
     <div className="space-y-6">
-      <RunDetail
-        run={runData}
-        onRerun={handleRerun}
-        onCancel={handleCancel}
-      />
+      <RunDetail run={runData} onRerun={handleRerun} onCancel={handleCancel} />
 
       {taskList.length > 0 && (
         <JobGraph
@@ -123,7 +117,11 @@ export function RunDetailClient({
             <h3 className="mb-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
               Logs
             </h3>
-            <LogViewer taskId={selectedTaskId} isActive={isActive} scrollToLine={scrollToLine} />
+            <LogViewer
+              taskId={selectedTaskId}
+              isActive={isActive}
+              scrollToLine={scrollToLine}
+            />
           </div>
         </div>
       )}

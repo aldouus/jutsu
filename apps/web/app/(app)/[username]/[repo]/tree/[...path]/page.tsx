@@ -49,8 +49,10 @@ async function TreeContent({ params }: PageProps) {
   const { username, repo, path: pathParts } = await params;
   const currentPath = pathParts.join("/");
 
-  const { data: repository, error: repoError } =
-    await resolveRepositoryBySlug(username, repo);
+  const { data: repository, error: repoError } = await resolveRepositoryBySlug(
+    username,
+    repo,
+  );
 
   if (!repository || repoError || !repository.id) {
     notFound();

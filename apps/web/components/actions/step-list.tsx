@@ -19,11 +19,7 @@ interface StepListProps {
   onSelectStep: (stepNumber: number) => void;
 }
 
-export function StepList({
-  steps,
-  selectedStep,
-  onSelectStep,
-}: StepListProps) {
+export function StepList({ steps, selectedStep, onSelectStep }: StepListProps) {
   return (
     <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
       {steps.map((step) => {
@@ -57,10 +53,7 @@ export function StepList({
   );
 }
 
-function getDuration(
-  startedAt?: string,
-  completedAt?: string,
-): string | null {
+function getDuration(startedAt?: string, completedAt?: string): string | null {
   if (!startedAt || !completedAt) return null;
   const seconds = Math.round(
     (new Date(completedAt).getTime() - new Date(startedAt).getTime()) / 1000,

@@ -43,8 +43,10 @@ async function PullsContent({ params }: PageProps) {
   await connection();
   const { username, repo } = await params;
 
-  const { data: repository, error: repoError } =
-    await resolveRepositoryBySlug(username, repo);
+  const { data: repository, error: repoError } = await resolveRepositoryBySlug(
+    username,
+    repo,
+  );
 
   if (!repository || repoError || !repository.id) {
     notFound();
@@ -56,29 +58,29 @@ async function PullsContent({ params }: PageProps) {
 
   const [bookmarksResult, pullRequestsResult, currentUser, ownerUser] =
     await Promise.all([
-    Effect.runPromise(
-      listBookmarks(repositoryId).pipe(
-        Effect.map((data) => ({ data, error: null })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({ data: [], error: String(e) });
-        }),
+      Effect.runPromise(
+        listBookmarks(repositoryId).pipe(
+          Effect.map((data) => ({ data, error: null })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({ data: [], error: String(e) });
+          }),
+        ),
       ),
-    ),
-    Effect.runPromise(
-      listPullRequests(repositoryId).pipe(
-        Effect.map((data) => ({ data, error: null })),
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed({ data: [], error: String(e) });
-        }),
+      Effect.runPromise(
+        listPullRequests(repositoryId).pipe(
+          Effect.map((data) => ({ data, error: null })),
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed({ data: [], error: String(e) });
+          }),
+        ),
       ),
-    ),
-    getCachedCurrentUserWithAvatar(),
-    getCachedUserByUsername(username),
-  ]);
+      getCachedCurrentUserWithAvatar(),
+      getCachedUserByUsername(username),
+    ]);
 
   const bookmarks = bookmarksResult.data;
   const pullRequestsRaw = pullRequestsResult.data;

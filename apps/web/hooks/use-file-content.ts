@@ -30,8 +30,7 @@ export const fileContentAtom = Atom.family((url: string) =>
             fileSize: fileSizeHeader
               ? Number.parseInt(fileSizeHeader, 10)
               : null,
-            truncated:
-              response.headers.get("X-Content-Truncated") === "true",
+            truncated: response.headers.get("X-Content-Truncated") === "true",
           } satisfies FileContentResult;
         },
         catch: (e) => (e instanceof Error ? e : new Error(String(e))),
@@ -64,9 +63,6 @@ export function useFileContent(url: string | null) {
   return { data: undefined, error: undefined, isLoading: !!url };
 }
 
-export function preloadFileContent(
-  url: string,
-  registry: Registry.Registry,
-) {
+export function preloadFileContent(url: string, registry: Registry.Registry) {
   registry.mount(fileContentAtom(url));
 }

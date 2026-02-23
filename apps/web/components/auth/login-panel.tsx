@@ -286,9 +286,7 @@ export function LoginPanel() {
                     type="submit"
                     disabled={
                       isVerifying ||
-                      (useBackupCode
-                        ? !backupCode.trim()
-                        : totpCode.length < 6)
+                      (useBackupCode ? !backupCode.trim() : totpCode.length < 6)
                     }
                   >
                     {isVerifying ? "Verifying..." : "Verify"}
@@ -314,8 +312,9 @@ export function LoginPanel() {
               <Input
                 ref={(el) => {
                   emailRef(el);
-                  (emailInputRef as RefObject<HTMLInputElement | null>).current =
-                    el;
+                  (
+                    emailInputRef as RefObject<HTMLInputElement | null>
+                  ).current = el;
                 }}
                 type="email"
                 placeholder="Email"

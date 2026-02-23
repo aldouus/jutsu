@@ -19,7 +19,10 @@ interface TotpDisablePanelProps {
   onCancel: () => void;
 }
 
-function TotpDisablePanelContent({ onSuccess, onCancel }: TotpDisablePanelProps) {
+function TotpDisablePanelContent({
+  onSuccess,
+  onCancel,
+}: TotpDisablePanelProps) {
   const [code, setCode] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -43,8 +46,8 @@ function TotpDisablePanelContent({ onSuccess, onCancel }: TotpDisablePanelProps)
       <div>
         <p className="font-medium text-sm">Disable two-factor authentication</p>
         <p className="text-muted-foreground text-xs">
-          Enter the 6-digit code from your authenticator app to confirm disabling
-          2FA. This will make your account less secure.
+          Enter the 6-digit code from your authenticator app to confirm
+          disabling 2FA. This will make your account less secure.
         </p>
       </div>
 

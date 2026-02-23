@@ -74,7 +74,10 @@ export async function createRegistrationTokenAction(params: {
         return { token: data?.token };
       }),
       Effect.catchAll((e) =>
-        Effect.succeed({ error: String(e) } as { token?: string; error: string }),
+        Effect.succeed({ error: String(e) } as {
+          token?: string;
+          error: string;
+        }),
       ),
     ),
   );
@@ -238,10 +241,17 @@ export async function fetchTaskLogsAction(
         },
       }),
     ).pipe(
-      Effect.map((res) => res as {
-        data: Array<{ line_number: number; timestamp?: string; content: string }>;
-        task_log_length?: number;
-      }),
+      Effect.map(
+        (res) =>
+          res as {
+            data: Array<{
+              line_number: number;
+              timestamp?: string;
+              content: string;
+            }>;
+            task_log_length?: number;
+          },
+      ),
       Effect.catchAll((e) =>
         Effect.succeed({ error: String(e) } as {
           data?: undefined;

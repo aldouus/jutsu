@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { CreateCommitData, UpdateCommitData } from "@/lib/api/generated";
-import { query } from "@/lib/api/runner";
+import { query, readQuery } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
 // List commits
@@ -12,7 +12,7 @@ export const listCommits = cache(
     bookmarkId?: string,
     opts?: { limit?: number; cursor?: string },
   ) => {
-    return query((client) =>
+    return readQuery((client) =>
       client.GET("/commits", {
         params: {
           query: {
@@ -42,7 +42,7 @@ export const createCommit = (body: CreateCommitData["body"]) => {
 // Get commit
 ///////////////////////////////////////////////////////////////////////////
 export const getCommit = cache((id: string) => {
-  return query((client) =>
+  return readQuery((client) =>
     client.GET("/commits/{id}", {
       params: {
         path: { id },

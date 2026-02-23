@@ -48,7 +48,11 @@ const refreshAccessToken = Effect.gen(function* () {
   });
 
   yield* setAccessToken(data.access_token).pipe(
-    Effect.catchAllCause(() => Effect.void),
+    Effect.catchAllCause((cause) =>
+      Effect.logWarning("Failed to persist refreshed access token", {
+        cause: String(cause),
+      }),
+    ),
   );
 
   return data.access_token;
@@ -61,7 +65,11 @@ const resolveValidAccessToken = cache(() =>
 
       if (!token) {
         return yield* refreshAccessToken.pipe(
-          Effect.catchAllCause(() => Effect.succeed(null as string | null)),
+          Effect.catchAllCause((cause) =>
+            Effect.logDebug("Token refresh skipped (no session)", {
+              cause: String(cause),
+            }).pipe(Effect.map(() => null as string | null)),
+          ),
         );
       }
 
@@ -75,9 +83,19 @@ const resolveValidAccessToken = cache(() =>
       }
 
       return yield* refreshAccessToken.pipe(
-        Effect.catchAllCause(() => Effect.succeed(null as string | null)),
+        Effect.catchAllCause((cause) =>
+          Effect.logWarning("Token refresh failed after verification failure", {
+            cause: String(cause),
+          }).pipe(Effect.map(() => null as string | null)),
+        ),
       );
-    }),
+    }).pipe(
+      Effect.catchAllCause((cause) =>
+        Effect.logWarning("Unexpected error resolving access token", {
+          cause: String(cause),
+        }).pipe(Effect.map(() => null as string | null)),
+      ),
+    ),
   ),
 );
 

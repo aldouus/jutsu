@@ -30,11 +30,12 @@ export function RepoHeader({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <ProfileAvatar
-          data={ownerData ?? { username: owner }}
-        />
+        <ProfileAvatar data={ownerData ?? { username: owner }} />
         <h1 className="text-2xl tracking-tight">
-          <Link href={`/${owner}`} className="font-medium text-primary hover:underline">
+          <Link
+            href={`/${owner}`}
+            className="font-medium text-primary hover:underline"
+          >
             {owner}
           </Link>
           <span className="mx-1.5 text-muted-foreground/60">/</span>

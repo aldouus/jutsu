@@ -34,7 +34,10 @@ export async function proxy(request: NextRequest) {
 }
 
 async function attemptRefresh(request: NextRequest): Promise<NextResponse> {
-  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+  const apiUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://jutsu.local/api";
   const cookieHeader = request.headers.get("cookie") || "";
 
   if (!cookieHeader.includes(REFRESH_TOKEN_COOKIE)) {
@@ -125,7 +128,9 @@ function handleFailedRefresh(request: NextRequest): NextResponse {
     return response;
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  response.cookies.delete(ACCESS_TOKEN_COOKIE);
+  return response;
 }
 
 function handleNoRefreshToken(request: NextRequest): NextResponse {

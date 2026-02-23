@@ -51,8 +51,10 @@ async function ChangesContent({ params, searchParams }: PageProps) {
   const { username, repo } = await params;
   const { cursor, prev } = await searchParams;
 
-  const { data: repository, error: repoError } =
-    await resolveRepositoryBySlug(username, repo);
+  const { data: repository, error: repoError } = await resolveRepositoryBySlug(
+    username,
+    repo,
+  );
 
   if (!repository || repoError || !repository.id) {
     notFound();
@@ -113,7 +115,7 @@ async function ChangesContent({ params, searchParams }: PageProps) {
           </>
         }
         center={
-          (cursor || nextCursor) ? (
+          cursor || nextCursor ? (
             <FileNavigation
               previousHref={
                 cursor
@@ -230,7 +232,6 @@ async function ChangesContent({ params, searchParams }: PageProps) {
               );
             })}
           </div>
-
         </>
       )}
     </div>

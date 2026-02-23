@@ -53,8 +53,10 @@ async function IssuesContent({ params }: PageProps) {
   await connection();
   const { username, repo } = await params;
 
-  const { data: repository, error: repoError } =
-    await resolveRepositoryBySlug(username, repo);
+  const { data: repository, error: repoError } = await resolveRepositoryBySlug(
+    username,
+    repo,
+  );
 
   if (!repository || repoError || !repository.id) {
     notFound();

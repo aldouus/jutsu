@@ -5,20 +5,20 @@ import type {
   CreateCommitFileData,
   UpdateCommitFileData,
 } from "@/lib/api/generated";
-import { query } from "@/lib/api/runner";
+import { query, readQuery } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
 // List commit files
 ///////////////////////////////////////////////////////////////////////////
 export const listCommitFiles = cache(() => {
-  return query((client) => client.GET("/commit_files"));
+  return readQuery((client) => client.GET("/commit_files"));
 });
 
 ///////////////////////////////////////////////////////////////////////////
 // List commit files by commit ID
 ///////////////////////////////////////////////////////////////////////////
 export const listCommitFilesByCommitId = cache((commitId: string) => {
-  return query((client) =>
+  return readQuery((client) =>
     client.GET("/commit_files", {
       params: {
         query: { commit_id: commitId },
@@ -42,7 +42,7 @@ export const createCommitFile = (body: CreateCommitFileData["body"]) => {
 // Get commit file
 ///////////////////////////////////////////////////////////////////////////
 export const getCommitFile = cache((id: string) => {
-  return query((client) =>
+  return readQuery((client) =>
     client.GET("/commit_files/{id}", {
       params: {
         path: { id },

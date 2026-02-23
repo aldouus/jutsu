@@ -44,11 +44,15 @@ export async function createPullRequestAction(
         author_id: authorId,
         status: "open",
       }).pipe(
-        Effect.map((pr) => ({ id: pr.id, number: pr.number, error: undefined })),
+        Effect.map((pr) => ({
+          id: pr.id,
+          number: pr.number,
+          error: undefined,
+        })),
         Effect.catchAll((e) =>
           Effect.succeed({
             id: undefined,
-            error: e.message || "Failed to create pull request",
+            error: String(e) || "Failed to create pull request",
           }),
         ),
       );

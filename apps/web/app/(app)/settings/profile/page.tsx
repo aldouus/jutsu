@@ -63,7 +63,9 @@ async function fetchShowPrivateContributions(userId: string): Promise<boolean> {
     Effect.gen(function* () {
       const headers = yield* getAuthHeaders;
       const apiUrl =
-        process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://jutsu.local/api";
+        process.env.API_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://jutsu.local/api";
 
       const response = yield* Effect.tryPromise(() =>
         fetch(`${apiUrl}/users/${userId}/preferences`, {
@@ -101,19 +103,21 @@ async function ProfileContent() {
 
   const userId = user.id ?? "";
 
-  const [fullUser, showPrivateContributions, fetchedEmails] = await Promise.all([
-    Effect.runPromise(
-      fetchUserWithAvatar(userId).pipe(
-        Effect.catchAll((e) => {
-          const rateLimit = extractRateLimitError(e);
-          if (rateLimit) rateLimitError = rateLimit;
-          return Effect.succeed(null);
-        }),
+  const [fullUser, showPrivateContributions, fetchedEmails] = await Promise.all(
+    [
+      Effect.runPromise(
+        fetchUserWithAvatar(userId).pipe(
+          Effect.catchAll((e) => {
+            const rateLimit = extractRateLimitError(e);
+            if (rateLimit) rateLimitError = rateLimit;
+            return Effect.succeed(null);
+          }),
+        ),
       ),
-    ),
-    fetchShowPrivateContributions(userId),
-    Effect.runPromise(fetchUserEmails()),
-  ]);
+      fetchShowPrivateContributions(userId),
+      Effect.runPromise(fetchUserEmails()),
+    ],
+  );
 
   const userEmail = user.email ?? "";
   const emailInList = fetchedEmails.some((e) => e.email === userEmail);

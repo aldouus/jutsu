@@ -30,85 +30,83 @@ export default async function OGImage({
   ).then((res) => res.arrayBuffer());
 
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#0a0a0a",
+        gap: "24px",
+      }}
+    >
+      {avatarUrl ? (
+        <img
+          src={avatarUrl}
+          alt=""
+          width={128}
+          height={128}
+          style={{ borderRadius: "50%" }}
+        />
+      ) : (
+        <div
+          style={{
+            width: 128,
+            height: 128,
+            borderRadius: "50%",
+            backgroundColor: "#262626",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#a3a3a3",
+            fontSize: 48,
+            fontFamily: "Geist",
+          }}
+        >
+          {(user?.first_name?.[0] ?? username[0] ?? "").toUpperCase()}
+        </div>
+      )}
       <div
         style={{
-          width: "100%",
-          height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#0a0a0a",
-          gap: "24px",
+          gap: "8px",
         }}
       >
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt=""
-            width={128}
-            height={128}
-            style={{ borderRadius: "50%" }}
-          />
-        ) : (
-          <div
+        {fullName && (
+          <span
             style={{
-              width: 128,
-              height: 128,
-              borderRadius: "50%",
-              backgroundColor: "#262626",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#a3a3a3",
+              color: "#ffffff",
               fontSize: 48,
               fontFamily: "Geist",
             }}
           >
-            {(user?.first_name?.[0] ?? username[0] ?? "").toUpperCase()}
-          </div>
-        )}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "8px",
-          }}
-        >
-          {fullName && (
-            <span
-              style={{
-                color: "#ffffff",
-                fontSize: 48,
-                fontFamily: "Geist",
-              }}
-            >
-              {fullName}
-            </span>
-          )}
-          <span
-            style={{
-              color: fullName ? "#a3a3a3" : "#ffffff",
-              fontSize: fullName ? 32 : 48,
-              fontFamily: "Geist",
-            }}
-          >
-            {username}
+            {fullName}
           </span>
-        </div>
+        )}
         <span
           style={{
-            color: "#525252",
-            fontSize: 24,
+            color: fullName ? "#a3a3a3" : "#ffffff",
+            fontSize: fullName ? 32 : 48,
             fontFamily: "Geist",
           }}
         >
-          on Jutsu
+          {username}
         </span>
       </div>
-    ),
+      <span
+        style={{
+          color: "#525252",
+          fontSize: 24,
+          fontFamily: "Geist",
+        }}
+      >
+        on Jutsu
+      </span>
+    </div>,
     {
       ...size,
       fonts: [

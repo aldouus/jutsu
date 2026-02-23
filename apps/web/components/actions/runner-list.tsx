@@ -43,10 +43,7 @@ export function RunnerList({ runners: initialRunners }: RunnerListProps) {
   return (
     <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
       {runners.map((runner) => (
-        <div
-          key={runner.id}
-          className="flex items-center gap-4 px-4 py-3"
-        >
+        <div key={runner.id} className="flex items-center gap-4 px-4 py-3">
           <RunStatusBadge
             status={
               runner.status === "idle"

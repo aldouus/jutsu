@@ -168,7 +168,9 @@ async function ProfileContent({
           </Avatar>
         </Frame>
         <div className="flex-1">
-          <h1 className="font-semibold text-xl md:text-2xl">{fullName ?? username}</h1>
+          <h1 className="font-semibold text-xl md:text-2xl">
+            {fullName ?? username}
+          </h1>
           {fullName && <p>{username}</p>}
         </div>
       </header>
