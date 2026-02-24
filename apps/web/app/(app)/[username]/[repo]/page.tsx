@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/empty";
 import { RateLimitToast } from "@/components/ui/rate-limit-toast";
 import { extractRateLimitError, type RateLimitError } from "@/lib/api/client";
+import { getAuthHeaders } from "@/lib/auth/server";
 import { getCloneUrl, getSshCloneUrl } from "@/lib/constants";
 import {
   getCachedCurrentUserWithAvatar,
@@ -30,7 +31,7 @@ import {
   resolveRepositoryBySlug,
 } from "@/lib/dal/cached";
 import { listBookmarks, listChanges } from "@/lib/dal/repos/change";
-import { getFileContent, listFiles, listTree } from "@/lib/dal/repos/file";
+import { listFiles, listTree } from "@/lib/dal/repos/file";
 import { listPullRequests } from "@/lib/dal/repos/pull-request";
 import { listMyStarredRepositories } from "@/lib/dal/repos/repository";
 import { starRepositoryAction, unstarRepositoryAction } from "./actions";
@@ -212,11 +213,30 @@ async function RepoContent({
 
   let readmeContent: string | undefined;
   const readmePath = readmeEntry?.path;
-  if (readmePath && currentBookmarkId) {
+  if (readmePath) {
     readmeContent = await Effect.runPromise(
-      getFileContent(repositoryId, currentBookmarkId, readmePath).pipe(
-        Effect.catchAll(() => Effect.succeed(undefined)),
-      ),
+      Effect.gen(function* () {
+        const headers = yield* getAuthHeaders;
+        const apiUrl =
+          process.env.API_URL ||
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://jutsu.local/api";
+        const url = new URL(`${apiUrl}/files/content`);
+        url.searchParams.set("repository_id", repositoryId);
+        url.searchParams.set("bookmark_id", currentBookmarkId ?? "");
+        url.searchParams.set("path", readmePath);
+        url.searchParams.set("max_bytes", "262144");
+
+        const response = yield* Effect.tryPromise(() =>
+          fetch(url.toString(), {
+            headers: { Authorization: headers.Authorization ?? "" },
+            cache: "no-store",
+          }),
+        );
+
+        if (!response.ok) return yield* Effect.fail("fetch failed");
+        return yield* Effect.tryPromise(() => response.text());
+      }).pipe(Effect.catchAll(() => Effect.succeed(undefined))),
     );
   }
 

@@ -128,9 +128,7 @@ function handleFailedRefresh(request: NextRequest): NextResponse {
     return response;
   }
 
-  const response = NextResponse.next();
-  response.cookies.delete(ACCESS_TOKEN_COOKIE);
-  return response;
+  return NextResponse.next();
 }
 
 function handleNoRefreshToken(request: NextRequest): NextResponse {

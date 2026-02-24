@@ -5,7 +5,7 @@ import type {
   CreateReviewCommentData,
   UpdateReviewCommentData,
 } from "@/lib/api/generated";
-import { query, readQuery } from "@/lib/api/runner";
+import { query } from "@/lib/api/runner";
 import type { ReviewComment } from "@/lib/types/pull-request";
 
 type ApiComment = {
@@ -49,7 +49,7 @@ const transformComment = (c: ApiComment): ReviewComment => ({
 // List review comments
 ///////////////////////////////////////////////////////////////////////////
 export const listReviewComments = cache((pullRequestId: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/review_comments", {
       params: {
         query: {
@@ -79,7 +79,7 @@ export const createReviewComment = (body: CreateReviewCommentData["body"]) => {
 // Get review comment
 ///////////////////////////////////////////////////////////////////////////
 export const getReviewComment = cache((id: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/review_comments/{id}", {
       params: {
         path: { id },

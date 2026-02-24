@@ -2,14 +2,13 @@ import "server-only";
 import { Effect } from "effect";
 import { cache } from "react";
 import type { CreateFileData, UpdateFileData } from "@/lib/api/generated";
-import { query, readQuery, getReadHeaders } from "@/lib/api/runner";
-import { getBaseUrl } from "@/lib/auth/headers";
+import { query } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
 // List files
 ///////////////////////////////////////////////////////////////////////////
 export const listFiles = cache((repositoryId: string, bookmarkId?: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/files", {
       params: {
         query: {
@@ -40,7 +39,7 @@ export interface TreeEntry {
 
 export const listTree = cache(
   (repositoryId: string, bookmarkId: string, path?: string) => {
-    return readQuery((client) =>
+    return query((client) =>
       client.GET("/files/tree", {
         params: {
           query: {
@@ -50,33 +49,7 @@ export const listTree = cache(
           },
         },
       }),
-    ).pipe(
-      Effect.map((response) => {
-        return (response?.data ?? []) as TreeEntry[];
-      }),
-    );
-  },
-);
-
-///////////////////////////////////////////////////////////////////////////
-// Get file content (returns text/plain, uses direct fetch)
-///////////////////////////////////////////////////////////////////////////
-export const getFileContent = cache(
-  (repositoryId: string, bookmarkId: string, path: string) => {
-    return Effect.gen(function* () {
-      const headers = yield* getReadHeaders;
-      const url = new URL(`${getBaseUrl()}/files/content`);
-      url.searchParams.set("repository_id", repositoryId);
-      url.searchParams.set("bookmark_id", bookmarkId);
-      url.searchParams.set("path", path);
-
-      const response = yield* Effect.tryPromise(() =>
-        fetch(url.toString(), { headers, cache: "no-store" }),
-      );
-
-      if (!response.ok) return yield* Effect.fail("fetch failed");
-      return yield* Effect.tryPromise(() => response.text());
-    });
+    ).pipe(Effect.map((response) => (response?.data ?? []) as TreeEntry[]));
   },
 );
 
@@ -95,7 +68,7 @@ export const createFile = (body: CreateFileData["body"]) => {
 // Get file
 ///////////////////////////////////////////////////////////////////////////
 export const getFile = cache((id: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/files/{id}", {
       params: {
         path: { id },

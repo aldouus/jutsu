@@ -1,7 +1,7 @@
 import "server-only";
 import { Effect } from "effect";
 import { cache } from "react";
-import { readQuery } from "@/lib/api/runner";
+import { query } from "@/lib/api/runner";
 import type {
   Bookmark,
   Change,
@@ -169,7 +169,7 @@ export const listBookmarks = cache((repositoryId: string) => {
 ///////////////////////////////////////////////////////////////////////////
 export const getChangeDiff = cache(
   (_repositoryId: string, changeId: string) => {
-    return readQuery((client) =>
+    return query((client) =>
       client.GET("/commits/{id}/diff", {
         params: { path: { id: changeId } },
       }),

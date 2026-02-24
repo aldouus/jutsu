@@ -5,13 +5,13 @@ import type {
   CreateRepositoryData,
   UpdateRepositoryData,
 } from "@/lib/api/generated";
-import { query, readQuery } from "@/lib/api/runner";
+import { query } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
 // List repositories
 ///////////////////////////////////////////////////////////////////////////
 export const listRepositories = cache(() => {
-  return readQuery((client) => client.GET("/repositories"));
+  return query((client) => client.GET("/repositories"));
 });
 
 ///////////////////////////////////////////////////////////////////////////
@@ -29,7 +29,7 @@ export const createRepository = (body: CreateRepositoryData["body"]) => {
 // Get repository
 ///////////////////////////////////////////////////////////////////////////
 export const getRepository = cache((id: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/repositories/{id}", {
       params: {
         path: { id },
@@ -46,7 +46,7 @@ export const getRepository = cache((id: string) => {
 export const getRepositoryBySlug = cache((owner: string, name: string) => {
   const slug = `${owner}/${name}`;
 
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/repositories/{owner}/{name}", {
       params: {
         path: { owner, name },
@@ -63,7 +63,7 @@ export const getRepositoryBySlug = cache((owner: string, name: string) => {
     Effect.catchTag("ApiError", (e) => {
       if (e.status !== 404) return Effect.fail(e);
 
-      return readQuery((client) => client.GET("/repositories")).pipe(
+      return query((client) => client.GET("/repositories")).pipe(
         Effect.flatMap((response) => {
           const repos = response?.data ?? [];
           const match = repos.find((r: { url?: string }) => r.url === slug);
@@ -110,7 +110,7 @@ export const deleteRepository = (id: string) => {
 // Note: API doesn't support owner filter - filtering done client-side
 ///////////////////////////////////////////////////////////////////////////
 export const listRepositoriesByOwner = cache((owner: string) => {
-  return readQuery((client) => client.GET("/repositories")).pipe(
+  return query((client) => client.GET("/repositories")).pipe(
     Effect.map((response) => {
       const repos = response.data ?? [];
       return repos.filter((repo) => repo.url?.startsWith(`${owner}/`));

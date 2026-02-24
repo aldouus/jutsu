@@ -5,13 +5,13 @@ import type {
   CreatePullRequestData,
   UpdatePullRequestData,
 } from "@/lib/api/generated";
-import { query, readQuery } from "@/lib/api/runner";
+import { query } from "@/lib/api/runner";
 
 ///////////////////////////////////////////////////////////////////////////
 // List pull requests
 ///////////////////////////////////////////////////////////////////////////
 export const listPullRequests = cache((repositoryId: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/pull_requests", {
       params: {
         query: {
@@ -54,7 +54,7 @@ export const createPullRequest = (body: CreatePullRequestBody) => {
 // Get pull request
 ///////////////////////////////////////////////////////////////////////////
 export const getPullRequest = cache((id: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/pull_requests/{id}", {
       params: {
         path: { id },
@@ -137,7 +137,7 @@ export const mergePullRequest = (
 // Get pull request commits
 ///////////////////////////////////////////////////////////////////////////
 export const getPullRequestCommits = cache((id: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/pull_requests/{id}/commits" as "/pull_requests/{id}", {
       params: {
         path: { id },
@@ -164,7 +164,7 @@ export const getPullRequestCommits = cache((id: string) => {
 // Get pull request files
 ///////////////////////////////////////////////////////////////////////////
 export const getPullRequestFiles = cache((id: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/pull_requests/{id}/files" as "/pull_requests/{id}", {
       params: {
         path: { id },
@@ -188,7 +188,7 @@ export const getPullRequestFiles = cache((id: string) => {
 // Get pull request file diff
 ///////////////////////////////////////////////////////////////////////////
 export const getPullRequestFileDiff = cache((id: string, filePath: string) => {
-  return readQuery((client) =>
+  return query((client) =>
     client.GET("/pull_requests/{id}/diff", {
       params: {
         path: { id },

@@ -195,7 +195,6 @@ defmodule JutsuWeb.RepositoryController do
             conn
             |> put_status(:forbidden)
             |> json(%{error: "forbidden"})
-            |> halt()
 
           {:error, _} ->
             {:error, :not_found}
