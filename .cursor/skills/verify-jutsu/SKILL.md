@@ -48,7 +48,7 @@ Checks: launch marker, our PIDs, port ownership, `/api/health`, `/api/health/pin
 
 ## Drive
 
-Read `features/README.md`, then the matching feature file. Prefer the mapped user path. If Gotchas cite a Linear `T-N`, drive the expose named there and keep the failure — do not swap in a working nearby path.
+Drive the live web app or API. Product coverage lives in Linear, not in this repo.
 
 Web (Playwright, persistent context):
 
@@ -87,7 +87,7 @@ Seed user: `admin@example.com` / `JutsuAdmin-verify-9xKq` / `admin`. Launch rewr
 
 ## Evidence
 
-Write proofs under `/tmp/jutsu-verify/evidence/<feature>/`. Cleanup must not delete that tree.
+Write proofs under `/tmp/jutsu-verify/evidence/`. Cleanup must not delete that tree.
 
 Proof standards:
 
@@ -120,4 +120,9 @@ Kills only the PIDs this run recorded (`api.pid`, `web.pid`, `browser.pid`). Nev
 | `bash .cursor/skills/verify-jutsu/scripts/api.sh <cmd>` | Drive API / git HTTP |
 | `bash .cursor/skills/verify-jutsu/scripts/cleanup.sh` | Stop what launch started |
 
-The feature map is the maintained source. A proof that drives one convenient entry point is incomplete when the map lists others.
+## Gotchas
+
+- Ports `3000`, `4000`, and `9317` are shared. Doctor must be exit 0 before you drive. Do not attach to a stack this run did not launch.
+- Seed password is `JutsuAdmin-verify-9xKq`. `.env.example`'s `password123` fails zxcvbn; launch rewrites it.
+- Dev HTTPS needs `apps/api/priv/cert/selfsigned*.pem`. Launch runs `mix phx.gen.cert` when those files are missing.
+- Cleanup kills only recorded PIDs. Evidence under `/tmp/jutsu-verify/evidence` must still be there after cleanup. Postgres and Redis from `.cursor/start.sh` stay up.
