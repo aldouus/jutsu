@@ -72,6 +72,9 @@ if ! command -v bun >/dev/null 2>&1; then
   curl -fsSL https://bun.sh/install | bash
 fi
 link_bin "${BUN_INSTALL}/bin/bun"
+if [ -e "${BUN_INSTALL}/bin/bunx" ]; then
+  link_bin "${BUN_INSTALL}/bin/bunx"
+fi
 
 if [ ! -x "${ELIXIR_INSTALLS}/elixir/${ELIXIR_VERSION}-otp-28/bin/elixir" ] || [ ! -x "${ELIXIR_INSTALLS}/otp/${OTP_VERSION}/bin/erl" ]; then
   curl -fsS -o /tmp/elixir-lang-install.sh https://elixir-lang.org/install.sh
@@ -121,7 +124,7 @@ bun install --frozen-lockfile
   else
     bun install
   fi
-  bunx playwright install chromium
+  bun x playwright install chromium
 )
 
 echo "jutsu install complete"
