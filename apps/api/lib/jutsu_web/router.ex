@@ -72,7 +72,7 @@ defmodule JutsuWeb.Router do
   end
 
   pipeline :actions_rpc do
-    plug JutsuWeb.Plugs.IpRateLimit
+    plug JutsuWeb.Plugs.ActionsRpcRateLimit
   end
 
   scope "/api", JutsuWeb do

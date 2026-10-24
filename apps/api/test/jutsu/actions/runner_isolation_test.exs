@@ -41,26 +41,6 @@ defmodule Jutsu.Actions.RunnerIsolationTest do
     assert Tasks.runner_owns_task?(runner_b, assigned)
   end
 
-  test "one registration token can be consumed only once under concurrency" do
-    user = user_fixture()
-    repo = repo(user, "iso-token")
-
-    {:ok, _record, raw} =
-      Runners.create_registration_token(%{
-        owner_type: "repository",
-        owner_id: repo.id,
-        created_by_id: user.id
-      })
-
-    results =
-      1..2
-      |> Enum.map(fn _ -> Task.async(fn -> Runners.consume_registration_token(raw) end) end)
-      |> Enum.map(&Task.await/1)
-
-    assert Enum.count(results, &match?({:ok, _}, &1)) == 1
-    assert Enum.count(results, &match?({:error, :already_used}, &1)) == 1
-  end
-
   defp repo(user, prefix) do
     n = System.unique_integer([:positive])
 

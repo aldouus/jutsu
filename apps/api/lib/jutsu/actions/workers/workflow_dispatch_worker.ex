@@ -160,7 +160,7 @@ defmodule Jutsu.Actions.Workers.WorkflowDispatchWorker do
       },
       "run" =>
         "git clone -- \"$JUTSU_CLONE_URL\" .\n" <>
-          "if [ -n \"$JUTSU_SHA\" ]; then git checkout -- \"$JUTSU_SHA\"; fi"
+          "if [ -n \"$JUTSU_SHA\" ]; then git checkout --detach \"$JUTSU_SHA\"; fi"
     }
   end
 
@@ -171,10 +171,33 @@ defmodule Jutsu.Actions.Workers.WorkflowDispatchWorker do
   defp checkout_action?(_), do: false
 
   defp docker_accessible_url do
-    http_config = JutsuWeb.Endpoint.config(:http) |> Enum.into(%{})
-    port = http_config[:port] || 4000
+    actions = Application.get_env(:jutsu, :actions) || []
 
-    "http://host.docker.internal:#{port}"
+    cond do
+      url = present_clone_url(actions[:clone_base_url]) ->
+        url
+
+      url = https_only_clone_url() ->
+        url
+
+      true ->
+        http_config = JutsuWeb.Endpoint.config(:http) |> List.wrap() |> Enum.into(%{})
+        port = http_config[:port] || 4000
+        "http://host.docker.internal:#{port}"
+    end
+  end
+
+  defp present_clone_url(url) when is_binary(url) and url != "", do: url
+  defp present_clone_url(_), do: nil
+
+  defp https_only_clone_url do
+    case {JutsuWeb.Endpoint.config(:https), JutsuWeb.Endpoint.config(:http)} do
+      {https, http} when is_list(https) and http in [nil, false] ->
+        "https://host.docker.internal:#{https[:port] || 443}"
+
+      _ ->
+        nil
+    end
   end
 
   defp build_actions_context(repository, run, event, ref, sha, actor) do

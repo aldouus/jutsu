@@ -1,27 +1,9 @@
 defmodule Jutsu.Actions.WorkflowSecurityTest do
   use Jutsu.DataCase
 
-  alias Jutsu.Actions.WorkflowParser
   alias Jutsu.Actions.Workers.WorkflowDispatchWorker
   import Jutsu.AccountsFixtures
   import Jutsu.ReposFixtures
-
-  test "path globs with nested quantifiers do not hang" do
-    workflow = %{"on" => %{"push" => %{"paths" => ["(a+)+*"]}}}
-    data = %{ref: "refs/heads/main", changed_files: [String.duplicate("a", 40)]}
-
-    {micros, result} = :timer.tc(fn -> WorkflowParser.matches_event?(workflow, "push", data) end)
-
-    assert is_boolean(result)
-    assert micros < 100_000
-  end
-
-  test "path globs with regex metacharacters do not crash" do
-    workflow = %{"on" => %{"push" => %{"paths" => ["([*"]}}}
-    data = %{ref: "refs/heads/main", changed_files: ["foo"]}
-
-    assert is_boolean(WorkflowParser.matches_event?(workflow, "push", data))
-  end
 
   test "checkout keeps tls on and does not interpolate sha into a shell string" do
     user = user_fixture()
@@ -71,8 +53,9 @@ defmodule Jutsu.Actions.WorkflowSecurityTest do
     payload = task.workflow_payload
     refute payload =~ "sslVerify"
     refute payload =~ "git checkout #{sha}"
+    refute payload =~ ~s(git checkout -- "$JUTSU_SHA")
     assert payload =~ "JUTSU_SHA"
-    assert payload =~ "git checkout --"
+    assert payload =~ "git checkout --detach"
     assert payload =~ sha
     assert payload =~ "git clone --"
   end

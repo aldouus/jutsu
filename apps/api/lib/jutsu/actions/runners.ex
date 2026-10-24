@@ -139,32 +139,6 @@ defmodule Jutsu.Actions.Runners do
     end
   end
 
-  def verify_registration_token(raw_token) do
-    now = DateTime.utc_now()
-    hash = :crypto.hash(:sha256, raw_token)
-
-    case Repo.get_by(RunnerToken, token_hash: hash) do
-      nil ->
-        {:error, :invalid_token}
-
-      %RunnerToken{used_at: used_at} when not is_nil(used_at) ->
-        {:error, :already_used}
-
-      %RunnerToken{expires_at: expires_at} = token ->
-        if DateTime.compare(expires_at, now) == :gt do
-          {:ok, token}
-        else
-          {:error, :expired}
-        end
-    end
-  end
-
-  def use_registration_token(%RunnerToken{} = token) do
-    token
-    |> RunnerToken.use_changeset()
-    |> Repo.update()
-  end
-
   def consume_registration_token(raw_token) when is_binary(raw_token) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     hash = :crypto.hash(:sha256, raw_token)

@@ -119,9 +119,14 @@ defmodule JutsuWeb.RepositoryController do
           url_param
       end
 
+    team_id = Map.get(base_params, "owner_team_id") || Map.get(base_params, :owner_team_id)
+
     repository_params =
-      base_params
-      |> Map.put_new("owner_user_id", current_user && current_user.id)
+      if is_binary(team_id) and team_id != "" do
+        base_params
+      else
+        Map.put_new(base_params, "owner_user_id", current_user && current_user.id)
+      end
       |> maybe_put("url", url)
 
     with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do

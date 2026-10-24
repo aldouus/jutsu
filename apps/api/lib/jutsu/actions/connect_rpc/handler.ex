@@ -161,50 +161,56 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
           send_proto_response(conn, resp)
 
         {:ok, task, version} ->
-          payload = task.workflow_payload || <<>>
+          case Secrets.fetch_decrypted_secrets("repository", task.run.repository_id) do
+            {:ok, secrets} ->
+              payload = task.workflow_payload || <<>>
 
-          Logger.info(
-            "FetchTask: assigning task=#{task.id} job=#{task.job_id} runner=#{runner.id} " <>
-              "payload_size=#{byte_size(payload)}"
-          )
+              Logger.info(
+                "FetchTask: assigning task=#{task.id} job=#{task.job_id} runner=#{runner.id} " <>
+                  "payload_size=#{byte_size(payload)}"
+              )
 
-          secrets =
-            Jutsu.Actions.Secrets.get_decrypted_secrets("repository", task.run.repository_id)
+              variables =
+                Jutsu.Actions.Variables.get_variables_map("repository", task.run.repository_id)
 
-          variables =
-            Jutsu.Actions.Variables.get_variables_map("repository", task.run.repository_id)
+              needs_map =
+                case task.needs do
+                  [] ->
+                    %{}
 
-          needs_map =
-            case task.needs do
-              [] ->
-                %{}
+                  need_job_ids ->
+                    sibling_tasks = Tasks.list_tasks_by_run(task.run_id)
 
-              need_job_ids ->
-                sibling_tasks = Tasks.list_tasks_by_run(task.run_id)
+                    Map.new(need_job_ids, fn job_id ->
+                      dep = Enum.find(sibling_tasks, &(&1.job_id == job_id))
 
-                Map.new(need_job_ids, fn job_id ->
-                  dep = Enum.find(sibling_tasks, &(&1.job_id == job_id))
+                      need = %Messages.TaskNeed{
+                        outputs: (dep && dep.result_outputs) || %{},
+                        result: Messages.status_to_result((dep && dep.status) || "success")
+                      }
 
-                  need = %Messages.TaskNeed{
-                    outputs: (dep && dep.result_outputs) || %{},
-                    result: Messages.status_to_result((dep && dep.status) || "success")
-                  }
+                      {job_id, need}
+                    end)
+                end
 
-                  {job_id, need}
-                end)
-            end
+              task_msg = %Messages.TaskMsg{
+                id: task_id_to_int(task.id),
+                workflow_payload: task.workflow_payload || <<>>,
+                context: Messages.to_proto_struct(task.context_payload),
+                secrets: secrets,
+                needs: needs_map,
+                vars: variables
+              }
 
-          task_msg = %Messages.TaskMsg{
-            id: task_id_to_int(task.id),
-            workflow_payload: task.workflow_payload || <<>>,
-            context: Messages.to_proto_struct(task.context_payload),
-            secrets: secrets,
-            needs: needs_map,
-            vars: variables
-          }
+              resp = %Messages.FetchTaskResponse{task: task_msg, tasks_version: version}
+              send_proto_response(conn, resp)
 
-          resp = %Messages.FetchTaskResponse{task: task_msg, tasks_version: version}
-          send_proto_response(conn, resp)
+            {:error, _} ->
+              send_proto_error(conn, 503, "secrets unavailable")
+          end
+
+        {:error, :secrets_unavailable} ->
+          send_proto_error(conn, 503, "secrets unavailable")
       end
     else
       _ -> send_proto_error(conn, 400, "invalid request")
@@ -215,8 +221,8 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
 
   defp dispatch(conn, :update_task, body, runner) do
     with {:ok, req} <- Protobuf.decode_request(body, Messages.UpdateTaskRequest),
-         %{state: %{id: task_id_int} = state} <- req do
-      task_id = int_to_task_id(task_id_int)
+         %{state: %{id: task_id_int} = state} <- req,
+         task_id when not is_nil(task_id) <- int_to_task_id(task_id_int) do
       task = Tasks.get_task(task_id)
 
       cond do
@@ -298,6 +304,7 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
           send_proto_response(conn, resp)
       end
     else
+      nil -> send_proto_error(conn, 404, "task not found")
       _ -> send_proto_error(conn, 400, "invalid request")
     end
   end

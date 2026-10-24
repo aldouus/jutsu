@@ -13,8 +13,6 @@ defmodule Jutsu.Actions do
   defdelegate delete_runner(runner), to: Jutsu.Actions.Runners
   defdelegate verify_runner(uuid, token), to: Jutsu.Actions.Runners
   defdelegate create_registration_token(attrs), to: Jutsu.Actions.Runners
-  defdelegate verify_registration_token(raw_token), to: Jutsu.Actions.Runners
-  defdelegate use_registration_token(token), to: Jutsu.Actions.Runners
   defdelegate consume_registration_token(raw_token), to: Jutsu.Actions.Runners
 
   # Runs
