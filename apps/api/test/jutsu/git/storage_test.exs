@@ -30,4 +30,29 @@ defmodule Jutsu.Git.StorageTest do
     assert path == Path.join([root, "admin", "secret.git"])
     assert String.starts_with?(path, root <> "/")
   end
+
+  test "rejects an owner directory that is a symlink outside the repos root" do
+    root = Storage.repos_root() |> Path.expand()
+    File.mkdir_p!(root)
+
+    outside =
+      Path.join(
+        System.tmp_dir!(),
+        "jutsu-storage-symlink-out-#{System.unique_integer([:positive])}"
+      )
+
+    File.mkdir_p!(outside)
+    link = Path.join(root, "linky")
+    File.rm_rf!(link)
+    File.ln_s!(outside, link)
+
+    try do
+      assert {:error, :path_escape} = Storage.safe_repo_path("linky/escaped")
+      assert {:error, :path_escape} = Storage.init_bare("linky/escaped")
+      refute File.dir?(Path.join(outside, "escaped.git"))
+    after
+      File.rm_rf!(link)
+      File.rm_rf!(outside)
+    end
+  end
 end

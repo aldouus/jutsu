@@ -114,33 +114,26 @@ defmodule JutsuWeb.RepositoryController do
 
     name = Map.get(base_params, "name") || Map.get(base_params, :name)
     url_param = Map.get(base_params, "url") || Map.get(base_params, :url)
-    {owner_slug, owner_fields} = create_owner(current_user, base_params)
 
-    built_url =
-      if is_binary(owner_slug) and is_binary(name) do
-        owner_slug <> "/" <> name
+    with {:ok, {owner_slug, owner_fields}} <- create_owner(current_user, base_params) do
+      built_url =
+        if is_binary(owner_slug) and is_binary(name) do
+          owner_slug <> "/" <> name
+        end
+
+      repository_params =
+        base_params
+        |> Map.drop(["url", :url, "owner_user_id", :owner_user_id])
+        |> Map.merge(owner_fields)
+        |> maybe_put("url", built_url)
+
+      with :ok <- reject_client_url(url_param, built_url),
+           {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
+        conn
+        |> put_status(:created)
+        |> put_resp_header("location", ~p"/api/repositories/#{repository}")
+        |> render(:show, repository: repository, current_user: current_user)
       end
-
-    url =
-      cond do
-        is_binary(url_param) and Jutsu.Git.Storage.validate_repo_url(url_param) != :ok ->
-          url_param
-
-        true ->
-          built_url
-      end
-
-    repository_params =
-      base_params
-      |> Map.drop(["url", :url, "owner_user_id", :owner_user_id])
-      |> Map.merge(owner_fields)
-      |> maybe_put("url", url)
-
-    with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/repositories/#{repository}")
-      |> render(:show, repository: repository, current_user: current_user)
     end
   end
 
@@ -229,25 +222,77 @@ defmodule JutsuWeb.RepositoryController do
     team_id = Map.get(params, "owner_team_id") || Map.get(params, :owner_team_id)
 
     if is_binary(team_id) and team_id != "" do
-      case Jutsu.Repo.get(Jutsu.Accounts.Team, team_id) do
-        %{slug: slug} when is_binary(slug) and slug != "" ->
-          {slug, %{"owner_team_id" => team_id}}
-
-        _ ->
-          caller_owner(current_user)
-      end
+      authorize_team_owner(current_user, team_id)
     else
       caller_owner(current_user)
     end
   end
 
+  defp authorize_team_owner(current_user, team_id) do
+    case Jutsu.Repo.get(Jutsu.Accounts.Team, team_id) do
+      %{id: id, slug: slug} when is_binary(slug) and slug != "" ->
+        if team_owner_allowed?(current_user, id) do
+          {:ok, {slug, %{"owner_team_id" => id}}}
+        else
+          {:error, :forbidden}
+        end
+
+      _ ->
+        {:error, :forbidden}
+    end
+  end
+
+  defp team_owner_allowed?(user, team_id) do
+    Jutsu.Repos.RepoAccess.is_admin?(user) or team_member?(user && user.id, team_id)
+  end
+
+  defp team_member?(user_id, team_id) when is_binary(user_id) and is_binary(team_id) do
+    not is_nil(Jutsu.Repo.get_by(Jutsu.Accounts.TeamMember, user_id: user_id, team_id: team_id))
+  end
+
+  defp team_member?(_, _), do: false
+
   defp caller_owner(%{id: id, username: username}) when is_binary(username) do
-    {username, %{"owner_user_id" => id, "owner_team_id" => nil}}
+    {:ok, {username, %{"owner_user_id" => id, "owner_team_id" => nil}}}
   end
 
   defp caller_owner(_) do
-    {nil, %{}}
+    {:ok, {nil, %{}}}
   end
+
+  defp reject_client_url(url_param, built_url) do
+    cond do
+      not is_binary(url_param) ->
+        :ok
+
+      url_param == built_url ->
+        :ok
+
+      true ->
+        {:error,
+         %Repository{}
+         |> Ecto.Changeset.change(%{})
+         |> Ecto.Changeset.add_error(:url, "must match the server-built owner/name")}
+    end
+  end
+
+  defp stored_owner_slug(%{url: url}) when is_binary(url) do
+    case String.split(url, "/", parts: 2) do
+      [owner, _] -> owner
+      _ -> nil
+    end
+  end
+
+  defp stored_owner_slug(_), do: nil
+
+  defp owner_prefix(url) when is_binary(url) do
+    case String.split(url, "/", parts: 2) do
+      [owner, _] -> owner
+      _ -> url
+    end
+  end
+
+  defp owner_prefix(_), do: nil
 
   operation :update,
     operation_id: "update_repository",
@@ -289,13 +334,43 @@ defmodule JutsuWeb.RepositoryController do
         load: :repo_by_id_param
       )
 
-    repository_params = params |> Map.get("repository", params) |> Map.delete("id")
-
+    raw = params |> Map.get("repository", params) |> Map.delete("id")
+    repository = conn.assigns[:auth_target]
     current_user = conn.assigns[:current_user]
+    name = Map.get(raw, "name") || Map.get(raw, :name)
+    client_url = Map.get(raw, "url") || Map.get(raw, :url)
+    owner_slug = stored_owner_slug(repository)
 
-    with {:ok, %Repository{} = repository} <-
-           Repos.update_repository(conn.assigns[:auth_target], repository_params) do
-      render(conn, :show, repository: repository, current_user: current_user)
+    cond do
+      is_binary(client_url) and owner_prefix(client_url) != owner_slug ->
+        {:error,
+         repository
+         |> Ecto.Changeset.change(%{})
+         |> Ecto.Changeset.add_error(:url, "cannot change owner prefix")}
+
+      true ->
+        repository_params =
+          raw
+          |> Map.drop([
+            "url",
+            :url,
+            "owner_user_id",
+            :owner_user_id,
+            "owner_team_id",
+            :owner_team_id
+          ])
+          |> then(fn params ->
+            if is_binary(name) and is_binary(owner_slug) do
+              Map.put(params, "url", owner_slug <> "/" <> name)
+            else
+              params
+            end
+          end)
+
+        with {:ok, %Repository{} = updated} <-
+               Repos.update_repository(repository, repository_params) do
+          render(conn, :show, repository: updated, current_user: current_user)
+        end
     end
   end
 

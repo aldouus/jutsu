@@ -110,7 +110,7 @@ defmodule JutsuWeb.GitHTTPController do
           :use_stdio,
           :stderr_to_stdout,
           {:args, ["http-backend"]},
-          {:env, cgi_env}
+          {:env, isolated_cgi_env(cgi_env)}
         ]
       )
 
@@ -270,6 +270,7 @@ defmodule JutsuWeb.GitHTTPController do
       {~c"CONTENT_TYPE", String.to_charlist(content_type)},
       {~c"GIT_PROJECT_ROOT", String.to_charlist(git_project_root)},
       {~c"PATH", String.to_charlist(System.get_env("PATH", "/usr/bin:/bin"))},
+      {~c"HOME", String.to_charlist(System.tmp_dir!())},
       {~c"REMOTE_USER", String.to_charlist(remote_user)},
       {~c"REMOTE_ADDR", String.to_charlist(remote_addr)},
       {~c"PATH_TRANSLATED", String.to_charlist(Path.join(git_project_root, repo_relative_path))},
@@ -293,6 +294,20 @@ defmodule JutsuWeb.GitHTTPController do
       end
 
     env
+  end
+
+  defp isolated_cgi_env(cgi_env) do
+    keep =
+      cgi_env
+      |> Enum.map(fn {key, _} -> List.to_string(key) end)
+      |> MapSet.new()
+
+    unset =
+      for {key, _} <- System.get_env(),
+          not MapSet.member?(keep, key),
+          do: {String.to_charlist(key), false}
+
+    unset ++ cgi_env
   end
 
   defp receive_cgi_response(port, idle_timeout, max_deadline) do
@@ -496,11 +511,18 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp validate_segments(owner, repo_path) do
-    valid =
-      String.match?(owner, ~r/^[-A-Za-z0-9_\.]+$/) and
-        String.match?(repo_path, ~r/^[-A-Za-z0-9_\.]+(\.git)?$/)
+    repo =
+      if String.ends_with?(repo_path, ".git") do
+        String.trim_trailing(repo_path, ".git")
+      else
+        repo_path
+      end
 
-    if valid, do: :ok, else: {:error, :bad_request}
+    if Storage.valid_repo_name?(owner) and Storage.valid_repo_name?(repo) do
+      :ok
+    else
+      {:error, :bad_request}
+    end
   end
 
   defp validate_path_info(path_info) when is_list(path_info) and path_info != [] do
