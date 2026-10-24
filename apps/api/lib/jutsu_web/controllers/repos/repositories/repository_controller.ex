@@ -96,7 +96,7 @@ defmodule JutsuWeb.RepositoryController do
               owner_user_id: %{type: :string, format: :uuid},
               owner_team_id: %{type: :string, format: :uuid}
             },
-            required: [:name, :visibility, :url]
+            required: [:name, :visibility]
           }
         ]
       }
