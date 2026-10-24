@@ -30,6 +30,7 @@ Preconditions:
 
 ## Gotchas
 
-- No UI. A web screenshot cannot verify this feature.
+- No UI. A web screenshot cannot verify this feature. Hunt for pages in [teams-ui](./teams-ui.md).
 - Request field names must match the OpenAPI schema in `apps/api`; if create fails, keep the journey and record the payload error.
 - Seeds do not create teams.
+- Admin-only REST. Self-grant to become admin is [T-66](https://linear.app/dous/issue/T-66/any-user-can-grant-themselves-system-admin) / [rbac-admin-only](./rbac-admin-only.md).

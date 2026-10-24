@@ -28,3 +28,4 @@ Preconditions:
 
 - Optimistic UI can flip the label before the API succeeds. Re-open the repo before treating it as persisted.
 - Logged-out starring is not offered as a working path.
+- Star controller runs a read after `Authorize` halt ([T-68](https://linear.app/dous/issue/T-68/repo-writes-return-403-but-still-save)). After `Star`, confirm `GET /api/repository_stars/me` — do not trust the label alone.

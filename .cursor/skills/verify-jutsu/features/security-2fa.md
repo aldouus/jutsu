@@ -30,3 +30,5 @@ Preconditions:
 
 - There is no seeded TOTP secret. Without an authenticator (or manual OTP from the shown secret), enable fails. Record that; do not stub `/auth/2fa/enable`.
 - Disable needs a current OTP. Losing the secret locks the account for this journey.
+- Setup sets `totp_enabled: false` and puts the secret on a QuickChart URL ([T-74](https://linear.app/dous/issue/T-74/2fa-setup-turns-off-totp-and-sends-the-secret-to-quickchart)). Drive: [auth-2fa](./auth-2fa.md) `POST /api/auth/2fa/setup` then `GET /api/auth/me`.
+- Git basic auth and passkey login skip the challenge ([T-78](https://linear.app/dous/issue/T-78/git-basic-auth-and-passkey-login-skip-2fa)).

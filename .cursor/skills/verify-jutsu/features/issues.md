@@ -30,3 +30,5 @@ Preconditions:
 
 - `New issue` is hidden without `canCreate`. That is a permission miss, not an empty-state pass.
 - Title-only create is the UI. There is no description field on the create panel.
+- Non-member `POST /api/issues` returns 403 and still inserts ([T-68](https://linear.app/dous/issue/T-68/repo-writes-return-403-but-still-save)). Drive: [repo-authz-writes](./repo-authz-writes.md).
+- Conversation comments are not routed ([T-87](https://linear.app/dous/issue/T-87/actions-settings-comments-and-pr-workflows-are-stubs)). Drive: [comments](./comments.md). UI assign/list: [issues-ui](./issues-ui.md).

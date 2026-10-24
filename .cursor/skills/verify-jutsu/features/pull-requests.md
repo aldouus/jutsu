@@ -30,3 +30,4 @@ Preconditions:
 
 - Without two bookmarks the source/target selects are empty. Keep the journey; push a second bookmark first. Do not call the empty list a successful create.
 - There is no separate approve/reject review UI — conversation + inline comments + merge.
+- Create has the halt bug ([T-68](https://linear.app/dous/issue/T-68/repo-writes-return-403-but-still-save)). Conversation comments and `pull_request` workflow dispatch are stubs ([T-87](https://linear.app/dous/issue/T-87/actions-settings-comments-and-pr-workflows-are-stubs)). Drives: [prs](./prs.md), [comments](./comments.md), [actions-pr-workflows](./actions-pr-workflows.md).

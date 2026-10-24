@@ -29,3 +29,4 @@ Preconditions:
 
 - SMTP is unproven live. Tokens come from the local adapter only.
 - A used or missing token is `Verification failed`. Keep that as a failure, do not skip to `/auth/me`.
+- Primary + secondary API path: [auth-email-verify](./auth-email-verify.md).

@@ -26,4 +26,4 @@ Preconditions:
 ## Gotchas
 
 - `Icons only` hides the `Code` / `PRs` / `Issues` text used by other recipes. Restore `Text & Icons` after the journey.
-- Preference is stored via `/users/{id}/preferences`, not localStorage.
+- Preference is stored via `/users/{id}/preferences`, not localStorage. Full save+reload: [preferences-and-appearance](./preferences-and-appearance.md).

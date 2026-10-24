@@ -36,3 +36,5 @@ Preconditions:
 - Web `NEXT_PUBLIC_APP_URL` clone strings are not the verify git endpoint. Talk to `:4000`.
 - Empty repos return info-refs without heads. That is not a failed server.
 - Do not use the Next rewrite `/api/...` for git paths.
+- Dumb HTTP on a private repo is open ([T-70](https://linear.app/dous/issue/T-70/private-repos-are-readable-over-dumb-git-http)). Drive: `GET /{owner}/{private}/HEAD` and `/info/refs` without `service=` as anon — 200 and refs/blobs. Full journey: [git-http-clone-push](./git-http-clone-push.md).
+- Refresh tokens work as git bearer ([T-73](https://linear.app/dous/issue/T-73/refresh-tokens-work-as-api-and-git-bearer-tokens)). Basic auth skips TOTP ([T-78](https://linear.app/dous/issue/T-78/git-basic-auth-and-passkey-login-skip-2fa)).

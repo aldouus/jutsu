@@ -26,8 +26,9 @@ This directory is the maintained source for verifying Jutsu. Read this index, th
 - UI proof: ARIA snapshot plus screenshot with Jutsu identity visible.
 - API/git proof: command, status, body, and a second read.
 - Record the feature ID and entry point on every artifact.
-- If a journey fails, keep the journey and put the reason in that feature's Gotchas.
+- If a journey fails, keep the journey and put the reason in that feature's Gotchas, with the Linear `T-N` when the map names a known break.
 - Do not report a skipped entry point as verified through a different path.
+- Do not present a fake-only or nearby-working path as proof the real flow works.
 
 ## Features
 
@@ -68,3 +69,38 @@ API and protocol surfaces:
 - [Teams](./teams.md)
 - [Actions Connect RPC](./actions-connect-rpc.md)
 - [Dev mailbox](./mailbox.md)
+
+Gaps (section b — each has a runnable check; broken ones stay in Gotchas with `T-N`):
+
+- [auth-refresh-rotation](./auth-refresh-rotation.md) — T-73
+- [auth-logout-revocation](./auth-logout-revocation.md) — T-85
+- [auth-2fa](./auth-2fa.md) — T-74, T-78
+- [auth-passkey](./auth-passkey.md) — T-78, needs authenticator
+- [auth-password-reset](./auth-password-reset.md) — T-86
+- [auth-email-verify](./auth-email-verify.md) — needs SMTP / mailbox stub
+- [web-auth-pages](./web-auth-pages.md)
+- [web-session-guard](./web-session-guard.md) — T-71, T-87
+- [rbac-admin-only](./rbac-admin-only.md) — T-66
+- [user-delete-authz](./user-delete-authz.md) — T-67
+- [repo-create-namespace](./repo-create-namespace.md) — T-69
+- [repo-update-delete](./repo-update-delete.md)
+- [repo-authz-writes](./repo-authz-writes.md) — T-68
+- [repo-read-authz](./repo-read-authz.md) — T-76, T-77
+- [collaborators](./collaborators.md) — T-75, T-68
+- [git-http-clone-push](./git-http-clone-push.md) — T-70
+- [git-ssh-clone-push](./git-ssh-clone-push.md)
+- [github-import-private](./github-import-private.md) — T-79, needs PAT
+- [issues-ui](./issues-ui.md) — T-87
+- [comments](./comments.md) — T-87
+- [prs](./prs.md) — T-68, T-87
+- [actions-runner](./actions-runner.md) — T-81, needs act_runner
+- [actions-runner-isolation](./actions-runner-isolation.md) — T-72
+- [actions-settings-ui](./actions-settings-ui.md) — T-87
+- [actions-pr-workflows](./actions-pr-workflows.md) — T-87
+- [avatars](./avatars.md) — needs MinIO/R2
+- [preferences-and-appearance](./preferences-and-appearance.md)
+- [contributions-graph](./contributions-graph.md)
+- [teams-ui](./teams-ui.md)
+- [rate-limits](./rate-limits.md) — T-80
+- [deploy-stack](./deploy-stack.md) — T-71, T-84, needs compose env
+- [storybook](./storybook.md)

@@ -26,3 +26,5 @@ Preconditions:
 
 - A 200 here can happen while seeds are still running. Launch waits for a usable seed login; doctor is the check that combines health + seed.
 - These routes do not prove the web app.
+- Body includes the mix env (`LIVE - dev`). Fresh-docs boot without `priv/cert` is [T-84](https://linear.app/dous/issue/T-84/a-fresh-checkout-cannot-boot-from-the-docs); launch generates the cert.
+- Test suite red / CI never runs tests: [T-83](https://linear.app/dous/issue/T-83/test-suite-is-red-and-ci-never-runs-it). Do not fix that in this skill PR.

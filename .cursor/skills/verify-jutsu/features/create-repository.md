@@ -32,3 +32,4 @@ Preconditions:
 - The button is absent when logged out. That is not a create failure.
 - Name is required; empty submit toasts `Repository name is required`.
 - Creating via `api.sh create-repo` is a second entry point, not a substitute for the panel.
+- `url` is taken from the client and can escape the storage root or spoof another owner ([T-69](https://linear.app/dous/issue/T-69/repo-url-can-escape-the-storage-root)). Drive: [repo-create-namespace](./repo-create-namespace.md) (`url: "../../tmp/..."`, `url: "alice/spoofed"` as charlie). A matching `admin/verify-demo` create is not that check.

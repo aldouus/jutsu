@@ -33,3 +33,4 @@ Preconditions:
 - Host keys are generated on first API boot under `apps/api/priv/ssh/host_keys`.
 - Password SSH is not accepted.
 - Compose maps host 22→2222; this skill uses 2222 directly.
+- End-to-end key upload + clone/push: [git-ssh-clone-push](./git-ssh-clone-push.md). A listening `:2222` is not a clone.

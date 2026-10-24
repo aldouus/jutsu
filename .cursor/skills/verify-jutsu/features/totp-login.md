@@ -31,3 +31,4 @@ Preconditions:
 - Seeds do not enable 2FA. You must set it up first, and TOTP codes are time-based. There is no seeded authenticator.
 - A password-only login of the seed admin is not this feature.
 - `Use a passkey` on this step is [Passkey login](./passkey-login.md), not TOTP.
+- Setup/challenge details and T-74 / T-78: [auth-2fa](./auth-2fa.md).

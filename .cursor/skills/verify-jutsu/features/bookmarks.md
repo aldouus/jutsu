@@ -28,3 +28,4 @@ Preconditions:
 
 - Seeds and `create-repository` do not create bookmarks. Push first.
 - Do not create bookmarks only through the REST POST and call the selector verified.
+- Non-member `POST /api/bookmarks` returns 403 and still inserts ([T-68](https://linear.app/dous/issue/T-68/repo-writes-return-403-but-still-save)). Drive: [repo-authz-writes](./repo-authz-writes.md).

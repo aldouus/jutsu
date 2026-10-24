@@ -48,7 +48,7 @@ Checks: launch marker, our PIDs, port ownership, `/api/health`, `/api/health/pin
 
 ## Drive
 
-Read `features/README.md`, then the matching feature file. Prefer the mapped user path.
+Read `features/README.md`, then the matching feature file. Prefer the mapped user path. If Gotchas cite a Linear `T-N`, drive the expose named there and keep the failure — do not swap in a working nearby path.
 
 Web (Playwright, persistent context):
 

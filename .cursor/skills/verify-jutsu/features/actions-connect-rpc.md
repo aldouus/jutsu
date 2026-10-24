@@ -27,3 +27,4 @@ Preconditions:
 
 - JSON `{"code","message"}` on a proto POST means the handler rejected the body. Still record it; do not swap in the REST `/api/actions/runs` list and call RPC verified.
 - No runner is seeded.
+- A runner can take any repo's job and secrets ([T-72](https://linear.app/dous/issue/T-72/a-runner-can-take-any-repos-job-and-its-secrets)). Drive: [actions-runner-isolation](./actions-runner-isolation.md). Checkout/TLS: [T-81](https://linear.app/dous/issue/T-81/workflow-checkout-runs-refs-through-a-shell-and-turns-off-tls).

@@ -32,3 +32,4 @@ Preconditions:
 
 - There is no UI. Do not mark a web path verified.
 - A 202 is not a finished import. Live GitHub remains a production boundary.
+- PAT stays in Oban args and visibility defaults to public ([T-79](https://linear.app/dous/issue/T-79/github-import-keeps-the-pat-in-job-args-and-defaults-to-public)). Private+PAT journey: [github-import-private](./github-import-private.md).

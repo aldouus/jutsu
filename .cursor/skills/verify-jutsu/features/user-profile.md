@@ -29,3 +29,4 @@ Preconditions:
 
 - Seeds create the admin user but no repos, so the repo list can be empty.
 - `/settings/profile` is a different feature.
+- Graph render: [contributions-graph](./contributions-graph.md). Do not treat the repo list as the graph.

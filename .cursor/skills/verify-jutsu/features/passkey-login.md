@@ -29,5 +29,7 @@ Preconditions:
 
 ## Gotchas
 
+- Passkey login mints tokens without a TOTP check ([T-78](https://linear.app/dous/issue/T-78/git-basic-auth-and-passkey-login-skip-2fa)). Drive: [auth-passkey](./auth-passkey.md).
+
 - Headless Chromium in this harness has no authenticator. The journey fails at the WebAuthn prompt. Record that failure here; do not replace it with password login and call passkeys verified.
 - `rp_id` / `rp_origin` are `localhost` / `http://localhost:3000`. Driving `127.0.0.1` can break WebAuthn even with an authenticator.

@@ -26,3 +26,4 @@ Preconditions:
 
 - This is the production boundary for email. Live SMTP is unproven.
 - The git catch-all is below `/dev` on purpose. If mailbox 404s, the API is not running with `dev_routes`.
+- Reset-request enumeration is [T-86](https://linear.app/dous/issue/T-86/password-reset-reveals-whether-an-email-exists) / [auth-password-reset](./auth-password-reset.md).

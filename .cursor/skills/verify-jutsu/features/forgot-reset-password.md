@@ -31,5 +31,6 @@ Preconditions:
 ## Gotchas
 
 - Live SMTP is unproven. Only the Swoosh local adapter is in play.
-- After a successful reset, later journeys that assume `password123` will fail until you reseed (`mix ecto.reset` with `SEED_ADMIN=true`) or restore the password.
+- After a successful reset, later journeys that assume the seed password will fail until you reseed (`mix ecto.reset` with `SEED_ADMIN=true`) or restore the password.
 - Missing token stays on an error state; do not treat that as a successful reset.
+- Request enumerates whether the email exists ([T-86](https://linear.app/dous/issue/T-86/password-reset-reveals-whether-an-email-exists)). Drive: [auth-password-reset](./auth-password-reset.md) existing vs missing email bodies.

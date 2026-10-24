@@ -27,3 +27,4 @@ Preconditions:
 
 - REST `/api/actions/runners|secrets|variables` exists. Driving those endpoints does not verify this page.
 - Do not weaken the journey to "REST only" and mark the settings tab complete.
+- Stub ([T-87](https://linear.app/dous/issue/T-87/actions-settings-comments-and-pr-workflows-are-stubs)). Same journey: [actions-settings-ui](./actions-settings-ui.md).
