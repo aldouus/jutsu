@@ -72,8 +72,7 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
 
   defp dispatch(conn, :register, body, _runner) do
     with {:ok, req} <- Protobuf.decode_request(body, Messages.RegisterRequest),
-         {:ok, reg_token} <- Runners.verify_registration_token(req.token),
-         {:ok, _} <- Runners.use_registration_token(reg_token) do
+         {:ok, reg_token} <- Runners.consume_registration_token(req.token) do
       runner_uuid = Crypto.generate_runner_uuid()
       raw_token = Crypto.generate_token_hex()
       {token_hash, token_salt} = Crypto.hash_token(raw_token)
@@ -165,12 +164,15 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
           payload = task.workflow_payload || <<>>
 
           Logger.info(
-            "FetchTask: assigning task #{task.id} (job=#{task.job_id}) to runner, " <>
-              "payload_size=#{byte_size(payload)} bytes\n--- PAYLOAD ---\n#{payload}\n--- END PAYLOAD ---"
+            "FetchTask: assigning task=#{task.id} job=#{task.job_id} runner=#{runner.id} " <>
+              "payload_size=#{byte_size(payload)}"
           )
 
-          secrets = Jutsu.Actions.Secrets.get_decrypted_secrets("repository", task.run.repository_id)
-          variables = Jutsu.Actions.Variables.get_variables_map("repository", task.run.repository_id)
+          secrets =
+            Jutsu.Actions.Secrets.get_decrypted_secrets("repository", task.run.repository_id)
+
+          variables =
+            Jutsu.Actions.Variables.get_variables_map("repository", task.run.repository_id)
 
           needs_map =
             case task.needs do
@@ -211,84 +213,89 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
 
   # UpdateTask
 
-  defp dispatch(conn, :update_task, body, _runner) do
+  defp dispatch(conn, :update_task, body, runner) do
     with {:ok, req} <- Protobuf.decode_request(body, Messages.UpdateTaskRequest),
          %{state: %{id: task_id_int} = state} <- req do
       task_id = int_to_task_id(task_id_int)
       task = Tasks.get_task(task_id)
 
-      if task do
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+      cond do
+        is_nil(task) ->
+          send_proto_error(conn, 404, "task not found")
 
-        step_summary =
-          (state.steps || [])
-          |> Enum.map(fn s -> "step#{s.id}=result:#{s.result}" end)
-          |> Enum.join(", ")
+        not Tasks.runner_owns_task?(runner, task) ->
+          send_proto_error(conn, 403, "task not assigned to this runner")
 
-        Logger.info(
-          "UpdateTask: task=#{task_id} task_result=#{state.result} steps=[#{step_summary}]"
-        )
+        true ->
+          now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-        task_status =
-          cond do
-            state.result == 0 and state.started_at -> "in_progress"
-            state.result == 0 -> task.status
-            true -> Messages.result_to_status(state.result)
-          end
+          step_summary =
+            (state.steps || [])
+            |> Enum.map(fn s -> "step#{s.id}=result:#{s.result}" end)
+            |> Enum.join(", ")
 
-        completed_at =
-          if task_status in ["success", "failure", "cancelled", "skipped"] do
-            Messages.timestamp_to_datetime(state.stopped_at) || now
-          else
-            nil
-          end
+          Logger.info(
+            "UpdateTask: task=#{task_id} task_result=#{state.result} steps=[#{step_summary}]"
+          )
 
-        started_at = Messages.timestamp_to_datetime(state.started_at) || task.started_at
-
-        Tasks.update_task_status(task, %{
-          status: task_status,
-          result_outputs: Map.merge(task.result_outputs || %{}, req.outputs || %{}),
-          started_at: started_at,
-          completed_at: completed_at
-        })
-
-        step_names = extract_step_names(task)
-
-        for step <- state.steps || [] do
-          step_status =
+          task_status =
             cond do
-              step.result == 0 and step.started_at -> "in_progress"
-              step.result == 0 -> "queued"
-              true -> Messages.result_to_status(step.result)
+              state.result == 0 and state.started_at -> "in_progress"
+              state.result == 0 -> task.status
+              true -> Messages.result_to_status(state.result)
             end
 
-          name = Map.get(step_names, step.id, "Step #{step.id}")
+          completed_at =
+            if task_status in ["success", "failure", "cancelled", "skipped"] do
+              Messages.timestamp_to_datetime(state.stopped_at) || now
+            else
+              nil
+            end
 
-          Tasks.upsert_task_step(task_id, %{
-            step_number: step.id,
-            name: name,
-            status: step_status,
-            log_index: step.log_index,
-            log_length: step.log_length,
-            started_at: Messages.timestamp_to_datetime(step.started_at),
-            completed_at: Messages.timestamp_to_datetime(step.stopped_at)
+          started_at = Messages.timestamp_to_datetime(state.started_at) || task.started_at
+
+          Tasks.update_task_status(task, %{
+            status: task_status,
+            result_outputs: Map.merge(task.result_outputs || %{}, req.outputs || %{}),
+            started_at: started_at,
+            completed_at: completed_at
           })
-        end
 
-        # Check if run is complete
-        if task_status in ["success", "failure", "cancelled", "skipped"] do
-          Logger.info("Task #{task_id} finished with status=#{task_status}")
-          Tasks.maybe_complete_run(task.run_id)
-        end
+          step_names = extract_step_names(task)
 
-        resp = %Messages.UpdateTaskResponse{
-          state: state,
-          sent_outputs: Map.keys(req.outputs || %{})
-        }
+          for step <- state.steps || [] do
+            step_status =
+              cond do
+                step.result == 0 and step.started_at -> "in_progress"
+                step.result == 0 -> "queued"
+                true -> Messages.result_to_status(step.result)
+              end
 
-        send_proto_response(conn, resp)
-      else
-        send_proto_error(conn, 404, "task not found")
+            name = Map.get(step_names, step.id, "Step #{step.id}")
+
+            Tasks.upsert_task_step(task_id, %{
+              step_number: step.id,
+              name: name,
+              status: step_status,
+              log_index: step.log_index,
+              log_length: step.log_length,
+              started_at: Messages.timestamp_to_datetime(step.started_at),
+              completed_at: Messages.timestamp_to_datetime(step.stopped_at)
+            })
+          end
+
+          # Check if run is complete
+          if task_status in ["success", "failure", "cancelled", "skipped"] do
+            Logger.info("Task #{task_id} finished with status=#{task_status}")
+            Tasks.maybe_complete_run(task.run_id)
+          end
+
+          resp = %Messages.UpdateTaskResponse{
+            state: state,
+            sent_outputs: Map.keys(req.outputs || %{})
+          }
+
+          send_proto_response(conn, resp)
       end
     else
       _ -> send_proto_error(conn, 400, "invalid request")
@@ -297,27 +304,38 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
 
   # UpdateLog
 
-  defp dispatch(conn, :update_log, body, _runner) do
+  defp dispatch(conn, :update_log, body, runner) do
     with {:ok, req} <- Protobuf.decode_request(body, Messages.UpdateLogRequest),
          task_id when not is_nil(task_id) <- int_to_task_id(req.task_id) do
-      secrets = load_secrets_for_task(task_id)
+      task = Tasks.get_task(task_id)
 
-      rows =
-        req.rows
-        |> Enum.with_index(req.index)
-        |> Enum.map(fn {row, idx} ->
-          %{
-            line_number: idx,
-            timestamp: Messages.timestamp_to_datetime(row.time),
-            content: mask_secrets(row.content, secrets)
-          }
-        end)
+      cond do
+        is_nil(task) ->
+          send_proto_error(conn, 404, "task not found")
 
-      {:ok, _count} = Tasks.append_logs(task_id, rows)
+        not Tasks.runner_owns_task?(runner, task) ->
+          send_proto_error(conn, 403, "task not assigned to this runner")
 
-      ack_index = req.index + length(rows)
-      resp = %Messages.UpdateLogResponse{ack_index: ack_index}
-      send_proto_response(conn, resp)
+        true ->
+          secrets = load_secrets_for_task(task_id)
+
+          rows =
+            req.rows
+            |> Enum.with_index(req.index)
+            |> Enum.map(fn {row, idx} ->
+              %{
+                line_number: idx,
+                timestamp: Messages.timestamp_to_datetime(row.time),
+                content: mask_secrets(row.content, secrets)
+              }
+            end)
+
+          {:ok, _count} = Tasks.append_logs(task_id, rows)
+
+          ack_index = req.index + length(rows)
+          resp = %Messages.UpdateLogResponse{ack_index: ack_index}
+          send_proto_response(conn, resp)
+      end
     else
       nil -> send_proto_error(conn, 404, "task not found")
       _ -> send_proto_error(conn, 400, "invalid request")
@@ -399,7 +417,10 @@ defmodule Jutsu.Actions.ConnectRPC.Handler do
       task = Jutsu.Repo.preload(task, :run)
       Secrets.get_decrypted_secrets("repository", task.run.repository_id)
     else
-      Logger.warning("load_secrets_for_task: task not found for id #{task_id}, skipping secret masking")
+      Logger.warning(
+        "load_secrets_for_task: task not found for id #{task_id}, skipping secret masking"
+      )
+
       %{}
     end
   end

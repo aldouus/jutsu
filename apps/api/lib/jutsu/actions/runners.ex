@@ -34,6 +34,7 @@ defmodule Jutsu.Actions.Runners do
         %{"inserted_at" => ts, "id" => id} ->
           dt = DateTime.from_iso8601(ts) |> elem(1)
           from(r in base, where: r.inserted_at < ^dt or (r.inserted_at == ^dt and r.id < ^id))
+
         _ ->
           base
       end
@@ -43,7 +44,10 @@ defmodule Jutsu.Actions.Runners do
     if length(results) > limit do
       page = Enum.take(results, limit)
       last = List.last(page)
-      next_cursor = encode_cursor(%{"inserted_at" => DateTime.to_iso8601(last.inserted_at), "id" => last.id})
+
+      next_cursor =
+        encode_cursor(%{"inserted_at" => DateTime.to_iso8601(last.inserted_at), "id" => last.id})
+
       %{entries: page, next_cursor: next_cursor}
     else
       %{entries: results, next_cursor: nil}
@@ -71,7 +75,10 @@ defmodule Jutsu.Actions.Runners do
 
   def update_runner_status(%Runner{} = runner, status) do
     runner
-    |> Runner.status_changeset(%{status: status, last_online_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+    |> Runner.status_changeset(%{
+      status: status,
+      last_online_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
     |> Repo.update()
   end
 
@@ -87,7 +94,9 @@ defmodule Jutsu.Actions.Runners do
 
   def verify_runner(uuid, token) do
     case get_runner_by_uuid(uuid) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       runner ->
         if Crypto.verify_token(token, runner.token_hash, runner.token_salt) do
           {:ok, runner}
@@ -118,7 +127,8 @@ defmodule Jutsu.Actions.Runners do
       |> RunnerToken.changeset(
         Map.merge(attrs, %{
           token_hash: hash,
-          expires_at: DateTime.utc_now() |> DateTime.add(3600, :second) |> DateTime.truncate(:second)
+          expires_at:
+            DateTime.utc_now() |> DateTime.add(3600, :second) |> DateTime.truncate(:second)
         })
       )
       |> Repo.insert()
@@ -153,5 +163,31 @@ defmodule Jutsu.Actions.Runners do
     token
     |> RunnerToken.use_changeset()
     |> Repo.update()
+  end
+
+  def consume_registration_token(raw_token) when is_binary(raw_token) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    hash = :crypto.hash(:sha256, raw_token)
+
+    {count, tokens} =
+      from(t in RunnerToken,
+        where: t.token_hash == ^hash,
+        where: is_nil(t.used_at),
+        where: t.expires_at > ^now,
+        select: t
+      )
+      |> Repo.update_all(set: [used_at: now])
+
+    case {count, tokens} do
+      {1, [token]} ->
+        {:ok, token}
+
+      {0, _} ->
+        case Repo.get_by(RunnerToken, token_hash: hash) do
+          nil -> {:error, :invalid_token}
+          %RunnerToken{used_at: used_at} when not is_nil(used_at) -> {:error, :already_used}
+          _ -> {:error, :expired}
+        end
+    end
   end
 end

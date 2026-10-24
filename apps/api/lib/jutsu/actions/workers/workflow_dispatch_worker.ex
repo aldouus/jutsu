@@ -26,11 +26,29 @@ defmodule Jutsu.Actions.Workers.WorkflowDispatchWorker do
       Logger.info("Repository #{repository_id} no longer exists, skipping workflow dispatch")
       :ok
     else
-      dispatch_workflow(repository, workflow_file, workflow_content, event, ref, sha, actor_id, event_payload)
+      dispatch_workflow(
+        repository,
+        workflow_file,
+        workflow_content,
+        event,
+        ref,
+        sha,
+        actor_id,
+        event_payload
+      )
     end
   end
 
-  defp dispatch_workflow(repository, workflow_file, workflow_content, event, ref, sha, actor_id, event_payload) do
+  defp dispatch_workflow(
+         repository,
+         workflow_file,
+         workflow_content,
+         event,
+         ref,
+         sha,
+         actor_id,
+         event_payload
+       ) do
     case WorkflowParser.parse(workflow_content) do
       {:ok, workflow} ->
         run_number = Runs.next_run_number(repository.id, workflow_file)
@@ -125,18 +143,25 @@ defmodule Jutsu.Actions.Workers.WorkflowDispatchWorker do
         # Remove any existing checkout actions (they would try to download from GitHub)
         steps = Enum.reject(steps, &checkout_action?/1)
 
-        checkout_step = %{
-          "name" => "Checkout",
-          "run" =>
-            "git config --global http.sslVerify false\n" <>
-              "git clone #{clone_url} .\n" <>
-              if(sha, do: "git checkout #{sha} 2>/dev/null || true", else: "true")
-        }
+        checkout_step = checkout_step(clone_url, sha)
 
         {job_id, Map.put(job_config, "steps", [checkout_step | steps])}
       end)
 
     Map.put(workflow, "jobs", updated_jobs)
+  end
+
+  defp checkout_step(clone_url, sha) do
+    %{
+      "name" => "Checkout",
+      "env" => %{
+        "JUTSU_CLONE_URL" => clone_url || "",
+        "JUTSU_SHA" => sha || ""
+      },
+      "run" =>
+        "git clone -- \"$JUTSU_CLONE_URL\" .\n" <>
+          "if [ -n \"$JUTSU_SHA\" ]; then git checkout -- \"$JUTSU_SHA\"; fi"
+    }
   end
 
   defp checkout_action?(%{"uses" => uses}) when is_binary(uses) do

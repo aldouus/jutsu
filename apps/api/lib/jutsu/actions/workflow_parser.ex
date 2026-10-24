@@ -58,13 +58,10 @@ defmodule Jutsu.Actions.WorkflowParser do
 
     Enum.any?(patterns, fn pattern ->
       if String.contains?(pattern, "*") do
-        regex =
-          pattern
-          |> String.replace("**", "<<GLOBSTAR>>")
-          |> String.replace("*", "[^/]*")
-          |> String.replace("<<GLOBSTAR>>", ".*")
-
-        Regex.match?(~r/\A#{regex}\z/, name)
+        case glob_to_regex(pattern) do
+          {:ok, regex} -> Regex.match?(regex, name)
+          :error -> false
+        end
       else
         name == pattern
       end
@@ -75,13 +72,10 @@ defmodule Jutsu.Actions.WorkflowParser do
     Enum.any?(changed_files, fn file ->
       Enum.any?(patterns, fn pattern ->
         if String.contains?(pattern, "*") do
-          regex =
-            pattern
-            |> String.replace("**", "<<GLOBSTAR>>")
-            |> String.replace("*", "[^/]*")
-            |> String.replace("<<GLOBSTAR>>", ".*")
-
-          Regex.match?(~r/\A#{regex}\z/, file)
+          case glob_to_regex(pattern) do
+            {:ok, regex} -> Regex.match?(regex, file)
+            :error -> false
+          end
         else
           String.starts_with?(file, pattern)
         end
@@ -89,9 +83,26 @@ defmodule Jutsu.Actions.WorkflowParser do
     end)
   end
 
+  defp glob_to_regex(pattern) when is_binary(pattern) do
+    source =
+      pattern
+      |> String.replace("**", "<<GLOBSTAR>>")
+      |> String.replace("*", "<<STAR>>")
+      |> Regex.escape()
+      |> String.replace("<<GLOBSTAR>>", ".*")
+      |> String.replace("<<STAR>>", "[^/]*")
+
+    case Regex.compile("\\A#{source}\\z") do
+      {:ok, regex} -> {:ok, regex}
+      {:error, _} -> :error
+    end
+  end
+
   def extract_jobs(workflow) do
     case Map.get(workflow, "jobs") do
-      nil -> []
+      nil ->
+        []
+
       jobs when is_map(jobs) ->
         Enum.map(jobs, fn {job_id, job_config} ->
           %{
@@ -152,9 +163,11 @@ defmodule Jutsu.Actions.WorkflowParser do
   end
 
   defp yaml_quote(value) do
-    escaped = value
-    |> String.replace("\\", "\\\\")
-    |> String.replace("\"", "\\\"")
+    escaped =
+      value
+      |> String.replace("\\", "\\\\")
+      |> String.replace("\"", "\\\"")
+
     "\"#{escaped}\""
   end
 

@@ -71,6 +71,10 @@ defmodule JutsuWeb.Router do
     plug JutsuWeb.Plugs.AuthRateLimit, action: :api_list
   end
 
+  pipeline :actions_rpc do
+    plug JutsuWeb.Plugs.IpRateLimit
+  end
+
   scope "/api", JutsuWeb do
     pipe_through :api
     get "/health", HealthController, :index
@@ -99,10 +103,12 @@ defmodule JutsuWeb.Router do
       pipe_through [:api_auth_optional]
       get "/contributions", ContributionController, :show
     end
+
     scope "/repositories/:owner/:name" do
       pipe_through [:api_auth_optional]
       get "/", RepositoryController, :show_by_url
     end
+
     get "/commits/:id/diff", CommitDiffController, :show
 
     scope "/repositories" do
@@ -417,6 +423,7 @@ defmodule JutsuWeb.Router do
 
   # Connect-RPC for act_runner (before /api catch-all)
   scope "/api/actions" do
+    pipe_through :actions_rpc
     match :post, "/*path", Jutsu.Actions.ConnectRPC.Handler, :call
   end
 

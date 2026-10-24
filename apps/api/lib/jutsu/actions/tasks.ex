@@ -50,34 +50,81 @@ defmodule Jutsu.Actions.Tasks do
     |> Repo.update()
   end
 
+  def runner_owns_task?(%{id: runner_id} = runner, %Task{} = task) do
+    task = Repo.preload(task, :run)
+    task.runner_id == runner_id and task_in_runner_scope?(runner, task.run.repository_id)
+  end
+
+  def runner_owns_task?(_runner, _task), do: false
+
+  def task_in_runner_scope?(%{owner_type: "repository", owner_id: owner_id}, repository_id)
+      when is_binary(owner_id) do
+    owner_id == repository_id
+  end
+
+  def task_in_runner_scope?(%{owner_type: "user", owner_id: owner_id}, repository_id)
+      when is_binary(owner_id) do
+    case Repo.get(Jutsu.Repos.Repository, repository_id) do
+      %{owner_user_id: ^owner_id} -> true
+      _ -> false
+    end
+  end
+
+  def task_in_runner_scope?(%{owner_type: "system"}, _repository_id), do: true
+  def task_in_runner_scope?(_runner, _repository_id), do: false
+
   # Task scheduling: find a queued task matching runner labels and assign it
 
-  def fetch_task_for_runner(%{id: runner_id, labels: runner_labels}, tasks_version) do
+  def fetch_task_for_runner(runner, tasks_version) do
     current_version = get_tasks_version()
 
     if current_version <= tasks_version do
       {:ok, nil, current_version}
     else
-      task = find_assignable_task(runner_labels)
-
-      case task do
-        nil ->
+      case Repo.transaction(fn -> assign_next_task(runner) end) do
+        {:ok, nil} ->
           {:ok, nil, current_version}
 
-        task ->
-          case assign_task(task, runner_id) do
-            {:ok, assigned_task} ->
-              assigned_task = Repo.preload(assigned_task, run: :repository)
-              {:ok, assigned_task, current_version}
+        {:ok, assigned_task} ->
+          {:ok, Repo.preload(assigned_task, run: :repository), current_version}
 
-            {:error, _} ->
-              {:ok, nil, current_version}
-          end
+        {:error, _} ->
+          {:ok, nil, current_version}
       end
     end
   end
 
-  defp find_assignable_task(runner_labels) do
+  defp assign_next_task(%{id: runner_id} = runner) do
+    case find_assignable_task(runner) do
+      nil ->
+        nil
+
+      task ->
+        updated_task =
+          task
+          |> Task.assign_changeset(runner_id)
+          |> Repo.update!()
+
+        run = Repo.get!(Run, task.run_id)
+
+        if run.status == "queued" do
+          run
+          |> Run.status_changeset("in_progress",
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          )
+          |> Repo.update!()
+        end
+
+        updated_task
+    end
+  end
+
+  defp find_assignable_task(runner) do
+    runner_short_labels =
+      Enum.map(runner.labels || [], fn l -> l |> String.split(":") |> hd() end)
+
+    all_runner_labels = MapSet.new((runner.labels || []) ++ runner_short_labels)
+
     from(t in Task,
       where: t.status == "queued",
       where: is_nil(t.runner_id),
@@ -85,31 +132,40 @@ defmodule Jutsu.Actions.Tasks do
       on: r.id == t.run_id,
       where: r.status in ["queued", "in_progress"],
       order_by: [asc: t.inserted_at],
-      limit: 1,
+      limit: 50,
       lock: "FOR UPDATE SKIP LOCKED"
     )
-    |> Repo.one()
-    |> case do
-      nil ->
-        nil
+    |> scope_tasks_to_runner(runner)
+    |> Repo.all()
+    |> Enum.find(fn task ->
+      labels_match?(task.labels, all_runner_labels) and dependencies_met?(task)
+    end)
+  end
 
-      task ->
-        # Check if task labels match runner labels (empty labels = any runner)
-        # Runner labels may include execution info (e.g. "ubuntu-latest:docker://...")
-        # so we compare against both the full label and the short name (before ":")
-        runner_short_labels = Enum.map(runner_labels, fn l -> l |> String.split(":") |> hd() end)
-        all_runner_labels = MapSet.new(runner_labels ++ runner_short_labels)
-        if task.labels == [] or Enum.any?(task.labels, &MapSet.member?(all_runner_labels, &1)) do
-          # Check if all dependencies are satisfied
-          if dependencies_met?(task) do
-            task
-          else
-            nil
-          end
-        else
-          nil
-        end
-    end
+  defp scope_tasks_to_runner(query, %{owner_type: "repository", owner_id: owner_id})
+       when is_binary(owner_id) do
+    from([t, r] in query, where: r.repository_id == ^owner_id)
+  end
+
+  defp scope_tasks_to_runner(query, %{owner_type: "user", owner_id: owner_id})
+       when is_binary(owner_id) do
+    from([t, r] in query,
+      join: repo in Jutsu.Repos.Repository,
+      on: repo.id == r.repository_id,
+      where: repo.owner_user_id == ^owner_id
+    )
+  end
+
+  defp scope_tasks_to_runner(query, %{owner_type: "system"}), do: query
+
+  defp scope_tasks_to_runner(query, _runner) do
+    from([t, r] in query, where: false)
+  end
+
+  defp labels_match?([], _runner_labels), do: true
+
+  defp labels_match?(task_labels, runner_labels) do
+    Enum.any?(task_labels, &MapSet.member?(runner_labels, &1))
   end
 
   defp dependencies_met?(%Task{needs: []}), do: true
@@ -124,26 +180,6 @@ defmodule Jutsu.Actions.Tasks do
       |> MapSet.new()
 
     Enum.all?(needs, &MapSet.member?(completed_jobs, &1))
-  end
-
-  defp assign_task(%Task{} = task, runner_id) do
-    Repo.transaction(fn ->
-      updated_task =
-        task
-        |> Task.assign_changeset(runner_id)
-        |> Repo.update!()
-
-      # Mark the run as in_progress if it's still queued
-      run = Repo.get!(Run, task.run_id)
-
-      if run.status == "queued" do
-        run
-        |> Run.status_changeset("in_progress", started_at: DateTime.utc_now() |> DateTime.truncate(:second))
-        |> Repo.update!()
-      end
-
-      updated_task
-    end)
   end
 
   # Check if all tasks in a run are done and update run status accordingly
@@ -173,7 +209,10 @@ defmodule Jutsu.Actions.Tasks do
   # Task steps
 
   def upsert_task_step(task_id, attrs) do
-    case Repo.get_by(TaskStep, task_id: task_id, step_number: attrs[:step_number] || attrs["step_number"]) do
+    case Repo.get_by(TaskStep,
+           task_id: task_id,
+           step_number: attrs[:step_number] || attrs["step_number"]
+         ) do
       nil ->
         %TaskStep{}
         |> TaskStep.changeset(Map.put(attrs, :task_id, task_id))

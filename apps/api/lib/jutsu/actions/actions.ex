@@ -15,6 +15,7 @@ defmodule Jutsu.Actions do
   defdelegate create_registration_token(attrs), to: Jutsu.Actions.Runners
   defdelegate verify_registration_token(raw_token), to: Jutsu.Actions.Runners
   defdelegate use_registration_token(token), to: Jutsu.Actions.Runners
+  defdelegate consume_registration_token(raw_token), to: Jutsu.Actions.Runners
 
   # Runs
   defdelegate list_runs(opts \\ %{}), to: Jutsu.Actions.Runs
