@@ -101,7 +101,11 @@ defmodule JutsuWeb.AuthController do
               last_name: %{type: :string},
               username: %{type: :string},
               email: %{type: :string},
-              password: %{type: :string, minLength: 8, description: "Must score >= 2 on zxcvbn strength check"}
+              password: %{
+                type: :string,
+                minLength: 8,
+                description: "Must score >= 2 on zxcvbn strength check"
+              }
             },
             required: [:first_name, :last_name, :username, :email, :password]
           }
@@ -145,7 +149,9 @@ defmodule JutsuWeb.AuthController do
           case Auth.generate_email_verification_token(user) do
             {:ok, _user, token} ->
               AuthEmail.email_verification(user, token) |> Jutsu.Mailer.deliver()
-            _ -> :ok
+
+            _ ->
+              :ok
           end
         end)
 
@@ -271,22 +277,28 @@ defmodule JutsuWeb.AuthController do
     ]
 
   def logout(conn, _params) do
-    # Get refresh token from cookie
     refresh_token = get_refresh_token_from_cookie(conn)
 
-    # Revoke the refresh token if present
-    if refresh_token do
-      Guardian.revoke_token(refresh_token)
-    end
+    access_token =
+      case get_req_header(conn, "authorization") do
+        ["Bearer " <> token | _] -> token
+        _ -> nil
+      end
 
-    # Also try to revoke the access token from header
-    with ["Bearer " <> access_token] <- get_req_header(conn, "authorization") do
-      Guardian.revoke_token(access_token)
-    end
+    results =
+      [refresh_token, access_token]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(&Guardian.revoke_token/1)
 
-    conn
-    |> delete_refresh_token_cookie()
-    |> json(%{message: "logged_out"})
+    if results != [] and Enum.any?(results, &match?({:error, _}, &1)) do
+      conn
+      |> put_status(:service_unavailable)
+      |> json(%{error: "revocation_failed"})
+    else
+      conn
+      |> delete_refresh_token_cookie()
+      |> json(%{message: "logged_out"})
+    end
   end
 
   operation :me,
@@ -630,6 +642,21 @@ defmodule JutsuWeb.AuthController do
     operation_id: "setup_2fa",
     summary: "Setup two-factor authentication",
     security: [%{"bearer" => []}],
+    request_body: [
+      required: false,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              code: %{type: :string},
+              backup_code: %{type: :string},
+              password: %{type: :string}
+            }
+          }
+        ]
+      }
+    ],
     responses: [
       ok: [
         description: "2FA setup initiated",
@@ -640,37 +667,59 @@ defmodule JutsuWeb.AuthController do
               properties: %{
                 secret: %{type: :string},
                 backup_codes: %{type: :array, items: %{type: :string}},
-                provisioning_uri: %{type: :string},
-                qr_code_url: %{type: :string}
+                provisioning_uri: %{type: :string}
               }
+            }
+          ]
+        }
+      ],
+      forbidden: [
+        description: "Step-up authentication required",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{error: %{type: :string}}
             }
           ]
         }
       ]
     ]
 
-  def setup_2fa(conn, _params) do
+  def setup_2fa(conn, params) do
     user = Guardian.Plug.current_resource(conn)
 
-    case Auth.generate_totp_secret(user) do
-      {:ok, _user, secret, backup_codes, provisioning_uri} ->
-        # Generate QR code URL (frontend can use this with a QR code library)
-        qr_code_url = "https://quickchart.io/qr?text=#{URI.encode(provisioning_uri)}"
+    if user.totp_enabled and not step_up_verified?(user, params) do
+      conn
+      |> put_status(:forbidden)
+      |> json(%{error: "step_up_required"})
+    else
+      case Auth.generate_totp_secret(user, step_up_verified: user.totp_enabled) do
+        {:ok, _user, secret, backup_codes, provisioning_uri} ->
+          json(conn, %{
+            secret: secret,
+            backup_codes: backup_codes,
+            provisioning_uri: provisioning_uri,
+            message:
+              "Scan the QR code with your authenticator app, then verify with a code to enable 2FA"
+          })
 
-        json(conn, %{
-          secret: secret,
-          backup_codes: backup_codes,
-          provisioning_uri: provisioning_uri,
-          qr_code_url: qr_code_url,
-          message:
-            "Scan the QR code with your authenticator app, then verify with a code to enable 2FA"
-        })
+        {:error, :step_up_required} ->
+          conn
+          |> put_status(:forbidden)
+          |> json(%{error: "step_up_required"})
 
-      {:error, changeset} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> put_view(json: JutsuWeb.ChangesetJSON)
-        |> render(:error, changeset: changeset)
+        {:error, :unavailable} ->
+          conn
+          |> put_status(:service_unavailable)
+          |> json(%{error: "setup_unavailable"})
+
+        {:error, changeset} ->
+          conn
+          |> put_status(:unprocessable_entity)
+          |> put_view(json: JutsuWeb.ChangesetJSON)
+          |> render(:error, changeset: changeset)
+      end
     end
   end
 
@@ -902,6 +951,22 @@ defmodule JutsuWeb.AuthController do
   end
 
   # Private helper functions
+
+  defp step_up_verified?(user, params) do
+    cond do
+      is_binary(params["code"]) and params["code"] != "" ->
+        Auth.verify_totp(user, params["code"])
+
+      is_binary(params["backup_code"]) and params["backup_code"] != "" ->
+        match?({:ok, _}, Auth.verify_backup_code(user, params["backup_code"]))
+
+      is_binary(params["password"]) and params["password"] != "" ->
+        Auth.verify_password(user, params["password"])
+
+      true ->
+        false
+    end
+  end
 
   defp put_refresh_token_cookie(conn, refresh_token) do
     put_resp_cookie(conn, "refresh_token", refresh_token,

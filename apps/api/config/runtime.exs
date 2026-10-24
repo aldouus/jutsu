@@ -17,6 +17,16 @@ source!([
   System.get_env()
 ])
 
+jwt_secret =
+  JutsuWeb.Auth.RuntimeSecrets.jwt_secret!(
+    config_env(),
+    env!("JWT_SECRET", :string, nil)
+  )
+
+config :jutsu, JutsuWeb.Auth.Guardian,
+  issuer: env!("JWT_ISSUER", :string, "jutsu"),
+  secret_key: jwt_secret
+
 # ## Using releases
 #
 # If you use `mix release`, you need to explicitly enable the server
@@ -59,10 +69,6 @@ if config_env() == :prod do
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     socket_options: maybe_ipv6
-
-  config :jutsu, :guardian,
-    jwt_issuer: env!("JWT_ISSUER", :string),
-    jwt_secret: env!("JWT_SECRET", :string)
 
   # Cloudflare R2 configuration for avatar uploads
   config :jutsu, :avatars,
@@ -161,16 +167,20 @@ if config_env() == :prod do
       max_sessions: String.to_integer(System.get_env("SSH_MAX_SESSIONS") || "100000")
   end
 
-  # WebAuthn/Passkey configuration
-  if System.get_env("WEBAUTHN_RP_ID") do
-    config :jutsu, :webauthn,
-      rp_id: env!("WEBAUTHN_RP_ID", :string),
-      rp_origin: env!("WEBAUTHN_RP_ORIGIN", :string)
+  {webauthn_rp_id, webauthn_rp_origin} =
+    JutsuWeb.Auth.RuntimeSecrets.webauthn_rp!(
+      :prod,
+      env!("WEBAUTHN_RP_ID", :string, nil),
+      env!("WEBAUTHN_RP_ORIGIN", :string, nil)
+    )
 
-    config :wax_,
-      origin: env!("WEBAUTHN_RP_ORIGIN", :string),
-      rp_id: env!("WEBAUTHN_RP_ID", :string)
-  end
+  config :jutsu, :webauthn,
+    rp_id: webauthn_rp_id,
+    rp_origin: webauthn_rp_origin
+
+  config :wax_,
+    origin: webauthn_rp_origin,
+    rp_id: webauthn_rp_id
 
   if System.get_env("SMTP_HOST") do
     config :jutsu, Jutsu.Mailer,

@@ -19,7 +19,7 @@ defmodule JutsuWeb.Router do
       module: JutsuWeb.Auth.Guardian,
       error_handler: JutsuWeb.AuthErrorHandler
 
-    plug Guardian.Plug.VerifyHeader, scheme: "Bearer"
+    plug Guardian.Plug.VerifyHeader, scheme: "Bearer", claims: %{"typ" => "access"}
     plug Guardian.Plug.EnsureAuthenticated
     plug Guardian.Plug.LoadResource
     plug :put_current_user
@@ -30,7 +30,11 @@ defmodule JutsuWeb.Router do
       module: JutsuWeb.Auth.Guardian,
       error_handler: JutsuWeb.AuthErrorHandler
 
-    plug Guardian.Plug.VerifyHeader, scheme: "Bearer", allow_blank: true
+    plug Guardian.Plug.VerifyHeader,
+      scheme: "Bearer",
+      allow_blank: true,
+      claims: %{"typ" => "access"}
+
     plug Guardian.Plug.LoadResource, allow_blank: true
     plug :put_current_user
   end
@@ -99,10 +103,12 @@ defmodule JutsuWeb.Router do
       pipe_through [:api_auth_optional]
       get "/contributions", ContributionController, :show
     end
+
     scope "/repositories/:owner/:name" do
       pipe_through [:api_auth_optional]
       get "/", RepositoryController, :show_by_url
     end
+
     get "/commits/:id/diff", CommitDiffController, :show
 
     scope "/repositories" do

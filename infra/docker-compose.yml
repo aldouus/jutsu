@@ -66,6 +66,7 @@ services:
       - ../apps/web/.env
     environment:
       API_URL: http://api:4000/api
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
 
   postgres:
     image: postgres:17-alpine

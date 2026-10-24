@@ -24,6 +24,7 @@ defmodule JutsuWeb.Auth.TokenRevocation do
     with {:ok, %{"jti" => jti}} <- extract_jti(token) do
       jti_revoked?(jti)
     else
+      {:error, reason} -> {:error, reason}
       _ -> {:ok, false}
     end
   end
@@ -36,7 +37,7 @@ defmodule JutsuWeb.Auth.TokenRevocation do
     case Redis.command(["GET", "revoked:#{jti}"]) do
       {:ok, nil} -> {:ok, false}
       {:ok, _} -> {:ok, true}
-      {:error, _} -> {:ok, false}
+      {:error, _} -> {:error, :revocation_unavailable}
     end
   end
 
@@ -56,7 +57,7 @@ defmodule JutsuWeb.Auth.TokenRevocation do
     case Redis.command(["GET", "revoked_user:#{user_id}"]) do
       {:ok, nil} -> {:ok, false}
       {:ok, _} -> {:ok, true}
-      {:error, _} -> {:ok, false}
+      {:error, _} -> {:error, :revocation_unavailable}
     end
   end
 

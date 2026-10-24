@@ -11,17 +11,20 @@ defmodule Jutsu.Accounts.WebAuthn do
   @challenge_ttl 300
 
   def generate_registration_challenge(user) do
-    challenge = Wax.new_registration_challenge(
-      attestation: "none",
-      user_verification: "preferred"
-    )
+    challenge =
+      Wax.new_registration_challenge(
+        attestation: "none",
+        user_verification: "preferred"
+      )
 
     challenge_id = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
     store_challenge(challenge_id, challenge)
 
     existing_credentials =
       list_passkeys(user.id)
-      |> Enum.map(fn pk -> %{id: Base.url_encode64(pk.credential_id, padding: false), type: "public-key"} end)
+      |> Enum.map(fn pk ->
+        %{id: Base.url_encode64(pk.credential_id, padding: false), type: "public-key"}
+      end)
 
     rp = %{
       name: "Jutsu",
@@ -61,8 +64,8 @@ defmodule Jutsu.Accounts.WebAuthn do
     with {:ok, challenge} <- get_challenge(challenge_id),
          attestation_object <- Base.url_decode64!(response["attestationObject"], padding: false),
          client_data_json_raw <- Base.url_decode64!(response["clientDataJSON"], padding: false),
-         {:ok, {auth_data, _attestation_result}} <- Wax.register(attestation_object, client_data_json_raw, challenge) do
-
+         {:ok, {auth_data, _attestation_result}} <-
+           Wax.register(attestation_object, client_data_json_raw, challenge) do
       credential_id = auth_data.attested_credential_data.credential_id
       public_key = auth_data.attested_credential_data.credential_public_key
       aaguid = auth_data.attested_credential_data.aaguid
@@ -101,9 +104,7 @@ defmodule Jutsu.Accounts.WebAuthn do
         []
       end
 
-    challenge = Wax.new_authentication_challenge(
-      user_verification: "preferred"
-    )
+    challenge = Wax.new_authentication_challenge(user_verification: "preferred")
 
     challenge_id = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
     store_challenge(challenge_id, challenge)
@@ -129,10 +130,11 @@ defmodule Jutsu.Accounts.WebAuthn do
          signature <- Base.url_decode64!(response["signature"], padding: false),
          client_data_json_raw <- Base.url_decode64!(response["clientDataJSON"], padding: false),
          {:ok, passkey} <- find_passkey_by_credential_id(raw_id) do
-
       cose_key = :erlang.binary_to_term(passkey.public_key, [:safe])
 
-      case Wax.authenticate(raw_id, auth_data_bin, signature, client_data_json_raw, challenge, [{passkey.credential_id, cose_key}]) do
+      case Wax.authenticate(raw_id, auth_data_bin, signature, client_data_json_raw, challenge, [
+             {passkey.credential_id, cose_key}
+           ]) do
         {:ok, auth_data} ->
           update_passkey_usage(passkey, auth_data.sign_count)
           user = Repo.get!(Jutsu.Accounts.User, passkey.user_id)
@@ -176,12 +178,11 @@ defmodule Jutsu.Accounts.WebAuthn do
   end
 
   defp get_challenge(challenge_id) do
-    case Redis.command(["GET", "webauthn_challenge:#{challenge_id}"]) do
+    case Redis.command(["GETDEL", "webauthn_challenge:#{challenge_id}"]) do
       {:ok, nil} ->
         {:error, :challenge_not_found}
 
       {:ok, data} ->
-        Redis.command(["DEL", "webauthn_challenge:#{challenge_id}"])
         {:ok, :erlang.binary_to_term(data, [:safe])}
 
       {:error, reason} ->
@@ -198,7 +199,10 @@ defmodule Jutsu.Accounts.WebAuthn do
 
   defp update_passkey_usage(passkey, sign_count) do
     passkey
-    |> Ecto.Changeset.change(%{sign_count: sign_count, last_used_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+    |> Ecto.Changeset.change(%{
+      sign_count: sign_count,
+      last_used_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
     |> Repo.update()
   end
 

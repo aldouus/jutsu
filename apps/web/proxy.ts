@@ -1,10 +1,21 @@
-import { decodeJwt } from "jose";
+import { jwtVerify } from "jose";
 import { type NextRequest, NextResponse } from "next/server";
 import { isProtectedRoute } from "@/lib/auth/protected-routes";
 
 const ACCESS_TOKEN_COOKIE = "jutsu-access-token";
 const REFRESH_TOKEN_COOKIE = "refresh_token";
 const REFRESH_BUFFER_SECONDS = 120;
+
+function jwtSecretBytes(): Uint8Array | null {
+  const secretString = process.env.JWT_SECRET;
+  if (!secretString) {
+    if (process.env.NODE_ENV === "production") {
+      return null;
+    }
+    return new TextEncoder().encode("dev_secret_change_me");
+  }
+  return new TextEncoder().encode(secretString.trim());
+}
 
 export async function proxy(request: NextRequest) {
   const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -13,9 +24,21 @@ export async function proxy(request: NextRequest) {
     return attemptRefresh(request);
   }
 
+  const secret = jwtSecretBytes();
+  if (!secret) {
+    return attemptRefresh(request);
+  }
+
   try {
-    const payload = decodeJwt(accessToken);
-    const exp = payload.exp as number | undefined;
+    const { payload } = await jwtVerify(accessToken, secret, {
+      algorithms: ["HS512"],
+    });
+
+    if (payload.typ !== "access") {
+      return attemptRefresh(request);
+    }
+
+    const exp = payload.exp;
 
     if (!exp) {
       return attemptRefresh(request);

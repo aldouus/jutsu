@@ -23,6 +23,10 @@ defmodule JutsuWeb.Auth.Guardian do
     :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)
   end
 
+  def resource_from_claims(%{"typ" => typ}) when typ != "access" do
+    {:error, :invalid_token_type}
+  end
+
   def resource_from_claims(%{"sub" => id} = claims) do
     with {:ok, false} <- check_revocation(claims),
          user when not is_nil(user) <- Accounts.get_user(id) do
@@ -70,14 +74,17 @@ defmodule JutsuWeb.Auth.Guardian do
   Refreshes an access token using a refresh token.
   """
   def refresh_tokens(refresh_token) do
-    with {:ok, {_old_token, %{"typ" => "refresh"} = old_claims}, {new_access_token, _new_access_claims}} <-
+    with {:ok, {_old_token, %{"typ" => "refresh"} = old_claims},
+          {new_access_token, _new_access_claims}} <-
            exchange(refresh_token, "refresh", "access"),
-         {:ok, user} <- resource_from_claims(old_claims),
+         {:ok, false} <- check_revocation(old_claims),
+         user when not is_nil(user) <- Accounts.get_user(old_claims["sub"]),
          {:ok, new_refresh_token, _new_refresh_claims} <-
            encode_and_sign(user, %{}, token_type: "refresh"),
          :ok <- revoke_token(refresh_token, old_claims) do
       {:ok, new_access_token, new_refresh_token}
     else
+      {:ok, true} -> {:error, :token_revoked}
       {:ok, {_, %{"typ" => _other}}, _} -> {:error, :invalid_token_type}
       {:error, reason} -> {:error, reason}
       _ -> {:error, :invalid_token}
@@ -132,20 +139,17 @@ defmodule JutsuWeb.Auth.Guardian do
   end
 
   defp check_revocation(%{"jti" => jti, "sub" => user_id}) do
-    # Check if all user tokens are revoked
     case TokenRevocation.user_tokens_revoked?(user_id) do
       {:ok, true} ->
         {:ok, true}
 
       {:ok, false} ->
-        # Check if this specific token is revoked
         TokenRevocation.jti_revoked?(jti)
 
-      {:error, _} ->
-        # On error, check individual token revocation
-        TokenRevocation.jti_revoked?(jti)
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
-  defp check_revocation(_claims), do: {:ok, false}
+  defp check_revocation(_claims), do: {:error, :revocation_unavailable}
 end
