@@ -1,0 +1,12 @@
+{
+  "name": "Jutsu",
+  "user": "ubuntu",
+  "install": "bash .cursor/install.sh",
+  "start": "bash .cursor/start.sh",
+  "ports": [
+    { "name": "web", "port": 3000 },
+    { "name": "api", "port": 4000 },
+    { "name": "api-https", "port": 4001 },
+    { "name": "git-ssh", "port": 2222 }
+  ]
+}
