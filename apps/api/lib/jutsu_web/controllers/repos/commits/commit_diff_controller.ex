@@ -2,7 +2,7 @@ defmodule JutsuWeb.CommitDiffController do
   use JutsuWeb, :controller
 
   alias Jutsu.Repos.Commits
-  alias Jutsu.Git.Storage
+  alias Jutsu.Git.CommitDiff
 
   action_fallback JutsuWeb.FallbackController
 
@@ -54,7 +54,7 @@ defmodule JutsuWeb.CommitDiffController do
     with {:ok, commit} <- get_commit(id) do
       JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, commit.repository_id, fn conn,
                                                                                           repo ->
-        case Storage.commit_diff_hunks(repo.url, commit.sha) do
+        case CommitDiff.hunks(repo.url, commit.sha) do
           {:ok, diff_data} -> json(conn, diff_data)
           {:error, _} -> {:error, :not_found}
         end

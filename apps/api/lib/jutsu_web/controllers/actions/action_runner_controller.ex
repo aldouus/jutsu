@@ -22,7 +22,13 @@ defmodule JutsuWeb.ActionRunnerController do
         description: "List of runners",
         content: %{
           "application/json" => [
-            schema: %{type: :object, properties: %{data: %{type: :array, items: %{type: :object}}, next_cursor: %{type: :string, nullable: true}}}
+            schema: %{
+              type: :object,
+              properties: %{
+                data: %{type: :array, items: %{type: :object}},
+                next_cursor: %{type: :string, nullable: true}
+              }
+            }
           ]
         }
       ]
@@ -31,32 +37,49 @@ defmodule JutsuWeb.ActionRunnerController do
   def index(conn, params) do
     current_user = conn.assigns[:current_user]
 
-    unless Jutsu.RBAC.user_has_role?(current_user.id, "admin", "system", nil) or
-             has_actions_admin?(current_user, params) do
-      conn |> put_status(:forbidden) |> json(%{error: "forbidden"}) |> halt()
-    end
+    conn =
+      cond do
+        Jutsu.RBAC.user_has_role?(current_user.id, "admin", "system", nil) ->
+          conn
 
-    %{entries: runners, next_cursor: next} = Actions.list_runners(params)
+        has_actions_admin?(current_user, params) ->
+          conn
 
-    json(conn, %{
-      data:
-        Enum.map(runners, fn r ->
-          %{
-            id: r.id,
-            uuid: r.uuid,
-            name: r.name,
-            labels: r.labels,
-            version: r.version,
-            status: r.status,
-            last_online_at: r.last_online_at,
-            ephemeral: r.ephemeral,
-            owner_type: r.owner_type,
-            owner_id: r.owner_id,
-            inserted_at: r.inserted_at
-          }
-        end),
-      next_cursor: next
-    })
+        true ->
+          case JutsuWeb.Plugs.Authorize.permit(
+                 conn,
+                 JutsuWeb.Policies.UserPolicy,
+                 :admin_only,
+                 nil
+               ) do
+            {:ok, conn} -> conn
+            {:halt, conn} -> conn
+          end
+      end
+
+    JutsuWeb.Plugs.Authorize.unless_halted(conn, fn conn ->
+      %{entries: runners, next_cursor: next} = Actions.list_runners(params)
+
+      json(conn, %{
+        data:
+          Enum.map(runners, fn r ->
+            %{
+              id: r.id,
+              uuid: r.uuid,
+              name: r.name,
+              labels: r.labels,
+              version: r.version,
+              status: r.status,
+              last_online_at: r.last_online_at,
+              ephemeral: r.ephemeral,
+              owner_type: r.owner_type,
+              owner_id: r.owner_id,
+              inserted_at: r.inserted_at
+            }
+          end),
+        next_cursor: next
+      })
+    end)
   end
 
   operation :create_registration_token,
@@ -80,37 +103,36 @@ defmodule JutsuWeb.ActionRunnerController do
     responses: [
       ok: [
         description: "Registration token",
-        content: %{"application/json" => [schema: %{type: :object, properties: %{token: %{type: :string}}}]}
+        content: %{
+          "application/json" => [schema: %{type: :object, properties: %{token: %{type: :string}}}]
+        }
       ]
     ]
 
-  def create_registration_token(conn, params) do
-    current_user = conn.assigns[:current_user]
-    owner_type = Map.get(params, "owner_type", "repository")
-    owner_id = Map.get(params, "owner_id")
+  def create_registration_token(conn, _params) do
+    JutsuWeb.Plugs.Authorize.with_permit(
+      conn,
+      JutsuWeb.Policies.UserPolicy,
+      :admin_only,
+      nil,
+      fn conn ->
+        current_user = conn.assigns[:current_user]
 
-    if owner_type == "repository" and owner_id do
-      conn = authorize_actions_admin(conn, owner_id)
-      if conn.halted, do: conn
-    else
-      unless Jutsu.RBAC.user_has_role?(current_user.id, "admin", "system", nil) do
-        conn |> put_status(:forbidden) |> json(%{error: "forbidden"}) |> halt()
+        case Actions.create_registration_token(%{
+               owner_type: "user",
+               owner_id: current_user.id,
+               created_by_id: current_user.id
+             }) do
+          {:ok, _record, raw_token} ->
+            json(conn, %{token: raw_token})
+
+          {:error, changeset} ->
+            conn
+            |> put_status(:unprocessable_entity)
+            |> json(%{error: "failed to create token", details: inspect(changeset.errors)})
+        end
       end
-    end
-
-    case Actions.create_registration_token(%{
-           owner_type: owner_type,
-           owner_id: owner_id,
-           created_by_id: current_user.id
-         }) do
-      {:ok, _record, raw_token} ->
-        json(conn, %{token: raw_token})
-
-      {:error, changeset} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{error: "failed to create token", details: inspect(changeset.errors)})
-    end
+    )
   end
 
   operation :delete,
@@ -121,7 +143,14 @@ defmodule JutsuWeb.ActionRunnerController do
       id: [in: :path, schema: %{type: :string}, required: true]
     ],
     responses: [
-      ok: [description: "Runner deleted", content: %{"application/json" => [schema: %{type: :object, properties: %{message: %{type: :string}}}]}],
+      ok: [
+        description: "Runner deleted",
+        content: %{
+          "application/json" => [
+            schema: %{type: :object, properties: %{message: %{type: :string}}}
+          ]
+        }
+      ],
       not_found: [description: "Not found"]
     ]
 
@@ -131,29 +160,28 @@ defmodule JutsuWeb.ActionRunnerController do
         {:error, :not_found}
 
       runner ->
-        current_user = conn.assigns[:current_user]
-
         if runner.owner_type == "repository" do
-          conn = authorize_actions_admin(conn, runner.owner_id)
-          if conn.halted, do: conn
+          JutsuWeb.Plugs.Authorize.with_actions_admin(
+            conn,
+            "repository",
+            runner.owner_id,
+            fn conn ->
+              Actions.delete_runner(runner)
+              json(conn, %{message: "runner deleted"})
+            end
+          )
         else
-          unless Jutsu.RBAC.user_has_role?(current_user.id, "admin", "system", nil) do
-            conn |> put_status(:forbidden) |> json(%{error: "forbidden"}) |> halt()
-          end
+          JutsuWeb.Plugs.Authorize.with_permit(
+            conn,
+            JutsuWeb.Policies.UserPolicy,
+            :admin_only,
+            nil,
+            fn conn ->
+              Actions.delete_runner(runner)
+              json(conn, %{message: "runner deleted"})
+            end
+          )
         end
-
-        Actions.delete_runner(runner)
-        json(conn, %{message: "runner deleted"})
-    end
-  end
-
-  defp authorize_actions_admin(conn, repo_id) do
-    repo = Jutsu.Repo.get(Jutsu.Repos.Repository, repo_id)
-    current_user = conn.assigns[:current_user]
-
-    case Bodyguard.permit(JutsuWeb.Policies.ActionsPolicy, :actions_admin, current_user, repo) do
-      :ok -> conn
-      {:error, _} -> conn |> put_status(:forbidden) |> json(%{error: "forbidden"}) |> halt()
     end
   end
 

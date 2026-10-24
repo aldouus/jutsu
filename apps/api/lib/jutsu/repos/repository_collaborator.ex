@@ -27,5 +27,12 @@ defmodule Jutsu.Repos.RepositoryCollaborator do
       :granted_by
     ])
     |> validate_required([:subject_type, :subject_id, :granted_at, :repository_id, :role_id])
+    |> validate_inclusion(:subject_type, ["user"])
+  end
+
+  def update_changeset(repository_collaborator, attrs) do
+    repository_collaborator
+    |> cast(attrs, [:granted_at, :granted_by])
+    |> validate_required([:granted_at])
   end
 end

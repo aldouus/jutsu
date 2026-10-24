@@ -16,6 +16,9 @@ defmodule JutsuWeb.Plugs.Authorize do
       {:error, :not_found} ->
         halt_not_found(conn)
 
+      {:error, :bad_request} ->
+        halt_bad_request(conn, "repository_id is invalid")
+
       {:error, :unauthorized} when not is_nil(actor) ->
         halt_forbidden(conn)
 
@@ -42,18 +45,22 @@ defmodule JutsuWeb.Plugs.Authorize do
   end
 
   defp load_target(conn, :repo_by_id_param) do
-    case conn.params["id"] do
-      nil -> {:error, :not_found}
-      repo_id -> {:ok, Jutsu.Repos.get_repository!(repo_id)}
-    end
-  rescue
-    Ecto.NoResultsError -> {:error, :not_found}
+    load_repository(conn.params["id"])
   end
 
   defp load_target(conn, {:repo_from_query_param, key}) do
-    case conn.params[key] do
-      nil -> {:error, :not_found}
-      repo_id -> {:ok, Jutsu.Repos.get_repository!(repo_id)}
+    load_repository(conn.params[key])
+  end
+
+  defp load_repository(nil), do: {:error, :not_found}
+
+  defp load_repository(repo_id) do
+    case Ecto.UUID.cast(repo_id) do
+      :error ->
+        {:error, :bad_request}
+
+      {:ok, _} ->
+        {:ok, Jutsu.Repos.get_repository!(repo_id)}
     end
   rescue
     Ecto.NoResultsError -> {:error, :not_found}
@@ -66,6 +73,9 @@ defmodule JutsuWeb.Plugs.Authorize do
 
       not is_binary(repo_id) or repo_id == "" ->
         {:halt, halt_bad_request(conn, "repository_id is required")}
+
+      match?(:error, Ecto.UUID.cast(repo_id)) ->
+        {:halt, halt_bad_request(conn, "repository_id is invalid")}
 
       true ->
         actor = current_actor(conn)
@@ -126,6 +136,39 @@ defmodule JutsuWeb.Plugs.Authorize do
     case permit(conn, policy, action, target) do
       {:ok, conn} -> fun.(conn)
       {:halt, conn} -> conn
+    end
+  end
+
+  def unless_halted(%Plug.Conn{halted: true} = conn, _fun), do: conn
+  def unless_halted(conn, fun) when is_function(fun, 1), do: fun.(conn)
+
+  def with_actions_admin(conn, "repository", repo_id, fun) when is_binary(repo_id) do
+    case Ecto.UUID.cast(repo_id) do
+      :error ->
+        halt_bad_request(conn, "repository_id is invalid")
+
+      {:ok, _} ->
+        case Jutsu.Repo.get(Jutsu.Repos.Repository, repo_id) do
+          nil -> halt_not_found(conn)
+          repo -> with_permit(conn, JutsuWeb.Policies.ActionsPolicy, :actions_admin, repo, fun)
+        end
+    end
+  end
+
+  def with_actions_admin(conn, _owner_type, _owner_id, fun) do
+    with_permit(conn, JutsuWeb.Policies.UserPolicy, :admin_only, nil, fun)
+  end
+
+  def with_actions_read(conn, repo_id, fun) do
+    case Ecto.UUID.cast(repo_id) do
+      :error ->
+        halt_bad_request(conn, "repository_id is invalid")
+
+      {:ok, _} ->
+        case Jutsu.Repo.get(Jutsu.Repos.Repository, repo_id) do
+          nil -> halt_not_found(conn)
+          repo -> with_permit(conn, JutsuWeb.Policies.ActionsPolicy, :actions_read, repo, fun)
+        end
     end
   end
 

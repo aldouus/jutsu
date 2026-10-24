@@ -102,8 +102,8 @@ defmodule Jutsu.ReposTest do
       update_attrs = %{subject_type: "team", subject_id: "7488a646-e31f-11e4-aace-600308960668", granted_at: ~U[2025-09-16 14:13:00.000000Z]}
 
       assert {:ok, %RepositoryCollaborator{} = repository_collaborator} = Repos.update_repository_collaborator(repository_collaborator, update_attrs)
-      assert repository_collaborator.subject_type == "team"
-      assert repository_collaborator.subject_id == "7488a646-e31f-11e4-aace-600308960668"
+      assert repository_collaborator.subject_type == "user"
+      assert repository_collaborator.subject_id == "7488a646-e31f-11e4-aace-600308960662"
       assert repository_collaborator.granted_at == ~U[2025-09-16 14:13:00.000000Z]
     end
 

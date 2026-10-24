@@ -24,14 +24,15 @@ defmodule JutsuWeb.PullRequestReviewController do
     ]
 
   def index(conn, _params) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(conn,
-        action: :admin_only,
-        policy: JutsuWeb.Policies.UserPolicy
-      )
-
-    pull_request_reviews = PullRequests.list_reviews()
-    render(conn, :index, pull_request_reviews: pull_request_reviews)
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :admin_only,
+      policy: JutsuWeb.Policies.UserPolicy
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      pull_request_reviews = PullRequests.list_reviews()
+      render(conn, :index, pull_request_reviews: pull_request_reviews)
+    end)
   end
 
   operation :create,

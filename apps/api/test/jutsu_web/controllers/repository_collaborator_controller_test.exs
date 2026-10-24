@@ -106,7 +106,13 @@ defmodule JutsuWeb.RepositoryCollaboratorControllerTest do
       }
 
       conn = patch(conn, ~p"/api/repository_collaborators/#{collaborator}", update_attrs)
-      assert %{"id" => ^id, "subject_type" => "team"} = json_response(conn, 200)["data"]
+
+      assert %{
+               "id" => ^id,
+               "subject_type" => "user",
+               "subject_id" => "7488a646-e31f-11e4-aace-600308960662",
+               "granted_at" => "2025-09-16T14:13:00.000000Z"
+             } = json_response(conn, 200)["data"]
     end
 
     test "renders errors when data is invalid", %{

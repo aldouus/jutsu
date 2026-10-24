@@ -87,6 +87,23 @@ defmodule JutsuWeb.IssueControllerTest do
       conn = patch(conn, ~p"/api/issues/#{issue}", %{title: nil, status: nil})
       assert json_response(conn, 422)["errors"] != %{}
     end
+
+    test "update ignores a foreign repository_id", %{
+      conn: conn,
+      issue: issue,
+      repository: repo
+    } do
+      other = repository_fixture()
+
+      conn =
+        patch(conn, ~p"/api/issues/#{issue}", %{
+          title: "stays-home",
+          repository_id: other.id
+        })
+
+      assert %{"title" => "stays-home"} = json_response(conn, 200)["data"]
+      assert Jutsu.Repos.Issues.get!(issue.id).repository_id == repo.id
+    end
   end
 
   describe "delete issue" do
