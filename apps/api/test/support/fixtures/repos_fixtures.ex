@@ -27,6 +27,14 @@ defmodule Jutsu.ReposFixtures do
   def repository_collaborator_fixture(attrs \\ %{}) do
     attrs = ensure_repository_id(attrs)
 
+    attrs =
+      if Map.has_key?(attrs, :role_id) or Map.has_key?(attrs, "role_id") do
+        attrs
+      else
+        role = Jutsu.RBACFixtures.role_fixture(%{scope: "repo"})
+        Map.put(attrs, :role_id, role.id)
+      end
+
     {:ok, repository_collaborator} =
       attrs
       |> Enum.into(%{
@@ -168,7 +176,12 @@ defmodule Jutsu.ReposFixtures do
       if Map.has_key?(attrs, :source_bookmark_id) do
         attrs
       else
-        source = bookmark_fixture(%{repository_id: repo_id, name: "source-#{System.unique_integer([:positive])}"})
+        source =
+          bookmark_fixture(%{
+            repository_id: repo_id,
+            name: "source-#{System.unique_integer([:positive])}"
+          })
+
         Map.put(attrs, :source_bookmark_id, source.id)
       end
 
@@ -176,7 +189,12 @@ defmodule Jutsu.ReposFixtures do
       if Map.has_key?(attrs, :target_bookmark_id) do
         attrs
       else
-        target = bookmark_fixture(%{repository_id: repo_id, name: "target-#{System.unique_integer([:positive])}"})
+        target =
+          bookmark_fixture(%{
+            repository_id: repo_id,
+            name: "target-#{System.unique_integer([:positive])}"
+          })
+
         Map.put(attrs, :target_bookmark_id, target.id)
       end
 

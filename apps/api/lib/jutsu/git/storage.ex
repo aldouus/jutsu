@@ -241,17 +241,22 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  @spec get_file_at_commit(String.t(), String.t(), String.t()) :: {:ok, String.t()} | {:error, term()}
+  @spec get_file_at_commit(String.t(), String.t(), String.t()) ::
+          {:ok, String.t()} | {:error, term()}
   def get_file_at_commit(url, commit_sha, file_path) do
     path = repo_path(url)
 
-    case System.cmd("git", ["show", "#{commit_sha}:#{file_path}"], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["show", "#{commit_sha}:#{file_path}"],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {content, 0} -> {:ok, content}
       {_err, _code} -> {:error, :file_not_found}
     end
   end
 
-  @spec get_file_size(String.t(), String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec get_file_size(String.t(), String.t(), String.t()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   def get_file_size(url, commit_sha, file_path) do
     path = repo_path(url)
 
@@ -282,7 +287,13 @@ defmodule Jutsu.Git.Storage do
     collect_port_data(port, max_bytes, <<>>)
   end
 
-  @spec get_file_at_commit_range(String.t(), String.t(), String.t(), non_neg_integer(), non_neg_integer()) ::
+  @spec get_file_at_commit_range(
+          String.t(),
+          String.t(),
+          String.t(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) ::
           {:ok, String.t()} | {:error, term()}
   def get_file_at_commit_range(url, commit_sha, file_path, offset, length) do
     path = repo_path(url)
@@ -425,7 +436,10 @@ defmodule Jutsu.Git.Storage do
     # For merge commits, diff-tree with just a SHA produces a combined diff that
     # is empty when there are no conflicts. Diff against the first parent instead.
     args =
-      case System.cmd("git", ["rev-parse", "--verify", "#{commit_sha}^"], cd: path, stderr_to_stdout: true) do
+      case System.cmd("git", ["rev-parse", "--verify", "#{commit_sha}^"],
+             cd: path,
+             stderr_to_stdout: true
+           ) do
         {_parent, 0} ->
           ["diff-tree", "--no-commit-id", "-r", "--name-status", "#{commit_sha}^", commit_sha]
 
@@ -478,7 +492,10 @@ defmodule Jutsu.Git.Storage do
   def merge_branches(url, source_ref, target_ref, message, :merge) do
     path = repo_path(url)
 
-    case System.cmd("git", ["merge-base", source_ref, target_ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["merge-base", source_ref, target_ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {_, 0} ->
         case System.cmd(
                "git",
@@ -511,7 +528,10 @@ defmodule Jutsu.Git.Storage do
   def merge_branches(url, source_ref, target_ref, message, :rebase) do
     path = repo_path(url)
 
-    case System.cmd("git", ["merge-base", target_ref, source_ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["merge-base", target_ref, source_ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {merge_base, 0} ->
         merge_base = String.trim(merge_base)
 
@@ -545,7 +565,10 @@ defmodule Jutsu.Git.Storage do
   def merge_branches(url, source_ref, target_ref, message, :squash) do
     path = repo_path(url)
 
-    case System.cmd("git", ["merge-base", source_ref, target_ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["merge-base", source_ref, target_ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {_, 0} ->
         case System.cmd(
                "git",
@@ -626,7 +649,10 @@ defmodule Jutsu.Git.Storage do
         end
 
       {_err, _code} ->
-        case System.cmd("git", ["rev-parse", "#{commit_sha}^{tree}"], cd: path, stderr_to_stdout: true) do
+        case System.cmd("git", ["rev-parse", "#{commit_sha}^{tree}"],
+               cd: path,
+               stderr_to_stdout: true
+             ) do
           {tree_sha, 0} ->
             tree = String.trim(tree_sha)
 
@@ -669,7 +695,8 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  @spec list_commits_between(String.t(), String.t(), String.t()) :: {:ok, list(map())} | {:error, term()}
+  @spec list_commits_between(String.t(), String.t(), String.t()) ::
+          {:ok, list(map())} | {:error, term()}
   def list_commits_between(url, base_ref, head_ref) do
     path = repo_path(url)
 
@@ -783,18 +810,101 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  @spec get_file_diff(String.t(), String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec commit_diff_hunks(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def commit_diff_hunks(url, commit_sha) do
+    path = repo_path(url)
+
+    case System.cmd("git", ["show", "--format=", "-U3", commit_sha],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
+      {output, 0} -> {:ok, %{files: parse_unified_diff(output)}}
+      {_err, _code} -> {:error, :diff_failed}
+    end
+  end
+
+  defp parse_unified_diff(output) do
+    output
+    |> String.split(~r/^diff --git /m, trim: true)
+    |> Enum.map(&parse_unified_file/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp parse_unified_file(chunk) do
+    lines = String.split(chunk, "\n")
+
+    path =
+      case Enum.find(lines, &String.starts_with?(&1, "+++ ")) do
+        "+++ /dev/null" ->
+          case Enum.find(lines, &String.starts_with?(&1, "--- ")) do
+            "--- a/" <> old_path -> old_path
+            "--- " <> old_path -> String.trim_leading(old_path, "a/")
+            _ -> nil
+          end
+
+        "+++ b/" <> new_path ->
+          new_path
+
+        "+++ " <> new_path ->
+          String.trim_leading(new_path, "b/")
+
+        _ ->
+          nil
+      end
+
+    status =
+      cond do
+        Enum.any?(lines, &String.starts_with?(&1, "new file")) -> "added"
+        Enum.any?(lines, &String.starts_with?(&1, "deleted file")) -> "deleted"
+        Enum.any?(lines, &String.starts_with?(&1, "rename from")) -> "renamed"
+        true -> "modified"
+      end
+
+    {hunks, current} =
+      Enum.reduce(lines, {[], nil}, fn
+        "@@" <> _ = header, {acc, nil} ->
+          {acc, %{header: header, lines: []}}
+
+        "@@" <> _ = header, {acc, hunk} ->
+          {acc ++ [hunk], %{header: header, lines: []}}
+
+        line, {acc, %{lines: hunk_lines} = hunk} ->
+          if String.starts_with?(line, ["+", "-", " ", "\\"]) do
+            {acc, %{hunk | lines: hunk_lines ++ [line]}}
+          else
+            {acc, hunk}
+          end
+
+        _line, {acc, nil} ->
+          {acc, nil}
+      end)
+
+    hunks = if current, do: hunks ++ [current], else: hunks
+
+    if path do
+      %{path: path, status: status, hunks: hunks}
+    end
+  end
+
+  @spec get_file_diff(String.t(), String.t(), String.t(), String.t()) ::
+          {:ok, map()} | {:error, term()}
   def get_file_diff(url, base_ref, head_ref, file_path) do
     repo = repo_path(url)
 
     old_content =
-      case System.cmd("git", ["show", "#{base_ref}:#{file_path}"], cd: repo, stderr_to_stdout: true) do
+      case System.cmd("git", ["show", "#{base_ref}:#{file_path}"],
+             cd: repo,
+             stderr_to_stdout: true
+           ) do
         {content, 0} -> content
         _ -> nil
       end
 
     new_content =
-      case System.cmd("git", ["show", "#{head_ref}:#{file_path}"], cd: repo, stderr_to_stdout: true) do
+      case System.cmd("git", ["show", "#{head_ref}:#{file_path}"],
+             cd: repo,
+             stderr_to_stdout: true
+           ) do
         {content, 0} -> content
         _ -> nil
       end
@@ -806,7 +916,9 @@ defmodule Jutsu.Git.Storage do
   def list_refs(url) do
     path = repo_path(url)
 
-    case System.cmd("git", ["for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads"],
+    case System.cmd(
+           "git",
+           ["for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads"],
            cd: path,
            stderr_to_stdout: true
          ) do
@@ -886,7 +998,10 @@ defmodule Jutsu.Git.Storage do
   def list_files_at_ref(url, ref) do
     path = repo_path(url)
 
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         files =
           output

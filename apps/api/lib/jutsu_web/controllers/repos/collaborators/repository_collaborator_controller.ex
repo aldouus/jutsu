@@ -68,16 +68,12 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
     ]
 
   def index(conn, params) do
-    with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
-      Authorize.authorize_repo(conn, :read_repository, repo_id)
-
+    Authorize.with_repo(conn, :read_repository, Map.get(params, "repository_id"), fn conn, repo ->
       %{entries: repository_collaborators, next_cursor: next} =
-        Repos.list_repository_collaborators_by_repository_paginated(repo_id, params)
+        Repos.list_repository_collaborators_by_repository_paginated(repo.id, params)
 
       render(conn, :index, repository_collaborators: repository_collaborators, next_cursor: next)
-    else
-      _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
-    end
+    end)
   end
 
   operation :create,
@@ -112,22 +108,23 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
 
   def create(conn, params) do
     repository_collaborator_params = Map.get(params, "repository_collaborator", params)
-    case Map.get(repository_collaborator_params, "repository_id") ||
-           Map.get(repository_collaborator_params, :repository_id) do
-      repo_id when is_binary(repo_id) ->
-        Authorize.authorize_repo(conn, :write_repository, repo_id)
 
-      _ ->
-        :ok
-    end
+    repo_id =
+      Map.get(repository_collaborator_params, "repository_id") ||
+        Map.get(repository_collaborator_params, :repository_id)
 
-    with {:ok, %RepositoryCollaborator{} = repository_collaborator} <-
-           Repos.create_repository_collaborator(repository_collaborator_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/repository_collaborators/#{repository_collaborator}")
-      |> render(:show, repository_collaborator: repository_collaborator)
-    end
+    Authorize.with_repo(conn, :admin_repository, repo_id, fn conn, _repo ->
+      with {:ok, %RepositoryCollaborator{} = repository_collaborator} <-
+             Repos.create_repository_collaborator(repository_collaborator_params) do
+        conn
+        |> put_status(:created)
+        |> put_resp_header(
+          "location",
+          ~p"/api/repository_collaborators/#{repository_collaborator}"
+        )
+        |> render(:show, repository_collaborator: repository_collaborator)
+      end
+    end)
   end
 
   operation :show,
@@ -152,15 +149,10 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
   def show(conn, %{"id" => id}) do
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
-    if repository_collaborator.repository_id,
-      do:
-        Authorize.authorize_repo(
-          conn,
-          :read_repository,
-          repository_collaborator.repository_id
-        )
-
-    render(conn, :show, repository_collaborator: repository_collaborator)
+    Authorize.with_repo(conn, :read_repository, repository_collaborator.repository_id, fn conn,
+                                                                                          _repo ->
+      render(conn, :show, repository_collaborator: repository_collaborator)
+    end)
   end
 
   operation :update,
@@ -201,24 +193,21 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
     ]
 
   def update(conn, %{"id" => id} = params) do
-    repository_collaborator_params = Map.get(params, "repository_collaborator", params) |> Map.delete("id")
+    repository_collaborator_params =
+      Map.get(params, "repository_collaborator", params) |> Map.delete("id")
+
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
-    if repository_collaborator.repository_id,
-      do:
-        Authorize.authorize_repo(
-          conn,
-          :write_repository,
-          repository_collaborator.repository_id
-        )
-
-    with {:ok, %RepositoryCollaborator{} = repository_collaborator} <-
-           Repos.update_repository_collaborator(
-             repository_collaborator,
-             repository_collaborator_params
-           ) do
-      render(conn, :show, repository_collaborator: repository_collaborator)
-    end
+    Authorize.with_repo(conn, :admin_repository, repository_collaborator.repository_id, fn conn,
+                                                                                           _repo ->
+      with {:ok, %RepositoryCollaborator{} = repository_collaborator} <-
+             Repos.update_repository_collaborator(
+               repository_collaborator,
+               repository_collaborator_params
+             ) do
+        render(conn, :show, repository_collaborator: repository_collaborator)
+      end
+    end)
   end
 
   operation :delete,
@@ -240,17 +229,12 @@ defmodule JutsuWeb.RepositoryCollaboratorController do
   def delete(conn, %{"id" => id}) do
     repository_collaborator = Repos.get_repository_collaborator!(id)
 
-    if repository_collaborator.repository_id,
-      do:
-        Authorize.authorize_repo(
-          conn,
-          :write_repository,
-          repository_collaborator.repository_id
-        )
-
-    with {:ok, %RepositoryCollaborator{}} <-
-           Repos.delete_repository_collaborator(repository_collaborator) do
-      send_resp(conn, :no_content, "")
-    end
+    Authorize.with_repo(conn, :admin_repository, repository_collaborator.repository_id, fn conn,
+                                                                                           _repo ->
+      with {:ok, %RepositoryCollaborator{}} <-
+             Repos.delete_repository_collaborator(repository_collaborator) do
+        send_resp(conn, :no_content, "")
+      end
+    end)
   end
 end

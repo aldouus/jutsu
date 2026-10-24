@@ -16,7 +16,9 @@ defmodule JutsuWeb.PullRequestReviewController do
       ok: [
         description: "PullRequestReviews",
         content: %{
-          "application/json" => [schema: %{type: :array, items: PullRequestReviewSchema.json_schema()}]
+          "application/json" => [
+            schema: %{type: :array, items: PullRequestReviewSchema.json_schema()}
+          ]
         }
       ]
     ]
@@ -60,23 +62,24 @@ defmodule JutsuWeb.PullRequestReviewController do
   def create(conn, params) do
     pull_request_review_params = Map.get(params, "pull_request_review", params)
 
-    conn =
-      case Map.get(pull_request_review_params, "pull_request_id") ||
-             Map.get(pull_request_review_params, :pull_request_id) do
-        pr_id when is_binary(pr_id) ->
-          pr = PullRequests.get!(pr_id)
-          JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
+    pr_id =
+      Map.get(pull_request_review_params, "pull_request_id") ||
+        Map.get(pull_request_review_params, :pull_request_id)
 
-        _ ->
+    with pr_id when is_binary(pr_id) <- pr_id,
+         pr <- PullRequests.get!(pr_id) do
+      JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
+                                                                                       _repo ->
+        with {:ok, %PullRequestReview{} = pull_request_review} <-
+               PullRequests.create_review(pull_request_review_params) do
           conn
-      end
-
-    with {:ok, %PullRequestReview{} = pull_request_review} <-
-           PullRequests.create_review(pull_request_review_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/pull_request_reviews/#{pull_request_review}")
-      |> render(:show, pull_request_review: pull_request_review)
+          |> put_status(:created)
+          |> put_resp_header("location", ~p"/api/pull_request_reviews/#{pull_request_review}")
+          |> render(:show, pull_request_review: pull_request_review)
+        end
+      end)
+    else
+      _ -> conn |> put_status(:bad_request) |> json(%{error: "pull_request_id is required"})
     end
   end
 
@@ -84,7 +87,12 @@ defmodule JutsuWeb.PullRequestReviewController do
     operation_id: "get_pull_request_review",
     summary: "Get pull request review",
     parameters: [
-      id: [in: :path, description: "PullRequestReview ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "PullRequestReview ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     responses: [
       ok: [
@@ -95,23 +103,23 @@ defmodule JutsuWeb.PullRequestReviewController do
 
   def show(conn, %{"id" => id}) do
     pull_request_review = PullRequests.get_review!(id)
+    pr = PullRequests.get!(pull_request_review.pull_request_id)
 
-    conn =
-      if pull_request_review.pull_request_id do
-        pr = PullRequests.get!(pull_request_review.pull_request_id)
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
-      else
-        conn
-      end
-
-    render(conn, :show, pull_request_review: pull_request_review)
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, _repo ->
+      render(conn, :show, pull_request_review: pull_request_review)
+    end)
   end
 
   operation :update,
     operation_id: "update_pull_request_review",
     summary: "Update pull request review",
     parameters: [
-      id: [in: :path, description: "PullRequestReview ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "PullRequestReview ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     request_body: [
       required: true,
@@ -135,29 +143,30 @@ defmodule JutsuWeb.PullRequestReviewController do
 
   def update(conn, %{"id" => id} = params) do
     pull_request_review = PullRequests.get_review!(id)
+    pr = PullRequests.get!(pull_request_review.pull_request_id)
 
-    conn =
-      if pull_request_review.pull_request_id do
-        pr = PullRequests.get!(pull_request_review.pull_request_id)
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
-      else
-        conn
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
+                                                                                     _repo ->
+      pull_request_review_params =
+        params |> Map.get("pull_request_review", params) |> Map.delete("id")
+
+      with {:ok, %PullRequestReview{} = pull_request_review} <-
+             PullRequests.update_review(pull_request_review, pull_request_review_params) do
+        render(conn, :show, pull_request_review: pull_request_review)
       end
-
-    pull_request_review_params =
-      params |> Map.get("pull_request_review", params) |> Map.delete("id")
-
-    with {:ok, %PullRequestReview{} = pull_request_review} <-
-           PullRequests.update_review(pull_request_review, pull_request_review_params) do
-      render(conn, :show, pull_request_review: pull_request_review)
-    end
+    end)
   end
 
   operation :delete,
     operation_id: "delete_pull_request_review",
     summary: "Delete pull request review",
     parameters: [
-      id: [in: :path, description: "PullRequestReview ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "PullRequestReview ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     responses: [
       no_content: [description: "No Content"]
@@ -165,17 +174,13 @@ defmodule JutsuWeb.PullRequestReviewController do
 
   def delete(conn, %{"id" => id}) do
     pull_request_review = PullRequests.get_review!(id)
+    pr = PullRequests.get!(pull_request_review.pull_request_id)
 
-    conn =
-      if pull_request_review.pull_request_id do
-        pr = PullRequests.get!(pull_request_review.pull_request_id)
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
-      else
-        conn
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
+                                                                                     _repo ->
+      with {:ok, %PullRequestReview{}} <- PullRequests.delete_review(pull_request_review) do
+        send_resp(conn, :no_content, "")
       end
-
-    with {:ok, %PullRequestReview{}} <- PullRequests.delete_review(pull_request_review) do
-      send_resp(conn, :no_content, "")
-    end
+    end)
   end
 end

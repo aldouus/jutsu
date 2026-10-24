@@ -6,6 +6,8 @@ defmodule JutsuWeb.FallbackController do
   """
   use JutsuWeb, :controller
 
+  def call(_conn, {:halt, %Plug.Conn{} = halted}), do: halted
+
   # This clause handles errors returned by Ecto's insert/update/delete.
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     conn
@@ -50,7 +52,10 @@ defmodule JutsuWeb.FallbackController do
   def call(conn, {:error, :github_access_denied}) do
     conn
     |> put_status(:forbidden)
-    |> json(%{error: "Access denied to GitHub repository. A valid token may be required for private repos."})
+    |> json(%{
+      error:
+        "Access denied to GitHub repository. A valid token may be required for private repos."
+    })
   end
 
   # Generic error fallback

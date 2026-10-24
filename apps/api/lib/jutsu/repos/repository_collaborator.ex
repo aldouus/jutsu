@@ -18,7 +18,14 @@ defmodule Jutsu.Repos.RepositoryCollaborator do
   @doc false
   def changeset(repository_collaborator, attrs) do
     repository_collaborator
-    |> cast(attrs, [:subject_type, :subject_id, :granted_at])
-    |> validate_required([:subject_type, :subject_id, :granted_at])
+    |> cast(attrs, [
+      :subject_type,
+      :subject_id,
+      :granted_at,
+      :repository_id,
+      :role_id,
+      :granted_by
+    ])
+    |> validate_required([:subject_type, :subject_id, :granted_at, :repository_id, :role_id])
   end
 end

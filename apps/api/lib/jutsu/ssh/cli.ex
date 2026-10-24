@@ -17,7 +17,16 @@ defmodule Jutsu.SSH.Cli do
   @idle_timeout :timer.minutes(30)
   @max_timeout :timer.hours(6)
 
-  defstruct [:channel_id, :connection_ref, :user, :git_port, :git_cmd, :repository, :timeout_ref, :max_timeout_ref]
+  defstruct [
+    :channel_id,
+    :connection_ref,
+    :user,
+    :git_port,
+    :git_cmd,
+    :repository,
+    :timeout_ref,
+    :max_timeout_ref
+  ]
 
   @impl true
   def init([]) do
@@ -133,16 +142,30 @@ defmodule Jutsu.SSH.Cli do
       |> Oban.insert()
     end
 
-    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil, max_timeout_ref: nil}}
+    {:stop, state.channel_id,
+     %{
+       state
+       | git_port: nil,
+         git_cmd: nil,
+         repository: nil,
+         timeout_ref: nil,
+         max_timeout_ref: nil
+     }}
   end
 
   def handle_msg(:idle_timeout, state) do
-    Logger.warning("SSH git operation idle timeout for #{inspect(state.user && state.user.username)}")
+    Logger.warning(
+      "SSH git operation idle timeout for #{inspect(state.user && state.user.username)}"
+    )
+
     kill_git_and_close(state, "operation timed out (no data received)\n")
   end
 
   def handle_msg(:max_timeout, state) do
-    Logger.warning("SSH git operation hit max duration for #{inspect(state.user && state.user.username)}")
+    Logger.warning(
+      "SSH git operation hit max duration for #{inspect(state.user && state.user.username)}"
+    )
+
     kill_git_and_close(state, "operation exceeded maximum duration\n")
   end
 
@@ -180,7 +203,15 @@ defmodule Jutsu.SSH.Cli do
       {:ok, git_cmd, repo_url} ->
         case run_git_command(git_cmd, repo_url, user) do
           {:ok, port, cmd, repository, timeout_ref, max_timeout_ref} ->
-            {:ok, %{state | git_port: port, git_cmd: cmd, repository: repository, timeout_ref: timeout_ref, max_timeout_ref: max_timeout_ref}}
+            {:ok,
+             %{
+               state
+               | git_port: port,
+                 git_cmd: cmd,
+                 repository: repository,
+                 timeout_ref: timeout_ref,
+                 max_timeout_ref: max_timeout_ref
+             }}
 
           {:error, msg} ->
             send_error_and_close(connection_ref, channel_id, msg)
@@ -245,8 +276,9 @@ defmodule Jutsu.SSH.Cli do
             Jutsu.RBAC.user_is_repo_collaborator?(user.id, repository.id)
 
         "git-receive-pack" ->
-          Jutsu.RBAC.user_has_permission?(user.id, "repo:write", "repo", repository.id) or
-            Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil)
+          Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) or
+            user.id == repository.owner_user_id or
+            Jutsu.RBAC.user_can_write_repo?(user.id, repository.id)
       end
 
     if authorized, do: :ok, else: {:error, "permission denied\n"}
@@ -286,11 +318,20 @@ defmodule Jutsu.SSH.Cli do
       send_error_and_close(state.connection_ref, state.channel_id, message)
     end
 
-    {:stop, state.channel_id, %{state | git_port: nil, git_cmd: nil, repository: nil, timeout_ref: nil, max_timeout_ref: nil}}
+    {:stop, state.channel_id,
+     %{
+       state
+       | git_port: nil,
+         git_cmd: nil,
+         repository: nil,
+         timeout_ref: nil,
+         max_timeout_ref: nil
+     }}
   end
 
   defp cancel_timeout(ref) do
     Process.cancel_timer(ref)
+
     receive do
       msg when msg in [:idle_timeout, :max_timeout] -> :ok
     after

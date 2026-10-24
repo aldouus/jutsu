@@ -29,10 +29,30 @@ defmodule JutsuWeb.CommitFileControllerTest do
       conn = get(conn, ~p"/api/commit_files")
       assert json_response(conn, 200) == []
     end
+
+    test "anonymous unscoped list does not leak private rows", %{
+      commit: commit,
+      repo_file: repo_file
+    } do
+      {:ok, _} =
+        Jutsu.Repos.Commits.create_file(%{
+          commit_id: commit.id,
+          file_id: repo_file.id,
+          change_type: "added"
+        })
+
+      conn = build_conn() |> put_req_header("accept", "application/json")
+      conn = get(conn, ~p"/api/commit_files")
+      assert json_response(conn, 200) == []
+    end
   end
 
   describe "create commit_file" do
-    test "renders commit_file when data is valid", %{conn: conn, commit: commit, repo_file: repo_file} do
+    test "renders commit_file when data is valid", %{
+      conn: conn,
+      commit: commit,
+      repo_file: repo_file
+    } do
       create_attrs = %{commit_id: commit.id, file_id: repo_file.id, change_type: "added"}
       conn = post(conn, ~p"/api/commit_files", create_attrs)
       assert %{"id" => _id} = json_response(conn, 201)
@@ -47,7 +67,10 @@ defmodule JutsuWeb.CommitFileControllerTest do
   describe "update commit_file" do
     setup [:create_commit_file]
 
-    test "renders commit_file when data is valid", %{conn: conn, commit_file: %CommitFile{id: id} = commit_file} do
+    test "renders commit_file when data is valid", %{
+      conn: conn,
+      commit_file: %CommitFile{id: id} = commit_file
+    } do
       update_attrs = %{change_type: "deleted"}
       conn = patch(conn, ~p"/api/commit_files/#{commit_file}", update_attrs)
       assert %{"id" => ^id} = json_response(conn, 200)

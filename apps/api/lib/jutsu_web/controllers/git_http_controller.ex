@@ -164,7 +164,11 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp do_stream_body(conn, file, size) do
-    case Plug.Conn.read_body(conn, length: 8_000_000, read_length: 1_000_000, read_timeout: get_idle_timeout()) do
+    case Plug.Conn.read_body(conn,
+           length: 8_000_000,
+           read_length: 1_000_000,
+           read_timeout: get_idle_timeout()
+         ) do
       {:ok, data, conn} ->
         IO.binwrite(file, data)
         {:ok, conn, size + byte_size(data)}
@@ -295,14 +299,36 @@ defmodule JutsuWeb.GitHTTPController do
               [header_data, body_data] ->
                 parsed_headers = parse_cgi_headers(header_data)
                 Logger.debug("Parsed CGI headers: #{inspect(parsed_headers)}")
-                receive_cgi_response(port, idle_timeout, max_deadline, parsed_headers, body_data, new_idle_deadline)
+
+                receive_cgi_response(
+                  port,
+                  idle_timeout,
+                  max_deadline,
+                  parsed_headers,
+                  body_data,
+                  new_idle_deadline
+                )
 
               [_partial] ->
-                receive_cgi_response(port, idle_timeout, max_deadline, [], combined, new_idle_deadline)
+                receive_cgi_response(
+                  port,
+                  idle_timeout,
+                  max_deadline,
+                  [],
+                  combined,
+                  new_idle_deadline
+                )
             end
 
           _ ->
-            receive_cgi_response(port, idle_timeout, max_deadline, headers, body <> data, new_idle_deadline)
+            receive_cgi_response(
+              port,
+              idle_timeout,
+              max_deadline,
+              headers,
+              body <> data,
+              new_idle_deadline
+            )
         end
 
       {^port, {:exit_status, status}} ->
@@ -409,7 +435,7 @@ defmodule JutsuWeb.GitHTTPController do
 
       :push ->
         # Require authentication and write access
-        if current_user && can_write_repo?(current_user.id, repository.id) do
+        if current_user && can_write_repo?(current_user, repository) do
           :ok
         else
           {:error, if(current_user, do: :forbidden, else: :unauthorized)}
@@ -481,9 +507,10 @@ defmodule JutsuWeb.GitHTTPController do
       Jutsu.RBAC.user_is_repo_collaborator?(user_id, repo_id)
   end
 
-  defp can_write_repo?(user_id, repo_id) do
-    Jutsu.RBAC.user_has_permission?(user_id, "repo:write", "repo", repo_id) or
-      Jutsu.RBAC.user_has_role?(user_id, "admin", "system", nil)
+  defp can_write_repo?(user, repository) do
+    Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) or
+      user.id == repository.owner_user_id or
+      Jutsu.RBAC.user_can_write_repo?(user.id, repository.id)
   end
 
   defp get_idle_timeout do

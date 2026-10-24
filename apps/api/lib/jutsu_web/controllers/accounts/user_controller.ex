@@ -10,6 +10,7 @@ defmodule JutsuWeb.UserController do
   plug :authorize_list_users when action in [:index]
   plug :authorize_create_user when action in [:create]
   plug :authorize_update_user when action in [:update]
+  plug :authorize_delete_user when action in [:delete]
 
   defp authorize_list_users(conn, _opts),
     do:
@@ -29,6 +30,14 @@ defmodule JutsuWeb.UserController do
     do:
       JutsuWeb.Plugs.Authorize.call(conn,
         action: :update_user,
+        policy: JutsuWeb.Policies.UserPolicy,
+        load: :user_by_id_param
+      )
+
+  defp authorize_delete_user(conn, _opts),
+    do:
+      JutsuWeb.Plugs.Authorize.call(conn,
+        action: :delete_user,
         policy: JutsuWeb.Policies.UserPolicy,
         load: :user_by_id_param
       )

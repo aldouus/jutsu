@@ -448,7 +448,27 @@ defmodule Jutsu.RBAC do
           rc.subject_type == "user" and rc.subject_id == ^user_id and
             rc.repository_id == ^repository_id
 
-    Repo.aggregate(q, :count, :id) > 0
+    Repo.exists?(q)
   end
 
+  def collaborator_has_permission?(user_id, repository_id, permission_name) do
+    import Ecto.Query
+
+    q =
+      from rc in Jutsu.Repos.RepositoryCollaborator,
+        join: rp in Jutsu.RBAC.RolePermission,
+        on: rp.role_id == rc.role_id,
+        join: p in Jutsu.RBAC.Permission,
+        on: p.id == rp.permission_id,
+        where:
+          rc.subject_type == "user" and rc.subject_id == ^user_id and
+            rc.repository_id == ^repository_id and p.name == ^permission_name
+
+    Repo.exists?(q)
+  end
+
+  def user_can_write_repo?(user_id, repository_id) do
+    user_has_permission?(user_id, "repo:write", "repo", repository_id) or
+      collaborator_has_permission?(user_id, repository_id, "repo:write")
+  end
 end
