@@ -30,3 +30,4 @@ Preconditions:
 
 - Seeds do not create repositories. An empty list is the correct first-run state.
 - `Unable to load repositories` means the web process started before the API was usable. Re-run doctor.
+- After creating a public repo, `/` can still show `No public repositories` because `cacheComponents` / `staleTimes.dynamic` (30s) cache the list. `/admin` lists the new repo immediately. Re-open `/` after the stale window or treat the profile list as the second view, not a skip of explore.

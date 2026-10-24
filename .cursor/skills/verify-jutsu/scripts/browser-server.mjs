@@ -56,16 +56,17 @@ const handle = async (body) => {
       return { url: page.url() };
     }
     case "wait": {
+      const timeout = Number(body.timeout ?? 15000);
       if (body.url) {
-        await page.waitForURL(body.url, { timeout: body.timeout ?? 15000 });
+        await page.waitForURL(body.url, { timeout });
       } else if (body.text) {
         await page.getByText(body.text, { exact: body.exact !== false }).first().waitFor({
-          timeout: body.timeout ?? 15000,
+          timeout,
         });
       } else if (body.role && body.name) {
-        await locatorFor(body).first().waitFor({ timeout: body.timeout ?? 15000 });
+        await locatorFor(body).first().waitFor({ timeout });
       } else {
-        await page.waitForTimeout(body.ms ?? 500);
+        await page.waitForTimeout(Number(body.ms ?? 500));
       }
       return { url: page.url() };
     }

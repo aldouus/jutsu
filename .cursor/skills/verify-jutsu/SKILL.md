@@ -17,14 +17,14 @@ From the repo root:
 bash .cursor/skills/verify-jutsu/scripts/launch.sh
 ```
 
-This starts Postgres/Redis if needed (`bash .cursor/start.sh`), copies `apps/api/.env.example` when `.env` is missing, runs the repo seeds (`mix ecto.create`, `mix ecto.migrate`, `mix run priv/repo/seeds.exs` with `SEED_ADMIN=true`), starts `mix phx.server` and `bun dev`, then starts the Playwright harness.
+This starts Postgres/Redis if needed (`bash .cursor/start.sh`), copies `apps/api/.env.example` when `.env` is missing, generates `priv/cert` with `mix phx.gen.cert` if those gitignored files are absent (dev HTTPS in `config/dev.exs` requires them), runs the repo seeds (`mix ecto.create`, `mix ecto.migrate`, `mix run priv/repo/seeds.exs` with `SEED_ADMIN=true`), starts `mix phx.server` and `bun dev`, then starts the Playwright harness.
 
 Ready means all of these are true, not just that a process answers:
 
 - `GET http://127.0.0.1:4000/api/health` body contains `Jutsu API is LIVE`
 - `GET http://127.0.0.1:3000/login` returns HTML
 - `GET http://127.0.0.1:9317/health` is ok
-- Seed login `POST /api/auth/login` with `admin@example.com` / `password123` works (doctor checks this)
+- Seed login `POST /api/auth/login` with `admin@example.com` / `JutsuAdmin-verify-9xKq` works (doctor checks this)
 
 Launch prints `ready: web http://127.0.0.1:3000 ...`. State and logs: `/tmp/jutsu-verify/run`. Evidence: `/tmp/jutsu-verify/evidence`.
 
@@ -55,7 +55,7 @@ Web (Playwright, persistent context):
 ```bash
 bun .cursor/skills/verify-jutsu/scripts/browser.mjs goto /login
 bun .cursor/skills/verify-jutsu/scripts/browser.mjs fill --label Email --value admin@example.com
-bun .cursor/skills/verify-jutsu/scripts/browser.mjs fill --label Password --value password123
+bun .cursor/skills/verify-jutsu/scripts/browser.mjs fill --label Password --value JutsuAdmin-verify-9xKq
 bun .cursor/skills/verify-jutsu/scripts/browser.mjs click --role button --name "Sign in"
 bun .cursor/skills/verify-jutsu/scripts/browser.mjs wait --url "**/"
 bun .cursor/skills/verify-jutsu/scripts/browser.mjs snapshot --path /tmp/jutsu-verify/evidence/sign-in/home.aria.txt
@@ -83,7 +83,7 @@ Stable web handles from this repo (no `data-testid`):
 - Repo tabs: `Code`, `PRs`, `Issues`, `Changes`, `Actions`, `Settings`
 - Avatar menu: `Profile`, `Settings`, `Log out`
 
-Seed user: `admin@example.com` / `password123` / `admin`. Password for new registrations must pass zxcvbn score ≥ 2 (length ≥ 8 is not enough).
+Seed user: `admin@example.com` / `JutsuAdmin-verify-9xKq` / `admin`. Launch rewrites `SEED_ADMIN_PASSWORD` because `apps/api/.env.example` uses `password123`, which zxcvbn rejects (`This is a very common password`). New registrations must also pass zxcvbn score ≥ 2.
 
 ## Evidence
 

@@ -115,6 +115,9 @@ bun install --frozen-lockfile
   cd apps/api
   mix deps.get
   mix deps.compile
+  if [ ! -f priv/cert/selfsigned.pem ] || [ ! -f priv/cert/selfsigned_key.pem ]; then
+    mix phx.gen.cert
+  fi
 )
 
 (

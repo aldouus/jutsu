@@ -32,6 +32,15 @@ fi
 if [ ! -f "${ROOT}/apps/api/.env" ]; then
   cp "${ROOT}/apps/api/.env.example" "${ROOT}/apps/api/.env"
 fi
+# Keep the seed password in .env so dotenvy does not restore password123.
+if grep -q '^SEED_ADMIN_PASSWORD=' "${ROOT}/apps/api/.env"; then
+  sed -i "s/^SEED_ADMIN_PASSWORD=.*/SEED_ADMIN_PASSWORD=${SEED_PASSWORD}/" "${ROOT}/apps/api/.env"
+else
+  printf '\nSEED_ADMIN_PASSWORD=%s\n' "$SEED_PASSWORD" >>"${ROOT}/apps/api/.env"
+fi
+if ! grep -q '^SEED_ADMIN=true' "${ROOT}/apps/api/.env"; then
+  printf '\nSEED_ADMIN=true\n' >>"${ROOT}/apps/api/.env"
+fi
 
 export MIX_ENV=dev
 export SEED_ADMIN=true
@@ -56,6 +65,9 @@ fi
 (
   cd "${ROOT}/apps/api"
   mix deps.get
+  if [ ! -f priv/cert/selfsigned.pem ] || [ ! -f priv/cert/selfsigned_key.pem ]; then
+    mix phx.gen.cert
+  fi
   mix ecto.create
   mix ecto.migrate
   mix run priv/repo/seeds.exs

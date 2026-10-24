@@ -7,7 +7,7 @@ This directory is the maintained source for verifying Jutsu. Read this index, th
 - Launch with `bash .cursor/skills/verify-jutsu/scripts/launch.sh`.
 - Run `bash .cursor/skills/verify-jutsu/scripts/doctor.sh` and require exit 0.
 - Web is `http://127.0.0.1:3000`. API is `http://127.0.0.1:4000`.
-- Seed admin exists: `admin@example.com` / `password123` / username `admin`.
+- Seed admin exists: `admin@example.com` / `JutsuAdmin-verify-9xKq` / username `admin`. `.env.example`'s `password123` is rejected by zxcvbn.
 - Seeds create RBAC roles and the admin user. They do not create repositories, issues, or teams.
 - Never drive an instance this run did not start. Ports 3000/4000/9317 are shared.
 - Evidence goes to `/tmp/jutsu-verify/evidence/<feature>/`.

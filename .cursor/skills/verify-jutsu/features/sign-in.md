@@ -24,7 +24,7 @@ Preconditions:
 - No session in the Playwright profile (cleanup + relaunch, or use `/login` while logged out).
 
 - **Open page.** `goto /login`. Heading `Welcome back` is visible. Button `Sign in` is present.
-- **Enter credentials.** `fill --label Email --value admin@example.com` and `fill --label Password --value password123`.
+- **Enter credentials.** `fill --label Email --value admin@example.com` and `fill --label Password --value JutsuAdmin-verify-9xKq`.
 - **Submit.** `click --role button --name "Sign in"`. `wait --url "**/"` (or heading `Public Repositories`).
 - **Session.** The bottom bar no longer shows `Sign in`. Opening `/login` again redirects home.
 - **Proof.** Snapshot and screenshot `/tmp/jutsu-verify/evidence/sign-in/`. Confirm `api.sh me` after `api.sh login` returns the admin user as a second view.

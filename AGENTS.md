@@ -30,6 +30,6 @@ Drive the real app with `.cursor/skills/verify-jutsu/SKILL.md`. Do not treat a g
 ## Notes
 
 - JWT secrets on web and API must match. Dev default is `dev_secret_change_me`. Copy `apps/api/.env.example` only if you also set the same `JWT_SECRET` on the web process.
-- Seed admin (when `SEED_ADMIN=true`): `admin@example.com` / `password123`.
+- Seed admin (when `SEED_ADMIN=true`): `admin@example.com` / a zxcvbn-passing password. `.env.example`'s `password123` is rejected as too common; verify-jutsu uses `JutsuAdmin-verify-9xKq`.
 - Dev mail is Swoosh local at `http://localhost:4000/dev/mailbox`. GitHub, SMTP, Sentry, and R2/MinIO stay behind those adapters.
 - Architecture notes: `apps/api/CLAUDE.md`, `apps/web/CLAUDE.md`.

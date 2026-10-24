@@ -8,7 +8,7 @@ fail=0
 check() {
   local name="$1"
   shift
-  if "$@"; then
+  if "$@" >/dev/null 2>&1; then
     echo "ok  ${name}"
   else
     echo "fail ${name}"
@@ -17,17 +17,17 @@ check() {
 }
 
 check "launch marker" test -f "${RUN_DIR}/launched"
-check "api pid" owned_pid "${RUN_DIR}/api.pid" >/dev/null
-check "web pid" owned_pid "${RUN_DIR}/web.pid" >/dev/null
-check "browser pid" owned_pid "${RUN_DIR}/browser.pid" >/dev/null
+check "api pid" owned_pid "${RUN_DIR}/api.pid"
+check "web pid" owned_pid "${RUN_DIR}/web.pid"
+check "browser pid" owned_pid "${RUN_DIR}/browser.pid"
 
 api_json="$(curl -fsS "${API_URL}/api/health" || true)"
 check "api health" bash -c "printf '%s' '$api_json' | grep -q 'Jutsu API is LIVE'"
-check "api ping" curl -fsS "${API_URL}/api/health/ping" >/dev/null
-check "web login" curl -fsS "${WEB_URL}/login" >/dev/null
-check "browser harness" curl -fsS "${BROWSER_URL}/health" >/dev/null
+check "api ping" curl -fsS "${API_URL}/api/health/ping"
+check "web login" curl -fsS "${WEB_URL}/login"
+check "browser harness" curl -fsS "${BROWSER_URL}/health"
 check "postgres" pg_isready -q
-check "redis" redis-cli ping >/dev/null
+check "redis" redis-cli ping
 
 if ! require_our_port 4000 "${RUN_DIR}/api.pid"; then
   echo "fail api port ownership"

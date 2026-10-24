@@ -10,7 +10,8 @@ API_URL="${JUTSU_API_URL:-http://127.0.0.1:4000}"
 WEB_URL="${JUTSU_WEB_URL:-http://127.0.0.1:3000}"
 BROWSER_URL="${JUTSU_BROWSER_URL:-http://127.0.0.1:9317}"
 SEED_EMAIL="${SEED_ADMIN_EMAIL:-admin@example.com}"
-SEED_PASSWORD="${SEED_ADMIN_PASSWORD:-password123}"
+# .env.example uses password123, which zxcvbn rejects ("very common password").
+SEED_PASSWORD="${SEED_ADMIN_PASSWORD:-JutsuAdmin-verify-9xKq}"
 SEED_USERNAME="${SEED_ADMIN_USERNAME:-admin}"
 JWT_SECRET="${JWT_SECRET:-dev_secret_change_me}"
 

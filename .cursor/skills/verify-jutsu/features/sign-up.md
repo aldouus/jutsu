@@ -30,6 +30,6 @@ Preconditions:
 
 ## Gotchas
 
-- Passwords need zxcvbn score ≥ 2. `password123` is accepted by the seed path for admin but can fail registration. Use a unique passphrase.
+- Passwords need zxcvbn score ≥ 2. `password123` is rejected by both seed and registration. Use a unique passphrase.
 - Username must match `[a-zA-Z0-9_-]+` and be at least 3 characters.
 - Email verification mail is written to the local mailbox; the account still signs in before verify on the happy path. See [Email verification](./email-verification.md).
