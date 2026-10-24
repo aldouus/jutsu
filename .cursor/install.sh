@@ -86,8 +86,11 @@ link_bin "${ELIXIR_INSTALLS}/elixir/${ELIXIR_VERSION}-otp-28/bin/iex"
 link_bin "${ELIXIR_INSTALLS}/elixir/${ELIXIR_VERSION}-otp-28/bin/mix"
 
 if ! command -v jj >/dev/null 2>&1; then
+  tmpjj="$(mktemp -d)"
   curl -fsSL "https://github.com/jj-vcs/jj/releases/download/v${JJ_VERSION}/jj-v${JJ_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
-    | need_sudo tar xzf - -C /usr/local/bin jj
+    | tar xzf - -C "$tmpjj"
+  need_sudo install -m 0755 "$tmpjj/jj" /usr/local/bin/jj
+  rm -rf "$tmpjj"
 fi
 
 if command -v mix >/dev/null 2>&1; then
@@ -96,7 +99,7 @@ if command -v mix >/dev/null 2>&1; then
 fi
 
 if ! pg_isready -q; then
-  need_sudo service postgresql start
+  bash "$(cd "$(dirname "$0")" && pwd)/start.sh"
 fi
 need_sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER USER postgres WITH PASSWORD 'postgres';"
 
