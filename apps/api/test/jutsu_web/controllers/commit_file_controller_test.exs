@@ -11,7 +11,7 @@ defmodule JutsuWeb.CommitFileControllerTest do
     make_admin(user)
     {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
 
-    repo = repository_fixture()
+    repo = repository_fixture(%{owner_user_id: user.id})
     commit = commit_fixture(%{repository_id: repo.id})
     repo_file = file_fixture(%{repository_id: repo.id})
 
@@ -93,10 +93,9 @@ defmodule JutsuWeb.CommitFileControllerTest do
         build_conn()
         |> put_req_header("accept", "application/json")
         |> put_req_header("authorization", "Bearer #{token}")
+        |> get(~p"/api/commit_files/#{commit_file}")
 
-      assert_error_sent 404, fn ->
-        get(conn, ~p"/api/commit_files/#{commit_file}")
-      end
+      assert json_response(conn, 404)["error"] == "not_found"
     end
   end
 

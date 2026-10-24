@@ -29,7 +29,7 @@ defmodule JutsuWeb.RepositoryCollaboratorControllerTest do
 
   describe "create repository_collaborator" do
     test "renders repository_collaborator when data is valid", %{conn: conn, repository: repo} do
-      role = Jutsu.RBACFixtures.role_fixture(%{scope: "repo", name: "read"})
+      role = Jutsu.RBACFixtures.role_fixture(%{scope: "repo"})
 
       create_attrs = %{
         repository_id: repo.id,

@@ -84,7 +84,8 @@ defmodule Jutsu.ReposTest do
 
     test "create_repository_collaborator/1 with valid data creates a repository_collaborator" do
       repo = repository_fixture()
-      valid_attrs = %{subject_type: "user", subject_id: "7488a646-e31f-11e4-aace-600308960662", granted_at: ~U[2025-09-15 14:13:00.000000Z], repository_id: repo.id}
+      role = Jutsu.RBACFixtures.role_fixture(%{scope: "repo"})
+      valid_attrs = %{subject_type: "user", subject_id: "7488a646-e31f-11e4-aace-600308960662", granted_at: ~U[2025-09-15 14:13:00.000000Z], repository_id: repo.id, role_id: role.id}
 
       assert {:ok, %RepositoryCollaborator{} = repository_collaborator} = Repos.create_repository_collaborator(valid_attrs)
       assert repository_collaborator.subject_type == "user"

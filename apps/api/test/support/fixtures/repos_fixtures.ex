@@ -8,12 +8,24 @@ defmodule Jutsu.ReposFixtures do
   Generate a repository.
   """
   def repository_fixture(attrs \\ %{}) do
+    attrs =
+      cond do
+        Map.has_key?(attrs, :owner_user_id) or Map.has_key?(attrs, "owner_user_id") ->
+          attrs
+
+        Map.has_key?(attrs, :owner_team_id) or Map.has_key?(attrs, "owner_team_id") ->
+          attrs
+
+        true ->
+          Map.put(attrs, :owner_user_id, Jutsu.AccountsFixtures.user_fixture().id)
+      end
+
     {:ok, repository} =
       attrs
       |> Enum.into(%{
         description: "some description",
         name: "some name",
-        url: "some url",
+        url: "some-url-#{System.unique_integer([:positive])}",
         visibility: :private
       })
       |> Jutsu.Repos.create_repository()

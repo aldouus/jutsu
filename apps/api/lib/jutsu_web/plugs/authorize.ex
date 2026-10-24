@@ -164,6 +164,13 @@ defmodule JutsuWeb.Plugs.Authorize do
     end
   end
 
+  defp resolve_repo_id({:pull_request, id}) when is_binary(id) do
+    pr = Jutsu.Repos.PullRequests.get!(id)
+    {:ok, pr.repository_id}
+  rescue
+    Ecto.NoResultsError -> {:error, :not_found}
+  end
+
   defp resolve_repo_id(_), do: {:error, :not_found}
 
   defp halt_forbidden(conn) do

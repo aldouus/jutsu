@@ -2,7 +2,6 @@ defmodule JutsuWeb.RoleControllerTest do
   use JutsuWeb.ConnCase
 
   import Jutsu.AccountsFixtures
-  import Jutsu.RBACFixtures
 
   alias Jutsu.RBAC.Role
 

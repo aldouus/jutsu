@@ -7,7 +7,7 @@ defmodule JutsuWeb.RolePermissionControllerTest do
   @invalid_attrs %{role_id: nil, permission_id: nil}
 
   setup %{conn: conn} do
-    user = user_fixture()
+    user = make_admin(user_fixture())
     {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(user)
 
     role = role_fixture()
@@ -30,7 +30,11 @@ defmodule JutsuWeb.RolePermissionControllerTest do
   end
 
   describe "create role_permission" do
-    test "renders role_permission when data is valid", %{conn: conn, role: role, permission: permission} do
+    test "renders role_permission when data is valid", %{
+      conn: conn,
+      role: role,
+      permission: permission
+    } do
       create_attrs = %{role_id: role.id, permission_id: permission.id}
       conn = post(conn, ~p"/api/role_permissions", create_attrs)
       assert %{"id" => id} = json_response(conn, 201)["data"]
@@ -51,7 +55,10 @@ defmodule JutsuWeb.RolePermissionControllerTest do
   describe "update role_permission" do
     setup [:create_role_permission]
 
-    test "renders role_permission when data is valid", %{conn: conn, role_permission: role_permission} do
+    test "renders role_permission when data is valid", %{
+      conn: conn,
+      role_permission: role_permission
+    } do
       new_role = role_fixture()
       new_permission = permission_fixture()
       update_attrs = %{role_id: new_role.id, permission_id: new_permission.id}
@@ -69,7 +76,11 @@ defmodule JutsuWeb.RolePermissionControllerTest do
   describe "delete role_permission" do
     setup [:create_role_permission]
 
-    test "deletes chosen role_permission", %{conn: conn, role_permission: role_permission, token: token} do
+    test "deletes chosen role_permission", %{
+      conn: conn,
+      role_permission: role_permission,
+      token: token
+    } do
       conn = delete(conn, ~p"/api/role_permissions/#{role_permission}")
       assert response(conn, 204)
 

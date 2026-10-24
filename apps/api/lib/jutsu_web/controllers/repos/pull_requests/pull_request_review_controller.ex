@@ -143,18 +143,21 @@ defmodule JutsuWeb.PullRequestReviewController do
 
   def update(conn, %{"id" => id} = params) do
     pull_request_review = PullRequests.get_review!(id)
-    pr = PullRequests.get!(pull_request_review.pull_request_id)
 
-    JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
-                                                                                     _repo ->
-      pull_request_review_params =
-        params |> Map.get("pull_request_review", params) |> Map.delete("id")
+    JutsuWeb.Plugs.Authorize.with_repo_from(
+      conn,
+      :write_repository,
+      {:pull_request, pull_request_review.pull_request_id},
+      fn conn, _repo ->
+        pull_request_review_params =
+          params |> Map.get("pull_request_review", params) |> Map.delete("id")
 
-      with {:ok, %PullRequestReview{} = pull_request_review} <-
-             PullRequests.update_review(pull_request_review, pull_request_review_params) do
-        render(conn, :show, pull_request_review: pull_request_review)
+        with {:ok, %PullRequestReview{} = pull_request_review} <-
+               PullRequests.update_review(pull_request_review, pull_request_review_params) do
+          render(conn, :show, pull_request_review: pull_request_review)
+        end
       end
-    end)
+    )
   end
 
   operation :delete,
@@ -174,13 +177,16 @@ defmodule JutsuWeb.PullRequestReviewController do
 
   def delete(conn, %{"id" => id}) do
     pull_request_review = PullRequests.get_review!(id)
-    pr = PullRequests.get!(pull_request_review.pull_request_id)
 
-    JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
-                                                                                     _repo ->
-      with {:ok, %PullRequestReview{}} <- PullRequests.delete_review(pull_request_review) do
-        send_resp(conn, :no_content, "")
+    JutsuWeb.Plugs.Authorize.with_repo_from(
+      conn,
+      :write_repository,
+      {:pull_request, pull_request_review.pull_request_id},
+      fn conn, _repo ->
+        with {:ok, %PullRequestReview{}} <- PullRequests.delete_review(pull_request_review) do
+          send_resp(conn, :no_content, "")
+        end
       end
-    end)
+    )
   end
 end
