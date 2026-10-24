@@ -79,20 +79,9 @@ defmodule JutsuWeb.Plugs.GitRateLimit do
   end
 
   defp get_remote_ip(conn) do
-    case get_req_header(conn, "x-forwarded-for") do
-      [ip | _] ->
-        # Take first IP from X-Forwarded-For chain
-        ip
-        |> String.split(",")
-        |> List.first()
-        |> String.trim()
-
-      [] ->
-        # Fall back to remote_ip from conn
-        conn.remote_ip
-        |> :inet.ntoa()
-        |> to_string()
-    end
+    conn.remote_ip
+    |> :inet.ntoa()
+    |> to_string()
   end
 
   defp rate_limiting_disabled? do

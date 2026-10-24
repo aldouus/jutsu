@@ -62,14 +62,20 @@ defmodule JutsuWeb.AuthController do
     case Guardian.authenticate(email, password) do
       {:ok, user, access_token, refresh_token} ->
         if user.totp_enabled do
-          challenge_token = Auth.create_2fa_challenge(user.id)
+          case Auth.create_2fa_challenge(user.id) do
+            {:ok, challenge_token} ->
+              conn
+              |> json(%{
+                requires_2fa: true,
+                challenge_token: challenge_token,
+                message: "Two-factor authentication required. Use POST /api/auth/2fa/verify"
+              })
 
-          conn
-          |> json(%{
-            requires_2fa: true,
-            challenge_token: challenge_token,
-            message: "Two-factor authentication required. Use POST /api/auth/2fa/verify"
-          })
+            {:error, _} ->
+              conn
+              |> put_status(:service_unavailable)
+              |> json(%{error: "unavailable"})
+          end
         else
           conn
           |> put_refresh_token_cookie(refresh_token)
@@ -560,14 +566,14 @@ defmodule JutsuWeb.AuthController do
   def request_password_reset(conn, %{"email" => email}) do
     case Accounts.get_user_by_email(email) do
       nil ->
-        # Don't reveal if email exists - always return success
-        json(conn, %{message: "If the email exists, a password reset link has been sent"})
+        :ok
 
       user ->
         {:ok, _user, token} = Auth.generate_password_reset_token(user)
         AuthEmail.password_reset(user, token) |> Jutsu.Mailer.deliver()
-        json(conn, %{message: "Password reset email sent"})
     end
+
+    json(conn, %{message: "If the email exists, a password reset link has been sent"})
   end
 
   operation :reset_password,
@@ -633,6 +639,11 @@ defmodule JutsuWeb.AuthController do
         |> put_status(:unprocessable_entity)
         |> put_view(json: JutsuWeb.ChangesetJSON)
         |> render(:error, changeset: changeset)
+
+      {:error, _} ->
+        conn
+        |> put_status(:service_unavailable)
+        |> json(%{error: "revocation_failed"})
     end
   end
 
@@ -688,13 +699,14 @@ defmodule JutsuWeb.AuthController do
 
   def setup_2fa(conn, params) do
     user = Guardian.Plug.current_resource(conn)
+    verified = Auth.step_up_verified?(user, params)
 
-    if user.totp_enabled and not step_up_verified?(user, params) do
+    if user.totp_enabled and not verified do
       conn
       |> put_status(:forbidden)
       |> json(%{error: "step_up_required"})
     else
-      case Auth.generate_totp_secret(user, step_up_verified: user.totp_enabled) do
+      case Auth.generate_totp_secret(user, step_up_verified: verified) do
         {:ok, _user, secret, backup_codes, provisioning_uri} ->
           json(conn, %{
             secret: secret,
@@ -768,13 +780,31 @@ defmodule JutsuWeb.AuthController do
     user = Guardian.Plug.current_resource(conn)
 
     case Auth.enable_totp(user, code) do
-      {:ok, _user} ->
-        json(conn, %{message: "Two-factor authentication enabled successfully"})
+      {:ok, _user, access_token, refresh_token} ->
+        conn
+        |> put_refresh_token_cookie(refresh_token)
+        |> json(%{
+          message: "Two-factor authentication enabled successfully",
+          access_token: access_token,
+          refresh_token: refresh_token,
+          token_type: "Bearer",
+          expires_in: 900
+        })
 
       {:error, :invalid_code} ->
         conn
         |> put_status(:bad_request)
         |> json(%{error: "Invalid verification code"})
+
+      {:error, :pending_secret_missing} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: "pending_secret_missing"})
+
+      {:error, _} ->
+        conn
+        |> put_status(:service_unavailable)
+        |> json(%{error: "unavailable"})
     end
   end
 
@@ -951,22 +981,6 @@ defmodule JutsuWeb.AuthController do
   end
 
   # Private helper functions
-
-  defp step_up_verified?(user, params) do
-    cond do
-      is_binary(params["code"]) and params["code"] != "" ->
-        Auth.verify_totp(user, params["code"])
-
-      is_binary(params["backup_code"]) and params["backup_code"] != "" ->
-        match?({:ok, _}, Auth.verify_backup_code(user, params["backup_code"]))
-
-      is_binary(params["password"]) and params["password"] != "" ->
-        Auth.verify_password(user, params["password"])
-
-      true ->
-        false
-    end
-  end
 
   defp put_refresh_token_cookie(conn, refresh_token) do
     put_resp_cookie(conn, "refresh_token", refresh_token,

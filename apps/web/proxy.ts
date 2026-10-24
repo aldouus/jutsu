@@ -30,11 +30,17 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
+    const issuer = (process.env.JWT_ISSUER || "jutsu").trim();
     const { payload } = await jwtVerify(accessToken, secret, {
       algorithms: ["HS512"],
+      issuer,
     });
 
-    if (payload.typ !== "access") {
+    if (
+      payload.typ !== "access" ||
+      typeof payload.jti !== "string" ||
+      !payload.jti
+    ) {
       return attemptRefresh(request);
     }
 

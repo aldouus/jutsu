@@ -41,7 +41,7 @@ defmodule JutsuWeb.Plugs.GitAuth do
              %{} = user <- get_user_by_username_or_email(username_or_email),
              true <- Argon2.verify_pass(password, user.hashed_password) do
           if user.totp_enabled do
-            reject(conn, "Basic realm=\"jutsu\"")
+            conn
           else
             assign(conn, :current_user, user)
           end

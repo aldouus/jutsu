@@ -3,6 +3,8 @@ defmodule Jutsu.Accounts.Auth do
   Authentication helper functions for email verification, password reset, and 2FA.
   """
 
+  import Ecto.Query
+
   alias Jutsu.Accounts
   alias Jutsu.Accounts.User
   alias Jutsu.Repo
@@ -122,8 +124,10 @@ defmodule Jutsu.Accounts.Auth do
 
       case Repo.update(changeset) do
         {:ok, user} ->
-          JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id)
-          {:ok, user}
+          case JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id) do
+            :ok -> {:ok, user}
+            {:error, reason} -> {:error, reason}
+          end
 
         {:error, changeset} ->
           {:error, changeset}
@@ -177,26 +181,28 @@ defmodule Jutsu.Accounts.Auth do
     case take_pending_totp(user.id) do
       {:ok, pending} ->
         if verify_encrypted_totp(pending["encrypted_secret"], code) do
-          user
-          |> Ecto.Changeset.change(%{
-            totp_secret: pending["encrypted_secret"],
-            totp_backup_codes: pending["hashed_backup_codes"],
-            totp_enabled: true
-          })
-          |> Repo.update()
+          changeset =
+            Ecto.Changeset.change(user, %{
+              totp_secret: pending["encrypted_secret"],
+              totp_backup_codes: pending["hashed_backup_codes"],
+              totp_enabled: true
+            })
+
+          with {:ok, user} <- Repo.update(changeset),
+               {:ok, user, access_token, refresh_token} <-
+                 JutsuWeb.Auth.Guardian.create_tokens(user),
+               {:ok, claims} <- JutsuWeb.Auth.Guardian.decode_and_verify(access_token),
+               :ok <-
+                 JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id, claims["iat"] - 1) do
+            {:ok, user, access_token, refresh_token}
+          end
         else
           store_pending_totp(user.id, pending)
           {:error, :invalid_code}
         end
 
-      _ ->
-        if verify_totp(user, code) do
-          user
-          |> Ecto.Changeset.change(%{totp_enabled: true})
-          |> Repo.update()
-        else
-          {:error, :invalid_code}
-        end
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -239,30 +245,43 @@ defmodule Jutsu.Accounts.Auth do
   The backup code is removed after successful use.
   """
   def verify_backup_code(user, code) do
-    case user.totp_backup_codes do
-      nil ->
-        {:error, :invalid_code}
+    result =
+      Repo.transaction(fn ->
+        locked =
+          User
+          |> where([u], u.id == ^user.id)
+          |> lock("FOR UPDATE")
+          |> Repo.one()
 
-      backup_codes ->
-        case Enum.find(backup_codes, fn hashed_code ->
-               Argon2.verify_pass(code, hashed_code)
-             end) do
+        case locked do
           nil ->
-            {:error, :invalid_code}
+            Repo.rollback(:invalid_code)
 
-          matching_code ->
-            remaining_codes = List.delete(backup_codes, matching_code)
-
-            changeset =
-              Ecto.Changeset.change(user, %{
-                totp_backup_codes: remaining_codes
-              })
-
-            case Repo.update(changeset) do
-              {:ok, user} -> {:ok, user}
-              {:error, _} -> {:error, :invalid_code}
-            end
+          locked ->
+            consume_backup_code(locked, code)
         end
+      end)
+
+    case result do
+      {:ok, updated} -> {:ok, updated}
+      {:error, :invalid_code} -> {:error, :invalid_code}
+      {:error, _} -> {:error, :invalid_code}
+    end
+  end
+
+  def step_up_verified?(user, params) do
+    cond do
+      is_binary(params["code"]) and params["code"] != "" ->
+        verify_totp(user, params["code"])
+
+      is_binary(params["backup_code"]) and params["backup_code"] != "" ->
+        match?({:ok, _}, verify_backup_code(user, params["backup_code"]))
+
+      is_binary(params["password"]) and params["password"] != "" ->
+        verify_password(user, params["password"])
+
+      true ->
+        false
     end
   end
 
@@ -275,8 +294,16 @@ defmodule Jutsu.Accounts.Auth do
   """
   def create_2fa_challenge(user_id) do
     token = generate_secure_token()
-    Jutsu.Redis.command(["SETEX", "2fa_challenge:#{token}", @two_factor_challenge_ttl, user_id])
-    token
+
+    case Jutsu.Redis.command([
+           "SETEX",
+           "2fa_challenge:#{token}",
+           @two_factor_challenge_ttl,
+           user_id
+         ]) do
+      {:ok, _} -> {:ok, token}
+      {:error, _} -> {:error, :unavailable}
+    end
   end
 
   @doc """
@@ -332,16 +359,41 @@ defmodule Jutsu.Accounts.Auth do
 
   defp pending_totp_key(user_id), do: "pending_totp:#{user_id}"
 
+  defp consume_backup_code(user, code) do
+    case user.totp_backup_codes do
+      nil ->
+        Repo.rollback(:invalid_code)
+
+      backup_codes ->
+        case Enum.find(backup_codes, fn hashed_code ->
+               Argon2.verify_pass(code, hashed_code)
+             end) do
+          nil ->
+            Repo.rollback(:invalid_code)
+
+          matching_code ->
+            remaining_codes = List.delete(backup_codes, matching_code)
+
+            case user
+                 |> Ecto.Changeset.change(%{totp_backup_codes: remaining_codes})
+                 |> Repo.update() do
+              {:ok, updated} -> updated
+              {:error, _} -> Repo.rollback(:invalid_code)
+            end
+        end
+    end
+  end
+
   defp take_pending_totp(user_id) do
     case Jutsu.Redis.command(["GETDEL", pending_totp_key(user_id)]) do
       {:ok, nil} ->
-        :error
+        {:error, :pending_secret_missing}
 
       {:ok, payload} ->
         {:ok, Jason.decode!(payload)}
 
       {:error, _} ->
-        :error
+        {:error, :unavailable}
     end
   end
 

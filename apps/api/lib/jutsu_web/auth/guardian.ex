@@ -12,9 +12,6 @@ defmodule JutsuWeb.Auth.Guardian do
     {:error, :no_id_provided}
   end
 
-  @doc """
-  Adds JTI (JWT ID) to token claims for revocation support.
-  """
   def build_claims(claims, _resource, _opts) do
     {:ok, Map.put(claims, "jti", generate_jti())}
   end
@@ -56,9 +53,6 @@ defmodule JutsuWeb.Auth.Guardian do
     end
   end
 
-  @doc """
-  Creates both access and refresh tokens for a user.
-  """
   def create_tokens(user) do
     with {:ok, access_token, _access_claims} <-
            encode_and_sign(user, %{}, token_type: "access"),
@@ -70,58 +64,46 @@ defmodule JutsuWeb.Auth.Guardian do
     end
   end
 
-  @doc """
-  Refreshes an access token using a refresh token.
-  """
   def refresh_tokens(refresh_token) do
-    with {:ok, {_old_token, %{"typ" => "refresh"} = old_claims},
-          {new_access_token, _new_access_claims}} <-
-           exchange(refresh_token, "refresh", "access"),
-         {:ok, false} <- check_revocation(old_claims),
+    with {:ok, %{"typ" => "refresh"} = old_claims} <-
+           decode_and_verify(refresh_token, %{"typ" => "refresh"}),
+         {:ok, false} <- check_user_cutoff(old_claims),
+         :ok <- consume_refresh(old_claims),
          user when not is_nil(user) <- Accounts.get_user(old_claims["sub"]),
+         {:ok, new_access_token, _new_access_claims} <-
+           encode_and_sign(user, %{}, token_type: "access"),
          {:ok, new_refresh_token, _new_refresh_claims} <-
-           encode_and_sign(user, %{}, token_type: "refresh"),
-         :ok <- revoke_token(refresh_token, old_claims) do
+           encode_and_sign(user, %{}, token_type: "refresh") do
       {:ok, new_access_token, new_refresh_token}
     else
       {:ok, true} -> {:error, :token_revoked}
-      {:ok, {_, %{"typ" => _other}}, _} -> {:error, :invalid_token_type}
       {:error, reason} -> {:error, reason}
       _ -> {:error, :invalid_token}
     end
   end
 
-  @doc """
-  Revokes a token by storing it in Redis.
-  """
   def revoke_token(token, claims \\ nil) do
-    claims = claims || get_claims(token)
-
-    # Handle both wrapped {:ok, claims} and unwrapped claims map
-    exp =
+    claims =
       case claims do
-        {:ok, %{"exp" => e}} -> e
-        %{"exp" => e} -> e
-        _ -> nil
+        %{"jti" => _, "exp" => _} = decoded -> {:ok, decoded}
+        {:ok, %{"jti" => _, "exp" => _} = decoded} -> {:ok, decoded}
+        _ -> get_claims(token)
       end
 
-    case exp do
-      nil ->
-        {:error, :invalid_token}
-
-      exp ->
-        case TokenRevocation.revoke_token(token, exp) do
+    case claims do
+      {:ok, %{"jti" => jti, "exp" => exp}} ->
+        case TokenRevocation.revoke_jti(jti, exp) do
           {:ok, _} -> :ok
           {:error, reason} -> {:error, reason}
         end
+
+      _ ->
+        {:error, :invalid_token}
     end
   end
 
-  @doc """
-  Revokes all tokens for a user (logout from all devices).
-  """
-  def revoke_user_tokens(user_id) do
-    case TokenRevocation.revoke_user_tokens(user_id) do
+  def revoke_user_tokens(user_id, cutoff \\ nil) do
+    case TokenRevocation.revoke_user_tokens(user_id, cutoff) do
       {:ok, _} -> :ok
       {:error, reason} -> {:error, reason}
     end
@@ -132,24 +114,43 @@ defmodule JutsuWeb.Auth.Guardian do
   end
 
   defp get_claims(token) do
-    case decode_and_verify(__MODULE__, token) do
-      {:ok, claims} -> {:ok, claims}
+    decode_and_verify(token)
+  end
+
+  defp consume_refresh(%{"jti" => jti, "exp" => exp}) do
+    TokenRevocation.consume_jti(jti, exp)
+  end
+
+  defp consume_refresh(_), do: {:error, :invalid_token}
+
+  defp check_revocation(claims) do
+    with {:ok, false} <- check_user_cutoff(claims),
+         %{"jti" => jti} <- claims do
+      TokenRevocation.jti_revoked?(jti)
+    else
+      {:ok, true} -> {:ok, true}
       {:error, reason} -> {:error, reason}
+      _ -> {:error, :revocation_unavailable}
     end
   end
 
-  defp check_revocation(%{"jti" => jti, "sub" => user_id}) do
-    case TokenRevocation.user_tokens_revoked?(user_id) do
-      {:ok, true} ->
-        {:ok, true}
+  defp check_user_cutoff(%{"sub" => user_id} = claims) do
+    iat = claims["iat"]
 
-      {:ok, false} ->
-        TokenRevocation.jti_revoked?(jti)
+    case TokenRevocation.user_token_cutoff(user_id) do
+      {:ok, nil} ->
+        {:ok, false}
+
+      {:ok, cutoff} when is_integer(iat) and iat > cutoff ->
+        {:ok, false}
+
+      {:ok, _cutoff} ->
+        {:ok, true}
 
       {:error, reason} ->
         {:error, reason}
     end
   end
 
-  defp check_revocation(_claims), do: {:error, :revocation_unavailable}
+  defp check_user_cutoff(_claims), do: {:error, :revocation_unavailable}
 end

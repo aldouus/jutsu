@@ -25,6 +25,22 @@ export const getSession = Effect.gen(function* () {
     ),
   );
 
+  if (!payload?.jti) {
+    return null;
+  }
+
+  const user = yield* query((client) => client.GET("/auth/me")).pipe(
+    Effect.catchAll((error) =>
+      Effect.logWarning("Failed to confirm session with API", { error }).pipe(
+        Effect.map(() => null),
+      ),
+    ),
+  );
+
+  if (!user) {
+    return null;
+  }
+
   return payload;
 });
 

@@ -14,7 +14,7 @@ defmodule Jutsu.Accounts.WebAuthn do
     challenge =
       Wax.new_registration_challenge(
         attestation: "none",
-        user_verification: "preferred"
+        user_verification: "required"
       )
 
     challenge_id = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
@@ -50,7 +50,7 @@ defmodule Jutsu.Accounts.WebAuthn do
       attestation: "none",
       authenticatorSelection: %{
         residentKey: "preferred",
-        userVerification: "preferred"
+        userVerification: "required"
       },
       excludeCredentials: existing_credentials
     }
@@ -136,9 +136,14 @@ defmodule Jutsu.Accounts.WebAuthn do
              {passkey.credential_id, cose_key}
            ]) do
         {:ok, auth_data} ->
-          update_passkey_usage(passkey, auth_data.sign_count)
-          user = Repo.get!(Jutsu.Accounts.User, passkey.user_id)
-          {:ok, user}
+          case update_passkey_usage(passkey, auth_data.sign_count) do
+            {:ok, _} ->
+              user = Repo.get!(Jutsu.Accounts.User, passkey.user_id)
+              {:ok, user}
+
+            {:error, reason} ->
+              {:error, reason}
+          end
 
         {:error, reason} ->
           {:error, reason}
@@ -198,12 +203,16 @@ defmodule Jutsu.Accounts.WebAuthn do
   end
 
   defp update_passkey_usage(passkey, sign_count) do
-    passkey
-    |> Ecto.Changeset.change(%{
-      sign_count: sign_count,
-      last_used_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
-    |> Repo.update()
+    if passkey.sign_count > 0 and sign_count <= passkey.sign_count do
+      {:error, :cloned_authenticator}
+    else
+      passkey
+      |> Ecto.Changeset.change(%{
+        sign_count: sign_count,
+        last_used_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+      |> Repo.update()
+    end
   end
 
   defp webauthn_config(key) do

@@ -27,6 +27,10 @@ config :jutsu, JutsuWeb.Auth.Guardian,
   issuer: env!("JWT_ISSUER", :string, "jutsu"),
   secret_key: jwt_secret
 
+if config_env() == :prod do
+  config :sentry, dsn: System.get_env("SENTRY_DSN")
+end
+
 # ## Using releases
 #
 # If you use `mix release`, you need to explicitly enable the server

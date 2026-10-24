@@ -5,34 +5,29 @@ defmodule JutsuWeb.Auth.TokenRevocation do
 
   alias Jutsu.Redis
 
-  @doc """
-  Revokes a token by storing its JTI (JWT ID) in Redis.
-  """
   def revoke_token(token, exp) do
     with {:ok, %{"jti" => jti}} <- extract_jti(token) do
-      now = System.system_time(:second)
-      ttl = max(exp - now, 0) + 60
-      Redis.command(["SETEX", "revoked:#{jti}", ttl, "1"])
+      revoke_jti(jti, exp)
     end
   end
 
-  @doc """
-  Checks if a token is revoked by looking up its JTI in Redis.
-  Returns {:ok, false} if not revoked, {:ok, true} if revoked.
-  """
-  def revoked?(token) do
-    with {:ok, %{"jti" => jti}} <- extract_jti(token) do
-      jti_revoked?(jti)
-    else
-      {:error, reason} -> {:error, reason}
-      _ -> {:ok, false}
+  def revoke_jti(jti, exp) do
+    now = System.system_time(:second)
+    ttl = max(exp - now, 0) + 60
+    Redis.command(["SETEX", "revoked:#{jti}", ttl, "1"])
+  end
+
+  def consume_jti(jti, exp) do
+    now = System.system_time(:second)
+    ttl = max(exp - now, 0) + 60
+
+    case Redis.command(["SET", "revoked:#{jti}", "1", "EX", ttl, "NX"]) do
+      {:ok, "OK"} -> :ok
+      {:ok, nil} -> {:error, :token_revoked}
+      {:error, _} -> {:error, :revocation_unavailable}
     end
   end
 
-  @doc """
-  Checks if a token is revoked by JTI directly.
-  Returns {:ok, false} if not revoked, {:ok, true} if revoked.
-  """
   def jti_revoked?(jti) do
     case Redis.command(["GET", "revoked:#{jti}"]) do
       {:ok, nil} -> {:ok, false}
@@ -41,23 +36,25 @@ defmodule JutsuWeb.Auth.TokenRevocation do
     end
   end
 
-  @doc """
-  Revokes all tokens for a specific user.
-  """
-  def revoke_user_tokens(user_id) do
-    # Store user revocation with 7 days TTL (max refresh token lifetime)
+  def revoke_user_tokens(user_id, cutoff \\ nil) do
     ttl = 7 * 24 * 60 * 60
-    Redis.command(["SETEX", "revoked_user:#{user_id}", ttl, "1"])
+    cutoff = cutoff || System.system_time(:second)
+    Redis.command(["SETEX", "revoked_user:#{user_id}", ttl, Integer.to_string(cutoff)])
   end
 
-  @doc """
-  Check if all tokens for a user have been revoked.
-  """
-  def user_tokens_revoked?(user_id) do
+  def user_token_cutoff(user_id) do
     case Redis.command(["GET", "revoked_user:#{user_id}"]) do
-      {:ok, nil} -> {:ok, false}
-      {:ok, _} -> {:ok, true}
-      {:error, _} -> {:error, :revocation_unavailable}
+      {:ok, nil} ->
+        {:ok, nil}
+
+      {:ok, value} ->
+        case Integer.parse(to_string(value)) do
+          {cutoff, _} -> {:ok, cutoff}
+          :error -> {:ok, 0}
+        end
+
+      {:error, _} ->
+        {:error, :revocation_unavailable}
     end
   end
 

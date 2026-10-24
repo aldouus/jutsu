@@ -73,6 +73,7 @@ export interface ApiService {
 export const ApiClient = Context.GenericTag<ApiService>("ApiClient");
 
 const NO_CACHE_PATTERNS = [
+  "/auth",
   "/bookmarks",
   "/files",
   "/commits",

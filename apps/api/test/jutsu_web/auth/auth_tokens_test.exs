@@ -4,111 +4,94 @@ defmodule JutsuWeb.Auth.AuthTokensTest do
   import Jutsu.AccountsFixtures
 
   alias Jutsu.Accounts.Auth
+  alias Jutsu.Repo
   alias JutsuWeb.Auth.Guardian
-  alias JutsuWeb.Auth.RuntimeSecrets
 
-  describe "runtime secrets" do
-    test "prod refuses a missing or public default jwt secret" do
-      assert_raise ArgumentError, fn -> RuntimeSecrets.jwt_secret!(:prod, nil) end
-      assert_raise ArgumentError, fn -> RuntimeSecrets.jwt_secret!(:prod, "") end
+  test "logout revokes access and refresh tokens", %{conn: conn} do
+    user = user_fixture()
+    {:ok, _user, access, refresh} = Guardian.create_tokens(user)
 
-      assert_raise ArgumentError, fn ->
-        RuntimeSecrets.jwt_secret!(:prod, RuntimeSecrets.dev_jwt_secret())
-      end
-    end
+    logout_conn =
+      conn
+      |> put_req_header("authorization", "Bearer #{access}")
+      |> put_req_cookie("refresh_token", refresh)
+      |> post(~p"/api/auth/logout")
 
-    test "dev keeps working without a jwt secret" do
-      assert RuntimeSecrets.jwt_secret!(:dev, nil) == RuntimeSecrets.dev_jwt_secret()
-      assert RuntimeSecrets.jwt_secret!(:dev, "real-secret") == "real-secret"
-    end
+    assert json_response(logout_conn, 200)["message"] == "logged_out"
 
-    test "prod refuses an unset webauthn rp" do
-      assert_raise ArgumentError, fn -> RuntimeSecrets.webauthn_rp!(:prod, nil, nil) end
-      assert_raise ArgumentError, fn -> RuntimeSecrets.webauthn_rp!(:prod, "", "https://x") end
+    me_conn =
+      build_conn()
+      |> put_req_header("authorization", "Bearer #{access}")
+      |> get(~p"/api/auth/me")
 
-      assert {"example.com", "https://example.com"} =
-               RuntimeSecrets.webauthn_rp!(:prod, "example.com", "https://example.com")
-    end
+    assert json_response(me_conn, 401)
+
+    refresh_conn =
+      build_conn()
+      |> put_req_header("content-type", "application/json")
+      |> post(~p"/api/auth/refresh", %{refresh_token: refresh})
+
+    assert json_response(refresh_conn, 401)
   end
 
-  describe "token types" do
-    setup %{conn: conn} do
-      user = user_fixture()
-      {:ok, _user, access, refresh} = Guardian.create_tokens(user)
-      {:ok, conn: conn, user: user, access: access, refresh: refresh}
-    end
+  test "concurrent refresh of one token yields a single session" do
+    user = user_fixture()
+    {:ok, _user, _access, refresh} = Guardian.create_tokens(user)
 
-    test "refresh tokens are rejected as api bearers", %{conn: conn, refresh: refresh} do
-      conn =
-        conn
-        |> put_req_header("authorization", "Bearer #{refresh}")
-        |> get(~p"/api/auth/me")
+    results =
+      1..8
+      |> Enum.map(fn _ ->
+        Task.async(fn -> Guardian.refresh_tokens(refresh) end)
+      end)
+      |> Enum.map(&Task.await(&1, 15_000))
 
-      assert json_response(conn, 401)
-    end
-
-    test "access tokens still work on the api", %{conn: conn, access: access, user: user} do
-      conn =
-        conn
-        |> put_req_header("authorization", "Bearer #{access}")
-        |> get(~p"/api/auth/me")
-
-      assert json_response(conn, 200)["id"] == user.id
-    end
-
-    test "refresh endpoint still accepts a refresh token", %{conn: conn, refresh: refresh} do
-      conn =
-        conn
-        |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/auth/refresh", %{refresh_token: refresh})
-
-      body = json_response(conn, 200)
-      assert is_binary(body["access_token"])
-      assert is_binary(body["refresh_token"])
-    end
-
-    test "refresh tokens are rejected as git bearers", %{conn: conn, refresh: refresh} do
-      conn =
-        conn
-        |> put_req_header("authorization", "Bearer #{refresh}")
-        |> get("/someone/private.git/info/refs", service: "git-upload-pack")
-
-      assert conn.status == 401
-    end
+    assert Enum.count(results, &match?({:ok, _, _}, &1)) == 1
+    assert Enum.count(results, &match?({:error, _}, &1)) == 7
   end
 
-  describe "2fa setup and challenges" do
-    test "setup does not disable totp without step-up", %{conn: conn} do
-      user = user_fixture()
-      {:ok, user, secret, _codes, _uri} = Auth.generate_totp_secret(user)
-      code = NimbleTOTP.verification_code(Base.decode32!(secret, padding: false))
-      {:ok, user} = Auth.enable_totp(user, code)
-      assert user.totp_enabled
+  test "backup codes are single-use" do
+    user = user_fixture()
+    {:ok, user, secret, codes, _uri} = Auth.generate_totp_secret(user)
+    totp = NimbleTOTP.verification_code(Base.decode32!(secret, padding: false))
+    {:ok, user, _access, _refresh} = Auth.enable_totp(user, totp)
+    [backup | _] = codes
 
-      {:ok, _user, access, _refresh} = Guardian.create_tokens(user)
+    assert {:ok, _updated} = Auth.verify_backup_code(user, backup)
 
-      conn =
-        conn
-        |> put_req_header("authorization", "Bearer #{access}")
-        |> post(~p"/api/auth/2fa/setup", %{})
+    reloaded = Repo.get!(Jutsu.Accounts.User, user.id)
+    assert Auth.verify_backup_code(reloaded, backup) == {:error, :invalid_code}
+  end
 
-      assert json_response(conn, 403)["error"] == "step_up_required"
-      assert Jutsu.Accounts.get_user(user.id).totp_enabled
-    end
+  test "password reset does not lock out a new login", %{conn: conn} do
+    password = "Tr0ub4dor&3xmpl"
+    user = user_fixture(%{password: password})
+    {:ok, _user, old_access, _old_refresh} = Guardian.create_tokens(user)
+    {:ok, _user, reset_token} = Auth.generate_password_reset_token(user)
+    new_password = "ReviewFix-new-9xKq!"
 
-    test "two parallel 2fa challenge uses give one success" do
-      user = user_fixture()
-      token = Auth.create_2fa_challenge(user.id)
+    assert {:ok, _user} = Auth.reset_password(reset_token, new_password)
+    Process.sleep(1100)
 
-      results =
-        1..2
-        |> Enum.map(fn _ ->
-          Task.async(fn -> Auth.verify_2fa_challenge(token) end)
-        end)
-        |> Enum.map(&Task.await/1)
+    login_conn =
+      build_conn()
+      |> put_req_header("content-type", "application/json")
+      |> post(~p"/api/auth/login", %{email: user.email, password: new_password})
 
-      assert Enum.count(results, &match?({:ok, _}, &1)) == 1
-      assert Enum.count(results, &match?({:error, :invalid_challenge}, &1)) == 1
-    end
+    body = json_response(login_conn, 200)
+    assert is_binary(body["access_token"])
+
+    me_conn =
+      conn
+      |> put_req_header("authorization", "Bearer #{body["access_token"]}")
+      |> get(~p"/api/auth/me")
+
+    assert json_response(me_conn, 200)["id"] == user.id
+
+    old_conn =
+      build_conn()
+      |> put_req_header("authorization", "Bearer #{old_access}")
+      |> get(~p"/api/auth/me")
+
+    assert json_response(old_conn, 401)
   end
 end

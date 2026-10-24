@@ -32,9 +32,16 @@ export interface JWTPayload {
 export const verifyJWT = (token: string) =>
   Effect.tryPromise({
     try: async () => {
+      const issuer = (process.env.JWT_ISSUER || "jutsu").trim();
       const { payload } = await jwtVerify(token, getSecret(), {
         algorithms: ["HS512"],
+        issuer,
       });
+
+      if (typeof payload.jti !== "string" || payload.jti.length === 0) {
+        throw new Error("missing jti");
+      }
+
       return payload as unknown as JWTPayload;
     },
     catch: (error) =>

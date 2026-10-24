@@ -4,6 +4,8 @@ defmodule JutsuWeb.Auth.RuntimeSecrets do
   @dev_jwt_secret "dev_secret_change_me"
 
   def jwt_secret!(env, secret) do
+    secret = if is_binary(secret), do: String.trim(secret), else: secret
+
     cond do
       env == :prod and blank?(secret) ->
         raise ArgumentError,
