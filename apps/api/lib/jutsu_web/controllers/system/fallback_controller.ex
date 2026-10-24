@@ -29,6 +29,12 @@ defmodule JutsuWeb.FallbackController do
     |> render(:"403")
   end
 
+  def call(conn, {:error, reason}) when reason in [:invalid_url, :path_escape] do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> json(%{error: "invalid repository url"})
+  end
+
   def call(conn, {:error, :invalid_github_url}) do
     conn
     |> put_status(:bad_request)
@@ -50,7 +56,10 @@ defmodule JutsuWeb.FallbackController do
   def call(conn, {:error, :github_access_denied}) do
     conn
     |> put_status(:forbidden)
-    |> json(%{error: "Access denied to GitHub repository. A valid token may be required for private repos."})
+    |> json(%{
+      error:
+        "Access denied to GitHub repository. A valid token may be required for private repos."
+    })
   end
 
   # Generic error fallback

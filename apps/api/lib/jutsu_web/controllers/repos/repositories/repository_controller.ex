@@ -35,7 +35,11 @@ defmodule JutsuWeb.RepositoryController do
               type: :object,
               properties: %{
                 data: %{type: :array, items: RepositorySchema.json_schema()},
-                next_cursor: %{type: :string, nullable: true, description: "Cursor for next page, null if no more results"}
+                next_cursor: %{
+                  type: :string,
+                  nullable: true,
+                  description: "Cursor for next page, null if no more results"
+                }
               },
               required: [:data]
             }
@@ -68,7 +72,11 @@ defmodule JutsuWeb.RepositoryController do
         Repos.list_public_repositories_paginated(params)
       end
 
-    render(conn, :index, repositories: repositories, next_cursor: next, current_user: current_user)
+    render(conn, :index,
+      repositories: repositories,
+      next_cursor: next,
+      current_user: current_user
+    )
   end
 
   operation :create,
@@ -106,22 +114,26 @@ defmodule JutsuWeb.RepositoryController do
 
     name = Map.get(base_params, "name") || Map.get(base_params, :name)
     url_param = Map.get(base_params, "url") || Map.get(base_params, :url)
+    {owner_slug, owner_fields} = create_owner(current_user, base_params)
+
+    built_url =
+      if is_binary(owner_slug) and is_binary(name) do
+        owner_slug <> "/" <> name
+      end
 
     url =
       cond do
-        is_binary(url_param) and String.contains?(url_param, "/") ->
+        is_binary(url_param) and Jutsu.Git.Storage.validate_repo_url(url_param) != :ok ->
           url_param
-
-        is_binary(name) and is_map(current_user) and Map.has_key?(current_user, :username) ->
-          current_user.username <> "/" <> name
 
         true ->
-          url_param
+          built_url
       end
 
     repository_params =
       base_params
-      |> Map.put_new("owner_user_id", current_user && current_user.id)
+      |> Map.drop(["url", :url, "owner_user_id", :owner_user_id])
+      |> Map.merge(owner_fields)
       |> maybe_put("url", url)
 
     with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
@@ -135,7 +147,9 @@ defmodule JutsuWeb.RepositoryController do
   operation :show,
     operation_id: "get_repository",
     summary: "Get repository",
-    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       ok: [
         description: "Repository",
@@ -160,7 +174,12 @@ defmodule JutsuWeb.RepositoryController do
     operation_id: "get_repository_by_url",
     summary: "Get public repository by owner and name",
     parameters: [
-      owner: [in: :path, description: "Repository owner username", schema: %{type: :string}, required: true],
+      owner: [
+        in: :path,
+        description: "Repository owner username",
+        schema: %{type: :string},
+        required: true
+      ],
       name: [in: :path, description: "Repository name", schema: %{type: :string}, required: true]
     ],
     responses: [
@@ -206,10 +225,36 @@ defmodule JutsuWeb.RepositoryController do
   defp maybe_put(map, _key, value) when value in ["", :""], do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
+  defp create_owner(current_user, params) do
+    team_id = Map.get(params, "owner_team_id") || Map.get(params, :owner_team_id)
+
+    if is_binary(team_id) and team_id != "" do
+      case Jutsu.Repo.get(Jutsu.Accounts.Team, team_id) do
+        %{slug: slug} when is_binary(slug) and slug != "" ->
+          {slug, %{"owner_team_id" => team_id}}
+
+        _ ->
+          caller_owner(current_user)
+      end
+    else
+      caller_owner(current_user)
+    end
+  end
+
+  defp caller_owner(%{id: id, username: username}) when is_binary(username) do
+    {username, %{"owner_user_id" => id, "owner_team_id" => nil}}
+  end
+
+  defp caller_owner(_) do
+    {nil, %{}}
+  end
+
   operation :update,
     operation_id: "update_repository",
     summary: "Update repository",
-    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
       content: %{
@@ -257,7 +302,9 @@ defmodule JutsuWeb.RepositoryController do
   operation :delete,
     operation_id: "delete_repository",
     summary: "Delete repository",
-    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       accepted: [description: "Accepted — deletion is processing in the background"]
     ]

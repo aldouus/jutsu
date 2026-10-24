@@ -7,6 +7,7 @@ defmodule JutsuWeb.GitHTTPController do
   use JutsuWeb, :controller
 
   alias Jutsu.Repos
+  alias Jutsu.Repos.Repository
   alias Jutsu.Git.Storage
 
   require Logger
@@ -17,8 +18,9 @@ defmodule JutsuWeb.GitHTTPController do
   """
   def handle(conn, %{"owner" => owner, "repo_path" => repo_path, "path" => path_info}) do
     with :ok <- validate_segments(owner, repo_path),
+         :ok <- validate_path_info(path_info),
          url <- normalize_url(owner, repo_path),
-         repository <- get_repo_by_url!(url),
+         {:ok, repository} <- fetch_repo(url),
          :ok <- authorize_request(conn, repository) do
       operation = determine_operation(conn)
       serve_git_http_backend(conn, repository, path_info, operation)
@@ -33,6 +35,9 @@ defmodule JutsuWeb.GitHTTPController do
 
       {:error, :bad_request} ->
         send_resp(conn, 400, "Bad Request")
+
+      {:error, :not_found} ->
+        send_resp(conn, 404, "Not Found")
     end
   end
 
@@ -49,6 +54,11 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp do_serve_git_http_backend(conn, repository, path_info, operation) do
+    case Storage.safe_repo_path(repository.url) do
+      {:ok, path} -> Storage.ensure_export_ok(path)
+      {:error, _} -> :ok
+    end
+
     Logger.debug("Git HTTP: #{conn.method} #{Enum.join(path_info, "/")} for #{repository.url}")
 
     content_type = Plug.Conn.get_req_header(conn, "content-type") |> List.first("")
@@ -89,18 +99,25 @@ defmodule JutsuWeb.GitHTTPController do
     idle_timeout = get_idle_timeout()
     max_deadline = System.monotonic_time(:millisecond) + get_max_timeout()
 
-    shell_cmd = "cat #{temp_file} | git http-backend"
+    git = System.find_executable("git") || "git"
 
     port =
       Port.open(
-        {:spawn, shell_cmd},
+        {:spawn_executable, git},
         [
           :binary,
           :exit_status,
-          {:env, cgi_env},
-          :stderr_to_stdout
+          :use_stdio,
+          :stderr_to_stdout,
+          {:args, ["http-backend"]},
+          {:env, cgi_env}
         ]
       )
+
+    if body_size > 0 do
+      File.stream!(temp_file, 65_536)
+      |> Enum.each(fn chunk -> Port.command(port, chunk) end)
+    end
 
     {response_conn, success} =
       case receive_cgi_response(port, idle_timeout, max_deadline) do
@@ -164,7 +181,11 @@ defmodule JutsuWeb.GitHTTPController do
   end
 
   defp do_stream_body(conn, file, size) do
-    case Plug.Conn.read_body(conn, length: 8_000_000, read_length: 1_000_000, read_timeout: get_idle_timeout()) do
+    case Plug.Conn.read_body(conn,
+           length: 8_000_000,
+           read_length: 1_000_000,
+           read_timeout: get_idle_timeout()
+         ) do
       {:ok, data, conn} ->
         IO.binwrite(file, data)
         {:ok, conn, size + byte_size(data)}
@@ -248,7 +269,7 @@ defmodule JutsuWeb.GitHTTPController do
       {~c"QUERY_STRING", String.to_charlist(query_string)},
       {~c"CONTENT_TYPE", String.to_charlist(content_type)},
       {~c"GIT_PROJECT_ROOT", String.to_charlist(git_project_root)},
-      {~c"GIT_HTTP_EXPORT_ALL", ~c"1"},
+      {~c"PATH", String.to_charlist(System.get_env("PATH", "/usr/bin:/bin"))},
       {~c"REMOTE_USER", String.to_charlist(remote_user)},
       {~c"REMOTE_ADDR", String.to_charlist(remote_addr)},
       {~c"PATH_TRANSLATED", String.to_charlist(Path.join(git_project_root, repo_relative_path))},
@@ -295,14 +316,36 @@ defmodule JutsuWeb.GitHTTPController do
               [header_data, body_data] ->
                 parsed_headers = parse_cgi_headers(header_data)
                 Logger.debug("Parsed CGI headers: #{inspect(parsed_headers)}")
-                receive_cgi_response(port, idle_timeout, max_deadline, parsed_headers, body_data, new_idle_deadline)
+
+                receive_cgi_response(
+                  port,
+                  idle_timeout,
+                  max_deadline,
+                  parsed_headers,
+                  body_data,
+                  new_idle_deadline
+                )
 
               [_partial] ->
-                receive_cgi_response(port, idle_timeout, max_deadline, [], combined, new_idle_deadline)
+                receive_cgi_response(
+                  port,
+                  idle_timeout,
+                  max_deadline,
+                  [],
+                  combined,
+                  new_idle_deadline
+                )
             end
 
           _ ->
-            receive_cgi_response(port, idle_timeout, max_deadline, headers, body <> data, new_idle_deadline)
+            receive_cgi_response(
+              port,
+              idle_timeout,
+              max_deadline,
+              headers,
+              body <> data,
+              new_idle_deadline
+            )
         end
 
       {^port, {:exit_status, status}} ->
@@ -414,29 +457,17 @@ defmodule JutsuWeb.GitHTTPController do
         else
           {:error, if(current_user, do: :forbidden, else: :unauthorized)}
         end
-
-      _ ->
-        :ok
     end
   end
 
   defp determine_operation(conn) do
     path = conn.path_info |> List.last() || ""
+    service = conn.params["service"]
 
-    cond do
-      String.contains?(path, "git-upload-pack") or String.contains?(path, "upload-pack") ->
-        :fetch
-
-      String.contains?(path, "git-receive-pack") or String.contains?(path, "receive-pack") ->
-        :push
-
-      true ->
-        # info/refs endpoint - check service parameter
-        case conn.params["service"] do
-          "git-upload-pack" -> :fetch
-          "git-receive-pack" -> :push
-          _ -> :other
-        end
+    if String.contains?(path, "receive-pack") or service == "git-receive-pack" do
+      :push
+    else
+      :fetch
     end
   end
 
@@ -451,25 +482,43 @@ defmodule JutsuWeb.GitHTTPController do
     owner <> "/" <> repo
   end
 
-  defp get_repo_by_url!(url) do
-    case :erlang.function_exported(Repos, :get_repository_by_url!, 1) do
-      true ->
-        apply(Repos, :get_repository_by_url!, [url])
+  defp fetch_repo(url) do
+    case Repos.get_repository_by_url(url) do
+      %Repository{deletion_status: status} when is_binary(status) ->
+        {:error, :not_found}
 
-      false ->
-        alias Jutsu.Repos.Repository
-        alias Jutsu.Repo
-        Repo.get_by!(Repository, url: url)
+      %Repository{} = repository ->
+        {:ok, repository}
+
+      nil ->
+        {:error, :not_found}
     end
   end
 
   defp validate_segments(owner, repo_path) do
     valid =
       String.match?(owner, ~r/^[-A-Za-z0-9_\.]+$/) and
-        String.match?(repo_path, ~r/^[-A-Za-z0-9_\.]+(\\.git)?$/)
+        String.match?(repo_path, ~r/^[-A-Za-z0-9_\.]+(\.git)?$/)
 
     if valid, do: :ok, else: {:error, :bad_request}
   end
+
+  defp validate_path_info(path_info) when is_list(path_info) and path_info != [] do
+    if Enum.all?(path_info, &valid_path_segment?/1) do
+      :ok
+    else
+      {:error, :bad_request}
+    end
+  end
+
+  defp validate_path_info(_), do: {:error, :bad_request}
+
+  defp valid_path_segment?(seg) when is_binary(seg) do
+    seg != "" and seg != "." and seg != ".." and
+      not String.contains?(seg, ["\0", "/", "\\"])
+  end
+
+  defp valid_path_segment?(_), do: false
 
   defp allow_unauthenticated_fetch? do
     jj = Application.get_env(:jutsu, :jj) || []

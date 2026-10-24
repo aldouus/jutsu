@@ -40,38 +40,99 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
+  @spec validate_repo_url(term()) :: :ok | {:error, :invalid_url}
+  def validate_repo_url(url) when is_binary(url) do
+    if valid_repo_url?(url), do: :ok, else: {:error, :invalid_url}
+  end
+
+  def validate_repo_url(_), do: {:error, :invalid_url}
+
+  @spec valid_repo_name?(term()) :: boolean()
+  def valid_repo_name?(name) when is_binary(name) do
+    valid_name_segment?(name)
+  end
+
+  def valid_repo_name?(_), do: false
+
+  @spec safe_repo_path(term()) :: {:ok, String.t()} | {:error, :invalid_url | :path_escape}
+  def safe_repo_path(url) do
+    with :ok <- validate_repo_url(url) do
+      root = Path.expand(repos_root())
+      expanded = Path.expand(Path.join(root, url <> ".git"))
+
+      if path_inside_root?(expanded, root) do
+        {:ok, expanded}
+      else
+        {:error, :path_escape}
+      end
+    end
+  end
+
   @spec repo_path(String.t()) :: String.t()
   def repo_path(url) do
-    Path.join(repos_root(), url <> ".git")
+    case safe_repo_path(url) do
+      {:ok, path} ->
+        path
+
+      {:error, reason} ->
+        raise ArgumentError, "invalid repository url (#{reason})"
+    end
   end
 
   @spec ensure_owner_dir(String.t()) :: :ok | {:error, term()}
   def ensure_owner_dir(url) do
-    [owner | _] = String.split(url, "/", parts: 2)
-    dir = Path.join(repos_root(), owner)
-    File.mkdir_p(dir)
+    with {:ok, path} <- safe_repo_path(url) do
+      File.mkdir_p(Path.dirname(path))
+    end
   end
 
   @spec init_bare(String.t()) :: :ok | {:error, term()}
   def init_bare(url) do
-    with :ok <- ensure_owner_dir(url) do
-      path = repo_path(url)
-
+    with {:ok, path} <- safe_repo_path(url),
+         :ok <- File.mkdir_p(Path.dirname(path)) do
       case File.dir?(path) do
         true ->
           install_hooks(path)
+          ensure_export_ok(path)
           :ok
 
         false ->
           with {_, 0} <- System.cmd("git", ["init", "--bare", path]),
                :ok <- configure_repo(path) do
             install_hooks(path)
+            ensure_export_ok(path)
             :ok
           else
             {out, code} -> {:error, {:git_init_failed, code, out}}
           end
       end
     end
+  end
+
+  defp valid_repo_url?(url) do
+    not String.contains?(url, [<<0>>, "\\"]) and valid_url_segments?(String.split(url, "/"))
+  end
+
+  defp valid_url_segments?([owner, name]) do
+    valid_name_segment?(owner) and valid_name_segment?(name)
+  end
+
+  defp valid_url_segments?([name]) do
+    valid_name_segment?(name)
+  end
+
+  defp valid_url_segments?(_), do: false
+
+  defp valid_name_segment?(seg) when is_binary(seg) do
+    seg != "" and seg != "." and seg != ".." and
+      not String.contains?(seg, ["/", "\\", <<0>>, ".."])
+  end
+
+  defp valid_name_segment?(_), do: false
+
+  defp path_inside_root?(path, root) do
+    root = String.trim_trailing(root, "/")
+    path == root or String.starts_with?(path, root <> "/")
   end
 
   defp configure_repo(path) do
@@ -94,9 +155,8 @@ defmodule Jutsu.Git.Storage do
   @spec clone_mirror(String.t(), String.t(), String.t() | nil) ::
           {:ok, String.t()} | {:error, term()}
   def clone_mirror(source_url, repo_url, token \\ nil) do
-    with :ok <- ensure_owner_dir(repo_url) do
-      path = repo_path(repo_url)
-
+    with {:ok, path} <- safe_repo_path(repo_url),
+         :ok <- File.mkdir_p(Path.dirname(path)) do
       if File.dir?(path) do
         {:error, :already_exists}
       else
@@ -115,6 +175,7 @@ defmodule Jutsu.Git.Storage do
           {_, 0} ->
             configure_repo(path)
             install_hooks(path)
+            ensure_export_ok(path)
             {:ok, path}
 
           {out, code} ->
@@ -126,13 +187,20 @@ defmodule Jutsu.Git.Storage do
 
   @spec delete_repo(String.t()) :: :ok | {:error, term()}
   def delete_repo(url) do
-    path = repo_path(url)
+    with {:ok, path} <- safe_repo_path(url) do
+      if File.dir?(path) do
+        File.rm_rf!(path)
+      end
 
-    if File.dir?(path) do
-      File.rm_rf!(path)
       :ok
-    else
-      :ok
+    end
+  end
+
+  @spec ensure_export_ok(String.t()) :: :ok | {:error, term()}
+  def ensure_export_ok(path) when is_binary(path) do
+    case File.touch(Path.join(path, "git-daemon-export-ok")) do
+      :ok -> :ok
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -241,17 +309,22 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  @spec get_file_at_commit(String.t(), String.t(), String.t()) :: {:ok, String.t()} | {:error, term()}
+  @spec get_file_at_commit(String.t(), String.t(), String.t()) ::
+          {:ok, String.t()} | {:error, term()}
   def get_file_at_commit(url, commit_sha, file_path) do
     path = repo_path(url)
 
-    case System.cmd("git", ["show", "#{commit_sha}:#{file_path}"], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["show", "#{commit_sha}:#{file_path}"],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {content, 0} -> {:ok, content}
       {_err, _code} -> {:error, :file_not_found}
     end
   end
 
-  @spec get_file_size(String.t(), String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec get_file_size(String.t(), String.t(), String.t()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   def get_file_size(url, commit_sha, file_path) do
     path = repo_path(url)
 
@@ -282,7 +355,13 @@ defmodule Jutsu.Git.Storage do
     collect_port_data(port, max_bytes, <<>>)
   end
 
-  @spec get_file_at_commit_range(String.t(), String.t(), String.t(), non_neg_integer(), non_neg_integer()) ::
+  @spec get_file_at_commit_range(
+          String.t(),
+          String.t(),
+          String.t(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) ::
           {:ok, String.t()} | {:error, term()}
   def get_file_at_commit_range(url, commit_sha, file_path, offset, length) do
     path = repo_path(url)
@@ -425,7 +504,10 @@ defmodule Jutsu.Git.Storage do
     # For merge commits, diff-tree with just a SHA produces a combined diff that
     # is empty when there are no conflicts. Diff against the first parent instead.
     args =
-      case System.cmd("git", ["rev-parse", "--verify", "#{commit_sha}^"], cd: path, stderr_to_stdout: true) do
+      case System.cmd("git", ["rev-parse", "--verify", "#{commit_sha}^"],
+             cd: path,
+             stderr_to_stdout: true
+           ) do
         {_parent, 0} ->
           ["diff-tree", "--no-commit-id", "-r", "--name-status", "#{commit_sha}^", commit_sha]
 
@@ -478,7 +560,10 @@ defmodule Jutsu.Git.Storage do
   def merge_branches(url, source_ref, target_ref, message, :merge) do
     path = repo_path(url)
 
-    case System.cmd("git", ["merge-base", source_ref, target_ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["merge-base", source_ref, target_ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {_, 0} ->
         case System.cmd(
                "git",
@@ -511,7 +596,10 @@ defmodule Jutsu.Git.Storage do
   def merge_branches(url, source_ref, target_ref, message, :rebase) do
     path = repo_path(url)
 
-    case System.cmd("git", ["merge-base", target_ref, source_ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["merge-base", target_ref, source_ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {merge_base, 0} ->
         merge_base = String.trim(merge_base)
 
@@ -545,7 +633,10 @@ defmodule Jutsu.Git.Storage do
   def merge_branches(url, source_ref, target_ref, message, :squash) do
     path = repo_path(url)
 
-    case System.cmd("git", ["merge-base", source_ref, target_ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["merge-base", source_ref, target_ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {_, 0} ->
         case System.cmd(
                "git",
@@ -626,7 +717,10 @@ defmodule Jutsu.Git.Storage do
         end
 
       {_err, _code} ->
-        case System.cmd("git", ["rev-parse", "#{commit_sha}^{tree}"], cd: path, stderr_to_stdout: true) do
+        case System.cmd("git", ["rev-parse", "#{commit_sha}^{tree}"],
+               cd: path,
+               stderr_to_stdout: true
+             ) do
           {tree_sha, 0} ->
             tree = String.trim(tree_sha)
 
@@ -669,7 +763,8 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  @spec list_commits_between(String.t(), String.t(), String.t()) :: {:ok, list(map())} | {:error, term()}
+  @spec list_commits_between(String.t(), String.t(), String.t()) ::
+          {:ok, list(map())} | {:error, term()}
   def list_commits_between(url, base_ref, head_ref) do
     path = repo_path(url)
 
@@ -783,18 +878,25 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
-  @spec get_file_diff(String.t(), String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec get_file_diff(String.t(), String.t(), String.t(), String.t()) ::
+          {:ok, map()} | {:error, term()}
   def get_file_diff(url, base_ref, head_ref, file_path) do
     repo = repo_path(url)
 
     old_content =
-      case System.cmd("git", ["show", "#{base_ref}:#{file_path}"], cd: repo, stderr_to_stdout: true) do
+      case System.cmd("git", ["show", "#{base_ref}:#{file_path}"],
+             cd: repo,
+             stderr_to_stdout: true
+           ) do
         {content, 0} -> content
         _ -> nil
       end
 
     new_content =
-      case System.cmd("git", ["show", "#{head_ref}:#{file_path}"], cd: repo, stderr_to_stdout: true) do
+      case System.cmd("git", ["show", "#{head_ref}:#{file_path}"],
+             cd: repo,
+             stderr_to_stdout: true
+           ) do
         {content, 0} -> content
         _ -> nil
       end
@@ -806,7 +908,9 @@ defmodule Jutsu.Git.Storage do
   def list_refs(url) do
     path = repo_path(url)
 
-    case System.cmd("git", ["for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads"],
+    case System.cmd(
+           "git",
+           ["for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads"],
            cd: path,
            stderr_to_stdout: true
          ) do
@@ -886,7 +990,10 @@ defmodule Jutsu.Git.Storage do
   def list_files_at_ref(url, ref) do
     path = repo_path(url)
 
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", ref], cd: path, stderr_to_stdout: true) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", ref],
+           cd: path,
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         files =
           output
