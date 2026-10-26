@@ -216,4 +216,18 @@ if config_env() == :dev do
 end
 
 # Configure Redis/Valkey for rate limiting (all environments)
-config :jutsu, :rate_limit, redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379"
+trusted_proxies =
+  (System.get_env("TRUSTED_PROXIES") || "")
+  |> String.split(",", trim: true)
+  |> Enum.map(&String.trim/1)
+  |> Enum.reject(&(&1 == ""))
+
+config :jutsu, :rate_limit,
+  redis_url: System.get_env("REDIS_URL") || "redis://localhost:6379",
+  trusted_proxies: trusted_proxies
+
+if System.get_env("JUTSU_ENABLE_RATE_LIMIT") in ~w(1 true) do
+  config :jutsu, :rate_limit, disabled: false
+end
+
+config :jutsu, :actions, clone_base_url: System.get_env("ACTIONS_CLONE_BASE_URL")

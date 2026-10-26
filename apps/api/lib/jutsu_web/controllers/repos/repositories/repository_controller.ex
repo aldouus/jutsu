@@ -127,16 +127,19 @@ defmodule JutsuWeb.RepositoryController do
           url_param
       end
 
-    repository_params =
-      base_params
-      |> Map.put_new("owner_user_id", current_user && current_user.id)
-      |> maybe_put("url", url)
+    with {:ok, {_owner_slug, owner_fields}} <- create_owner(current_user, base_params) do
+      repository_params =
+        base_params
+        |> Map.drop(["owner_user_id", :owner_user_id, "owner_team_id", :owner_team_id])
+        |> Map.merge(owner_fields)
+        |> maybe_put("url", url)
 
-    with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/repositories/#{repository}")
-      |> render(:show, repository: repository, current_user: current_user)
+      with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
+        conn
+        |> put_status(:created)
+        |> put_resp_header("location", ~p"/api/repositories/#{repository}")
+        |> render(:show, repository: repository, current_user: current_user)
+      end
     end
   end
 
@@ -220,6 +223,48 @@ defmodule JutsuWeb.RepositoryController do
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, _key, value) when value in ["", :""], do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  defp create_owner(current_user, params) do
+    team_id = Map.get(params, "owner_team_id") || Map.get(params, :owner_team_id)
+
+    if is_binary(team_id) and team_id != "" do
+      authorize_team_owner(current_user, team_id)
+    else
+      caller_owner(current_user)
+    end
+  end
+
+  defp authorize_team_owner(current_user, team_id) do
+    case Jutsu.Repo.get(Jutsu.Accounts.Team, team_id) do
+      %{id: id, slug: slug} when is_binary(slug) and slug != "" ->
+        if team_owner_allowed?(current_user, id) do
+          {:ok, {slug, %{"owner_team_id" => id}}}
+        else
+          {:error, :forbidden}
+        end
+
+      _ ->
+        {:error, :forbidden}
+    end
+  end
+
+  defp team_owner_allowed?(user, team_id) do
+    Jutsu.Repos.RepoAccess.is_admin?(user) or team_member?(user && user.id, team_id)
+  end
+
+  defp team_member?(user_id, team_id) when is_binary(user_id) and is_binary(team_id) do
+    not is_nil(Jutsu.Repo.get_by(Jutsu.Accounts.TeamMember, user_id: user_id, team_id: team_id))
+  end
+
+  defp team_member?(_, _), do: false
+
+  defp caller_owner(%{id: id, username: username}) when is_binary(username) do
+    {:ok, {username, %{"owner_user_id" => id, "owner_team_id" => nil}}}
+  end
+
+  defp caller_owner(_) do
+    {:ok, {nil, %{}}}
+  end
 
   operation :update,
     operation_id: "update_repository",
