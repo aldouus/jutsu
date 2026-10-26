@@ -68,9 +68,9 @@ defmodule JutsuWeb.Auth.AuthTokensTest do
     {:ok, _user, old_access, _old_refresh} = Guardian.create_tokens(user)
     {:ok, _user, reset_token} = Auth.generate_password_reset_token(user)
     new_password = "ReviewFix-new-9xKq!"
+    Process.sleep(1100)
 
     assert {:ok, _user} = Auth.reset_password(reset_token, new_password)
-    Process.sleep(1100)
 
     login_conn =
       build_conn()
@@ -93,5 +93,28 @@ defmodule JutsuWeb.Auth.AuthTokensTest do
       |> get(~p"/api/auth/me")
 
     assert json_response(old_conn, 401)
+  end
+
+  test "legacy user revoke marker keeps existing tokens revoked", %{conn: conn} do
+    user = user_fixture()
+    {:ok, _user, access, _refresh} = Guardian.create_tokens(user)
+
+    assert {:ok, _} = Jutsu.Redis.command(["SETEX", "revoked_user:#{user.id}", 3600, "1"])
+
+    revoked_conn =
+      conn
+      |> put_req_header("authorization", "Bearer #{access}")
+      |> get(~p"/api/auth/me")
+
+    assert json_response(revoked_conn, 401)
+
+    {:ok, _user, new_access, _new_refresh} = Guardian.create_tokens(user)
+
+    fresh_conn =
+      build_conn()
+      |> put_req_header("authorization", "Bearer #{new_access}")
+      |> get(~p"/api/auth/me")
+
+    assert json_response(fresh_conn, 200)["id"] == user.id
   end
 end

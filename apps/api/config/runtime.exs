@@ -28,7 +28,13 @@ config :jutsu, JutsuWeb.Auth.Guardian,
   secret_key: jwt_secret
 
 if config_env() == :prod do
-  config :sentry, dsn: System.get_env("SENTRY_DSN")
+  case System.get_env("SENTRY_DSN") do
+    dsn when is_binary(dsn) and dsn != "" ->
+      config :sentry, dsn: dsn
+
+    _ ->
+      :ok
+  end
 end
 
 # ## Using releases

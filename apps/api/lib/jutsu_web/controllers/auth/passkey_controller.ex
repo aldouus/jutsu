@@ -43,15 +43,8 @@ defmodule JutsuWeb.PasskeyController do
       |> put_status(:forbidden)
       |> json(%{error: "step_up_required"})
     else
-      case WebAuthn.generate_registration_challenge(user) do
-        {:ok, options} ->
-          json(conn, options)
-
-        {:error, _reason} ->
-          conn
-          |> put_status(:internal_server_error)
-          |> json(%{error: "Failed to generate challenge"})
-      end
+      {:ok, options} = WebAuthn.generate_registration_challenge(user)
+      json(conn, options)
     end
   end
 
@@ -185,15 +178,8 @@ defmodule JutsuWeb.PasskeyController do
           end
       end
 
-    case WebAuthn.generate_authentication_challenge(user_id) do
-      {:ok, options} ->
-        json(conn, options)
-
-      {:error, _reason} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to generate challenge"})
-    end
+    {:ok, options} = WebAuthn.generate_authentication_challenge(user_id)
+    json(conn, options)
   end
 
   operation :authenticate_verify,

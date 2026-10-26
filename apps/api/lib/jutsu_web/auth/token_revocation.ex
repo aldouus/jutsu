@@ -48,17 +48,30 @@ defmodule JutsuWeb.Auth.TokenRevocation do
         {:ok, nil}
 
       {:ok, value} ->
-        case Integer.parse(to_string(value)) do
-          {cutoff, _} -> {:ok, cutoff}
-          :error -> {:ok, 0}
-        end
+        parse_user_cutoff(user_id, value)
 
       {:error, _} ->
         {:error, :revocation_unavailable}
     end
   end
 
+  defp parse_user_cutoff(user_id, value) do
+    case Integer.parse(to_string(value)) do
+      {cutoff, ""} when cutoff >= 1_000_000_000 ->
+        {:ok, cutoff}
+
+      _ ->
+        migrate_legacy_cutoff(user_id)
+    end
+  end
+
+  defp migrate_legacy_cutoff(user_id) do
+    now = System.system_time(:second)
+    _ = revoke_user_tokens(user_id, now)
+    {:ok, :all}
+  end
+
   defp extract_jti(token) do
-    Guardian.decode_and_verify(JutsuWeb.Auth.Guardian, token)
+    JutsuWeb.Auth.Guardian.decode_and_verify(token)
   end
 end

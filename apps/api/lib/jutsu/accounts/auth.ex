@@ -122,15 +122,8 @@ defmodule Jutsu.Accounts.Auth do
         })
         |> User.changeset(%{password: new_password})
 
-      case Repo.update(changeset) do
-        {:ok, user} ->
-          case JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id) do
-            :ok -> {:ok, user}
-            {:error, reason} -> {:error, reason}
-          end
-
-        {:error, changeset} ->
-          {:error, changeset}
+      with :ok <- JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id) do
+        Repo.update(changeset)
       end
     end
   end
@@ -188,12 +181,10 @@ defmodule Jutsu.Accounts.Auth do
               totp_enabled: true
             })
 
-          with {:ok, user} <- Repo.update(changeset),
+          with :ok <- JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id),
+               {:ok, user} <- Repo.update(changeset),
                {:ok, user, access_token, refresh_token} <-
-                 JutsuWeb.Auth.Guardian.create_tokens(user),
-               {:ok, claims} <- JutsuWeb.Auth.Guardian.decode_and_verify(access_token),
-               :ok <-
-                 JutsuWeb.Auth.Guardian.revoke_user_tokens(user.id, claims["iat"] - 1) do
+                 JutsuWeb.Auth.Guardian.create_tokens(user) do
             {:ok, user, access_token, refresh_token}
           end
         else

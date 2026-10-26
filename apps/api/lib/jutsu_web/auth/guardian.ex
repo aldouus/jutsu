@@ -141,7 +141,10 @@ defmodule JutsuWeb.Auth.Guardian do
       {:ok, nil} ->
         {:ok, false}
 
-      {:ok, cutoff} when is_integer(iat) and iat > cutoff ->
+      {:ok, :all} ->
+        {:ok, true}
+
+      {:ok, cutoff} when is_integer(iat) and is_integer(cutoff) and iat >= cutoff ->
         {:ok, false}
 
       {:ok, _cutoff} ->
