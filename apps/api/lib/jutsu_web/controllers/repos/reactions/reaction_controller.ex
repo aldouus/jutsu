@@ -11,7 +11,12 @@ defmodule JutsuWeb.ReactionController do
     operation_id: "list_reactions",
     summary: "List reactions for a review comment",
     parameters: [
-      review_comment_id: [in: :query, description: "Review Comment ID", schema: %{type: :string, format: :uuid}, required: true]
+      review_comment_id: [
+        in: :query,
+        description: "Review Comment ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
     ],
     responses: [
       ok: [
@@ -50,10 +55,11 @@ defmodule JutsuWeb.ReactionController do
   def index(conn, %{"review_comment_id" => comment_id}) do
     comment = PullRequests.get_comment!(comment_id)
     pr = PullRequests.get!(comment.pull_request_id)
-    conn = JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
 
-    reactions = Reactions.list_by_review_comment(comment_id)
-    render(conn, :index, reactions: reactions)
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, _repo ->
+      reactions = Reactions.list_by_review_comment(comment_id)
+      render(conn, :index, reactions: reactions)
+    end)
   end
 
   operation :create,
@@ -101,23 +107,24 @@ defmodule JutsuWeb.ReactionController do
 
     comment = PullRequests.get_comment!(comment_id)
     pr = PullRequests.get!(comment.pull_request_id)
-    conn = JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
 
-    attrs = %{
-      user_id: current_user.id,
-      review_comment_id: comment_id,
-      emoji: emoji
-    }
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, _repo ->
+      attrs = %{
+        user_id: current_user.id,
+        review_comment_id: comment_id,
+        emoji: emoji
+      }
 
-    case Reactions.create(attrs) do
-      {:ok, reaction} ->
-        conn
-        |> put_status(:created)
-        |> render(:show, reaction: reaction)
+      case Reactions.create(attrs) do
+        {:ok, reaction} ->
+          conn
+          |> put_status(:created)
+          |> render(:show, reaction: reaction)
 
-      {:error, changeset} ->
-        {:error, changeset}
-    end
+        {:error, changeset} ->
+          {:error, changeset}
+      end
+    end)
   end
 
   operation :toggle,
@@ -168,24 +175,30 @@ defmodule JutsuWeb.ReactionController do
 
     comment = PullRequests.get_comment!(comment_id)
     pr = PullRequests.get!(comment.pull_request_id)
-    conn = JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
 
-    case Reactions.toggle(current_user.id, comment_id, emoji) do
-      {:ok, {action, reaction}} ->
-        conn
-        |> put_status(:ok)
-        |> render(:toggle, action: action, reaction: reaction)
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, _repo ->
+      case Reactions.toggle(current_user.id, comment_id, emoji) do
+        {:ok, {action, reaction}} ->
+          conn
+          |> put_status(:ok)
+          |> render(:toggle, action: action, reaction: reaction)
 
-      {:error, changeset} ->
-        {:error, changeset}
-    end
+        {:error, changeset} ->
+          {:error, changeset}
+      end
+    end)
   end
 
   operation :delete,
     operation_id: "delete_reaction",
     summary: "Remove a reaction",
     parameters: [
-      id: [in: :path, description: "Reaction ID", schema: %{type: :string, format: :uuid}, required: true]
+      id: [
+        in: :path,
+        description: "Reaction ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ]
     ],
     responses: [
       no_content: [description: "No Content"],

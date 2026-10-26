@@ -99,11 +99,11 @@ defmodule JutsuWeb.Router do
       pipe_through [:api_auth_optional]
       get "/contributions", ContributionController, :show
     end
+
     scope "/repositories/:owner/:name" do
       pipe_through [:api_auth_optional]
       get "/", RepositoryController, :show_by_url
     end
-    get "/commits/:id/diff", CommitDiffController, :show
 
     scope "/repositories" do
       pipe_through [:api_auth_optional, :api_list_rate_limit]
@@ -119,6 +119,7 @@ defmodule JutsuWeb.Router do
     scope "/commits" do
       pipe_through [:api_auth_optional, :api_list_rate_limit]
       get "/", CommitController, :index
+      get "/:id/diff", CommitDiffController, :show
       get "/:id", CommitController, :show
     end
 

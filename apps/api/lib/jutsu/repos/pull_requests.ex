@@ -6,7 +6,16 @@ defmodule Jutsu.Repos.PullRequests do
   import Ecto.Query, warn: false
   alias Jutsu.Repo
 
-  alias Jutsu.Repos.{Repository, Bookmark, Commit, PullRequest, PullRequestAssignee, PullRequestReview, ReviewComment}
+  alias Jutsu.Repos.{
+    Repository,
+    Bookmark,
+    Commit,
+    PullRequest,
+    PullRequestAssignee,
+    PullRequestReview,
+    ReviewComment
+  }
+
   alias Jutsu.Git.Storage
 
   @doc """
@@ -411,7 +420,7 @@ defmodule Jutsu.Repos.PullRequests do
   """
   def update_review(%PullRequestReview{} = pull_request_review, attrs) do
     pull_request_review
-    |> PullRequestReview.changeset(attrs)
+    |> PullRequestReview.update_changeset(attrs)
     |> Repo.update()
   end
 

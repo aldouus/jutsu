@@ -210,7 +210,7 @@ defmodule Jutsu.Repos.Commits do
   """
   def update(%Commit{} = commit, attrs) do
     commit
-    |> Commit.changeset(attrs)
+    |> Commit.update_changeset(attrs)
     |> Repo.update()
   end
 

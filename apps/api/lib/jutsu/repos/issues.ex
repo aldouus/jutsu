@@ -132,7 +132,7 @@ defmodule Jutsu.Repos.Issues do
   """
   def update(%Issue{} = issue, attrs) do
     issue
-    |> Issue.changeset(attrs)
+    |> Issue.update_changeset(attrs)
     |> Repo.update()
   end
 

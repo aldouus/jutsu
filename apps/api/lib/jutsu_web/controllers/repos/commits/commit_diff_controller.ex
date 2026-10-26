@@ -1,9 +1,8 @@
 defmodule JutsuWeb.CommitDiffController do
   use JutsuWeb, :controller
 
-  alias Jutsu.Repos
   alias Jutsu.Repos.Commits
-  alias Jutsu.Git.Storage
+  alias Jutsu.Git.CommitDiff
 
   action_fallback JutsuWeb.FallbackController
 
@@ -30,8 +29,16 @@ defmodule JutsuWeb.CommitDiffController do
                     properties: %{
                       path: %{type: :string},
                       status: %{type: :string},
-                      old_content: %{type: :string},
-                      new_content: %{type: :string}
+                      hunks: %{
+                        type: :array,
+                        items: %{
+                          type: :object,
+                          properties: %{
+                            header: %{type: :string},
+                            lines: %{type: :array, items: %{type: :string}}
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -44,89 +51,28 @@ defmodule JutsuWeb.CommitDiffController do
     ]
 
   def show(conn, %{"id" => id}) do
-    current_user = conn.assigns[:current_user]
-
-    with {:ok, commit} <- get_commit(id),
-         {:ok, repo} <- get_repository(commit.repository_id),
-         :ok <- authorize_read(current_user, repo),
-         {:ok, diff_data} <- get_diff_content(repo, commit) do
-      json(conn, diff_data)
+    with {:ok, commit} <- get_commit(id) do
+      JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, commit.repository_id, fn conn,
+                                                                                          repo ->
+        case CommitDiff.hunks(repo.url, commit.sha) do
+          {:ok, diff_data} -> json(conn, diff_data)
+          {:error, _} -> {:error, :not_found}
+        end
+      end)
     end
   end
 
   defp get_commit(id) do
-    # Try change_id lookup first (jj change IDs are 32 lowercase letters)
     case Commits.get_by_change_id(id) do
       {:ok, commit} ->
         {:ok, commit}
 
       {:error, :not_found} ->
-        # Fall back to UUID lookup
         try do
           {:ok, Commits.get!(id)}
         rescue
           Ecto.NoResultsError -> {:error, :not_found}
         end
-    end
-  end
-
-  defp get_repository(id) do
-    try do
-      {:ok, Repos.get_repository!(id)}
-    rescue
-      Ecto.NoResultsError -> {:error, :not_found}
-    end
-  end
-
-  defp authorize_read(nil, %{visibility: :public}), do: :ok
-  defp authorize_read(nil, _repo), do: {:error, :not_found}
-
-  defp authorize_read(user, repo) do
-    if Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) or
-         repo.visibility == :public or
-         repo.owner_user_id == user.id or
-         Jutsu.RBAC.user_has_any_repo_role?(user.id, repo.id) or
-         Jutsu.RBAC.user_is_repo_collaborator?(user.id, repo.id) do
-      :ok
-    else
-      {:error, :not_found}
-    end
-  end
-
-  defp get_diff_content(repo, commit) do
-    with {:ok, parent_sha} <- Storage.get_commit_parent(repo.url, commit.sha),
-         {:ok, changed_files} <- Storage.list_changed_files(repo.url, commit.sha) do
-      files =
-        Enum.map(changed_files, fn %{path: path, status: status} ->
-          old_content =
-            if status != "added" and parent_sha do
-              case Storage.get_file_at_commit(repo.url, parent_sha, path) do
-                {:ok, content} -> content
-                _ -> nil
-              end
-            else
-              nil
-            end
-
-          new_content =
-            if status != "deleted" do
-              case Storage.get_file_at_commit(repo.url, commit.sha, path) do
-                {:ok, content} -> content
-                _ -> nil
-              end
-            else
-              nil
-            end
-
-          %{
-            path: path,
-            status: status,
-            old_content: old_content,
-            new_content: new_content
-          }
-        end)
-
-      {:ok, %{files: files}}
     end
   end
 end
