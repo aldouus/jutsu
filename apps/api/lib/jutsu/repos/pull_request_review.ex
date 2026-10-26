@@ -19,4 +19,10 @@ defmodule Jutsu.Repos.PullRequestReview do
     |> cast(attrs, [:state, :pull_request_id, :reviewer_id, :comment_file_id])
     |> validate_required([:state, :pull_request_id])
   end
+
+  def update_changeset(pull_request_review, attrs) do
+    pull_request_review
+    |> cast(attrs, [:state, :comment_file_id])
+    |> validate_required([:state])
+  end
 end
