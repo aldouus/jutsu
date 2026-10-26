@@ -33,16 +33,23 @@ defmodule Jutsu.Actions.Crypto do
   def encrypt_secret(plaintext) do
     key = secret_key()
     iv = :crypto.strong_rand_bytes(12)
-    {ciphertext, tag} = :crypto.crypto_one_time_aead(@aead_cipher, key, iv, plaintext, "", @aead_tag_length, true)
+
+    {ciphertext, tag} =
+      :crypto.crypto_one_time_aead(@aead_cipher, key, iv, plaintext, "", @aead_tag_length, true)
+
     {ciphertext <> tag, iv}
   end
 
-  def decrypt_secret(encrypted_value, iv) do
+  def decrypt_secret(encrypted_value, iv)
+      when is_binary(encrypted_value) and is_binary(iv) and
+             byte_size(encrypted_value) > @aead_tag_length do
     key = secret_key()
     tag_start = byte_size(encrypted_value) - @aead_tag_length
     <<ciphertext::binary-size(tag_start), tag::binary-size(@aead_tag_length)>> = encrypted_value
     :crypto.crypto_one_time_aead(@aead_cipher, key, iv, ciphertext, "", tag, false)
   end
+
+  def decrypt_secret(_encrypted_value, _iv), do: :error
 
   # Runner UUID generation
 

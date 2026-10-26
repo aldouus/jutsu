@@ -35,7 +35,11 @@ defmodule JutsuWeb.RepositoryController do
               type: :object,
               properties: %{
                 data: %{type: :array, items: RepositorySchema.json_schema()},
-                next_cursor: %{type: :string, nullable: true, description: "Cursor for next page, null if no more results"}
+                next_cursor: %{
+                  type: :string,
+                  nullable: true,
+                  description: "Cursor for next page, null if no more results"
+                }
               },
               required: [:data]
             }
@@ -68,7 +72,11 @@ defmodule JutsuWeb.RepositoryController do
         Repos.list_public_repositories_paginated(params)
       end
 
-    render(conn, :index, repositories: repositories, next_cursor: next, current_user: current_user)
+    render(conn, :index,
+      repositories: repositories,
+      next_cursor: next,
+      current_user: current_user
+    )
   end
 
   operation :create,
@@ -88,7 +96,7 @@ defmodule JutsuWeb.RepositoryController do
               owner_user_id: %{type: :string, format: :uuid},
               owner_team_id: %{type: :string, format: :uuid}
             },
-            required: [:name, :visibility, :url]
+            required: [:name, :visibility]
           }
         ]
       }
@@ -107,35 +115,34 @@ defmodule JutsuWeb.RepositoryController do
     name = Map.get(base_params, "name") || Map.get(base_params, :name)
     url_param = Map.get(base_params, "url") || Map.get(base_params, :url)
 
-    url =
-      cond do
-        is_binary(url_param) and String.contains?(url_param, "/") ->
-          url_param
+    with {:ok, {owner_slug, owner_fields}} <- create_owner(current_user, base_params) do
+      built_url =
+        if is_binary(owner_slug) and is_binary(name) do
+          owner_slug <> "/" <> name
+        end
 
-        is_binary(name) and is_map(current_user) and Map.has_key?(current_user, :username) ->
-          current_user.username <> "/" <> name
+      repository_params =
+        base_params
+        |> Map.drop(["url", :url, "owner_user_id", :owner_user_id])
+        |> Map.merge(owner_fields)
+        |> maybe_put("url", built_url)
 
-        true ->
-          url_param
+      with :ok <- reject_client_url(url_param, built_url),
+           {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
+        conn
+        |> put_status(:created)
+        |> put_resp_header("location", ~p"/api/repositories/#{repository}")
+        |> render(:show, repository: repository, current_user: current_user)
       end
-
-    repository_params =
-      base_params
-      |> Map.put_new("owner_user_id", current_user && current_user.id)
-      |> maybe_put("url", url)
-
-    with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/repositories/#{repository}")
-      |> render(:show, repository: repository, current_user: current_user)
     end
   end
 
   operation :show,
     operation_id: "get_repository",
     summary: "Get repository",
-    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       ok: [
         description: "Repository",
@@ -144,23 +151,28 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def show(conn, %{"id" => _id}) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :read_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
-
-    current_user = conn.assigns[:current_user]
-    render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :read_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      current_user = conn.assigns[:current_user]
+      render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+    end)
   end
 
   operation :show_by_url,
     operation_id: "get_repository_by_url",
     summary: "Get public repository by owner and name",
     parameters: [
-      owner: [in: :path, description: "Repository owner username", schema: %{type: :string}, required: true],
+      owner: [
+        in: :path,
+        description: "Repository owner username",
+        schema: %{type: :string},
+        required: true
+      ],
       name: [in: :path, description: "Repository name", schema: %{type: :string}, required: true]
     ],
     responses: [
@@ -206,10 +218,88 @@ defmodule JutsuWeb.RepositoryController do
   defp maybe_put(map, _key, value) when value in ["", :""], do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
+  defp create_owner(current_user, params) do
+    team_id = Map.get(params, "owner_team_id") || Map.get(params, :owner_team_id)
+
+    if is_binary(team_id) and team_id != "" do
+      authorize_team_owner(current_user, team_id)
+    else
+      caller_owner(current_user)
+    end
+  end
+
+  defp authorize_team_owner(current_user, team_id) do
+    case Jutsu.Repo.get(Jutsu.Accounts.Team, team_id) do
+      %{id: id, slug: slug} when is_binary(slug) and slug != "" ->
+        if team_owner_allowed?(current_user, id) do
+          {:ok, {slug, %{"owner_team_id" => id}}}
+        else
+          {:error, :forbidden}
+        end
+
+      _ ->
+        {:error, :forbidden}
+    end
+  end
+
+  defp team_owner_allowed?(user, team_id) do
+    Jutsu.Repos.RepoAccess.is_admin?(user) or team_member?(user && user.id, team_id)
+  end
+
+  defp team_member?(user_id, team_id) when is_binary(user_id) and is_binary(team_id) do
+    not is_nil(Jutsu.Repo.get_by(Jutsu.Accounts.TeamMember, user_id: user_id, team_id: team_id))
+  end
+
+  defp team_member?(_, _), do: false
+
+  defp caller_owner(%{id: id, username: username}) when is_binary(username) do
+    {:ok, {username, %{"owner_user_id" => id, "owner_team_id" => nil}}}
+  end
+
+  defp caller_owner(_) do
+    {:ok, {nil, %{}}}
+  end
+
+  defp reject_client_url(url_param, built_url) do
+    cond do
+      not is_binary(url_param) ->
+        :ok
+
+      url_param == built_url ->
+        :ok
+
+      true ->
+        {:error,
+         %Repository{}
+         |> Ecto.Changeset.change(%{})
+         |> Ecto.Changeset.add_error(:url, "must match the server-built owner/name")}
+    end
+  end
+
+  defp stored_owner_slug(%{url: url}) when is_binary(url) do
+    case String.split(url, "/", parts: 2) do
+      [owner, _] -> owner
+      _ -> nil
+    end
+  end
+
+  defp stored_owner_slug(_), do: nil
+
+  defp owner_prefix(url) when is_binary(url) do
+    case String.split(url, "/", parts: 2) do
+      [owner, _] -> owner
+      _ -> url
+    end
+  end
+
+  defp owner_prefix(_), do: nil
+
   operation :update,
     operation_id: "update_repository",
     summary: "Update repository",
-    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]
+    ],
     request_body: [
       required: true,
       content: %{
@@ -236,43 +326,75 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def update(conn, %{"id" => _id} = params) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :update_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :update_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      raw = params |> Map.get("repository", params) |> Map.delete("id")
+      repository = conn.assigns[:auth_target]
+      current_user = conn.assigns[:current_user]
+      name = Map.get(raw, "name") || Map.get(raw, :name)
+      client_url = Map.get(raw, "url") || Map.get(raw, :url)
+      owner_slug = stored_owner_slug(repository)
 
-    repository_params = params |> Map.get("repository", params) |> Map.delete("id")
+      cond do
+        is_binary(client_url) and owner_prefix(client_url) != owner_slug ->
+          {:error,
+           repository
+           |> Ecto.Changeset.change(%{})
+           |> Ecto.Changeset.add_error(:url, "cannot change owner prefix")}
 
-    current_user = conn.assigns[:current_user]
+        true ->
+          repository_params =
+            raw
+            |> Map.drop([
+              "url",
+              :url,
+              "owner_user_id",
+              :owner_user_id,
+              "owner_team_id",
+              :owner_team_id
+            ])
+            |> then(fn params ->
+              if is_binary(name) and is_binary(owner_slug) do
+                Map.put(params, "url", owner_slug <> "/" <> name)
+              else
+                params
+              end
+            end)
 
-    with {:ok, %Repository{} = repository} <-
-           Repos.update_repository(conn.assigns[:auth_target], repository_params) do
-      render(conn, :show, repository: repository, current_user: current_user)
-    end
+          with {:ok, %Repository{} = updated} <-
+                 Repos.update_repository(repository, repository_params) do
+            render(conn, :show, repository: updated, current_user: current_user)
+          end
+      end
+    end)
   end
 
   operation :delete,
     operation_id: "delete_repository",
     summary: "Delete repository",
-    parameters: [id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]],
+    parameters: [
+      id: [in: :path, description: "Repository ID", schema: %{type: :string}, required: true]
+    ],
     responses: [
       accepted: [description: "Accepted — deletion is processing in the background"]
     ]
 
   def delete(conn, %{"id" => _id}) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :delete_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
-
-    with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
-      send_resp(conn, :accepted, "")
-    end
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :delete_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
+        send_resp(conn, :accepted, "")
+      end
+    end)
   end
 end

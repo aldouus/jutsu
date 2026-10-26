@@ -34,30 +34,57 @@ defmodule JutsuWeb.Plugs.IpRateLimit do
     end
   end
 
+  def client_ip(conn) do
+    remote = format_ip(conn.remote_ip)
+
+    if trusted_proxy?(remote) do
+      forwarded_client_ip(conn) || remote
+    else
+      remote
+    end
+  end
+
   defp rate_limit_params(conn) do
     case conn.assigns[:current_user] do
       %{id: user_id} ->
         {"api:global:user:#{user_id}", @authenticated_limit}
 
       _ ->
-        ip = get_remote_ip(conn)
+        ip = client_ip(conn)
         {"api:global:ip:#{ip}", @unauthenticated_limit}
     end
   end
 
-  defp get_remote_ip(conn) do
+  defp format_ip(ip) when is_tuple(ip) do
+    ip |> :inet.ntoa() |> to_string()
+  end
+
+  defp format_ip(ip) when is_binary(ip), do: ip
+  defp format_ip(_), do: "unknown"
+
+  defp forwarded_client_ip(conn) do
     case get_req_header(conn, "x-forwarded-for") do
-      [ip | _] ->
-        ip
+      [header | _] ->
+        header
         |> String.split(",")
         |> List.first()
         |> String.trim()
+        |> case do
+          "" -> nil
+          ip -> ip
+        end
 
-      [] ->
-        conn.remote_ip
-        |> :inet.ntoa()
-        |> to_string()
+      _ ->
+        nil
     end
+  end
+
+  defp trusted_proxy?(ip) do
+    proxies =
+      Application.get_env(:jutsu, :rate_limit, [])
+      |> Keyword.get(:trusted_proxies, [])
+
+    ip in List.wrap(proxies)
   end
 
   defp rate_limiting_disabled? do

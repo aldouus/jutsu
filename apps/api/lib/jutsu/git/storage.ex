@@ -3,6 +3,8 @@ defmodule Jutsu.Git.Storage do
   Git storage helpers.
   """
 
+  alias Jutsu.Git.Storage.Paths
+
   @typep merge_strategy :: :merge | :rebase | :squash
 
   @spec repos_root() :: String.t()
@@ -40,32 +42,42 @@ defmodule Jutsu.Git.Storage do
     end
   end
 
+  defdelegate validate_repo_url(url), to: Paths
+  defdelegate valid_repo_name?(name), to: Paths
+
+  @spec safe_repo_path(term()) :: {:ok, String.t()} | {:error, :invalid_url | :path_escape}
+  def safe_repo_path(url), do: Paths.safe_repo_path(url, repos_root())
+
   @spec repo_path(String.t()) :: String.t()
   def repo_path(url) do
-    Path.join(repos_root(), url <> ".git")
+    case safe_repo_path(url) do
+      {:ok, path} -> path
+      {:error, reason} -> raise ArgumentError, "invalid repository url (#{reason})"
+    end
   end
 
   @spec ensure_owner_dir(String.t()) :: :ok | {:error, term()}
   def ensure_owner_dir(url) do
-    [owner | _] = String.split(url, "/", parts: 2)
-    dir = Path.join(repos_root(), owner)
-    File.mkdir_p(dir)
+    with {:ok, path} <- safe_repo_path(url) do
+      File.mkdir_p(Path.dirname(path))
+    end
   end
 
   @spec init_bare(String.t()) :: :ok | {:error, term()}
   def init_bare(url) do
-    with :ok <- ensure_owner_dir(url) do
-      path = repo_path(url)
-
+    with {:ok, path} <- safe_repo_path(url),
+         :ok <- File.mkdir_p(Path.dirname(path)) do
       case File.dir?(path) do
         true ->
           install_hooks(path)
+          ensure_export_ok(path)
           :ok
 
         false ->
           with {_, 0} <- System.cmd("git", ["init", "--bare", path]),
                :ok <- configure_repo(path) do
             install_hooks(path)
+            ensure_export_ok(path)
             :ok
           else
             {out, code} -> {:error, {:git_init_failed, code, out}}
@@ -94,9 +106,8 @@ defmodule Jutsu.Git.Storage do
   @spec clone_mirror(String.t(), String.t(), String.t() | nil) ::
           {:ok, String.t()} | {:error, term()}
   def clone_mirror(source_url, repo_url, token \\ nil) do
-    with :ok <- ensure_owner_dir(repo_url) do
-      path = repo_path(repo_url)
-
+    with {:ok, path} <- safe_repo_path(repo_url),
+         :ok <- File.mkdir_p(Path.dirname(path)) do
       if File.dir?(path) do
         {:error, :already_exists}
       else
@@ -115,6 +126,7 @@ defmodule Jutsu.Git.Storage do
           {_, 0} ->
             configure_repo(path)
             install_hooks(path)
+            ensure_export_ok(path)
             {:ok, path}
 
           {out, code} ->
@@ -126,13 +138,20 @@ defmodule Jutsu.Git.Storage do
 
   @spec delete_repo(String.t()) :: :ok | {:error, term()}
   def delete_repo(url) do
-    path = repo_path(url)
+    with {:ok, path} <- safe_repo_path(url) do
+      if File.dir?(path) do
+        File.rm_rf!(path)
+      end
 
-    if File.dir?(path) do
-      File.rm_rf!(path)
       :ok
-    else
-      :ok
+    end
+  end
+
+  @spec ensure_export_ok(String.t()) :: :ok | {:error, term()}
+  def ensure_export_ok(path) when is_binary(path) do
+    case File.touch(Path.join(path, "git-daemon-export-ok")) do
+      :ok -> :ok
+      {:error, reason} -> {:error, reason}
     end
   end
 

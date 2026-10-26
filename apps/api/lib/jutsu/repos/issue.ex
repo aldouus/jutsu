@@ -20,8 +20,22 @@ defmodule Jutsu.Repos.Issue do
   @doc false
   def changeset(issue, attrs) do
     issue
-    |> cast(attrs, [:title, :status, :closed_at, :repository_id, :author_id, :external_author_name, :number])
+    |> cast(attrs, [
+      :title,
+      :status,
+      :closed_at,
+      :repository_id,
+      :author_id,
+      :external_author_name,
+      :number
+    ])
     |> validate_required([:title, :status, :repository_id])
     |> unique_constraint([:repository_id, :number])
+  end
+
+  def update_changeset(issue, attrs) do
+    issue
+    |> cast(attrs, [:title, :status, :closed_at, :description_file_id])
+    |> validate_required([:title, :status])
   end
 end
