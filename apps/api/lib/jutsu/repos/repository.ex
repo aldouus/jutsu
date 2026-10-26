@@ -35,6 +35,7 @@ defmodule Jutsu.Repos.Repository do
       :deletion_status
     ])
     |> validate_required([:name, :visibility, :url])
+    |> validate_repo_identity()
     |> check_constraint(:visibility,
       name: :repositories_visibility_check,
       message: "must be public or private"
@@ -49,5 +50,22 @@ defmodule Jutsu.Repos.Repository do
       error_key: :name
     )
     |> check_constraint(:owner_user_id, name: :repositories_owner_xor_check)
+  end
+
+  defp validate_repo_identity(changeset) do
+    changeset
+    |> validate_change(:url, fn :url, url ->
+      case Jutsu.Git.Storage.validate_repo_url(url) do
+        :ok -> []
+        {:error, _} -> [url: "must be owner/name without path traversal"]
+      end
+    end)
+    |> validate_change(:name, fn :name, name ->
+      if Jutsu.Git.Storage.valid_repo_name?(name) do
+        []
+      else
+        [name: "is invalid"]
+      end
+    end)
   end
 end

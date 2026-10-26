@@ -31,6 +31,12 @@ defmodule JutsuWeb.FallbackController do
     |> render(:"403")
   end
 
+  def call(conn, {:error, reason}) when reason in [:invalid_url, :path_escape] do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> json(%{error: "invalid repository url"})
+  end
+
   def call(conn, {:error, :invalid_github_url}) do
     conn
     |> put_status(:bad_request)

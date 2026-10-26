@@ -96,7 +96,7 @@ defmodule JutsuWeb.RepositoryController do
               owner_user_id: %{type: :string, format: :uuid},
               owner_team_id: %{type: :string, format: :uuid}
             },
-            required: [:name, :visibility, :url]
+            required: [:name, :visibility]
           }
         ]
       }
@@ -115,26 +115,20 @@ defmodule JutsuWeb.RepositoryController do
     name = Map.get(base_params, "name") || Map.get(base_params, :name)
     url_param = Map.get(base_params, "url") || Map.get(base_params, :url)
 
-    url =
-      cond do
-        is_binary(url_param) and String.contains?(url_param, "/") ->
-          url_param
+    with {:ok, {owner_slug, owner_fields}} <- create_owner(current_user, base_params) do
+      built_url =
+        if is_binary(owner_slug) and is_binary(name) do
+          owner_slug <> "/" <> name
+        end
 
-        is_binary(name) and is_map(current_user) and Map.has_key?(current_user, :username) ->
-          current_user.username <> "/" <> name
-
-        true ->
-          url_param
-      end
-
-    with {:ok, {_owner_slug, owner_fields}} <- create_owner(current_user, base_params) do
       repository_params =
         base_params
-        |> Map.drop(["owner_user_id", :owner_user_id, "owner_team_id", :owner_team_id])
+        |> Map.drop(["url", :url, "owner_user_id", :owner_user_id])
         |> Map.merge(owner_fields)
-        |> maybe_put("url", url)
+        |> maybe_put("url", built_url)
 
-      with {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
+      with :ok <- reject_client_url(url_param, built_url),
+           {:ok, %Repository{} = repository} <- Repos.create_repository(repository_params) do
         conn
         |> put_status(:created)
         |> put_resp_header("location", ~p"/api/repositories/#{repository}")
@@ -266,6 +260,40 @@ defmodule JutsuWeb.RepositoryController do
     {:ok, {nil, %{}}}
   end
 
+  defp reject_client_url(url_param, built_url) do
+    cond do
+      not is_binary(url_param) ->
+        :ok
+
+      url_param == built_url ->
+        :ok
+
+      true ->
+        {:error,
+         %Repository{}
+         |> Ecto.Changeset.change(%{})
+         |> Ecto.Changeset.add_error(:url, "must match the server-built owner/name")}
+    end
+  end
+
+  defp stored_owner_slug(%{url: url}) when is_binary(url) do
+    case String.split(url, "/", parts: 2) do
+      [owner, _] -> owner
+      _ -> nil
+    end
+  end
+
+  defp stored_owner_slug(_), do: nil
+
+  defp owner_prefix(url) when is_binary(url) do
+    case String.split(url, "/", parts: 2) do
+      [owner, _] -> owner
+      _ -> url
+    end
+  end
+
+  defp owner_prefix(_), do: nil
+
   operation :update,
     operation_id: "update_repository",
     summary: "Update repository",
@@ -305,12 +333,43 @@ defmodule JutsuWeb.RepositoryController do
       load: :repo_by_id_param
     )
     |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
-      repository_params = params |> Map.get("repository", params) |> Map.delete("id")
+      raw = params |> Map.get("repository", params) |> Map.delete("id")
+      repository = conn.assigns[:auth_target]
       current_user = conn.assigns[:current_user]
+      name = Map.get(raw, "name") || Map.get(raw, :name)
+      client_url = Map.get(raw, "url") || Map.get(raw, :url)
+      owner_slug = stored_owner_slug(repository)
 
-      with {:ok, %Repository{} = repository} <-
-             Repos.update_repository(conn.assigns[:auth_target], repository_params) do
-        render(conn, :show, repository: repository, current_user: current_user)
+      cond do
+        is_binary(client_url) and owner_prefix(client_url) != owner_slug ->
+          {:error,
+           repository
+           |> Ecto.Changeset.change(%{})
+           |> Ecto.Changeset.add_error(:url, "cannot change owner prefix")}
+
+        true ->
+          repository_params =
+            raw
+            |> Map.drop([
+              "url",
+              :url,
+              "owner_user_id",
+              :owner_user_id,
+              "owner_team_id",
+              :owner_team_id
+            ])
+            |> then(fn params ->
+              if is_binary(name) and is_binary(owner_slug) do
+                Map.put(params, "url", owner_slug <> "/" <> name)
+              else
+                params
+              end
+            end)
+
+          with {:ok, %Repository{} = updated} <-
+                 Repos.update_repository(repository, repository_params) do
+            render(conn, :show, repository: updated, current_user: current_user)
+          end
       end
     end)
   end
