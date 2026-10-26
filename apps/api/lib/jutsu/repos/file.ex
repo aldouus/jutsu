@@ -17,4 +17,10 @@ defmodule Jutsu.Repos.File do
     |> cast(attrs, [:path, :repository_id])
     |> validate_required([:path, :repository_id])
   end
+
+  def update_changeset(file, attrs) do
+    file
+    |> cast(attrs, [:path])
+    |> validate_required([:path])
+  end
 end

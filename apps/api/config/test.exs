@@ -34,6 +34,8 @@ config :logger, level: :warning
 # Disable SSH daemon during tests
 config :jutsu, :ssh, enabled: false
 
+config :jutsu, :rate_limit, disabled: true
+
 # Oban testing mode
 config :jutsu, Oban, testing: :manual
 

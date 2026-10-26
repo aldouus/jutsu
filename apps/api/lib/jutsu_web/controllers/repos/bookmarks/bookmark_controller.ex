@@ -48,27 +48,14 @@ defmodule JutsuWeb.BookmarkController do
     ]
 
   def index(conn, params) do
-    with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
-      conn =
-        Authorize.authorize_repo(
-          conn,
-          :read_repository,
-          repo_id
-        )
+    Authorize.with_repo(conn, :read_repository, Map.get(params, "repository_id"), fn conn, repo ->
+      current_user = conn.assigns[:current_user]
 
-      if conn.halted do
-        conn
-      else
-        current_user = conn.assigns[:current_user]
+      %{entries: bookmarks, next_cursor: next} =
+        Bookmarks.list_visible_to_user(current_user, repo.id, params)
 
-        %{entries: bookmarks, next_cursor: next} =
-          Bookmarks.list_visible_to_user(current_user, repo_id, params)
-
-        render(conn, :index, bookmarks: bookmarks, next_cursor: next)
-      end
-    else
-      _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
-    end
+      render(conn, :index, bookmarks: bookmarks, next_cursor: next)
+    end)
   end
 
   operation :create,
@@ -101,27 +88,17 @@ defmodule JutsuWeb.BookmarkController do
   def create(conn, params) do
     bookmark_params = Map.get(params, "bookmark", params)
 
-    case Map.get(bookmark_params, "repository_id") || Map.get(bookmark_params, :repository_id) do
-      repo_id when is_binary(repo_id) ->
-        conn =
-          Authorize.authorize_repo(
-            conn,
-            :write_repository,
-            repo_id
-          )
+    repo_id =
+      Map.get(bookmark_params, "repository_id") || Map.get(bookmark_params, :repository_id)
 
+    Authorize.with_repo(conn, :write_repository, repo_id, fn conn, _repo ->
+      with {:ok, %Bookmark{} = bookmark} <- Bookmarks.create(bookmark_params) do
         conn
-
-      _ ->
-        :ok
-    end
-
-    with {:ok, %Bookmark{} = bookmark} <- Bookmarks.create(bookmark_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/bookmarks/#{bookmark}")
-      |> render(:show, bookmark: bookmark)
-    end
+        |> put_status(:created)
+        |> put_resp_header("location", ~p"/api/bookmarks/#{bookmark}")
+        |> render(:show, bookmark: bookmark)
+      end
+    end)
   end
 
   operation :show,
@@ -140,14 +117,9 @@ defmodule JutsuWeb.BookmarkController do
   def show(conn, %{"id" => id}) do
     bookmark = Bookmarks.get!(id)
 
-    conn =
-      if bookmark.repository_id do
-        Authorize.authorize_repo(conn, :read_repository, bookmark.repository_id)
-      else
-        conn
-      end
-
-    render(conn, :show, bookmark: bookmark)
+    Authorize.with_repo(conn, :read_repository, bookmark.repository_id, fn conn, _repo ->
+      render(conn, :show, bookmark: bookmark)
+    end)
   end
 
   operation :update,
@@ -180,18 +152,13 @@ defmodule JutsuWeb.BookmarkController do
   def update(conn, %{"id" => id} = params) do
     bookmark = Bookmarks.get!(id)
 
-    conn =
-      if bookmark.repository_id do
-        Authorize.authorize_repo(conn, :write_repository, bookmark.repository_id)
-      else
-        conn
+    Authorize.with_repo(conn, :write_repository, bookmark.repository_id, fn conn, _repo ->
+      bookmark_params = params |> Map.get("bookmark", params) |> Map.delete("id")
+
+      with {:ok, %Bookmark{} = bookmark} <- Bookmarks.update(bookmark, bookmark_params) do
+        render(conn, :show, bookmark: bookmark)
       end
-
-    bookmark_params = params |> Map.get("bookmark", params) |> Map.delete("id")
-
-    with {:ok, %Bookmark{} = bookmark} <- Bookmarks.update(bookmark, bookmark_params) do
-      render(conn, :show, bookmark: bookmark)
-    end
+    end)
   end
 
   operation :delete,
@@ -207,15 +174,10 @@ defmodule JutsuWeb.BookmarkController do
   def delete(conn, %{"id" => id}) do
     bookmark = Bookmarks.get!(id)
 
-    conn =
-      if bookmark.repository_id do
-        Authorize.authorize_repo(conn, :write_repository, bookmark.repository_id)
-      else
-        conn
+    Authorize.with_repo(conn, :write_repository, bookmark.repository_id, fn conn, _repo ->
+      with {:ok, %Bookmark{}} <- Bookmarks.delete(bookmark) do
+        send_resp(conn, :no_content, "")
       end
-
-    with {:ok, %Bookmark{}} <- Bookmarks.delete(bookmark) do
-      send_resp(conn, :no_content, "")
-    end
+    end)
   end
 end

@@ -157,16 +157,16 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def show(conn, %{"id" => _id}) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :read_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
-
-    current_user = conn.assigns[:current_user]
-    render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :read_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      current_user = conn.assigns[:current_user]
+      render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+    end)
   end
 
   operation :show_by_url,
@@ -298,22 +298,21 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def update(conn, %{"id" => _id} = params) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :update_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :update_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      repository_params = params |> Map.get("repository", params) |> Map.delete("id")
+      current_user = conn.assigns[:current_user]
 
-    repository_params = params |> Map.get("repository", params) |> Map.delete("id")
-
-    current_user = conn.assigns[:current_user]
-
-    with {:ok, %Repository{} = repository} <-
-           Repos.update_repository(conn.assigns[:auth_target], repository_params) do
-      render(conn, :show, repository: repository, current_user: current_user)
-    end
+      with {:ok, %Repository{} = repository} <-
+             Repos.update_repository(conn.assigns[:auth_target], repository_params) do
+        render(conn, :show, repository: repository, current_user: current_user)
+      end
+    end)
   end
 
   operation :delete,
@@ -327,16 +326,16 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def delete(conn, %{"id" => _id}) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :delete_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
-
-    with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
-      send_resp(conn, :accepted, "")
-    end
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :delete_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
+        send_resp(conn, :accepted, "")
+      end
+    end)
   end
 end

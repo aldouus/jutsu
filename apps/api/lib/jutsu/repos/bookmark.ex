@@ -19,4 +19,10 @@ defmodule Jutsu.Repos.Bookmark do
     |> cast(attrs, [:name, :repository_id, :head_commit_id, :commit_count])
     |> validate_required([:name])
   end
+
+  def update_changeset(bookmark, attrs) do
+    bookmark
+    |> cast(attrs, [:name, :head_commit_id, :commit_count])
+    |> validate_required([:name])
+  end
 end

@@ -124,7 +124,7 @@ defmodule Jutsu.Repos.Bookmarks do
   """
   def update(%Bookmark{} = bookmark, attrs) do
     bookmark
-    |> Bookmark.changeset(attrs)
+    |> Bookmark.update_changeset(attrs)
     |> Repo.update()
   end
 

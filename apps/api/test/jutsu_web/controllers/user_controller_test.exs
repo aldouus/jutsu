@@ -97,6 +97,45 @@ defmodule JutsuWeb.UserControllerTest do
       conn = delete(conn, ~p"/api/users/#{user}")
       assert json_response(conn, 401)["error"] == "unauthorized"
     end
+
+    test "non-self delete is forbidden and the target can still log in", %{conn: conn, user: bob} do
+      alice = user_fixture()
+      {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(alice)
+
+      conn =
+        conn
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> delete(~p"/api/users/#{bob}")
+
+      assert json_response(conn, 403)["error"] == "forbidden"
+      assert Jutsu.Accounts.get_user(bob.id)
+    end
+
+    test "self delete succeeds", %{conn: conn} do
+      alice = user_fixture()
+      {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(alice)
+
+      conn =
+        conn
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> delete(~p"/api/users/#{alice}")
+
+      assert response(conn, 204)
+      refute Jutsu.Accounts.get_user(alice.id)
+    end
+
+    test "admin can delete another user", %{conn: conn, user: bob} do
+      admin = make_admin(user_fixture())
+      {:ok, _user, token, _refresh} = JutsuWeb.Auth.Guardian.create_tokens(admin)
+
+      conn =
+        conn
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> delete(~p"/api/users/#{bob}")
+
+      assert response(conn, 204)
+      refute Jutsu.Accounts.get_user(bob.id)
+    end
   end
 
   defp create_user(_) do

@@ -245,8 +245,9 @@ defmodule Jutsu.SSH.Cli do
             Jutsu.RBAC.user_is_repo_collaborator?(user.id, repository.id)
 
         "git-receive-pack" ->
-          Jutsu.RBAC.user_has_permission?(user.id, "repo:write", "repo", repository.id) or
-            Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil)
+          Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) or
+            user.id == repository.owner_user_id or
+            Jutsu.RBAC.user_can_write_repo?(user.id, repository.id)
       end
 
     if authorized, do: :ok, else: {:error, "permission denied\n"}
