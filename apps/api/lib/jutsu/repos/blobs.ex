@@ -64,6 +64,18 @@ defmodule Jutsu.Repos.Blobs do
     end
   end
 
+  def repository_id_for_blob(blob_id) do
+    query =
+      from cf in CommitFile,
+        join: c in Commit,
+        on: cf.commit_id == c.id,
+        where: cf.blob_id == ^blob_id or cf.old_blob_id == ^blob_id,
+        select: c.repository_id,
+        limit: 1
+
+    Repo.one(query)
+  end
+
   @doc """
   Creates a blob.
   """

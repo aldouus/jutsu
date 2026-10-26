@@ -6,6 +6,8 @@ defmodule JutsuWeb.UserRoleController do
 
   action_fallback JutsuWeb.FallbackController
 
+  plug JutsuWeb.Plugs.RequireAdmin
+
   tags ["user_roles"]
 
   operation :index,

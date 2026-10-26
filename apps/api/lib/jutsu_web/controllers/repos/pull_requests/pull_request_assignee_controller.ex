@@ -18,7 +18,9 @@ defmodule JutsuWeb.PullRequestAssigneeController do
       ok: [
         description: "PullRequestAssignees",
         content: %{
-          "application/json" => [schema: %{type: :array, items: PullRequestAssigneeSchema.json_schema()}]
+          "application/json" => [
+            schema: %{type: :array, items: PullRequestAssigneeSchema.json_schema()}
+          ]
         }
       ]
     ]
@@ -55,23 +57,24 @@ defmodule JutsuWeb.PullRequestAssigneeController do
   def create(conn, params) do
     pull_request_assignee_params = Map.get(params, "pull_request_assignee", params)
 
-    conn =
-      case Map.get(pull_request_assignee_params, "pull_request_id") ||
-             Map.get(pull_request_assignee_params, :pull_request_id) do
-        pr_id when is_binary(pr_id) ->
-          pr = PullRequests.get!(pr_id)
-          JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
+    pr_id =
+      Map.get(pull_request_assignee_params, "pull_request_id") ||
+        Map.get(pull_request_assignee_params, :pull_request_id)
 
-        _ ->
+    with pr_id when is_binary(pr_id) <- pr_id,
+         pr <- PullRequests.get!(pr_id) do
+      JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
+                                                                                       _repo ->
+        with {:ok, %PullRequestAssignee{} = pull_request_assignee} <-
+               PullRequests.create_assignee(pull_request_assignee_params) do
           conn
-      end
-
-    with {:ok, %PullRequestAssignee{} = pull_request_assignee} <-
-           PullRequests.create_assignee(pull_request_assignee_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/pull_request_assignees/#{pull_request_assignee}")
-      |> render(:show, pull_request_assignee: pull_request_assignee)
+          |> put_status(:created)
+          |> put_resp_header("location", ~p"/api/pull_request_assignees/#{pull_request_assignee}")
+          |> render(:show, pull_request_assignee: pull_request_assignee)
+        end
+      end)
+    else
+      _ -> conn |> put_status(:bad_request) |> json(%{error: "pull_request_id is required"})
     end
   end
 
@@ -79,7 +82,12 @@ defmodule JutsuWeb.PullRequestAssigneeController do
     operation_id: "get_pull_request_assignee",
     summary: "Get pull request assignee",
     parameters: [
-      id: [in: :path, description: "PullRequestAssignee ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "PullRequestAssignee ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     responses: [
       ok: [
@@ -90,23 +98,23 @@ defmodule JutsuWeb.PullRequestAssigneeController do
 
   def show(conn, %{"id" => id}) do
     pull_request_assignee = PullRequests.get_assignee!(id)
+    pr = PullRequests.get!(pull_request_assignee.pull_request_id)
 
-    conn =
-      if pull_request_assignee.pull_request_id do
-        pr = PullRequests.get!(pull_request_assignee.pull_request_id)
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
-      else
-        conn
-      end
-
-    render(conn, :show, pull_request_assignee: pull_request_assignee)
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, _repo ->
+      render(conn, :show, pull_request_assignee: pull_request_assignee)
+    end)
   end
 
   operation :update,
     operation_id: "update_pull_request_assignee",
     summary: "Update pull request assignee",
     parameters: [
-      id: [in: :path, description: "PullRequestAssignee ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "PullRequestAssignee ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     request_body: [
       required: true,
@@ -131,29 +139,30 @@ defmodule JutsuWeb.PullRequestAssigneeController do
 
   def update(conn, %{"id" => id} = params) do
     pull_request_assignee = PullRequests.get_assignee!(id)
+    pr = PullRequests.get!(pull_request_assignee.pull_request_id)
 
-    conn =
-      if pull_request_assignee.pull_request_id do
-        pr = PullRequests.get!(pull_request_assignee.pull_request_id)
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
-      else
-        conn
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
+                                                                                     _repo ->
+      pull_request_assignee_params =
+        params |> Map.get("pull_request_assignee", params) |> Map.delete("id")
+
+      with {:ok, %PullRequestAssignee{} = pull_request_assignee} <-
+             PullRequests.update_assignee(pull_request_assignee, pull_request_assignee_params) do
+        render(conn, :show, pull_request_assignee: pull_request_assignee)
       end
-
-    pull_request_assignee_params =
-      params |> Map.get("pull_request_assignee", params) |> Map.delete("id")
-
-    with {:ok, %PullRequestAssignee{} = pull_request_assignee} <-
-           PullRequests.update_assignee(pull_request_assignee, pull_request_assignee_params) do
-      render(conn, :show, pull_request_assignee: pull_request_assignee)
-    end
+    end)
   end
 
   operation :delete,
     operation_id: "delete_pull_request_assignee",
     summary: "Delete pull request assignee",
     parameters: [
-      id: [in: :path, description: "PullRequestAssignee ID", schema: %{type: :string}, required: true]
+      id: [
+        in: :path,
+        description: "PullRequestAssignee ID",
+        schema: %{type: :string},
+        required: true
+      ]
     ],
     responses: [
       no_content: [description: "No Content"]
@@ -161,18 +170,14 @@ defmodule JutsuWeb.PullRequestAssigneeController do
 
   def delete(conn, %{"id" => id}) do
     pull_request_assignee = PullRequests.get_assignee!(id)
+    pr = PullRequests.get!(pull_request_assignee.pull_request_id)
 
-    conn =
-      if pull_request_assignee.pull_request_id do
-        pr = PullRequests.get!(pull_request_assignee.pull_request_id)
-        JutsuWeb.Plugs.Authorize.authorize_repo(conn, :write_repository, pr.repository_id)
-      else
-        conn
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :write_repository, pr.repository_id, fn conn,
+                                                                                     _repo ->
+      with {:ok, %PullRequestAssignee{}} <-
+             PullRequests.delete_assignee(pull_request_assignee) do
+        send_resp(conn, :no_content, "")
       end
-
-    with {:ok, %PullRequestAssignee{}} <-
-           PullRequests.delete_assignee(pull_request_assignee) do
-      send_resp(conn, :no_content, "")
-    end
+    end)
   end
 end

@@ -125,7 +125,7 @@ defmodule Jutsu.Repos.Files do
   """
   def update(%File{} = file, attrs) do
     file
-    |> File.changeset(attrs)
+    |> File.update_changeset(attrs)
     |> Repo.update()
   end
 

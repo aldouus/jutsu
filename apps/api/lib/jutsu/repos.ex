@@ -473,7 +473,7 @@ defmodule Jutsu.Repos do
   """
   def update_repository_collaborator(%RepositoryCollaborator{} = repository_collaborator, attrs) do
     repository_collaborator
-    |> RepositoryCollaborator.changeset(attrs)
+    |> RepositoryCollaborator.update_changeset(attrs)
     |> Repo.update()
   end
 

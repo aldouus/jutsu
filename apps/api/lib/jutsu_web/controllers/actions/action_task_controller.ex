@@ -15,7 +15,17 @@ defmodule JutsuWeb.ActionTaskController do
       run_id: [in: :path, schema: %{type: :string}, required: true]
     ],
     responses: [
-      ok: [description: "List of tasks", content: %{"application/json" => [schema: %{type: :object, properties: %{data: %{type: :array, items: %{type: :object}}}}]}],
+      ok: [
+        description: "List of tasks",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{data: %{type: :array, items: %{type: :object}}}
+            }
+          ]
+        }
+      ],
       not_found: [description: "Not found"]
     ]
 
@@ -25,14 +35,13 @@ defmodule JutsuWeb.ActionTaskController do
         {:error, :not_found}
 
       run ->
-        conn = authorize_actions_read(conn, run.repository_id)
-        if conn.halted, do: conn
+        JutsuWeb.Plugs.Authorize.with_actions_read(conn, run.repository_id, fn conn ->
+          tasks = Actions.list_tasks_by_run(run_id, preload_steps: true)
 
-        tasks = Actions.list_tasks_by_run(run_id, preload_steps: true)
-
-        json(conn, %{
-          data: Enum.map(tasks, &serialize_task_with_steps/1)
-        })
+          json(conn, %{
+            data: Enum.map(tasks, &serialize_task_with_steps/1)
+          })
+        end)
     end
   end
 
@@ -44,7 +53,10 @@ defmodule JutsuWeb.ActionTaskController do
       id: [in: :path, schema: %{type: :string}, required: true]
     ],
     responses: [
-      ok: [description: "Action task", content: %{"application/json" => [schema: %{type: :object}]}],
+      ok: [
+        description: "Action task",
+        content: %{"application/json" => [schema: %{type: :object}]}
+      ],
       not_found: [description: "Not found"]
     ]
 
@@ -55,20 +67,10 @@ defmodule JutsuWeb.ActionTaskController do
 
       task ->
         run = Actions.get_run!(task.run_id)
-        conn = authorize_actions_read(conn, run.repository_id)
-        if conn.halted, do: conn
 
-        json(conn, %{data: serialize_task_with_steps(task)})
-    end
-  end
-
-  defp authorize_actions_read(conn, repo_id) do
-    repo = Jutsu.Repo.get(Jutsu.Repos.Repository, repo_id)
-    current_user = conn.assigns[:current_user]
-
-    case Bodyguard.permit(JutsuWeb.Policies.ActionsPolicy, :actions_read, current_user, repo) do
-      :ok -> conn
-      {:error, _} -> conn |> put_status(:forbidden) |> json(%{error: "forbidden"}) |> halt()
+        JutsuWeb.Plugs.Authorize.with_actions_read(conn, run.repository_id, fn conn ->
+          json(conn, %{data: serialize_task_with_steps(task)})
+        end)
     end
   end
 

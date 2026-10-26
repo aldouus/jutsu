@@ -151,16 +151,16 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def show(conn, %{"id" => _id}) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :read_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
-
-    current_user = conn.assigns[:current_user]
-    render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :read_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      current_user = conn.assigns[:current_user]
+      render(conn, :show, repository: conn.assigns[:auth_target], current_user: current_user)
+    end)
   end
 
   operation :show_by_url,
@@ -326,52 +326,52 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def update(conn, %{"id" => _id} = params) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :update_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :update_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      raw = params |> Map.get("repository", params) |> Map.delete("id")
+      repository = conn.assigns[:auth_target]
+      current_user = conn.assigns[:current_user]
+      name = Map.get(raw, "name") || Map.get(raw, :name)
+      client_url = Map.get(raw, "url") || Map.get(raw, :url)
+      owner_slug = stored_owner_slug(repository)
 
-    raw = params |> Map.get("repository", params) |> Map.delete("id")
-    repository = conn.assigns[:auth_target]
-    current_user = conn.assigns[:current_user]
-    name = Map.get(raw, "name") || Map.get(raw, :name)
-    client_url = Map.get(raw, "url") || Map.get(raw, :url)
-    owner_slug = stored_owner_slug(repository)
+      cond do
+        is_binary(client_url) and owner_prefix(client_url) != owner_slug ->
+          {:error,
+           repository
+           |> Ecto.Changeset.change(%{})
+           |> Ecto.Changeset.add_error(:url, "cannot change owner prefix")}
 
-    cond do
-      is_binary(client_url) and owner_prefix(client_url) != owner_slug ->
-        {:error,
-         repository
-         |> Ecto.Changeset.change(%{})
-         |> Ecto.Changeset.add_error(:url, "cannot change owner prefix")}
+        true ->
+          repository_params =
+            raw
+            |> Map.drop([
+              "url",
+              :url,
+              "owner_user_id",
+              :owner_user_id,
+              "owner_team_id",
+              :owner_team_id
+            ])
+            |> then(fn params ->
+              if is_binary(name) and is_binary(owner_slug) do
+                Map.put(params, "url", owner_slug <> "/" <> name)
+              else
+                params
+              end
+            end)
 
-      true ->
-        repository_params =
-          raw
-          |> Map.drop([
-            "url",
-            :url,
-            "owner_user_id",
-            :owner_user_id,
-            "owner_team_id",
-            :owner_team_id
-          ])
-          |> then(fn params ->
-            if is_binary(name) and is_binary(owner_slug) do
-              Map.put(params, "url", owner_slug <> "/" <> name)
-            else
-              params
-            end
-          end)
-
-        with {:ok, %Repository{} = updated} <-
-               Repos.update_repository(repository, repository_params) do
-          render(conn, :show, repository: updated, current_user: current_user)
-        end
-    end
+          with {:ok, %Repository{} = updated} <-
+                 Repos.update_repository(repository, repository_params) do
+            render(conn, :show, repository: updated, current_user: current_user)
+          end
+      end
+    end)
   end
 
   operation :delete,
@@ -385,16 +385,16 @@ defmodule JutsuWeb.RepositoryController do
     ]
 
   def delete(conn, %{"id" => _id}) do
-    conn =
-      JutsuWeb.Plugs.Authorize.call(
-        conn,
-        action: :delete_repository,
-        policy: JutsuWeb.Policies.RepoPolicy,
-        load: :repo_by_id_param
-      )
-
-    with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
-      send_resp(conn, :accepted, "")
-    end
+    conn
+    |> JutsuWeb.Plugs.Authorize.call(
+      action: :delete_repository,
+      policy: JutsuWeb.Policies.RepoPolicy,
+      load: :repo_by_id_param
+    )
+    |> JutsuWeb.Plugs.Authorize.unless_halted(fn conn ->
+      with {:ok, %Repository{}} <- Repos.delete_repository(conn.assigns[:auth_target]) do
+        send_resp(conn, :accepted, "")
+      end
+    end)
   end
 end

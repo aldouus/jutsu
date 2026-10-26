@@ -66,16 +66,12 @@ defmodule JutsuWeb.RepositoryStarController do
     ]
 
   def index(conn, params) do
-    with repo_id when is_binary(repo_id) <- Map.get(params, "repository_id") do
-      Authorize.authorize_repo(conn, :read_repository, repo_id)
-
+    Authorize.with_repo(conn, :read_repository, Map.get(params, "repository_id"), fn conn, repo ->
       %{entries: repository_stars, next_cursor: next} =
-        Repos.list_repository_stars_by_repository_paginated(repo_id, params)
+        Repos.list_repository_stars_by_repository_paginated(repo.id, params)
 
       render(conn, :index, repository_stars: repository_stars, next_cursor: next)
-    else
-      _ -> conn |> put_status(:bad_request) |> json(%{error: "repository_id is required"})
-    end
+    end)
   end
 
   operation :create,
@@ -119,26 +115,26 @@ defmodule JutsuWeb.RepositoryStarController do
   def create(conn, %{"repository_id" => repo_id}) do
     current_user = conn.assigns[:current_user]
 
-    Authorize.authorize_repo(conn, :read_repository, repo_id)
+    Authorize.with_repo(conn, :read_repository, repo_id, fn conn, _repo ->
+      params = %{"repository_id" => repo_id, "user_id" => current_user.id}
 
-    params = %{"repository_id" => repo_id, "user_id" => current_user.id}
-
-    case Repos.create_repository_star(params) do
-      {:ok, %RepositoryStar{} = repository_star} ->
-        conn
-        |> put_status(:created)
-        |> put_resp_header("location", ~p"/api/repository_stars/#{repository_star}")
-        |> render(:show, repository_star: repository_star)
-
-      {:error, %Ecto.Changeset{errors: errors}} ->
-        if Keyword.has_key?(errors, :repository_id) do
+      case Repos.create_repository_star(params) do
+        {:ok, %RepositoryStar{} = repository_star} ->
           conn
-          |> put_status(:conflict)
-          |> json(%{error: "already starred"})
-        else
-          {:error, Ecto.Changeset.change(%RepositoryStar{}, errors)}
-        end
-    end
+          |> put_status(:created)
+          |> put_resp_header("location", ~p"/api/repository_stars/#{repository_star}")
+          |> render(:show, repository_star: repository_star)
+
+        {:error, %Ecto.Changeset{errors: errors}} ->
+          if Keyword.has_key?(errors, :repository_id) do
+            conn
+            |> put_status(:conflict)
+            |> json(%{error: "already starred"})
+          else
+            {:error, Ecto.Changeset.change(%RepositoryStar{}, errors)}
+          end
+      end
+    end)
   end
 
   operation :show,
@@ -163,9 +159,9 @@ defmodule JutsuWeb.RepositoryStarController do
   def show(conn, %{"id" => id}) do
     repository_star = Repos.get_repository_star!(id)
 
-    Authorize.authorize_repo(conn, :read_repository, repository_star.repository_id)
-
-    render(conn, :show, repository_star: repository_star)
+    Authorize.with_repo(conn, :read_repository, repository_star.repository_id, fn conn, _repo ->
+      render(conn, :show, repository_star: repository_star)
+    end)
   end
 
   operation :delete,

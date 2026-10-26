@@ -493,7 +493,7 @@ defmodule JutsuWeb.GitHTTPController do
 
       :push ->
         # Require authentication and write access
-        if current_user && can_write_repo?(current_user.id, repository.id) do
+        if current_user && can_write_repo?(current_user, repository) do
           :ok
         else
           {:error, if(current_user, do: :forbidden, else: :unauthorized)}
@@ -578,9 +578,10 @@ defmodule JutsuWeb.GitHTTPController do
       Jutsu.RBAC.user_is_repo_collaborator?(user_id, repo_id)
   end
 
-  defp can_write_repo?(user_id, repo_id) do
-    Jutsu.RBAC.user_has_permission?(user_id, "repo:write", "repo", repo_id) or
-      Jutsu.RBAC.user_has_role?(user_id, "admin", "system", nil)
+  defp can_write_repo?(user, repository) do
+    Jutsu.RBAC.user_has_role?(user.id, "admin", "system", nil) or
+      user.id == repository.owner_user_id or
+      Jutsu.RBAC.user_can_write_repo?(user.id, repository.id)
   end
 
   defp get_idle_timeout do

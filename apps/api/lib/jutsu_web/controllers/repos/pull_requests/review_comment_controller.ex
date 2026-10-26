@@ -13,7 +13,12 @@ defmodule JutsuWeb.ReviewCommentController do
     operation_id: "list_review_comments",
     summary: "List review comments for a pull request",
     parameters: [
-      pull_request_id: [in: :query, description: "Pull Request ID", schema: %{type: :string, format: :uuid}, required: true],
+      pull_request_id: [
+        in: :query,
+        description: "Pull Request ID",
+        schema: %{type: :string, format: :uuid},
+        required: true
+      ],
       limit: [in: :query, description: "Number of results", schema: %{type: :integer}],
       cursor: [in: :query, description: "Pagination cursor", schema: %{type: :string}]
     ],
@@ -36,18 +41,25 @@ defmodule JutsuWeb.ReviewCommentController do
 
   def index(conn, %{"pull_request_id" => pr_id} = params) do
     pr = PullRequests.get!(pr_id)
-    conn = JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
-    current_user = conn.assigns[:current_user]
-    repo = conn.assigns[:authorized_repo]
 
-    page = PullRequests.list_comments_by_pull_request_paginated(pr_id, params)
-    render(conn, :index, review_comments: page.entries, next_cursor: page.next_cursor, current_user: current_user, repository: repo)
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, repo ->
+      current_user = conn.assigns[:current_user]
+      page = PullRequests.list_comments_by_pull_request_paginated(pr_id, params)
+
+      render(conn, :index,
+        review_comments: page.entries,
+        next_cursor: page.next_cursor,
+        current_user: current_user,
+        repository: repo
+      )
+    end)
   end
 
   operation :create,
     operation_id: "create_review_comment",
     summary: "Create a review comment",
-    description: "Create a line-level comment on a pull request. You can reference the commit by either commit_sha (git revision, changes with amendments) or change_id (JJ stable ID, persists across amendments).",
+    description:
+      "Create a line-level comment on a pull request. You can reference the commit by either commit_sha (git revision, changes with amendments) or change_id (JJ stable ID, persists across amendments).",
     request_body: [
       required: true,
       content: %{
@@ -60,8 +72,14 @@ defmodule JutsuWeb.ReviewCommentController do
               body: %{type: :string},
               file_path: %{type: :string},
               line_number: %{type: :integer},
-              commit_sha: %{type: :string, description: "Git commit hash (revision) - changes when commit is amended"},
-              change_id: %{type: :string, description: "JJ change ID (stable) - persists across amendments"}
+              commit_sha: %{
+                type: :string,
+                description: "Git commit hash (revision) - changes when commit is amended"
+              },
+              change_id: %{
+                type: :string,
+                description: "JJ change ID (stable) - persists across amendments"
+              }
             },
             required: [:pull_request_id, :body]
           }
@@ -79,26 +97,32 @@ defmodule JutsuWeb.ReviewCommentController do
     comment_params = Map.get(params, "review_comment", params)
     current_user = conn.assigns[:current_user]
 
-    pr_id = Map.get(comment_params, "pull_request_id") || Map.get(comment_params, :pull_request_id)
+    pr_id =
+      Map.get(comment_params, "pull_request_id") || Map.get(comment_params, :pull_request_id)
 
-    conn =
-      case pr_id do
-        id when is_binary(id) ->
-          pr = PullRequests.get!(id)
-          JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
+    case pr_id do
+      id when is_binary(id) ->
+        pr = PullRequests.get!(id)
 
-        _ ->
-          conn
-      end
+        JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn,
+                                                                                        repo ->
+          comment_params = Map.put(comment_params, "author_id", current_user.id)
 
-    comment_params = Map.put(comment_params, "author_id", current_user.id)
-    repo = conn.assigns[:authorized_repo]
+          with {:ok, %ReviewComment{} = review_comment} <-
+                 PullRequests.create_comment(comment_params) do
+            conn
+            |> put_status(:created)
+            |> put_resp_header("location", ~p"/api/review_comments/#{review_comment}")
+            |> render(:show,
+              review_comment: review_comment,
+              current_user: current_user,
+              repository: repo
+            )
+          end
+        end)
 
-    with {:ok, %ReviewComment{} = review_comment} <- PullRequests.create_comment(comment_params) do
-      conn
-      |> put_status(:created)
-      |> put_resp_header("location", ~p"/api/review_comments/#{review_comment}")
-      |> render(:show, review_comment: review_comment, current_user: current_user, repository: repo)
+      _ ->
+        conn |> put_status(:bad_request) |> json(%{error: "pull_request_id is required"})
     end
   end
 
@@ -118,11 +142,16 @@ defmodule JutsuWeb.ReviewCommentController do
   def show(conn, %{"id" => id}) do
     review_comment = PullRequests.get_comment!(id)
     pr = PullRequests.get!(review_comment.pull_request_id)
-    conn = JutsuWeb.Plugs.Authorize.authorize_repo(conn, :read_repository, pr.repository_id)
-    current_user = conn.assigns[:current_user]
-    repo = conn.assigns[:authorized_repo]
 
-    render(conn, :show, review_comment: review_comment, current_user: current_user, repository: repo)
+    JutsuWeb.Plugs.Authorize.with_repo(conn, :read_repository, pr.repository_id, fn conn, repo ->
+      current_user = conn.assigns[:current_user]
+
+      render(conn, :show,
+        review_comment: review_comment,
+        current_user: current_user,
+        repository: repo
+      )
+    end)
   end
 
   operation :update,
@@ -159,7 +188,13 @@ defmodule JutsuWeb.ReviewCommentController do
     repo = Jutsu.Repos.get_repository!(pr.repository_id)
     target = %{comment: review_comment, repo_id: repo.id}
 
-    with :ok <- Bodyguard.permit(JutsuWeb.Policies.ReviewCommentPolicy, :update_comment, current_user, target) do
+    with :ok <-
+           Bodyguard.permit(
+             JutsuWeb.Policies.ReviewCommentPolicy,
+             :update_comment,
+             current_user,
+             target
+           ) do
       comment_params =
         params
         |> Map.get("review_comment", params)
@@ -168,7 +203,11 @@ defmodule JutsuWeb.ReviewCommentController do
 
       with {:ok, %ReviewComment{} = updated_comment} <-
              PullRequests.update_comment(review_comment, comment_params) do
-        render(conn, :show, review_comment: updated_comment, current_user: current_user, repository: repo)
+        render(conn, :show,
+          review_comment: updated_comment,
+          current_user: current_user,
+          repository: repo
+        )
       end
     end
   end
@@ -190,7 +229,13 @@ defmodule JutsuWeb.ReviewCommentController do
     pr = PullRequests.get!(review_comment.pull_request_id)
     target = %{comment: review_comment, repo_id: pr.repository_id}
 
-    with :ok <- Bodyguard.permit(JutsuWeb.Policies.ReviewCommentPolicy, :delete_comment, current_user, target) do
+    with :ok <-
+           Bodyguard.permit(
+             JutsuWeb.Policies.ReviewCommentPolicy,
+             :delete_comment,
+             current_user,
+             target
+           ) do
       with {:ok, %ReviewComment{}} <- PullRequests.delete_comment(review_comment) do
         send_resp(conn, :no_content, "")
       end

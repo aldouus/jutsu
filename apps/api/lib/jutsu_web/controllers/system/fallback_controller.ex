@@ -6,6 +6,8 @@ defmodule JutsuWeb.FallbackController do
   """
   use JutsuWeb, :controller
 
+  def call(_conn, {:halt, %Plug.Conn{} = halted}), do: halted
+
   # This clause handles errors returned by Ecto's insert/update/delete.
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     conn

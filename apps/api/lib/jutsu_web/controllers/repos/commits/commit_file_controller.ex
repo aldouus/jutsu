@@ -32,28 +32,15 @@ defmodule JutsuWeb.CommitFileController do
     ]
 
   def index(conn, %{"commit_id" => commit_id}) do
-    current_user = conn.assigns[:current_user]
-
-    commit_files =
-      if current_user do
-        Commits.list_files_visible_to_user(current_user, commit_id)
-      else
-        commit = Commits.get_by_id_or_change_id!(commit_id)
-        repo = Jutsu.Repos.get_repository!(commit.repository_id)
-
-        if repo.visibility == :public do
-          Commits.list_files_by_commit(commit.id)
-        else
-          []
-        end
-      end
-
-    render(conn, :index, commit_files: commit_files)
+    JutsuWeb.Plugs.Authorize.with_repo_from(conn, :read_repository, {:commit, commit_id}, fn conn,
+                                                                                             _repo ->
+      commit = Commits.get_by_id_or_change_id!(commit_id)
+      render(conn, :index, commit_files: Commits.list_files_by_commit(commit.id))
+    end)
   end
 
   def index(conn, _params) do
-    commit_files = Commits.list_files()
-    render(conn, :index, commit_files: commit_files)
+    render(conn, :index, commit_files: [])
   end
 
   operation :create,
@@ -111,8 +98,11 @@ defmodule JutsuWeb.CommitFileController do
     ]
 
   def show(conn, %{"id" => id}) do
-    commit_file = Commits.get_file_with_details!(id)
-    render(conn, :show, commit_file: commit_file)
+    JutsuWeb.Plugs.Authorize.with_repo_from(conn, :read_repository, {:commit_file, id}, fn conn,
+                                                                                           _repo ->
+      commit_file = Commits.get_file_with_details!(id)
+      render(conn, :show, commit_file: commit_file)
+    end)
   end
 
   operation :update,
