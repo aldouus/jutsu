@@ -114,10 +114,7 @@ defmodule JutsuWeb.GitHTTPController do
         ]
       )
 
-    if body_size > 0 do
-      File.stream!(temp_file, 65_536)
-      |> Enum.each(fn chunk -> Port.command(port, chunk) end)
-    end
+    stream_request_body(port, temp_file, body_size)
 
     {response_conn, success} =
       case receive_cgi_response(port, idle_timeout, max_deadline) do
@@ -296,6 +293,27 @@ defmodule JutsuWeb.GitHTTPController do
     env
   end
 
+  defp stream_request_body(_port, _temp_file, size) when size <= 0, do: :ok
+
+  defp stream_request_body(port, temp_file, _size) do
+    parent = self()
+
+    spawn(fn ->
+      try do
+        temp_file
+        |> File.stream!(65_536)
+        |> Enum.each(fn chunk ->
+          true = Port.command(port, chunk)
+        end)
+
+        send(parent, {port, :stdin_done})
+      catch
+        kind, reason ->
+          send(parent, {port, {:stdin_error, kind, reason}})
+      end
+    end)
+  end
+
   defp isolated_cgi_env(cgi_env) do
     keep =
       cgi_env
@@ -362,6 +380,14 @@ defmodule JutsuWeb.GitHTTPController do
               new_idle_deadline
             )
         end
+
+      {^port, :stdin_done} ->
+        receive_cgi_response(port, idle_timeout, max_deadline, headers, body, idle_deadline)
+
+      {^port, {:stdin_error, kind, reason}} ->
+        Logger.error("Git HTTP backend stdin write failed: #{inspect({kind, reason})}")
+        Port.close(port)
+        {:error, :stdin_write_failed}
 
       {^port, {:exit_status, status}} ->
         Logger.debug(
