@@ -523,7 +523,14 @@ export function ProfileSettingsClient({
           <Button
             variant="destructive-outline"
             onClick={async () => {
-              await logoutAction();
+              const result = await logoutAction();
+              if (!result.success) {
+                toastManager.add({
+                  title: result.error ?? "Logout failed. Please try again.",
+                  type: "error",
+                });
+                return;
+              }
               delete window.__JUTSU_USER__;
               window.location.href = "/";
             }}

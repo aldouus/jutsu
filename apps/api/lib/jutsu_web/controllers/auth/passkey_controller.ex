@@ -1,6 +1,7 @@
 defmodule JutsuWeb.PasskeyController do
   use JutsuWeb, :controller
 
+  alias Jutsu.Accounts.Auth
   alias Jutsu.Accounts.WebAuthn
   alias JutsuWeb.Auth.Guardian
 
@@ -34,13 +35,16 @@ defmodule JutsuWeb.PasskeyController do
       ]
     ]
 
-  def register_options(conn, _params) do
+  def register_options(conn, params) do
     user = Guardian.Plug.current_resource(conn)
 
-    case WebAuthn.generate_registration_challenge(user) do
-      {:ok, options} -> json(conn, options)
-      {:error, _reason} ->
-        conn |> put_status(:internal_server_error) |> json(%{error: "Failed to generate challenge"})
+    if user.totp_enabled and not Auth.step_up_verified?(user, params) do
+      conn
+      |> put_status(:forbidden)
+      |> json(%{error: "step_up_required"})
+    else
+      {:ok, options} = WebAuthn.generate_registration_challenge(user)
+      json(conn, options)
     end
   end
 
@@ -90,9 +94,22 @@ defmodule JutsuWeb.PasskeyController do
       ]
     ]
 
-  def register_verify(conn, %{"challenge_id" => challenge_id, "attestation_response" => attestation_response} = params) do
+  def register_verify(
+        conn,
+        %{"challenge_id" => challenge_id, "attestation_response" => attestation_response} = params
+      ) do
     user = Guardian.Plug.current_resource(conn)
 
+    if user.totp_enabled and not Auth.step_up_verified?(user, params) do
+      conn
+      |> put_status(:forbidden)
+      |> json(%{error: "step_up_required"})
+    else
+      verify_passkey_registration(conn, user, challenge_id, attestation_response, params)
+    end
+  end
+
+  defp verify_passkey_registration(conn, user, challenge_id, attestation_response, params) do
     case WebAuthn.verify_registration(user, attestation_response, challenge_id) do
       {:ok, passkey} ->
         name = Map.get(params, "name")
@@ -151,7 +168,9 @@ defmodule JutsuWeb.PasskeyController do
   def authenticate_options(conn, params) do
     user_id =
       case Map.get(params, "email") do
-        nil -> nil
+        nil ->
+          nil
+
         email ->
           case Jutsu.Accounts.get_user_by_email(email) do
             nil -> nil
@@ -159,11 +178,8 @@ defmodule JutsuWeb.PasskeyController do
           end
       end
 
-    case WebAuthn.generate_authentication_challenge(user_id) do
-      {:ok, options} -> json(conn, options)
-      {:error, _reason} ->
-        conn |> put_status(:internal_server_error) |> json(%{error: "Failed to generate challenge"})
-    end
+    {:ok, options} = WebAuthn.generate_authentication_challenge(user_id)
+    json(conn, options)
   end
 
   operation :authenticate_verify,
@@ -211,7 +227,10 @@ defmodule JutsuWeb.PasskeyController do
       ]
     ]
 
-  def authenticate_verify(conn, %{"challenge_id" => challenge_id, "assertion_response" => assertion_response}) do
+  def authenticate_verify(conn, %{
+        "challenge_id" => challenge_id,
+        "assertion_response" => assertion_response
+      }) do
     case WebAuthn.verify_authentication(assertion_response, challenge_id) do
       {:ok, user} ->
         {:ok, _user, access_token, refresh_token} = Guardian.create_tokens(user)
@@ -273,14 +292,15 @@ defmodule JutsuWeb.PasskeyController do
     passkeys = WebAuthn.list_passkeys(user.id)
 
     json(conn, %{
-      passkeys: Enum.map(passkeys, fn pk ->
-        %{
-          id: pk.id,
-          name: pk.name,
-          created_at: pk.inserted_at,
-          last_used_at: pk.last_used_at
-        }
-      end)
+      passkeys:
+        Enum.map(passkeys, fn pk ->
+          %{
+            id: pk.id,
+            name: pk.name,
+            created_at: pk.inserted_at,
+            last_used_at: pk.last_used_at
+          }
+        end)
     })
   end
 
@@ -332,9 +352,14 @@ defmodule JutsuWeb.PasskeyController do
     user = Guardian.Plug.current_resource(conn)
 
     case WebAuthn.update_passkey_name(id, user.id, name) do
-      {:ok, passkey} -> json(conn, %{id: passkey.id, name: passkey.name})
-      {:error, :not_found} -> conn |> put_status(:not_found) |> json(%{error: "Passkey not found"})
-      {:error, _} -> conn |> put_status(:unprocessable_entity) |> json(%{error: "Failed to rename passkey"})
+      {:ok, passkey} ->
+        json(conn, %{id: passkey.id, name: passkey.name})
+
+      {:error, :not_found} ->
+        conn |> put_status(:not_found) |> json(%{error: "Passkey not found"})
+
+      {:error, _} ->
+        conn |> put_status(:unprocessable_entity) |> json(%{error: "Failed to rename passkey"})
     end
   end
 
@@ -368,8 +393,11 @@ defmodule JutsuWeb.PasskeyController do
     user = Guardian.Plug.current_resource(conn)
 
     case WebAuthn.delete_passkey(id, user.id) do
-      {:ok, _} -> json(conn, %{message: "Passkey deleted"})
-      {:error, :not_found} -> conn |> put_status(:not_found) |> json(%{error: "Passkey not found"})
+      {:ok, _} ->
+        json(conn, %{message: "Passkey deleted"})
+
+      {:error, :not_found} ->
+        conn |> put_status(:not_found) |> json(%{error: "Passkey not found"})
     end
   end
 end

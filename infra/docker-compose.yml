@@ -46,6 +46,8 @@ services:
       JJ_REPOS_PATH: /srv/repos
       WEBAUTHN_RP_ORIGIN: https://${DOMAIN:-localhost}
       WEBAUTHN_RP_ID: ${DOMAIN:-localhost}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER:-jutsu}
     volumes:
       - repo-data:/srv/repos
       - ssh-host-keys:/srv/ssh_host_keys
@@ -66,6 +68,8 @@ services:
       - ../apps/web/.env
     environment:
       API_URL: http://api:4000/api
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER:-jutsu}
 
   postgres:
     image: postgres:17-alpine

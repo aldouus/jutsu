@@ -64,7 +64,14 @@ defmodule JutsuWeb.Plugs.AuthRateLimit do
 
   defp rate_limit(conn, :password_reset) do
     ip = get_ip(conn)
-    check_rate_limit(conn, "auth:reset_exec:#{ip}", 5, 900_000, "Too many password reset attempts")
+
+    check_rate_limit(
+      conn,
+      "auth:reset_exec:#{ip}",
+      5,
+      900_000,
+      "Too many password reset attempts"
+    )
   end
 
   defp rate_limit(conn, :openapi_access) do
@@ -97,10 +104,9 @@ defmodule JutsuWeb.Plugs.AuthRateLimit do
   end
 
   defp get_ip(conn) do
-    case get_req_header(conn, "x-forwarded-for") do
-      [ip | _] -> ip
-      [] -> to_string(:inet_parse.ntoa(conn.remote_ip))
-    end
+    conn.remote_ip
+    |> :inet.ntoa()
+    |> to_string()
   end
 
   defp get_identifier_from_params(conn, key) do

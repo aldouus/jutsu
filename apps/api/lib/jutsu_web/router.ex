@@ -10,8 +10,19 @@ defmodule JutsuWeb.Router do
   end
 
   pipeline :git do
-    plug JutsuWeb.Plugs.GitAuth
     plug JutsuWeb.Plugs.GitRateLimit
+    plug JutsuWeb.Plugs.GitAuth
+  end
+
+  pipeline :api_logout do
+    plug Guardian.Plug.Pipeline,
+      module: JutsuWeb.Auth.Guardian,
+      error_handler: JutsuWeb.AuthErrorHandler
+
+    plug Guardian.Plug.VerifyHeader,
+      scheme: "Bearer",
+      allow_blank: true,
+      claims: %{"typ" => "access"}
   end
 
   pipeline :api_auth do
@@ -19,7 +30,7 @@ defmodule JutsuWeb.Router do
       module: JutsuWeb.Auth.Guardian,
       error_handler: JutsuWeb.AuthErrorHandler
 
-    plug Guardian.Plug.VerifyHeader, scheme: "Bearer"
+    plug Guardian.Plug.VerifyHeader, scheme: "Bearer", claims: %{"typ" => "access"}
     plug Guardian.Plug.EnsureAuthenticated
     plug Guardian.Plug.LoadResource
     plug :put_current_user
@@ -30,7 +41,11 @@ defmodule JutsuWeb.Router do
       module: JutsuWeb.Auth.Guardian,
       error_handler: JutsuWeb.AuthErrorHandler
 
-    plug Guardian.Plug.VerifyHeader, scheme: "Bearer", allow_blank: true
+    plug Guardian.Plug.VerifyHeader,
+      scheme: "Bearer",
+      allow_blank: true,
+      claims: %{"typ" => "access"}
+
     plug Guardian.Plug.LoadResource, allow_blank: true
     plug :put_current_user
   end
@@ -184,10 +199,14 @@ defmodule JutsuWeb.Router do
       get "/:id/diff", PullRequestController, :file_diff
     end
 
+    scope "/auth" do
+      pipe_through [:api_logout]
+      post "/logout", AuthController, :logout
+    end
+
     # Protected auth endpoints
     pipe_through [:api_auth]
     get "/auth/me", AuthController, :me
-    post "/auth/logout", AuthController, :logout
     post "/auth/revoke", AuthController, :revoke
 
     # 2FA setup/management (protected)

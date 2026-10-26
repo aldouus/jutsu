@@ -50,8 +50,7 @@ config :logger, :console,
   metadata: [:request_id]
 
 config :jutsu, JutsuWeb.Auth.Guardian,
-  issuer: System.get_env("JWT_ISSUER") || "jutsu",
-  secret_key: System.get_env("JWT_SECRET") || "dev_secret_change_me",
+  issuer: "jutsu",
   ttl: {15, :minutes},
   token_ttl: %{
     "access" => {15, :minutes},

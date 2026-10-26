@@ -62,14 +62,20 @@ defmodule JutsuWeb.AuthController do
     case Guardian.authenticate(email, password) do
       {:ok, user, access_token, refresh_token} ->
         if user.totp_enabled do
-          challenge_token = Auth.create_2fa_challenge(user.id)
+          case Auth.create_2fa_challenge(user.id) do
+            {:ok, challenge_token} ->
+              conn
+              |> json(%{
+                requires_2fa: true,
+                challenge_token: challenge_token,
+                message: "Two-factor authentication required. Use POST /api/auth/2fa/verify"
+              })
 
-          conn
-          |> json(%{
-            requires_2fa: true,
-            challenge_token: challenge_token,
-            message: "Two-factor authentication required. Use POST /api/auth/2fa/verify"
-          })
+            {:error, _} ->
+              conn
+              |> put_status(:service_unavailable)
+              |> json(%{error: "unavailable"})
+          end
         else
           conn
           |> put_refresh_token_cookie(refresh_token)
@@ -101,7 +107,11 @@ defmodule JutsuWeb.AuthController do
               last_name: %{type: :string},
               username: %{type: :string},
               email: %{type: :string},
-              password: %{type: :string, minLength: 8, description: "Must score >= 2 on zxcvbn strength check"}
+              password: %{
+                type: :string,
+                minLength: 8,
+                description: "Must score >= 2 on zxcvbn strength check"
+              }
             },
             required: [:first_name, :last_name, :username, :email, :password]
           }
@@ -145,7 +155,9 @@ defmodule JutsuWeb.AuthController do
           case Auth.generate_email_verification_token(user) do
             {:ok, _user, token} ->
               AuthEmail.email_verification(user, token) |> Jutsu.Mailer.deliver()
-            _ -> :ok
+
+            _ ->
+              :ok
           end
         end)
 
@@ -271,22 +283,28 @@ defmodule JutsuWeb.AuthController do
     ]
 
   def logout(conn, _params) do
-    # Get refresh token from cookie
     refresh_token = get_refresh_token_from_cookie(conn)
 
-    # Revoke the refresh token if present
-    if refresh_token do
-      Guardian.revoke_token(refresh_token)
-    end
+    access_token =
+      case get_req_header(conn, "authorization") do
+        ["Bearer " <> token | _] -> token
+        _ -> nil
+      end
 
-    # Also try to revoke the access token from header
-    with ["Bearer " <> access_token] <- get_req_header(conn, "authorization") do
-      Guardian.revoke_token(access_token)
-    end
+    results =
+      [refresh_token, access_token]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(&Guardian.revoke_token/1)
 
-    conn
-    |> delete_refresh_token_cookie()
-    |> json(%{message: "logged_out"})
+    if results != [] and Enum.any?(results, &match?({:error, _}, &1)) do
+      conn
+      |> put_status(:service_unavailable)
+      |> json(%{error: "revocation_failed"})
+    else
+      conn
+      |> delete_refresh_token_cookie()
+      |> json(%{message: "logged_out"})
+    end
   end
 
   operation :me,
@@ -548,14 +566,14 @@ defmodule JutsuWeb.AuthController do
   def request_password_reset(conn, %{"email" => email}) do
     case Accounts.get_user_by_email(email) do
       nil ->
-        # Don't reveal if email exists - always return success
-        json(conn, %{message: "If the email exists, a password reset link has been sent"})
+        :ok
 
       user ->
         {:ok, _user, token} = Auth.generate_password_reset_token(user)
         AuthEmail.password_reset(user, token) |> Jutsu.Mailer.deliver()
-        json(conn, %{message: "Password reset email sent"})
     end
+
+    json(conn, %{message: "If the email exists, a password reset link has been sent"})
   end
 
   operation :reset_password,
@@ -621,6 +639,11 @@ defmodule JutsuWeb.AuthController do
         |> put_status(:unprocessable_entity)
         |> put_view(json: JutsuWeb.ChangesetJSON)
         |> render(:error, changeset: changeset)
+
+      {:error, _} ->
+        conn
+        |> put_status(:service_unavailable)
+        |> json(%{error: "revocation_failed"})
     end
   end
 
@@ -630,6 +653,21 @@ defmodule JutsuWeb.AuthController do
     operation_id: "setup_2fa",
     summary: "Setup two-factor authentication",
     security: [%{"bearer" => []}],
+    request_body: [
+      required: false,
+      content: %{
+        "application/json" => [
+          schema: %{
+            type: :object,
+            properties: %{
+              code: %{type: :string},
+              backup_code: %{type: :string},
+              password: %{type: :string}
+            }
+          }
+        ]
+      }
+    ],
     responses: [
       ok: [
         description: "2FA setup initiated",
@@ -640,37 +678,60 @@ defmodule JutsuWeb.AuthController do
               properties: %{
                 secret: %{type: :string},
                 backup_codes: %{type: :array, items: %{type: :string}},
-                provisioning_uri: %{type: :string},
-                qr_code_url: %{type: :string}
+                provisioning_uri: %{type: :string}
               }
+            }
+          ]
+        }
+      ],
+      forbidden: [
+        description: "Step-up authentication required",
+        content: %{
+          "application/json" => [
+            schema: %{
+              type: :object,
+              properties: %{error: %{type: :string}}
             }
           ]
         }
       ]
     ]
 
-  def setup_2fa(conn, _params) do
+  def setup_2fa(conn, params) do
     user = Guardian.Plug.current_resource(conn)
+    verified = Auth.step_up_verified?(user, params)
 
-    case Auth.generate_totp_secret(user) do
-      {:ok, _user, secret, backup_codes, provisioning_uri} ->
-        # Generate QR code URL (frontend can use this with a QR code library)
-        qr_code_url = "https://quickchart.io/qr?text=#{URI.encode(provisioning_uri)}"
+    if user.totp_enabled and not verified do
+      conn
+      |> put_status(:forbidden)
+      |> json(%{error: "step_up_required"})
+    else
+      case Auth.generate_totp_secret(user, step_up_verified: verified) do
+        {:ok, _user, secret, backup_codes, provisioning_uri} ->
+          json(conn, %{
+            secret: secret,
+            backup_codes: backup_codes,
+            provisioning_uri: provisioning_uri,
+            message:
+              "Scan the QR code with your authenticator app, then verify with a code to enable 2FA"
+          })
 
-        json(conn, %{
-          secret: secret,
-          backup_codes: backup_codes,
-          provisioning_uri: provisioning_uri,
-          qr_code_url: qr_code_url,
-          message:
-            "Scan the QR code with your authenticator app, then verify with a code to enable 2FA"
-        })
+        {:error, :step_up_required} ->
+          conn
+          |> put_status(:forbidden)
+          |> json(%{error: "step_up_required"})
 
-      {:error, changeset} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> put_view(json: JutsuWeb.ChangesetJSON)
-        |> render(:error, changeset: changeset)
+        {:error, :unavailable} ->
+          conn
+          |> put_status(:service_unavailable)
+          |> json(%{error: "setup_unavailable"})
+
+        {:error, changeset} ->
+          conn
+          |> put_status(:unprocessable_entity)
+          |> put_view(json: JutsuWeb.ChangesetJSON)
+          |> render(:error, changeset: changeset)
+      end
     end
   end
 
@@ -719,13 +780,31 @@ defmodule JutsuWeb.AuthController do
     user = Guardian.Plug.current_resource(conn)
 
     case Auth.enable_totp(user, code) do
-      {:ok, _user} ->
-        json(conn, %{message: "Two-factor authentication enabled successfully"})
+      {:ok, _user, access_token, refresh_token} ->
+        conn
+        |> put_refresh_token_cookie(refresh_token)
+        |> json(%{
+          message: "Two-factor authentication enabled successfully",
+          access_token: access_token,
+          refresh_token: refresh_token,
+          token_type: "Bearer",
+          expires_in: 900
+        })
 
       {:error, :invalid_code} ->
         conn
         |> put_status(:bad_request)
         |> json(%{error: "Invalid verification code"})
+
+      {:error, :pending_secret_missing} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: "pending_secret_missing"})
+
+      {:error, _} ->
+        conn
+        |> put_status(:service_unavailable)
+        |> json(%{error: "unavailable"})
     end
   end
 

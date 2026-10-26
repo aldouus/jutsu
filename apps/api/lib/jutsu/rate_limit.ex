@@ -17,5 +17,5 @@ defmodule Jutsu.RateLimit do
   use Hammer,
     backend: Hammer.Redis,
     prefix: "jutsu:rate_limit:",
-    timeout: :infinity
+    timeout: 200
 end

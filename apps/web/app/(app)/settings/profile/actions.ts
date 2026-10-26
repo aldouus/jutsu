@@ -5,12 +5,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { ApiError } from "@/lib/api/client";
 import { query } from "@/lib/api/runner";
-import {
-  clearAccessToken,
-  clearCachedUser,
-  getCachedUser,
-  setCachedUser,
-} from "@/lib/auth";
+import { getCachedUser, setAccessToken, setCachedUser } from "@/lib/auth";
 import { getAuthHeaders } from "@/lib/auth/server";
 import { logoutUser } from "@/lib/dal/auth";
 
@@ -262,17 +257,16 @@ export async function enable2faAction(
     query((client) => client.POST("/auth/2fa/enable", { body: { code } })),
   );
 
-  return Match.value(result).pipe(
-    Match.tag("Success", () => {
-      revalidatePath("/settings/profile");
-      return { success: true };
-    }),
-    Match.tag("Failure", () => ({
-      success: false,
-      error: "Invalid code. Please try again.",
-    })),
-    Match.exhaustive,
-  );
+  if (result._tag === "Success") {
+    const tokens = result.value as { access_token?: string };
+    if (tokens.access_token) {
+      await Effect.runPromise(setAccessToken(tokens.access_token));
+    }
+    revalidatePath("/settings/profile");
+    return { success: true };
+  }
+
+  return { success: false, error: "Invalid code. Please try again." };
 }
 
 export async function disable2faAction(
@@ -445,12 +439,19 @@ export async function setPrimaryEmailAction(id: string): Promise<ActionResult> {
   );
 }
 
-export async function logoutAction(): Promise<void> {
-  await Effect.runPromise(
-    logoutUser().pipe(Effect.catchAll(() => Effect.succeed(undefined))),
-  );
-  const cookieStore = await cookies();
-  cookieStore.delete("jutsu-access-token");
-  cookieStore.delete("jutsu-user");
-  cookieStore.delete("refresh_token");
+export async function logoutAction(): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  const result = await Effect.runPromiseExit(logoutUser());
+
+  if (result._tag === "Success") {
+    const cookieStore = await cookies();
+    cookieStore.delete("jutsu-access-token");
+    cookieStore.delete("jutsu-user");
+    cookieStore.delete("refresh_token");
+    return { success: true };
+  }
+
+  return { success: false, error: "Logout failed. Please try again." };
 }

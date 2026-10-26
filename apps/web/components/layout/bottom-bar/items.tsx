@@ -24,6 +24,7 @@ import { useLoginPanel } from "@/components/auth/login-panel";
 import { useRegisterPanel } from "@/components/auth/register-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { toastManager } from "@/components/ui/toast";
 import { BarButton } from "./bar-button";
 import { useBottomBarCompact } from "./size-context";
 
@@ -182,7 +183,14 @@ export function AuthButtons({ user: serverUser }: AuthButtonsProps) {
 
   const handleLogout = () => {
     startLogoutTransition(async () => {
-      await logoutAction();
+      const result = await logoutAction();
+      if (!result.success) {
+        toastManager.add({
+          title: result.error ?? "Logout failed. Please try again.",
+          type: "error",
+        });
+        return;
+      }
       delete window.__JUTSU_USER__;
       window.location.href = "/";
     });

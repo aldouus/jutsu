@@ -14,20 +14,24 @@ defmodule JutsuWeb.Plugs.GitAuth do
     |> maybe_auth_basic()
   end
 
+  defp maybe_auth_bearer(%{halted: true} = conn), do: conn
+
   defp maybe_auth_bearer(conn) do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token | _] ->
-        with {:ok, claims} <- Guardian.decode_and_verify(token),
+        with {:ok, claims} <- Guardian.decode_and_verify(token, %{"typ" => "access"}),
              {:ok, user} <- Guardian.resource_from_claims(claims) do
           assign(conn, :current_user, user)
         else
-          _ -> conn
+          _ -> reject(conn, "Bearer")
         end
 
       _ ->
         conn
     end
   end
+
+  defp maybe_auth_basic(%{halted: true} = conn), do: conn
 
   defp maybe_auth_basic(conn) do
     case get_req_header(conn, "authorization") do
@@ -36,27 +40,20 @@ defmodule JutsuWeb.Plugs.GitAuth do
              [username_or_email, password] <- String.split(decoded, ":", parts: 2),
              %{} = user <- get_user_by_username_or_email(username_or_email),
              true <- Argon2.verify_pass(password, user.hashed_password) do
-          assign(conn, :current_user, user)
-        else
-          {:error, reason} ->
-            require Logger
-            Logger.debug("Basic auth failed: #{inspect(reason)}")
+          if user.totp_enabled do
             conn
-
+          else
+            assign(conn, :current_user, user)
+          end
+        else
           false ->
-            require Logger
-            Logger.debug("Basic auth failed: password verification failed")
             conn
 
           nil ->
             Argon2.no_user_verify()
-            require Logger
-            Logger.debug("Basic auth failed: user not found")
             conn
 
           _ ->
-            require Logger
-            Logger.debug("Basic auth failed: unknown reason")
             conn
         end
 
@@ -65,10 +62,15 @@ defmodule JutsuWeb.Plugs.GitAuth do
     end
   end
 
+  defp reject(conn, challenge) do
+    conn
+    |> put_resp_header("www-authenticate", challenge)
+    |> send_resp(401, "Unauthorized")
+    |> halt()
+  end
+
   defp get_user_by_username_or_email(username_or_email) do
-    # Try username first, then email
     Accounts.get_user_by_username(username_or_email) ||
       Accounts.get_user_by_email(username_or_email)
   end
 end
-
