@@ -1,7 +1,7 @@
 defmodule Jutsu.Actions.Tasks do
   import Ecto.Query
   alias Jutsu.Repo
-  alias Jutsu.Actions.{Task, TaskStep, TaskLog, Run}
+  alias Jutsu.Actions.{Task, TaskStep, TaskLog, Run, Secrets}
 
   # Task CRUD
 
@@ -20,6 +20,7 @@ defmodule Jutsu.Actions.Tasks do
     end
   end
 
+  def get_task(nil), do: nil
   def get_task(id), do: Repo.get(Task, id)
   def get_task!(id), do: Repo.get!(Task, id)
 
@@ -50,100 +51,149 @@ defmodule Jutsu.Actions.Tasks do
     |> Repo.update()
   end
 
+  def runner_owns_task?(%{id: runner_id} = runner, %Task{} = task) do
+    task = Repo.preload(task, :run)
+    task.runner_id == runner_id and task_in_runner_scope?(runner, task.run.repository_id)
+  end
+
+  def runner_owns_task?(_runner, _task), do: false
+
+  def task_in_runner_scope?(%{owner_type: "repository", owner_id: owner_id}, repository_id)
+      when is_binary(owner_id) do
+    owner_id == repository_id
+  end
+
+  def task_in_runner_scope?(%{owner_type: "user", owner_id: owner_id}, repository_id)
+      when is_binary(owner_id) do
+    case Repo.get(Jutsu.Repos.Repository, repository_id) do
+      %{owner_user_id: ^owner_id, owner_team_id: nil} -> true
+      _ -> false
+    end
+  end
+
+  def task_in_runner_scope?(%{owner_type: "system"}, _repository_id), do: true
+  def task_in_runner_scope?(_runner, _repository_id), do: false
+
   # Task scheduling: find a queued task matching runner labels and assign it
 
-  def fetch_task_for_runner(%{id: runner_id, labels: runner_labels}, tasks_version) do
+  def fetch_task_for_runner(runner, tasks_version) do
     current_version = get_tasks_version()
 
     if current_version <= tasks_version do
       {:ok, nil, current_version}
     else
-      task = find_assignable_task(runner_labels)
-
-      case task do
-        nil ->
+      case Repo.transaction(fn -> assign_next_task(runner) end) do
+        {:ok, nil} ->
           {:ok, nil, current_version}
 
-        task ->
-          case assign_task(task, runner_id) do
-            {:ok, assigned_task} ->
-              assigned_task = Repo.preload(assigned_task, run: :repository)
-              {:ok, assigned_task, current_version}
+        {:ok, assigned_task} ->
+          {:ok, assigned_task, current_version}
 
-            {:error, _} ->
-              {:ok, nil, current_version}
-          end
+        {:error, :secrets_unavailable} ->
+          {:error, :secrets_unavailable}
+
+        {:error, _} ->
+          {:ok, nil, current_version}
       end
     end
   end
 
-  defp find_assignable_task(runner_labels) do
+  defp assign_next_task(%{id: runner_id} = runner) do
+    case find_assignable_task(runner) do
+      nil ->
+        nil
+
+      task ->
+        task = Repo.preload(task, run: :repository)
+
+        case Secrets.fetch_decrypted_secrets("repository", task.run.repository_id) do
+          {:error, _} ->
+            Repo.rollback(:secrets_unavailable)
+
+          {:ok, _secrets} ->
+            updated_task =
+              task
+              |> Task.assign_changeset(runner_id)
+              |> Repo.update!()
+
+            run = task.run
+
+            if run.status == "queued" do
+              run
+              |> Run.status_changeset("in_progress",
+                started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+              )
+              |> Repo.update!()
+            end
+
+            Repo.preload(updated_task, run: :repository)
+        end
+    end
+  end
+
+  defp find_assignable_task(runner) do
+    runner_labels = runner_label_set(runner)
+
     from(t in Task,
       where: t.status == "queued",
       where: is_nil(t.runner_id),
       join: r in Run,
       on: r.id == t.run_id,
       where: r.status in ["queued", "in_progress"],
+      where:
+        t.labels == [] or fragment("? <@ ?", t.labels, type(^runner_labels, {:array, :string})),
+      where:
+        t.needs == [] or
+          fragment(
+            """
+            NOT EXISTS (
+              SELECT 1
+              FROM unnest(?) AS need
+              WHERE NOT EXISTS (
+                SELECT 1
+                FROM action_tasks dep
+                WHERE dep.run_id = ?
+                  AND dep.job_id = need
+                  AND dep.status = 'success'
+              )
+            )
+            """,
+            t.needs,
+            t.run_id
+          ),
       order_by: [asc: t.inserted_at],
       limit: 1,
       lock: "FOR UPDATE SKIP LOCKED"
     )
+    |> scope_tasks_to_runner(runner)
     |> Repo.one()
-    |> case do
-      nil ->
-        nil
-
-      task ->
-        # Check if task labels match runner labels (empty labels = any runner)
-        # Runner labels may include execution info (e.g. "ubuntu-latest:docker://...")
-        # so we compare against both the full label and the short name (before ":")
-        runner_short_labels = Enum.map(runner_labels, fn l -> l |> String.split(":") |> hd() end)
-        all_runner_labels = MapSet.new(runner_labels ++ runner_short_labels)
-        if task.labels == [] or Enum.any?(task.labels, &MapSet.member?(all_runner_labels, &1)) do
-          # Check if all dependencies are satisfied
-          if dependencies_met?(task) do
-            task
-          else
-            nil
-          end
-        else
-          nil
-        end
-    end
   end
 
-  defp dependencies_met?(%Task{needs: []}), do: true
-
-  defp dependencies_met?(%Task{needs: needs, run_id: run_id}) do
-    completed_jobs =
-      from(t in Task,
-        where: t.run_id == ^run_id and t.status == "success",
-        select: t.job_id
-      )
-      |> Repo.all()
-      |> MapSet.new()
-
-    Enum.all?(needs, &MapSet.member?(completed_jobs, &1))
+  defp runner_label_set(runner) do
+    labels = runner.labels || []
+    shorts = Enum.map(labels, fn label -> label |> String.split(":") |> hd() end)
+    Enum.uniq(labels ++ shorts)
   end
 
-  defp assign_task(%Task{} = task, runner_id) do
-    Repo.transaction(fn ->
-      updated_task =
-        task
-        |> Task.assign_changeset(runner_id)
-        |> Repo.update!()
+  defp scope_tasks_to_runner(query, %{owner_type: "repository", owner_id: owner_id})
+       when is_binary(owner_id) do
+    from([t, r] in query, where: r.repository_id == ^owner_id)
+  end
 
-      # Mark the run as in_progress if it's still queued
-      run = Repo.get!(Run, task.run_id)
+  defp scope_tasks_to_runner(query, %{owner_type: "user", owner_id: owner_id})
+       when is_binary(owner_id) do
+    from([t, r] in query,
+      join: repo in Jutsu.Repos.Repository,
+      on: repo.id == r.repository_id,
+      where: repo.owner_user_id == ^owner_id,
+      where: is_nil(repo.owner_team_id)
+    )
+  end
 
-      if run.status == "queued" do
-        run
-        |> Run.status_changeset("in_progress", started_at: DateTime.utc_now() |> DateTime.truncate(:second))
-        |> Repo.update!()
-      end
+  defp scope_tasks_to_runner(query, %{owner_type: "system"}), do: query
 
-      updated_task
-    end)
+  defp scope_tasks_to_runner(query, _runner) do
+    from([t, r] in query, where: false)
   end
 
   # Check if all tasks in a run are done and update run status accordingly
@@ -173,7 +223,10 @@ defmodule Jutsu.Actions.Tasks do
   # Task steps
 
   def upsert_task_step(task_id, attrs) do
-    case Repo.get_by(TaskStep, task_id: task_id, step_number: attrs[:step_number] || attrs["step_number"]) do
+    case Repo.get_by(TaskStep,
+           task_id: task_id,
+           step_number: attrs[:step_number] || attrs["step_number"]
+         ) do
       nil ->
         %TaskStep{}
         |> TaskStep.changeset(Map.put(attrs, :task_id, task_id))
